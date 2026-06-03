@@ -1,0 +1,297 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.ComInvoice.CostMatrizVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.IntegratedCost;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string NextRecep = "";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("PurchaseOrders", "ComInvoice", new { Area = "Purchases" });
+}
+
+@using (Html.BeginForm("Matriz", "ComInvoice", FormMethod.Post, new { id = "PurchaseOrderForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Information
+        </div>
+        <div class="card-body infoReadOnly"> 
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PrefixFolio, Resource.Folio, new { @class = "" })
+                        @Html.TextBoxFor(m => m.PrefixFolio, new { @class = "form-control", @readonly = true })
+                        @Html.HiddenFor(m => m.PrefixFolio, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Provider, Resource.Provider, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Provider, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Group, Resource.Group, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Group, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Currency, Resource.Currency, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Currency, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-2">
+                    @Html.LabelFor(m => m.OpenPurchaseOrder, Resource.PurchaseOrderOpen, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.OpenPurchaseOrder, true, new { id = "OpenPurchaseOrder_true" })
+                            <label for="OpenPurchaseOrder_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.OpenPurchaseOrder, false, new { id = "OpenPurchaseOrder_false" })
+                            <label for="OpenPurchaseOrder_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.OpenPurchaseOrder)
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PaymentTermsId, Resource.PaymentTerm, new { @class = "" })
+                        @Html.DropDownListFor(m => m.PaymentTermsId, (IEnumerable<SelectListItem>)ViewBag.PaymentTerms, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.PaymentTermsId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.WarehouseId, Resource.Warehouse, new { @class = "" })
+                        @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.WarehouseId)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Date, Resource.Date, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+                <div class="col-md-2"> 
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.RequiredDate, Resource.RequiredDate, new { @class = "requiredform" })
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.RequiredDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div> 
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-2">
+                    @Html.LabelFor(m => m.IntegratedCost, Resource.IntegratedCost, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.IntegratedCost, true, new { id = "IntegratedCost_true" })
+                            <label for="IntegratedCost_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.IntegratedCost, false, new { id = "IntegratedCost_false" })
+                            <label for="IntegratedCost_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.IntegratedCost)
+                </div>
+
+                @if (Model.Foreign)
+                {
+                    <div class="col-md-3">
+                        @Html.LabelFor(m => m.ImportType, Resource.ImportType, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.ImportType, true, new { id = "ImportType_true" })
+                                <label for="ImportType_true">@Resource.Temporary</label>
+                                @Html.RadioButtonFor(m => m.ImportType, false, new { id = "ImportType_false" })
+                                <label for="ImportType_false">@Resource.Definitive</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.ImportType)
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CustomAgentId, Resource.CustomAgent, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.CustomAgentId, (IEnumerable<SelectListItem>)ViewBag.CustomAgent, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(a => a.CustomAgentId)
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div> 
+    <br /> 
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtMatriz" 
+                               data-show-export="true" 
+                               data-cookie="true"
+                               data-cookie-id-table="dtMatriz"
+                               data-row-style="rowStyle"
+                               data-toggle="table" 
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.UnitCost
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.MaterialCost MXN
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Cost @Resource.Complementary2 MXN
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.IntegratedCost MXN
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.PurchaseOrderItemMatriz)
+                                    {
+                                        <tr>
+                                            <td>@item.Article</td>
+                                            <td>@item.Quantity</td>
+                                            <td class="text-right">@string.Format("{0:c4}", item.UnitCost)</td>
+                                            <td class="text-right">@string.Format("{0:c4}", Model.ReceptionItemMatriz.Where(s=> s.ArticleId== item.ArticleId).Sum(s=> s.ToReceive * s.UnitCost))</td>
+                                            <td class="text-right">@string.Format("{0:c4}", item.IntegralCost)</td>
+                                            <td class="text-right">@string.Format("{0:c4}", item.IntegralCost+ Model.ReceptionItemMatriz.Where(s => s.ArticleId == item.ArticleId).Sum(s => s.ToReceive * s.UnitCost))</td>
+                                        </tr>
+                                     }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtMatriz"
+                               data-show-export="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtMatriz"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Reception
+                                    </th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Cost <br /> @Resource.Unitary                                        
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Cost <br /> @Resource.Complement
+                                    </th>  
+                                    <th data-align="right">
+                                        @Resource.Cost <br />@Resource.Integrated
+                                    </th>  
+                                    <th data-align="right">
+                                        @Resource.Cost  <br />@Resource.Material MXN
+                                    </th> 
+                                    @if (Model != null)
+                                    {
+                                        foreach (var item in Model.InvoiceMatriz)
+                                        {
+                                            <th data-align="right">
+                                                @Resource.Folio :  @item.Folio
+                                                <br />
+                                                @Resource.RFC : <br />@item.RFCProvider
+                                                <br />
+                                                @Resource.Total :   @string.Format("{0:c4}", item.Total)
+                                                <br />
+                                                @Resource.IntegratedCost : <br />@item.Create_date
+                                            </th>
+                                        }
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.ReceptionItemMatriz)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>@item.Article</td>
+                                            <td>@item.ToReceive</td> 
+                                            <td class="text-right">@string.Format("{0:c4}", item.UnitCost)</td> 
+                                            <td class="text-right">@string.Format("{0:c4}", (item.InvoiceIntegralCost.Sum(s=> s.IntegralCost) / item.ToReceive))</td> 
+                                            <td class="text-right"> <label class="text-success font-weight-bold"> @string.Format("{0:c4}", item.UnitCost + (item.InvoiceIntegralCost.Sum(s => s.IntegralCost) / item.ToReceive))</label></td>  
+                                            <td class="text-right"> @string.Format("{0:c4}", item.Cost)</td> 
+                                            @foreach (var Inv in Model.InvoiceMatriz)
+                                            {
+                                            <td class="text-right">
+                                                @if (item.InvoiceIntegralCost.Any(s => s.PPInvoiceId == Inv.PPInvoiceId))
+                                                {
+                                                    string Cost = string.Format("{0:c4}", item.InvoiceIntegralCost.Single(s => s.PPInvoiceId == Inv.PPInvoiceId).IntegralCost / item.ToReceive);
+                                                    @Cost
+                                                } 
+                                            </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(start);
+
+        function start() {
+
+            $('.infoReadOnly :input').prop("disabled", true);
+        }
+    </script>
+}

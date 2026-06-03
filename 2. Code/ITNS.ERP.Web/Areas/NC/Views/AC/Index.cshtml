@@ -1,0 +1,169 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreMarcaVM>
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Candado / Artículos";
+    List<ITNS.ERP.Web.ViewModels.Credit.CreMarcaVM> Marcas = Model;
+    var i = 0;
+    var _SelectedItems = 0;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/AC";
+
+    if (!string.IsNullOrEmpty(ViewBag.Id))
+    {
+        if (Convert.ToInt32(ViewBag.Id) > 0)
+        {
+            ViewBag.btnSave = true;
+        }
+    }
+
+    foreach (var m in Model)
+    {
+        foreach (var a in m.Articulos)
+        {
+            if (a.Selected)
+            {
+                _SelectedItems++;
+            }
+        }
+    }
+
+
+    var Candados = (IEnumerable<SelectListItem>)ViewBag.Candados;
+    var Candado = Candados.Where(a => a.Selected).FirstOrDefault();
+    if (Candado != null)
+    {
+        ViewBag.Title += " - Candado " + Candado.Text;
+    }
+
+}
+
+<style>
+
+    ul li ul li:nth-child(odd) {
+        background-color: #efefef;
+    }
+
+    ul li ul li:nth-child(even) {
+    }
+
+    li label {
+        cursor: pointer;
+        display: block;
+        padding: 5px;
+    }
+</style>
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+        <form action="/NC/AC/GuardarCandadoArticulos" method="post" id="frmGuardar" onsubmit="showLoading('Procesando...')">
+            <input type="hidden" name="items" id="items" value="" />
+            <input type="submit" style="display:none;" id="btnGuardar" />
+            <h4><label for="Id" class="form-label">Candado</label></h4>
+            @Html.DropDownList("Id", (IEnumerable<SelectListItem>)ViewBag.Candados, "Seleccione un candado", new { @class = "form-control comboBox", @required = "required" })
+        </form>
+        <hr />
+        @if (Model.Count() > 0)
+        {
+            <h4><label>Artículos seleccionados: <span id="seleccionados">@_SelectedItems</span></label></h4>
+            <ul>
+                @foreach (var item in Marcas.Where(a => a.Articulos.Count > 0))
+                {
+                    i++;
+                    var IsChecked = item.Selected ? "checked" : string.Empty;
+                    <li>
+                        <label style="background-color: #757574; color:white;">
+                            <input type="checkbox" root="@i" id="@item.Id" style="margin-right:5px;" @IsChecked /> @item.Nombre
+                        </label>
+                        @if (item.Articulos.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var articulo in item.Articulos)
+                                {
+                                    IsChecked = articulo.Selected ? "checked" : string.Empty;
+                                    <li>
+                                        <label>
+                                            <input type="checkbox" class="chk" data-ref="@i" id="@articulo.Id" style="margin-right:5px;" @IsChecked /> @articulo.Codigo | @articulo.Modelo
+                                        </label>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </li>
+                }
+            </ul>
+
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        var _items = 0;
+
+        $(function () {
+
+            $(`input[root]`).on("click", function () {
+                $(`input[data-ref="` + $(this).attr("root") + `"]`).prop("checked", $(this).prop("checked"));
+                seleccionados();
+            });
+
+            $(".chk").on("click", function () {
+                id = $(this).attr("data-ref");
+                checked = false;
+                $(`input[data-ref="` + id + `"]`).each(function () {
+                    if ($(this).prop("checked")) {
+                        checked = true;
+                    }
+                });
+                $(`input[root="` + id + `"]`).prop("checked", checked);
+                seleccionados();
+            });
+
+            function seleccionados() {
+                arr_root = new Array();
+                $(`input[root]`).each(function () {
+                    if ($(this).prop("checked")) {
+                        $(`input[data-ref="` + $(this).attr("root") + `"]`).each(function () {
+                            if ($(this).prop("checked")) {
+                                arr_root.push({ id: $(this).attr("id") });
+                            }
+                        });
+                    }
+                });
+                _items = arr_root.length;
+                $("#seleccionados").html(_items);
+                $("#items").val(JSON.stringify(arr_root));
+            }
+
+            $("#Id").on("change", function () {
+                document.location = "/NC/AC/?Id=" + $(this).val();
+            });
+
+            $("#btnSave").on("click", function () {
+                if ($("#Id").val() == '') {
+                    @Html.SwalError("Seleccione un candado.");
+                    return;
+                }
+                if (_items < 1) {
+                    @Html.SwalConfirm("No hay marcas seleccionadas. ¿Continuar?", "Guardar()");
+                    return;
+                }
+                Guardar();
+            });
+
+            function Guardar() {
+                $("#btnGuardar").click();
+            }
+
+        })
+    </script>
+
+}

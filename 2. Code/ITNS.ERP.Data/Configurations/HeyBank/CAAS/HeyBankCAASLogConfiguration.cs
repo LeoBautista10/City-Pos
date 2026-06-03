@@ -1,0 +1,32 @@
+﻿using ITNS.ERP.Model.HeyBank.CAAS;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity.ModelConfiguration;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ITNS.ERP.Data.Configurations.HeyBank.CAAS
+{
+    public class HeyBankCAASLogConfiguration : EntityTypeConfiguration<HeyBankCAASLog>
+    {
+        public HeyBankCAASLogConfiguration()
+        {
+
+            this.ToTable("Tb_HeyBank_CAAS_Log");
+
+            this.HasKey(m => m.Id);
+
+
+            this.Property(c => c.Info).IsRequired();
+            this.Property(c => c.Fecha).IsRequired();
+
+
+            this.Property(c => c.Created_User).IsRequired();
+            this.Property(c => c.Created_Date).IsRequired();
+            this.Property(c => c.Modified_User).IsOptional();
+            this.Property(c => c.Modified_Date).IsOptional();
+        }
+
+    }
+}

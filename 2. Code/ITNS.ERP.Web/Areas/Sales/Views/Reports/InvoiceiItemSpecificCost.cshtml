@@ -1,0 +1,496 @@
+﻿x
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.Reports.InvoiceReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.InvoiceForArticle + " " + Resource.SpecificCost;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    int Foreign = ViewBag.FAForeign;
+
+    DateTime DateStart = DateTime.Now.AddDays(-(DateTime.Now.Day - 1));
+    DateTime DateEnd = DateTime.Now;
+}
+
+
+<style>
+    tfoot > tr > td {
+        font-weight: bold;
+        font-size: 14px;
+    }
+</style>
+
+@using (Html.BeginForm("InvoiceiItemSpecificCost", "Reports", FormMethod.Post, new { id = "InvoiceRForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.RequiredDate  @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Seller, new { @class = "control-label" })
+                        @Html.DropDownList("cmbApplicant", (IEnumerable<SelectListItem>)ViewBag.Users, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Customer</label>
+                        @Html.DropDownList("Customer", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                @*<div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.ConsignedTo</label>
+                            @Html.DropDownList("ConsignedTo", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        </div>
+                    </div>*@
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Article</label>
+                        @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Currency</label>
+                        @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.TypeInvoice</label>
+                        @Html.DropDownList("CmbTypeInvoice", (IEnumerable<SelectListItem>)ViewBag.TypeInvoice, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <span style="color:white">.</span>
+                    @*@Html.Label("Foreign", Resource.Type, new { @class = "control-label " })*@
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Foreign", 1, new { id = "Nationality" })
+                            <label for="Nationality">@Resource.NationalSales</label>
+                            @Html.RadioButton("Foreign", 2, new { id = "Foreign" })
+                            <label for="Foreign">@Resource.ExportSales</label>
+                            @Html.RadioButton("Foreign", 3, new { id = "BothOfThem" })
+                            <label for="BothOfThem">@Resource.BothOfThem</label>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtOrders"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtOrders"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th colspan="3"></th>
+                                    <th colspan="3">
+                                        @Resource.Provider
+                                    </th>
+                                    <th colspan="23"></th>
+
+                                </tr>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        <i class="far fa-calendar-alt"></i>
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Order2
+                                    </th>
+                                    <th>
+                                        @Resource.PO
+                                    </th>
+                                    <th>
+                                        @Resource.Invoice
+
+                                    </th>
+                                    <th>
+                                        @Resource.Total  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Required2
+                                        <br />
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th>
+                                        @Resource.ConsignedTo
+                                    </th>
+                                    <th>
+                                        @Resource.Code
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Amount
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th>
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitPrice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.VAT
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                    </th>
+                                    @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                                    {
+                                        <th data-sortable="true">
+                                            @Resource.Subtotal <br /> USD
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Subtotal <br /> MXN
+                                        </th>
+                                    } 
+                                    <th data-sortable="true">
+                                        @Resource.VAT  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitPrice <br />  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                    </th>
+                                    <th>@Resource.SpecificCost</th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitCost
+                                        <br />
+                                        @Resource.Average
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Utility
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Utility %
+                                    </th>
+                                    <th>@Resource.Comments</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        @switch (item.TypeOperarion)
+                                        {
+                                            /*
+                                            Factura=1,
+                                            NC_Finaciera = 2,
+                                            NC_Devolucion = 3,
+                                            Anticipio = 4,
+                                            Servicio  = 5,
+                                            */
+                                            case 1:
+                                                <a href="@Url.Action("Detail", "Invoices", new { Id = item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                    @item.Invoice
+                                                </a>
+                                                break;
+                                            case 2:
+                                                <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = item.InvoiceId, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                    @item.Invoice
+                                                </a>
+                                                break;
+                                            case 3:
+                                                <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = item.InvoiceId, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                    @item.Invoice
+                                                </a>
+                                                break;
+                                            case 4:
+                                                @item.Invoice
+                                                break;
+                                            case 5:
+                                                <a href="@Url.Action("Detail", "ManualInv", new { Id = item.InvoiceId, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                    @item.Invoice
+                                                </a>
+                                                break;
+                                            default:
+                                                @item.Invoice
+                                                break;
+
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.DateInvoice)
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (item.SaleId == 0)
+                                        {
+                                            @item.Order
+                                        }
+                                        else
+                                        {
+                                            <a href="@Url.Action("Detail", "Sale", new { Id = item.SaleId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                @item.Order
+                                            </a>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Id_PO > 0)
+                                        {
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.Id_PO, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                @item.FolioPO
+                                            </a>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{string FacturasP = "";
+                                            if (item.FolioInvoiceProvider != null)
+                                            {
+                                                foreach (string FactP in item.FolioInvoiceProvider)
+                                                {
+                                                    FacturasP += FactP + ", ";
+                                                }
+                                            }
+                                        }
+                                        @FacturasP
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:n4}", item.FollioInvoiceTotalP)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.SaleItemRequiredDate)
+                                    </td>
+                                    <td>
+                                        @item.Seller
+                                    </td>
+                                    <td>
+                                        @item.Customer
+                                    </td>
+                                    <td>
+                                        @item.ShipTo
+                                    </td>
+                                    <td>
+                                        @item.CodeProd
+                                    </td>
+                                    <td>
+                                        @item.Code
+                                    </td>
+                                    <td>
+                                        @item.Article
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n4}", item.Amount)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Currency)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.PU)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Subtotal)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.IVA)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Total)
+                                    </td>
+
+                                    @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                                    {
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.Subtotal_USD)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.Subtotal_MX)
+                                        </td>
+                                    }
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.IVA_MX)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.PU_MXN)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4} ", item.SpecificCost)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.UnitCost)
+                                        </td>
+
+                                        <td class="text-right">
+                                            @{
+
+                                                decimal utilidad = item.PU_MXN - item.SpecificCost;
+                                            }
+                                            @string.Format("{0:c4}", utilidad)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:P2}", (utilidad / (item.PU_MXN == 0 ? 1 : item.PU_MXN)))
+                                        </td>
+                                        <td>
+                                            @item.Comments
+
+                                        </td>
+
+                                    </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="20" align="right">
+
+                                        @Resource.Total:
+
+                                    </td>
+
+                                    @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                                    {
+                                        <td class="text-right">
+
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_USD))
+
+                                        </td>
+                                        <td class="text-right">
+
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_MX))
+
+                                        </td>
+                                    }
+                                        <td class="text-right">
+
+                                            @string.Format("{0:c4}", Model.Sum(a => a.IVA_MX))
+
+                                        </td>
+                                        <td colspan="2" class="text-right">
+                                            @string.Format("{0:c4}", Model.Sum(a => a.SpecificCost))
+                                        </td>
+                                        <td></td>
+                                        <td>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.UtilityPercentage))
+                                        </td>
+                                        <td colspan="2">
+                                        </td>
+                                    </tr>
+
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Sale/ReporTinvoiceForArticle.js?v=4"></script>
+    <script>
+         var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+        var dataValues = {
+            Foreig:"@Html.Raw(Foreign)"
+        }
+
+        var url = {
+            GetShipTo:"@Url.Action("GetShipTo")"
+        }
+
+    </script>
+
+}

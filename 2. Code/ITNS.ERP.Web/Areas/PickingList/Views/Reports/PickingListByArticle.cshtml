@@ -1,0 +1,756 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.PickingList.PickingListVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PickingListByItem;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    string JsonStatusSelec = "";
+    if (ViewBag.StatusSelect != null)
+    {
+        JsonStatusSelec = ViewBag.StatusSelect;
+    }
+    bool UserWarehouse = ViewBag.UserWarehouse, UserSales = ViewBag.UserSales;
+
+    string c1 = ViewBag.Classification1;
+    string c2 = ViewBag.Classification2;
+    string c3 = ViewBag.Classification3;
+    string c4 = ViewBag.Classification4;
+    string c5 = ViewBag.Classification5;
+    string c6 = ViewBag.Classification6;
+    string c7 = ViewBag.Classification7;
+}
+
+<style>
+    .headtr > td {
+        background-color: #85929e !important;
+        color: #ffff;
+        font-weight: bold;
+    }
+
+    .totalestr > td {
+        background-color: #ECECEC !important;
+    }
+
+    .totalGraltr > td {
+        background-color: #354a5e;
+    }
+
+    h5, h4 {
+        margin: 0px !important;
+    }
+</style>
+
+@using (Html.BeginForm("PickingListByArticle", "Reports", FormMethod.Post, new { id = "ReportsForm", Area = "PickingList" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart">@Resource.DateStart</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                @Html.Label(Resource.Customer, new { @class = "control-label" })
+                                @Html.DropDownList("cmbCustomer", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                @Html.Label(Resource.Article, new { @class = "control-label" })
+                                @Html.DropDownList("cmbItem", (IEnumerable<SelectListItem>)ViewBag.Articles, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                @Html.Label(Resource.Status, new { @class = "control-label" })
+                                @Html.DropDownList("cmbStatus", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Group</label>
+                                @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Subgroup</label>
+                                @Html.DropDownList("SubGroupId", (IEnumerable<SelectListItem>)ViewBag.SubGroup, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Brands</label>
+                                @Html.DropDownList("BrandId", (IEnumerable<SelectListItem>)ViewBag.Brands, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        @if (c6 != null && c6 != Resource.Type)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group form-group-sm">
+                                    @Html.Label(c6, new { @class = "control-label" })
+                                    @Html.DropDownList("TypeSaleId", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                                </div>
+                            </div>
+                        }
+                        @if (c7 != null && c7 != Resource.Class)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group form-group-sm">
+                                    @Html.Label(c7
+                                   , new { @class = "control-label" })
+                                    @Html.DropDownList("ClassId", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                                </div>
+                            </div>
+                        }
+                        @if (c1 != null && c1 != Resource.Classification1)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>@c1</label>
+                                    @Html.DropDownList("Cl1", (IEnumerable<SelectListItem>)ViewBag.Cl1, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>
+                        }
+                        @if (c2 != null && c2 != Resource.Classification2)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>@c2</label>
+                                    @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>
+                        }
+                        @if (c3 != null && c3 != Resource.Classification3)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>@c3</label>
+                                    @Html.DropDownList("Cl3", (IEnumerable<SelectListItem>)ViewBag.Cl3, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>
+                        }
+                        @if (c4 != null && c4 != Resource.Classification4)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>@c4</label>
+                                    @Html.DropDownList("Cl4", (IEnumerable<SelectListItem>)ViewBag.Cl4, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>
+                        }
+                        @if (c5 != null && c5 != Resource.Classification5)
+                        {
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>@c5</label>
+                                    @Html.DropDownList("Cl5", (IEnumerable<SelectListItem>)ViewBag.Cl5, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtReceipt"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtReceipt"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Folio <br />(@Resource.PickingList)
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Order2
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.OrderDetail
+
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+
+                                <th rowspan="2" data-sortable="true">
+                                    <i class="fa fa-calendar"></i>
+                                    @Resource.Created
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    <i class="fa fa-calendar"></i>
+                                    @Resource.RequiredDate
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Code
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Type
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Class
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Subgroup
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Brand
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    UM
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.AmountRequested
+                                </th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.Delivered
+                                </th>
+                                <th colspan="10">
+                                    @Resource.ShipTo
+                                </th>
+                                <th colspan="14">
+                                    @Resource.BillTo
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    @Resource.Name
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Street
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ReferenceStreet
+                                </th>
+                                <th data-sortable="true">
+                                    # @Resource.InteriorOutdoor
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Colony
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PostalCode
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.City
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.State
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Country
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Phone
+                                </th>
+                                <th>
+                                    @Resource.Name
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RFC
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.TaxRegime
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.WayToPay
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PaymentMethod
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.UseOfCFDI
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Street
+                                </th>
+                                
+                                <th data-sortable="true">
+                                    # @Resource.InteriorOutdoor
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Colony
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PostalCode
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.City
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.State
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Country
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Phone
+                                </th>
+                            </tr>
+
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    if (item.Lst_PickingListItem == null)
+                                    {
+                                        continue;
+                                    }
+
+
+                                    foreach (var item2 in item.Lst_PickingListItem)
+                                    {
+
+                                        <tr>
+                                            <td>
+                                                @switch (item.StatusId.Value)
+                                                {
+                                                    case 100:
+                                                        <span class="badge badge-info">@Resource.Created</span>
+                                                        break;
+                                                    case 110:
+
+                                                        if (item.Invoiced == true)
+                                                        {
+                                                            if (item.Sys_TypeSaleId == 4)
+                                                            {
+                                                                if (item.ExitInventoryManual == true)
+                                                                {
+                                                                    <span class="badge badge-primary">@Resource.Invoiced @Resource.Manual</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge badge-primary">@Resource.Invoiced</span>
+                                                                }
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="badge badge-primary">@Resource.Invoiced</span>
+                                                            }
+
+                                                        }
+                                                        else
+                                                        {
+                                                            switch (item.Sys_TypeSaleId)
+                                                            {
+                                                                case 1:
+                                                                    <span class="badge badge-success">@Resource.Assorted</span>
+                                                                    break;
+                                                                case 2:
+                                                                    <span class="badge badge-success">@Resource.Authorized</span>
+                                                                    break;
+                                                            }
+
+                                                            <span class="badge badge-warning">@Resource.PendingInvoice</span>
+                                                        }
+                                                        break;
+                                                    case 120:
+                                                        <span class="badge badge-danger">@Resource.Rejected</span>
+                                                        break;
+                                                    case 130:
+                                                        <span class="badge badge-danger">@Resource.Cancelled</span>
+                                                        break;
+                                                }
+
+                                                <div class="btn-group" role="group">
+
+
+
+                                                    @switch (item.Sys_TypeSaleId)
+                                                    {
+                                                        case 1://Articulos
+                                                        case 4://Nota de salida
+
+
+                                                            @*if (item.StatusId.Value != 100)
+                                                                {
+                                                                    <a href="@Url.Action("GetPdfPicking", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.PickingList PDF" target="_blank">
+                                                                        <i class="fas fa-file-pdf"></i>
+                                                                    </a>
+                                                                }*@
+
+                                                            switch (item.StatusId.Value)
+                                                            {
+                                                                case 100:
+                                                                    if (UserWarehouse)
+                                                                    {
+                                                                        <a href="@Url.Action("SupplyPickingListWithScanner", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" , target="_blank" title="@Resource.Supply">
+                                                                            <i class="fas fa-cubes"></i>
+                                                                        </a>
+
+                                                                    }
+
+                                                                    @*if (item.Invoiced != true && UserSales)
+                                                                        {
+                                                                            <a href="@Url.Action("CancelPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                                <i class="fas fa-ban"></i>
+                                                                            </a>
+                                                                        }*@
+
+                                                                    break;
+                                                                case 110:
+
+
+
+                                                                    @*if (item.Invoiced != true && UserWarehouse)
+                                                                        {
+                                                                            <a href="@Url.Action("CancelPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                                <i class="fas fa-ban"></i>
+                                                                            </a>
+                                                                        }*@
+
+                                                                    if (item.Invoiced != true && UserSales && item.ExitNote_Company && item.Sys_TypeSaleId == 4)
+                                                                    {
+                                                                        <button type="button" class="btn btn-outline-warning btn-xs" title="@Resource.InventoryExitByManualInvoice" onclick="openModalExitInventory('@item.Id')">
+                                                                            <i class="fas fa-file-invoice-dollar"></i>
+                                                                        </button>
+                                                                    }
+
+                                                                    break;
+                                                                case 120:
+                                                                    if (UserSales)
+                                                                    {
+                                                                        <a href="@Url.Action("EditPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.PickingList">
+                                                                            <i class="fas fa-pencil-alt"></i>
+                                                                        </a>
+                                                                        @*<a href="@Url.Action("CancelPickingReject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                                <i class="fas fa-ban"></i>
+                                                                            </a>*@
+                                                                    }
+                                                                    break;
+                                                            }
+
+                                                            break;
+                                                        case 2://Proyectos
+                                                            <a href="@Url.Action("DetailPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                                <i class="fas fa-search-plus"></i>
+                                                            </a>
+
+                                                            <a href="@Url.Action("PDF_Estimate", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-secondary btn-xs" title="Estimación" target="_blank">
+                                                                <i class="far fa-file-pdf"></i>
+                                                            </a>
+
+                                                            <a href="@Url.Action("PDF_PreInvoice", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="Pre-Factura" target="_blank">
+                                                                <i class="far fa-file-pdf"></i>
+                                                            </a>
+
+                                                            if (item.CancelInvoice == true)
+                                                            {
+                                                                <a href="@Url.Action("ClonePickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="Pre-Factura" target="_blank">
+                                                                    <i class="far fa-clone"></i>
+                                                                </a>
+                                                            }
+
+                                                            switch (item.StatusId.Value)
+                                                            {
+                                                                case 100:
+                                                                    if (item.Invoiced != true)
+                                                                    {
+                                                                        <a href="@Url.Action("AuthorizationProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                                            <i class="fas fa-lock-open"></i>
+                                                                        </a>
+                                                                        <a href="@Url.Action("EditPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                            <i class="fas fa-edit"></i>
+                                                                        </a>
+                                                                    }
+                                                                    break;
+                                                                case 110:
+                                                                    if (item.Invoiced != true)
+                                                                    {
+                                                                        <a href="@Url.Action("CancelEstimate", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                            <i class="fas fa-ban"></i>
+                                                                        </a>
+                                                                    }
+                                                                    break;
+                                                                case 120:
+                                                                    if (UserSales)
+                                                                    {
+                                                                        <a href="@Url.Action("EditPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                            <i class="fas fa-edit"></i>
+                                                                        </a>
+                                                                        <a href="@Url.Action("CancelEstimateReject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                            <i class="fas fa-ban"></i>
+                                                                        </a>
+                                                                    }
+
+                                                                    break;
+                                                            }
+                                                            break;
+                                                    }
+
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    @item.Pil_Folio
+                                                </a>
+
+                                            </td>
+                                            <td>
+                                                @if (item.FolioNomenclatura != "" && item.FolioNomenclatura != null)
+                                                {
+                                                    <a href="@Url.Action("Detail", "Sale", new { Id = item.SA_SaleId, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                        @item.FolioNomenclatura
+                                                    </a>
+                                                }
+
+                                            </td>
+                                            <td class="text-center">
+                                                @item.PurchaseOrder_customer
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.Observations
+                                            </td>
+                                            <td class="text-center">
+                                                <a href="@Url.Action("Detail", "Customer", new { Id = item.CustomerId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                                    @item.Customer
+                                                </a>
+
+                                            </td>
+                                            <td class="text-center">
+                                                @string.Format("{0:yyyy-MM-dd}", item2.PickingDate)
+                                            </td>
+                                            <td class="text-center">
+                                                @string.Format("{0:yyyy-MM-dd}", item2.RequiredDate)
+
+                                            </td>
+                                             <td class="text-center">
+                                                @item2.ArticleVM.Code
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Name
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Type
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Code|@item2.ArticleVM.Class
+
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Group
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Subgroup
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.ArticleVM.Brand
+                                            </td>
+                                            <td class="text-center">
+                                                @item2.UnitOfMeasure
+                                            </td>
+                                            <td class="text-center">
+                                                @string.Format("{0:0.00}", item2.QuantityPickingList)
+                                            </td>
+                                            <td class="text-center">
+                                                @string.Format("{0:0.00}", item2.QuantityToBeSupplied)
+                                            </td>
+                                            @if (item.CustomerShipToVM != null)
+                                            {
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.Name
+                                                </td>
+
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.Street
+                                                </td>
+                                                 <td class="text-center">
+                                                    @item.CustomerShipToVM.ReferenceStreet
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.OutdoorNumber /
+                                                    @item.CustomerShipToVM.InteriorNumber
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.Colony
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.PostalCode
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.City
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.State
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.CustomerShipToVM.Country
+                                                </td>
+                                                 <td class="text-center">
+                                                    @item.CustomerShipToVM.Phones
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            }
+
+                                            @if (item.Sale_InvoiceToVM != null)
+                                            {
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.LegalName
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.RFC
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.Sat_TaxRegimen
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.SAT_WayToPay
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.PaymentMethod
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.UseCfdi
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.Street
+                                                </td>
+                                                 
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.OutdoorNumber /
+                                                    @item.Sale_InvoiceToVM.InteriorNumber
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.Colony
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.PostalCode
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.City
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.State
+                                                </td>
+                                                <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.Country
+                                                </td>
+                                                 <td class="text-center">
+                                                    @item.Sale_InvoiceToVM.Phone
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            }
+
+                                        </tr>
+                                    }
+
+
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+
+
+        if ("@Html.Raw(JsonStatusSelec)" !== "")
+            $('#cmbStatus').val(JSON.parse("@Html.Raw(JsonStatusSelec)")).change();
+
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReportsForm').submit();
+
+        });
+    </script>
+}

@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.HeyBank.Configuration.Queries.HeyBankConfigurationsGetAllVM>
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "DAAS - " + Resource.ConfigurationData;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Modules", "DAAS", new { Area = "HeyBanK" });
+    ViewBag.btnNewUrl = Url.Action("ConfigurationCreate", "DAAS", new { Area = "HeyBank" });}
+
+@using (Html.BeginForm("Index", "DAAS", FormMethod.Post, new { id = "DAASConfigurations", Area = "HeyBank", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("_Configuration", Model);
+
+
+    @section Scripts {
+        <script>
+
+            var Yes = "@Html.Raw(Resource.Yes)";
+            var No = "@Html.Raw(Resource.No)";
+
+            $(function () {
+                $(".btn_CDelete").on("click", function () {
+                    let ConfigurationId = $(this).data("id");
+                    var mensaje = "¿Estás seguro de que deseas eliminar el Email?";
+                    Swal.fire({
+                        title: "DAAS - Datos de configuración",
+                        text: mensaje,
+                        icon: "warning",
+                        showCancelButton: true,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        confirmButtonColor: 'green',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: Yes,
+                        cancelButtonText: No,
+                        reverseButtons: true,
+                        animation: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            FParameterDelete(ConfigurationId);
+                        }
+
+                    });
+                });
+
+            });
+            function FParameterDelete(ConfigurationId) {
+
+
+                let request = $.ajax({
+                    url: '@Url.Action("ConfigurationDelete", "DAAS", new { Area = "HeyBank" })',
+                    method: 'POST',
+                    cache: false,
+                    data: { Id: ConfigurationId},
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus) {
+                        document.location = '/HeyBank/DAAS/Configuration';
+                    } else {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "DAAS - Datos de configuración",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });                    }
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    @Html.SwalError(Resource.AnUnexpectedError, "DAAS - " + Resource.ConfigurationData);
+                });
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+             {
+               @Html.SwalError(@TempData["ErrorMessage"].ToString(), "DAAS - " + Resource.ConfigurationData);
+
+             }
+
+        </script>
+    }
+}

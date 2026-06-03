@@ -1,0 +1,596 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXPFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PaymentScheduling;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+}
+<style>
+    .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.danger {
+        background: #FF9933 !important;
+        color: black !important;
+        text-align: center !important;
+        border-left: 1px solid #dddddd;
+        font-weight: bold;
+    }
+
+        .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.succes {
+            background: #2ECC71 !important;
+            color: black !important;
+            text-align: center !important;
+            border-left: 1px solid #dddddd;
+            font-weight: bold;
+        }
+</style>
+@using (Html.BeginForm("ReportWeek", "CXP", FormMethod.Post, new { id = "CXCForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbProviderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCustomerIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownList("cmbCurrencyId", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="CurrencyVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Invoice", 0, new { id = "Invoice_0", @checked = "checked" })
+                            <label for="Invoice_0">@Resource.Full</label>
+                            @Html.RadioButton("Invoice", 1, new { id = "Invoice_1" })
+                            <label for="Invoice_1">@Resource.Invoice</label>
+                            @Html.RadioButton("Invoice", 2, new { id = "Invoice_2" })
+                            <label for="Invoice_2">@Resource.PurchaseOrder</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Product", 0, new { id = "Product_0", @checked = "checked" })
+                            <label for="Product_0">@Resource.Full</label>
+                            @Html.RadioButton("Product", 1, new { id = "Product_1" })
+                            <label for="Product_1">@Resource.Product</label>
+                            @Html.RadioButton("Product", 2, new { id = "Product_2" })
+                            <label for="Product_2">@Resource.Service</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Received", 0, new { id = "Received_0", @checked = "checked" })
+                            <label for="Received_0">@Resource.Full</label>
+                            @Html.RadioButton("Received", 1, new { id = "Received_1" })
+                        <label for="Received_1">@Resource.Not @Resource.Received</label>
+                            @Html.RadioButton("Received", 2, new { id = "Received_2" })
+                            <label for="Received_2">@Resource.Received</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Saled", 0, new { id = "Saled_0", @checked = "checked" })
+                            <label for="Saled_0">@Resource.Full</label>
+                            @Html.RadioButton("Saled", 1, new { id = "Saled_1" })
+                        <label for="Saled_1">@Resource.Not @Resource.Sold</label>
+                            @Html.RadioButton("Saled", 2, new { id = "Saled_2" })
+                            <label for="Saled_2">@Resource.Sold</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("ATD", 0, new { id = "ATD_0", @checked = "checked" })
+                            <label for="ATD_0">@Resource.Full</label>
+                            @Html.RadioButton("ATD", 1, new { id = "ATD_1" })
+                        <label for="ATD_1">@Resource.No @Resource.MovingCargo</label>
+                            @Html.RadioButton("ATD", 2, new { id = "ATD_2" })
+                            <label for="ATD_2">@Resource.MovingCargo</label>
+                        </div>
+                    </div>
+                </div>
+            </div>   
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.TypeInvoice
+                                    </th>
+                                    <th>
+                                        @Resource.Status
+                                    </th>
+                                    <th>
+                                        @Resource.Provider
+                                    </th>
+                                    <th>
+                                        @Resource.InvoiceFolio
+                                    </th>
+                                    <th>
+                                        @Resource.Reception
+                                    </th>
+                                    <th>
+                                        @Resource.Remarks
+                                    </th>
+                                    <th>
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th>
+                                        @Resource.SaleOrder
+                                    </th>
+                                    <th>
+                                        @Resource.PaymentTerm (@Resource.Days)
+                                    </th>
+                                    <th>
+                                        ATD
+                                    </th>
+                                    <th>
+                                        @Resource.Date <br /> Base
+                                    </th>
+                                    <th data-footer-Formatter="totalTextFormatter">
+                                        @Resource.DatePayment
+                                    </th>
+                                    <th data-footer-Formatter="totalTextFormatter">
+                                        @Resource.DateProgrammed
+                                    </th>
+                                    <th data-footer-Formatter="totalTextFormatter" data-align="center">
+                                        @Resource.DaysOutstanding
+                                    </th>
+                                    <th data-align="right" data-field="Amount">
+                                        @Resource.TotalInvoice
+                                    </th>
+                                    <th data-align="center">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.CreditNote
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ToPay
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Resource.Defeated (ETD)
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Model.week1
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Model.week2
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Model.week3
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Model.week4
+                                    </th>
+                                    <th class="danger" data-halign="center" data-align="right">
+                                        @Resource.FutureWeek
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var Currency in Model.CXPVM.Select(s => s.Currency).Distinct())
+                                    {
+                                <tr class="font-weight-bold">
+                                    <td colspan="19">
+                                        <b>@Currency</b>
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w =>  w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 0 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 1 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 2 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 3 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 4 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 5 && w.Currency == Currency).Sum(s => s.Amount))
+                                    </td>
+                                </tr>
+                                    }
+
+                                    <tr class="font-weight-bold">
+                                        <td colspan="26">
+                                        </td>
+                                    </tr>
+                                    foreach (var Currency in Model.CXPVM.Select(s => s.Currency).Distinct())
+                                    {
+                            <tr class="font-weight-bold">
+                                <td colspan="19">
+                                    <b>@Currency</b>
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 0 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 1 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 2 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 3 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 4 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 5 && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                            </tr>
+                                        foreach (var Provider in Model.CXPVM.Where(w => w.Currency == Currency).Select(s => s.Provider).Distinct())
+                                        {
+
+                            <tr class="font-weight-bold">
+                                <td></td>
+                                <td colspan="18">
+                                    <b>@Provider</b>
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w =>  w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 0 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 1 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 2 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 3 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 4 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 5 && w.Provider == Provider && w.Currency == Currency).Sum(s => s.Amount))
+                                </td>
+                            </tr>
+                                            foreach (var item in Model.CXPVM.Where(w => w.Provider == Provider && w.Currency == Currency))
+                                            {
+                            <tr>
+
+                                <td>
+                                    @if (item.TypeInvoice != "")
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="@item.TypeInvoice">
+                                            @item.TypeInvoice
+                                        </h1>
+                                    }
+                                    @if (item.ComplementF && !item.CreditNote)
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="Complementaria">
+                                            @Resource.Complementary
+                                        </h1>
+                                    }
+                                    else if (!item.ComplementF && item.CreditNote)
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                            @Resource.CreditNote
+                                        </h1>
+                                    }
+                                    @if (item.Tax)
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                            @Resource.Tax
+                                        </h1>
+                                    }
+                                    @if (item.Advance)
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                            @Resource.Advance
+                                        </h1>
+                                    }
+
+                                    @if (item.Third_Parties)
+                                    {
+                                        <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                            @Resource.Third_Parties
+                                        </h1>
+                                    }
+                                </td>
+                                <td>
+
+                                    @switch (item.StatusID)
+                                    {
+                                        case 1:
+                                            Color = "badge-warning";
+                                            break;
+                                        case 2:
+                                            Color = "badge-primary";
+                                            break;
+                                        case 3:
+                                            Color = "badge-danger";
+                                            break;
+                                        case 4:
+                                            Color = "badge-info";
+                                            break;
+                                        case 5:
+                                            Color = "badge-success";
+                                            break;
+                                        case 6:
+                                            Color = "badge-primary";
+                                            break;
+                                        case 7:
+                                            Color = "badge-success";
+                                            break;
+                                        case 9:
+                                            Color = "badge-danger";
+                                            break;
+                                        case 11:
+                                            Color = "badge-dark";
+                                            break;
+                                        case 12:
+                                            Color = "badge-danger";
+                                            break;
+                                        case 13:
+                                            Color = "badge-danger";
+                                            break;
+                                    }
+                                    <h6 class="no-margin no-padding">
+                                        <span class="badge @Color">@item.StatusName</span>
+                                    </h6>
+                                </td>
+                                <td>
+                                    <b>
+                                        <a href="@Url.Action("Detail", "Provider", new { Id = item.ProviderId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                            @Provider
+                                        </a>
+                                    </b>
+                                </td>
+                                <td>
+                                    @item.FolioInvoice
+                                </td>
+                                <td>
+                                    @if (item.ReceptionDateList != null)
+                                    {
+                                        foreach (var bt in item.ReceptionDateList)
+                                        {
+                                            <a href="~/Purchases/Receptions/Detail/@bt.Value" class="btn btn-outline-info btn-xs">@bt.Text</a>
+                                            <br />
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @item.Comment
+                                </td>
+                                <td>
+
+                                    @if (item.PurchaseOrderList != null)
+                                    {
+                                        foreach (var bt in item.PurchaseOrderList)
+                                        {
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id=bt.Value, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                @bt.Text
+                                            </a>
+                                        }
+                                    }
+                                    @if (item.purchaseId != 0)
+                                    {
+                                        <a href="@Url.Action("Detail", "PurchaseOrders", new { Id=item.purchaseId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @item.FolioInvoice
+                                        </a>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.OVid != null)
+                                    {
+                                        <a href="@Url.Action("Detail", "Sale", new { Id=item.OVid, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @item.OVFolio
+                                        </a>
+                                    }
+                                </td>
+                                <td>
+                                    @item.PaymentDays
+                                </td>
+                                <td>
+                                    @if (item.ATD != null)
+                                    {
+                                        @:@item.ATD.Value.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @item.PaymentDate.ToShortDateString()
+                                </td>
+                                <td>
+                                    @item.ProgramDate
+                                </td>
+                                <td>
+                                    @item.LimitPaymentDate.ToShortDateString()
+                                </td>
+                                <td>
+                                    @item.PaymentDaysActual
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", item.Amount)
+                                </td>
+                                <td>
+                                    @item.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", item.ExchangeRate)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", item.Total)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c0}", item.CreditNoteTotal)
+                                </td>
+                                <td class="text-right">@string.Format("{0:c0}", item.Amount)</td>
+
+                                <td class="text-right">
+                                    @if (item.position == 0)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.position == 1)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.position == 2)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.position == 3)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.position == 4)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.position == 5)
+                                    {
+                                        @:@string.Format("{0:c0}", item.Amount)
+                                    }
+                                </td>
+                            </tr>
+                                            }
+                                        }
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="19">
+                                        <b>@Resource.Total</b>
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Sum(s => s.Amount ))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 0).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 1).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 2).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 3).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 4).Sum(s => s.Amount))
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c0}", Model.CXPVM.Where(w => w.position == 5).Sum(s => s.Amount))
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+        var urls = {
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#CXCForm').submit();
+        });
+         function totalTextFormatter(data) {
+             return '<h6><b>Total</b><h6>';
+         }
+
+         function sumFormatter(data) {
+             field = this.field;
+             var total_sum = data.reduce(function (sum, row) {
+                 var val = row[field].replace("$", "")
+                 return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+             }, 0);
+             return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() + "</b>";
+         }
+    </script>
+}

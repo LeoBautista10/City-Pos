@@ -1,0 +1,84 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreContratosVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    //ViewBag.btnExit = true;
+    //ViewBag.btnExitUrl = Url.Action("Contratos", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm("Contratos", "Config", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            @Resource.TypeContract
+        </div>
+        <div class="card-body">
+            @{
+                int i = 0;
+                foreach (var item in Model)
+                {
+                    @Html.HiddenFor(m => m[i].Id)
+                    @Html.HiddenFor(m => m[i].Nombre)
+                    @Html.HiddenFor(m => m[i].Created_User)
+                    @Html.HiddenFor(m => m[i].Created_Date)
+
+                    <div class="card mb-2">
+                        <div class="card-body">
+
+                            <div class="row">
+
+
+
+                                <div class="col-md-6 ">
+                                    <div class="form-group">
+                                        <p class="lead">@Model[i].Nombre</p>
+                                        <h6><strong>Archivo actual</strong> <br /> @Model[i].FilePath</h6>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="Archivo" class="requiredform">@Resource.File</label>
+                                        @Html.TextBoxFor(m => m[i].Archivo, new { @class = "form-control", @type = "file" })
+                                    </div>
+                                </div>
+
+                                <div class="col-md-1">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m[i].Activo, Resource.Active, new { @class = "requiredform" })
+                                        @Html.CheckBoxFor(m => m[i].Activo, new { @class = "form-control infoReadOnly" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    i++;
+                }
+            }
+
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $('.infoReadOnly').prop('disabled', false);
+            $("#frmParameter").submit();
+        });
+
+        if ('@Action' === 'Edit')
+            $('.infoReadOnly').prop('disabled', true);
+    </script>
+}

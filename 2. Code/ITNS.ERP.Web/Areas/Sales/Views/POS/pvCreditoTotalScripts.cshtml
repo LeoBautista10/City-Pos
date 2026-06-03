@@ -1,0 +1,193 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+
+
+@Html.Partial("~/Areas/Credit/Views/Shared/CreditHeader.cshtml")
+
+@{
+    var credit_step = "<script>var CreditStep = 0; </script>";
+
+
+    if (ViewBag.CreditStep != null)
+    {
+        credit_step = "<script>var CreditStep = " + ViewBag.CreditStep + "; </script>";
+    }
+
+
+    var customer_credit = "<script>var SalesWithin_Soriana = false; var credito_id = 0; var cliente_id = 0; var nombre_cliente = ''; </script>";
+    if (Model.POS_CreditoTotalVM != null)
+    {
+        if (Model.POS_CreditoTotalVM.CreditoId != null)
+        {
+            customer_credit = "<script>var SalesWithin_Soriana = " + Model.SalesWithin_Soriana.ToString().ToLower() + "; var credito_id = " + @Model.POS_CreditoTotalVM.CreditoId + "; var cliente_id = " + @Model.POS_CreditoTotalVM.ClienteId + "; var nombre_cliente = '" + @Model.POS_CreditoTotalVM.ClienteNombreCompleto + "'; </script>";
+        }
+    }
+
+    var UsarTemplateCredito = "false";
+    if (ViewBag.UsarTemplateCredito != null)
+    {
+        UsarTemplateCredito = ViewBag.UsarTemplateCredito.ToString().ToLower();
+    }
+
+    var TemplateCreditoId_FK = 0;
+    if (ViewBag.TemplateCreditoId_FK != null)
+    {
+        TemplateCreditoId_FK = (int)ViewBag.TemplateCreditoId_FK;
+    }
+
+}
+
+
+<style>
+        .loader {
+            width: 32px;
+            height: 32px;
+            border: 3px solid green;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @@keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+
+    .info-icon {
+        width: 75px;
+        height: 75px;
+        border: 5px solid #4bb4d8;
+        border-radius: 50%;
+        position: relative;
+        box-sizing: border-box;
+        margin: 0 auto;
+        margin-top: 15px;
+    }
+
+        /* Punto de la "i" */
+        .info-icon::before {
+            content: "";
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background-color: #4bb4d8;
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Cuerpo de la "i" */
+        .info-icon::after {
+            content: "";
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            width: 10px;
+            height: 30px;
+            background-color: #4bb4d8;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+    #MensajePantalla {
+        font-size: 20px;
+    }
+
+</style>
+
+
+<div class="modal fade" id="pvModalMensaje" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog  modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="info-icon"></div>
+            <div class="modal-header">
+                <h4 class="modal-title" id="TituloPantalla">Verificando registro de celular...</h4>
+            </div>
+            <div class="modal-body" id="MensajePantalla">
+
+            </div>
+            <div class="modal-footer">
+                <span class="loader" style="position:absolute; left: 20px;"></span>
+                <button class="btn btn-danger btn-sm" data-dismiss="modal" onclick="ResetMensaje()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@{
+    string v = DateTime.Now.ToOADate().ToString();
+    string Action = ViewBag.Action;
+    @Html.Raw(customer_credit)
+    @Html.Raw(credit_step)
+    <script src="~/js/Areas/Credit/CreValidacion.js?v=@v"></script>
+    <script src="~/js/Areas/Sale/POS/CRE_Config.js?v=@v"></script>
+    <script src="~/js/Areas/Sale/POS/CRE_POS.js?v=@v"></script>
+    <script src="~/js/Areas/Sale/POS/CRE_MultiCandado.js?v=@v"></script>
+    <script>
+            var url_creditos = {
+                PlazosCredito : "@Url.Action("PlazosCreditoV2", "CreditPOS", new { area = "Credit" })",
+                DatosCredito: "@Url.Action("DatosCredito", "CreditPOS", new { area = "Credit" })",
+                ClientesCredito : "@Url.Action("ClientesCreditoV2", "CreditPOS", new { area = "Credit" })",
+                CreditoTotalID: "@Url.Action("CreditoTotalID", "CreditPOS", new { area = "Credit" })",
+                CreditoTotalID: "@Url.Action("CreditoTotalID", "CreditPOS", new { area = "Credit" })",
+                InstruccionesApps: "@Url.Action("AppsCredito", "CreditPOS", new { area = "Credit" })",
+                EnviarContrato: "@Url.Action("EnviarContrato", "CreditPOS", new { area = "Credit" })",
+                ValidarCodigoAceptacion: "@Url.Action("ValidarCodigoAceptacion", "CreditPOS", new { area = "Credit" })",
+                DatosClienteVenta : "@Url.Action("DatosClienteVenta", "CreditPOS", new { area = "Credit" })",
+                DatosClienteCredito : "@Url.Action("DatosClienteCredito", "CreditPOS", new { area = "Credit" })",
+                SearchDevice: "@Url.Action("SearchDevice", "CreditPOS", new { area = "Credit" })",
+                SwapDeviceRequest: "@Url.Action("SwapDeviceRequest", "Swap", new { area = "Credit" })",
+                CheckRequest : "@Url.Action("CheckRequest", "Cancel", new { area = "Credit" })",
+                QRCode: "@Url.Action("CodigoQR", "CreditPOS", new { area = "Credit" })",
+                CantidadMaximaPagosDiarios: "@Url.Action("CantidadMaximaPagosDiarios", "CreditPOS", new { area = "Credit" })",
+                EnviarCodigoAceptacion: "@Url.Action("EnviarCodigoAceptacion", "CreditPOS", new { area = "Credit" })",
+                CTSwap: "@Url.Action("CTSwap", "POS", new { area = "Sales" })",
+                ValidarPago: "@Url.Action("ValidarPago", "CreditPOS", new { area = "Credit" })",
+                TelefonoExiste: "@Url.Action("TelefonoExiste", "CreditPOS", new { area = "Credit" })",
+                EnrolamientoDispositivo : "@Url.Action("EnrollDevice", "CreditPOS", new { area = "Credit" })",
+                EnrolamientoDispositivoStatus : "@Url.Action("EnrollStatus", "CreditPOS", new { area = "Credit" })",
+                SearchForEnroll : "@Url.Action("SearchForEnroll", "CreditPOS", new { area = "Credit" })",
+                EnviarContratoSoriana: "@Url.Action("EnviarContratoSoriana", "CreditPOS", new { area = "Credit" })",
+                CapturarEvidenciasSoriana: "@Url.Action("AddAuditData", "POS", new { area = "Sales" })",
+                ValidarVentaProducto: "@Url.Action("ValidarVentaProducto", "POS", new { area = "Sales" })",
+                CancelarVenta: "@Url.Action("CancelSale", "SaleCanceled", new { area = "Credit" })",
+                GuardarMotivoCancelacion: "@Url.Action("UpdateCancelSale", "SaleCanceled", new { area = "Credit" })",
+                CatalogoMotivoCancelacion: "@Url.Action("CatalogoMotivoVentaCancelada", "Catalog", new { area = "Credit" })",
+            };
+        urls = merge_options(urls, url_creditos);
+    </script>
+    <script>UsarTemplateCredito = @UsarTemplateCredito; TemplateCreditoId_FK = @TemplateCreditoId_FK;</script>
+    switch (Action.ToLower())
+    {
+        case "detail":
+            if (Model.SalesWithin_Soriana)
+            {
+                <script src="~/js/Areas/Sale/POS/CRE_POS_Detail_Soriana.js?v=@v"></script>
+            }
+            else
+            {
+                <script src="~/js/Areas/Sale/POS/CRE_POS_Detail.js?v=@v"></script>
+            }
+            break;
+        case "swap":
+        case "ctswap":
+            <script src="~/js/Areas/Sale/POS/CRE_POS_SWAP.js?v=@v"></script>
+            break;
+        default:
+            <script src="~/js/Areas/Sale/POS/CRE_CotizadorV2.js?v=@v"></script>
+            <script src="~/js/Areas/Sale/POS/CRE_POS_Device.js?v=@v"></script>
+            <script src="~/js/Areas/Sale/POS/CRE_POS_Pago.js?v=@v"></script>
+            break;
+    }
+}

@@ -1,0 +1,607 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoicePDF
+@using ITNS.ERP.Localization
+@{
+    Layout = null;
+
+
+    decimal Subtotal = ViewBag.DecimalPrecision != null
+     ? 0
+     : Model.SubTotal; //ViewBag.SubTotal;
+    decimal SubtotalIVA = Model.Impuestos;// ViewBag.Impuestos;
+    decimal Total = Model.Total;//ViewBag.Total;
+    string ImporteLetra = ViewBag.Numbertxt;
+
+    decimal? TotalCases = 0;
+    decimal? TotalWeight = 0;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+
+    <title>PDF-@Model.Folio </title>
+    <style>
+
+
+        body, table, td, th, p, h1, h2, h3, h4, h5, h6 {
+            font-size: 12px !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+        }
+
+
+        .padre {
+            width: 100%;
+            text-align: center;
+        }
+
+        .hijo_center {
+            display: inline-block;
+        }
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 15px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+        }
+        .datagrid_none {
+            font: normal 12px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+            margin-top: 1px;
+        }
+
+
+            .datagrid table td, .datagrid table th {
+                padding: 5px 5px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 12px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 16px;
+            }
+
+                .datagrid table thead th:first-child {
+                    border: none;
+                }
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 12px;
+                font-weight: normal;
+                height: 18px;
+            }
+
+            .datagrid table tfoot td {
+                color: #000000;
+                font-weight: bold;
+                font-size: 15px;
+                font-weight: normal;
+                height: 20px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #ffffff;
+                color: #00496B;
+            }
+
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+
+        div.dhtmlx_window_active, div.dhx_modal_cover_dv {
+            position: fixed !important;
+        }
+
+        .tbl_subtotal {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+            .tbl_subtotal td {
+                padding-left: 20px;
+            }
+
+        .div_dts_gral {
+            padding-bottom: 40px;
+            padding-top: 5px;
+        }
+
+        .tbl_gral_dts {
+            width: 100%;
+            font-size: small;
+        }
+
+            .tbl_gral_dts td {
+                width: 50%;
+            }
+
+        .tb_row_subtotal {
+            background: #ffffff;
+            color: #00496B
+        }
+
+        .ImportecoLetra {
+            background-color: @ViewBag.CompanyColorPDF;
+            color: #ffffff !important;
+            font-size: 12px;
+            font-style: normal;
+            border-left: 1px solid @ViewBag.CompanyColorPDF;
+            height: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .ColorBg {
+            background-color: #ffffff;
+            color: #ffffff !important;
+            font-size: 10px;
+            border-color: none;
+        }
+
+        .tbl_subtotal td {
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <table style="width:100%;">
+        <tr>
+
+        
+            <td style="width:25%;"></td>
+
+    
+            <td style="width:50%; text-align:center; vertical-align: top;">
+
+                <img src="@Server.MapPath(ViewBag.CompanyLogo)"
+                     style="display:block; margin:0 auto; max-width:300px; height:auto;" />
+
+                <br />
+
+                <p style="font-size:11px; margin:0; text-align:center;">
+
+                    <b>@Model._Company.RFC.ToUpper()</b><br />
+                    @Model._Company.OutdoorNumber.ToUpper() @(Model._Company.InteriorNumber!=null?Model._Company.InteriorNumber.ToUpper():"") @Model._Company.Street.ToUpper()<br />
+                    @Model._Company.City.ToUpper(), @Model._Company.State.ToUpper(), @Model._Company.PostalCode.ToUpper()<br />
+                    @Model._Company.Country.ToUpper()<br />
+                    @Resource.Phone.ToUpper() : @(Model._Company.PhoneNumber!=null?Model._Company.PhoneNumber.ToUpper():"")<br />
+                </p>
+
+            </td>
+
+           
+            <td style="width:25%; vertical-align: top; font-size:12px;">
+
+                <div style="width:100%; text-align:right; ">
+
+                  
+                    <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                        <b>@Resource.Invoice.ToUpper()</b>
+                    </div>
+
+                    <br />
+
+               
+                    <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                        <b>@Model.Folio.ToUpper()</b>
+                    </div>
+
+                    <br /><br />
+
+                  
+                    <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                        <b>@Resource.Date.ToUpper():</b>
+                        @string.Format("{0:" + ViewBag.FormatDate + "}", Model.DateOfIssue)
+                    </div>
+
+                </div>
+
+            </td>
+
+        </tr>
+    </table>
+    
+    <div class="div_dts_gral">
+        <table class="tbl_gral_dts" cellpadding="5" style="width:100%; border-collapse: collapse;">
+            <tbody>
+                <tr style="border: 1px solid #E1EEF4; vertical-align: top;">
+
+                  
+                    <td style="width:40%; vertical-align: top; text-align:left; font-size: 12px !important;">
+                        <strong>@Resource.BillTo.ToUpper():</strong> <br />
+                        <p style="font-size: 11px; margin: 0;">
+
+
+                            @if (Model.Sale_InvoiceToVM == null)
+                            {
+                                <span>
+                                    @Model._Customer.Name.ToUpper() <br />
+                                </span>
+
+
+
+                                <span>
+                                    @Model._Customer.CustomerBillTo.OutdoorNumber.ToUpper() @(Model._Customer != null && Model._Customer.CustomerBillTo != null && Model._Customer.CustomerBillTo.InteriorNumber != null? Model._Customer.CustomerBillTo.InteriorNumber.ToUpper() : "") @Model._Customer.CustomerBillTo.Street.ToUpper()<br />
+                                    @Model._Customer.CustomerBillTo.City.ToUpper(), @Model._Customer.CustomerBillTo.State.ToUpper(), @Model._Customer.CustomerBillTo.PostalCode.ToUpper()<br />
+                                    @Model._Customer.CustomerBillTo.Country.ToUpper()<br />
+                                    @Resource.Phone.ToUpper()  .@Model._Customer.PhoneNumber &nbsp; &nbsp;
+                                </span>
+
+
+                                <br />
+                                <span>
+                                   
+                                </span>
+
+                            }
+                            else
+                            {
+                                <span>
+                                    @Model.Sale_InvoiceToVM.LegalName.ToUpper() <br />
+                                </span>
+
+
+
+                                <span>
+                                    @Model.Sale_InvoiceToVM.OutdoorNumber.ToUpper() @(Model.Sale_InvoiceToVM.InteriorNumber!=null?Model.Sale_InvoiceToVM.InteriorNumber.ToUpper():"") @Model.Sale_InvoiceToVM.Street.ToUpper()<br />
+                                    @Model.Sale_InvoiceToVM.City.ToUpper() @Model.Sale_InvoiceToVM.State.ToUpper(), @Model.Sale_InvoiceToVM.PostalCode.ToUpper()<br />
+                                    @Model.Sale_InvoiceToVM.Country.ToUpper()<br />
+                                    @Resource.Phone.ToUpper() .@Model.Sale_InvoiceToVM.Phone.ToUpper() &nbsp; &nbsp;
+                                </span>
+                                <br />
+                                <span>
+                                    
+                                </span>
+
+                            }
+
+                        </p>
+
+                    </td>
+
+                    
+                    <td style="width:25%;"></td>
+
+                    
+                    <td style="width: 35%; vertical-align: top; text-align: left; font-size: 12px !important; ">
+                        <strong>@Resource.ShipTo.ToUpper():</strong><br />
+                        <p style="font-size: 11px; margin: 0;">
+
+
+                            @if (Model._ShipTo != null)
+                            {
+                                <span>
+                                    @Model._ShipTo.Name.ToUpper() <br />
+                                    @Model._ShipTo.OutdoorNumber.ToUpper() @(Model._ShipTo.InteriorNumber!=null?Model._ShipTo.InteriorNumber.ToUpper():"") @Model._ShipTo.Street.ToUpper()<br />
+                                    @Model._ShipTo.City.ToUpper() @Model._ShipTo.State.ToUpper(), @Model._ShipTo.PostalCode.ToUpper()<br />
+                                    @Model._ShipTo.Country.ToUpper()<br />
+                                </span>
+                            }
+                        </p>
+
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    
+
+
+
+
+    <div class="datagrid">
+
+
+        <table style="width:100%">
+
+            <thead>
+                <tr>
+
+
+                    <th>
+                        P.O. @Resource.Number.ToUpper()
+                    </th>
+                    <th>
+                        @Resource.Salesperson.ToUpper()
+                    </th>
+
+                    <th>
+                        @Resource.DueDate.ToUpper()
+                    </th>
+                    <th>
+                        @Resource.PaymentTerms.ToUpper()
+                    </th>
+                    <th>
+                        @Resource.Reference.ToUpper()
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+
+                    <td>
+                        @(Model.PurchaseOrder!=null?Model.PurchaseOrder.ToUpper():"")
+                    </td>
+                    <td>
+                        @(Model.Vendor!=null?Model.Vendor.ToUpper():"")
+                    </td>
+
+                    <td> @string.Format("{0:" + ViewBag.FormatDate + "}", Model.DueDate)</td>
+                    <td>
+                        @Model.PaymentTerms.ToUpper()
+                    </td>
+                    <td>
+                        @(Model.Reference != null?Model.Reference.ToUpper():"")
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <br />
+        <table>
+            <thead>
+                <tr>
+                    <th width="4%">
+                        NO.
+                    </th>
+                    <th width="10%">
+                        @Resource.Code.ToUpper()
+                    </th>
+                    <th width="47%">
+                        @Resource.Description.ToUpper()
+                    </th>
+
+                    <th width="5%">
+                        UOM
+                    </th>
+                    <th width="8%">
+                        @Resource.Cases.ToUpper()
+                    </th>
+                    <th width="8%">
+                        @Resource.Weight2.ToUpper()
+                    </th>
+                    <th width="10%">
+                        @Resource.Price.ToUpper()
+                    </th>
+                    <th width="16%">
+                        @Resource.ExtendedAmount.ToUpper()
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.LstInvoice != null)
+                {
+                    int lineIndex = 1;
+
+                    foreach (var item in Model.LstInvoice)
+                    {
+                        if (item.Lst_item_items != null)
+                        {
+                            foreach (var item2 in item.Lst_item_items)
+                            {
+                                <tr class="alt">
+                                    <td>@lineIndex</td>
+                                    <td>@item2.Article.ToUpper()</td>
+                                    <td>
+
+                                        @item2.NameArticle.ToUpper()<br />
+                                        @if (item2.Lots != null)
+                                        {
+                                            <label>@Resource.Lot.ToUpper(): @string.Join(",", item2.Lots)</label> <br />
+                                        }
+
+                                        @(item2.Observation!=null? item2.Observation.ToUpper():"")
+
+                                    </td>
+                                    <td>@item2.UnitOfMeasure</td>
+
+
+                                    <td valign="middle" style="text-align:right">
+                                        @(string.Format("{0:0}", item2.Cases))
+                                        @{
+                                            TotalCases += item2.Cases;
+
+
+}
+                                    </td>
+
+                                    <td valign="middle" style="text-align:right">
+                                        @if (item2.Inventory)
+                                        {
+                                            TotalWeight += item2.Wheigth;
+                                        <span>@string.Format("{0:0.00}", item2.Wheigth)</span>
+                            }
+                            else
+                            {
+                                    <span>
+                                        @string.Format("{0:0.00}", item2.QuantityToBeSupplied)
+                                    </span>
+                            }
+                                        
+                                        
+                                    </td>
+
+
+
+                                    <td valign="middle" style="text-align:right">
+                                        @string.Format("{0:c2}", item2.UnitPrice)
+                                    </td>
+                                    <td valign="middle" style="text-align:right">
+                                        @string.Format("{0:c2}", item2.Importe)
+                                        @{
+                                            if (ViewBag.DecimalPrecision != null)
+                                            {
+                                                var importeRedondeado = Math.Round((decimal)item2.Importe, ViewBag.DecimalPrecision, MidpointRounding.AwayFromZero);
+                                                Subtotal += importeRedondeado;
+                                            }
+
+                                        }
+                                    </td>
+                                </tr>
+
+                                lineIndex++;
+                            }
+                        }
+                    }
+                }
+            </tbody>
+
+
+            <tfoot style="text-align: right; font-size: 10px !important; font-weight: bold !important;">
+
+                <tr>
+                    <td colspan="4" style="text-align: right; font-size: 12px !important;"><b>Total:</b></td>
+
+
+                    <td style="text-align: right; font-size: 12px !important; ">
+                        <b>@string.Format("{0:0}", TotalCases)</b>
+                    </td>
+
+
+                    <td style="text-align: right; font-size: 12px !important;">
+                        <b>@string.Format("{0:0.00}", TotalWeight)</b>
+                    </td>
+
+
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="tb_row_subtotal" colspan="2" style="text-align: right; font-size: 12px !important;">
+                        <b>@Resource.Subtotal.ToUpper():</b>
+                    </td>
+                    <td class="tb_row_subtotal" style="text-align: right; font-size: 12px !important;"><b>@string.Format("{0:c2}", Subtotal)</b></td>
+                </tr>
+
+                @if (Model.Descuento > 0)
+                {
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="tb_row_subtotal" style="text-align: right; font-size: 12px !important;" align="left"><b>@Resource.Discount.ToUpper():</b></td>
+                        <td class="tb_row_subtotal"  style="text-align: right; font-size: 12px !important;"><b>@string.Format("{0:c2}", Model.Descuento)</b></td>
+                    </tr>
+                }
+                <tr>
+
+                    <td colspan="5" class=""></td>
+
+
+                    <td class="tb_row_subtotal" colspan="2" style="text-align: right; font-size: 12px !important;">
+                        <b> @Resource.Tax.ToUpper() (@Resource.VAT.ToUpper() %):</b>
+                    </td>
+
+                    <td class="tb_row_subtotal" style="text-align: right; font-size: 12px !important;"><b>@string.Format("{0:c2}", SubtotalIVA)</b> </td>
+                </tr>
+                <tr>
+
+                    <td class="" colspan="5">
+                    </td>
+
+
+                    <td class="tb_row_subtotal" colspan="2" style="text-align: right; font-size: 12px !important;">
+                        <b>@Resource.Total.ToUpper() <small>(@Model.Currency_Code)</small>:</b>
+                    </td>
+
+
+                    <td class="tb_row_subtotal" style="text-align: right; font-size: 12px !important; "><b>@string.Format("{0:c2}", Subtotal + SubtotalIVA)</b></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div style="padding-top:5px;">
+        <table class="tbl_subtotal" style="width:100%;">
+            <thead>
+                <tr>
+                    <th align="center" class="ImportecoLetra">
+                        <strong>@Resource.Remarks.ToUpper()</strong><br />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="tb_row_subtotal">
+                        @(Model.Comments!=null? Model.Comments.ToUpper():"")
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+    <div style="height:100px;"></div>
+    <table class="tbl_subtotal" style="width:100%;">
+        <thead>
+            <tr>
+                <th class="ImportecoLetra" >
+                    TERMS & CONDITIONS
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="tb_row_subtotal " style="font-size: 11px; line-height: 1.1; text-align: left; padding-left: 15px; ">
+                    1. RETURNS POLICY<br />
+                    - NO RETURNS WILL BE ACCEPTED UNLESS THE PRODUCT IS IN ITS ORIGINAL BOX(ES) AND IN GOOD CONDITION.<br />
+                    - PRIOR WRITTEN APPROVAL IS REQUIRED BEFORE ANY RETURN IS INITIATED.<br />
+                    <br />
+                    2. DISCREPANCY REPORTING<br />
+                    - ANY WEIGHT OR CASE COUNT DISCREPANCIES MUST BE REPORTED WITHIN 24 HOURS OF DELIVERY.<br />
+                    <br />
+                    3. RETURNED CHECKS<br />
+                    - A $100 SERVICE CHARGE WILL BE APPLIED FOR ANY RETURNED CHECK.<br />
+                    <br />
+                    4. PAYMENT TERMS<br />
+                    - STANDARD PAYMENT TERMS ARE 7 TO 14 DAYS FROM INVOICE OR SHIPMENT DATE.<br />
+                    <br />
+                    5. PALLET EXCHANGE REQUIRED<br />
+                    - $25/PALLET CHARGE WILL BE ENFORCED
+                </td>
+
+            </tr>
+        </tbody>
+    </table>
+
+
+
+</body>
+</html>

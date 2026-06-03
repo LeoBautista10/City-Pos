@@ -1,0 +1,621 @@
+﻿@model  IEnumerable<ITNS.ERP.Web.ViewModels.Dashboard.DashResult.ReportLevel>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "KPI:" + " " + Resource.State + " " + Resource.Result;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    ViewBag.btnSearch = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnBasic = true;
+    ViewBag.btnBasicName = Resource.Update;
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(1).AddDays(-1);
+
+}
+
+@using (Html.BeginForm("Index", "DashResult", FormMethod.Post, new { id = "DashboardForm", Area = "Dashboard", role = "form", autocomplete = "off", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div id="" class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.State</label>
+                        @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Division</label>
+                        @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Zone</label>
+                        @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Plaza</label>
+                        @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchOffice</label>
+                        @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                      
+                            <table id="dt_ERD"
+                                   data-show-export="true"
+                                   data-show-columns="true"
+                                   data-toggle="table"
+                                   data-search="true"
+                                   data-checkbox-header="true"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th colspan="@(ViewBag.EDR_Admin==true?7:5)"></th>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var mes in ViewBag.Meses)
+                                            {
+                                                <th colspan="@(ViewBag.EDR_Admin == true ? 5 : 3)">@mes</th>
+                                            }
+                                        }
+                                    </tr>
+                                    <tr>
+                                        <th>
+
+                                        </th>
+                                        @if (ViewBag.EDR_Admin)
+                                        {
+                                            <th>
+                                                @Resource.Company
+                                            </th>
+                                        }
+                                        <th>
+                                            @Resource.BranchOffice
+                                        </th>
+                                        <th>
+                                            @Resource.Type
+                                        </th>
+                                        <th>
+                                            @Resource.Group 1
+                                        </th>
+                                        <th>
+                                            @Resource.TypeSale
+                                        </th>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var M in ViewBag.Meses)
+                                            {
+                                                <th class="text-right">
+                                                    Suma de PZ
+                                                </th>
+                                                if (ViewBag.EDR_Admin)
+                                                {
+                                                    <th class="text-right">
+                                                        FLUJO DE EFECTIVO <br /> (Compra)
+                                                    </th> 
+                                                    }
+                                            <th class="text-right">
+                                                FLUJO DE EFECTIVO<br />(Costo Promedio)
+                                            </th>
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <th class="text-right">
+                                                    FLUJO DE EFECTIVO<br /> (Ultima Compra)
+                                                </th>
+                                            }
+                                        }
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        foreach (var company in Model)
+                                        {
+                                    <tr class='alert-primary'> 
+                                        <td>
+                                            <button onclick="Collapse('C_@company.CompanyId', 1)" class="btn btn-secondary, btn-xs" type="button">
+                                                <i class="fa fa-plus"></i>
+                                            </button>
+                                        </td> 
+                                        <td colspan='@(ViewBag.EDR_Admin == true ? 5 : 4)'>@company.Company</td>
+                                        @foreach (var mes in ViewBag.Meses)
+                                        {
+                                            var data = company.MonthlyTotals.FirstOrDefault(x => x.Mes == mes);
+                                            if (data != null)
+                                            {
+                                                <td>@data.Qty.ToString("N2")</td>
+                                                <td>@data.Total.ToString("C2")</td>
+
+                                                if (ViewBag.EDR_Admin)
+                                                {
+                                                    <td>@data.TotalAV.ToString("C2")</td>
+                                                    <td>@data.TotalOC.ToString("C2")</td>
+                                                }
+
+                                            }
+                                            else
+                                            {
+                                                <td colspan="@(ViewBag.EDR_Admin == true ? 4 : 2)">-</td>
+                                            }
+                                        }
+                                    </tr>
+                                            foreach (var branch in company.Branches.OrderBy(o=> o.Branch))
+                                            {
+                                <tr class='alert-info collapse C_@company.CompanyId 1'>
+                                    <td>
+
+                                        <button onclick="Collapse('B_@company.CompanyId@branch.BranchId',2)" class="btn btn-secondary, btn-xs" type="button">
+                                            <i class="fa fa-plus"></i>
+                                        </button>
+                                    </td>
+                                    <td></td>
+                                    <td colspan='@(ViewBag.EDR_Admin == true ? 4 : 3)'>@branch.Branch</td>
+                                    @foreach (var mes in ViewBag.Meses)
+                                    {
+                                        var data = branch.MonthlyTotals.FirstOrDefault(x => x.Mes == mes);
+                                        if (data != null)
+                                        {
+                                            <td>@data.Qty.ToString("N2")</td>
+
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.Total.ToString("C2")</td>
+                                            }
+                                            <td>@data.TotalAV.ToString("C2")</td>
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.TotalOC.ToString("C2")</td>
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <td colspan="@(ViewBag.EDR_Admin == true ? 4 : 2)">-</td>
+                                        }
+                                    }
+                                </tr>
+                                                foreach (var type in branch.Types)
+                                                {
+                                <tr class='w3-light-blue collapse C_@company.CompanyId B_@company.CompanyId@branch.BranchId 2'>
+                                    <td>
+
+                                        <button onclick="Collapse('T_@company.CompanyId@branch.BranchId@type.TypeNameId',3)" class="btn btn-secondary, btn-xs" type="button">
+                                            <i class="fa fa-plus"></i>
+                                        </button>
+                                    </td>
+                                    <td colspan='2'></td>
+                                    <td colspan='@(ViewBag.EDR_Admin == true ? 3 : 2)'>@type.TypeName</td>
+                                    @foreach (var mes in ViewBag.Meses)
+                                    {
+                                        var data = type.MonthlyTotals.FirstOrDefault(x => x.Mes == mes);
+                                        if (data != null)
+                                        {
+                                            <td>@data.Qty.ToString("N2")</td>
+
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.Total.ToString("C2")</td>
+                                            }
+                                            <td>@data.TotalAV.ToString("C2")</td>
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.TotalOC.ToString("C2")</td>
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <td colspan="@(ViewBag.EDR_Admin == true ? 4 : 2)">-</td>
+                                        }
+                                    }
+                                </tr>
+                                                    foreach (var group in type.Groups)
+                                                    {
+                                <tr class='alert-success collapse C_@company.CompanyId B_@company.CompanyId@branch.BranchId  T_@company.CompanyId@branch.BranchId@type.TypeNameId 3'>
+                                    <td>
+
+                                        <button onclick="Collapse('G_@company.CompanyId@branch.BranchId@type.TypeNameId@group.GroupId',4)" class="btn btn-secondary, btn-xs" type="button">
+                                            <i class="fa fa-plus"></i>
+                                        </button>
+                                    </td>
+                                    <td colspan='3'></td>
+                                    <td colspan='@(ViewBag.EDR_Admin == true ? 2 : 1)'>@group.Group</td>
+                                    @foreach (var mes in ViewBag.Meses)
+                                    {
+                                        var data = group.MonthlyTotals.FirstOrDefault(x => x.Mes == mes);
+                                        if (data != null)
+                                        {
+                                            <td>@data.Qty.ToString("N2") </td>
+
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.Total.ToString("C2")</td>
+                                            }
+                                            <td>@data.TotalAV.ToString("C2")</td>
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.TotalOC.ToString("C2")</td>
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <td colspan="@(ViewBag.EDR_Admin == true ? 4 : 2)">-</td>
+                                        }
+                                    }
+                                </tr>
+                                                        if (ViewBag.EDR_Admin)
+                                                        {
+                                                            foreach (var typeSale in group.TypeSales)
+                                                            {
+                                <tr class="collapse C_@company.CompanyId B_@company.CompanyId@branch.BranchId  T_@company.CompanyId@branch.BranchId@type.TypeNameId G_@company.CompanyId@branch.BranchId@type.TypeNameId@group.GroupId 4">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>@typeSale.TypeSale</td>
+                                    @foreach (var mes in ViewBag.Meses as List<string>)
+                                    {
+                                        var data = typeSale.MonthlyTotals.FirstOrDefault(m => m.Mes == mes);
+                                        if (data != null)
+                                        {
+                                            <td>@data.Qty.ToString("N2")</td>
+
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.Total.ToString("C2")</td>
+                                            }
+                                            <td>@data.TotalAV.ToString("C2")</td>
+                                            if (ViewBag.EDR_Admin)
+                                            {
+                                                <td>@data.TotalOC.ToString("C2")</td>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <td colspan="@(ViewBag.EDR_Admin == true ? 4 : 2)">-</td>
+                                        }
+                                    }
+                                </tr>
+
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div class="modal fade" id="Msearch" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Save @Resource.Month</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.Date</label>
+                            <div class="input-group date month">
+                                @Html.TextBox("DateStartSave", DateStart, "{0:yyyy-MM}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnSaveModal" type="button" class="btn btn-success btn-sm left">@Resource.Save</button>
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="MAddIngreso" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Add @Resource.Movement</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.Date</label>
+                            <div class="input-group date month">
+                                @Html.TextBox("DateSave", DateStart, "{0:yyyy-MM}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Type</label>
+                            @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type , new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchOffice</label>
+                            @Html.DropDownList("Branch", (IEnumerable<SelectListItem>)ViewBag.Warehouse , new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Group 1</label>
+                            @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group , new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Group 2</label>
+                            @Html.DropDownList("SubgroupId", (IEnumerable<SelectListItem>)ViewBag.SubGroup , new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm ">
+                            <label>@Resource.Expenses</label>
+                            @Html.TextBox("ExpenseAmount", "", new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnSaveAddModal" type="button" class="btn btn-success btn-sm left">@Resource.Save</button>
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles
+{
+ 
+}
+@section Scripts {
+
+    <script>
+                var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            , RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetData")",
+            SaveLog: "@Url.Action("SaveLog")",
+            GetSubgroupByGroup: "@Url.Action("GetSubgroupByGroup")",
+            SaveMov: "@Url.Action("SaveMov")"
+        };
+        function start() {
+            $('#GroupId').change(changeGroup);
+        }
+
+        $('#GroupId').change(changeGroup);
+        $("#btnNew").click(function () {
+            $('#MAddIngreso').appendTo("body").modal("show");
+        })
+
+        $("#btnSearch").click(function () {
+            showLoading(labels.processing);
+            $("#DashboardForm").submit();
+        })
+
+        $("#btnBasic").click(function () {
+            $('#Msearch').appendTo("body").modal("show");
+        })
+
+        $("#btnSaveModal").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                DateStartSave: $("#DateStartSave").val()
+            };
+
+            var request = $.ajax({
+                url: urls.SaveLog
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+                    ////$("#btnSearch").click();
+                     alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                    $('#Msearch').modal("hide");
+                    hideLoading();
+
+                } else {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+
+
+        $("#btnSaveAddModal").click(function () {
+            showLoading(labels.processing);
+
+            if ($("#DateSave").val() != "" && $("#Type").val() != "" && $("#Branch").val() != "" && $("#GroupId").val() != "" && $("#SubgroupId").val() != "" && $("#ExpenseAmount").val() != "") {
+
+                var model = {
+                    DateSave: $("#DateSave").val(),
+                    Type: $("#Type").val(),
+                    Branch: $("#Branch").val(),
+                    GroupId: $("#GroupId").val(),
+                    SubgroupId: $("#SubgroupId").val(),
+                    ExpenseAmount: $("#ExpenseAmount").val(),
+                };
+
+                var request = $.ajax({
+                    url: urls.SaveMov
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    hideLoading();
+                    if (data) {
+                        alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                        $('#MAddIngreso').modal("hide");
+                        hideLoading();
+                        $("#btnSearch").click();
+
+                    } else {
+                        alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                    }
+                });
+                request.fail(function (jqXHR, textStatus) {
+                });
+            }
+            else {
+                alertModal(labels.information, "Todos los campos son requeridos", "fa fa-check-circle"); 
+                hideLoading();
+            }
+        });
+
+        function changeGroup() {
+            $('#SubgroupId').html('');
+            var group = $('#GroupId').val();
+            if (group === null || group === '')
+                return;
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.GetSubgroupByGroup
+                , method: 'POST'
+                , cache: false
+                , data: { GroupId: group }
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+
+                $('#SubgroupId').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#SubgroupId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+        function Collapse(id, nivel) {
+            const $objetivo = $("." + id + "." + nivel);
+            const mostrar = $objetivo.is(":hidden");
+
+            for (let i = nivel; i <= 4; i++) {
+                const $items = $("." + id + "." + i);
+                $items.collapse(mostrar && i === nivel ? "show" : "hide");
+            }
+        }
+    </script>
+}
+
+

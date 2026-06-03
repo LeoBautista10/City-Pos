@@ -1,0 +1,873 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.BoxCutVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.Action == "BoxCutV2")
+    {
+        if (Model.TotalSystem != 0)
+        {
+            ViewBag.BtnSave = true;
+        }
+        ViewBag.Title = Resource.CreateBoxCut;
+    }
+    else
+    {
+        ViewBag.Title = Resource.DetailBoxCut;
+    }
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBC", "Closed", new { Area = "Sales" });
+
+
+    string Tab1 = "show active";
+    string Tab2 = "";
+    string Tab3 = "";
+    string Tab4 = "";
+
+    decimal BoxCutDepositMax = ViewBag.BoxCutDepositMax;
+
+    switch (Model.TabNumber)
+    {
+        case 1:
+            Tab1 = "show active";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            break;
+        case 2:
+            Tab1 = "";
+            Tab2 = "show active";
+            Tab3 = "";
+            Tab4 = "";
+
+            break;
+        default:
+            Tab1 = "show active";
+
+            break;
+
+    }
+
+    string Action = "BoxCutV2";
+
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+    decimal Exchange = 0;
+    if (Model != null)
+    {
+        if (Model.BoxCutItemVM.Any(a => a.CurrencyId != 1))
+        {
+            Exchange = Model.BoxCutItemVM.Where(w => w.CurrencyId != 1).FirstOrDefault().ExchangeRate;
+        }
+    }
+
+    if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto ||
+        Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico))
+    {
+        ViewBag.btnBasic = true;
+        ViewBag.btnBasicName = Resource.Save + " " + Resource.Concilation;
+
+        Action = "BoxCutDetailV2";
+    }
+
+}
+
+@using (Html.BeginForm(Action, "Closed", FormMethod.Post, new { id = "catalogForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.TabNumber)
+    @Html.HiddenFor(m => m.Folio)
+
+
+    if (ViewBag.Action != "BoxCutV2")
+    {
+        <h1 class="no-margin no-padding">
+            <span class="badge @Model.StatusColor">@Model.Status</span>
+        </h1>
+        <h6>@Model.Create_DDate.ToShortDateString()</h6>
+        @Html.HiddenFor(m => m.Total)
+    }
+    <br />
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link @Tab1" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                @Resource.General
+            </a>
+        </li>
+        @if (Model != null)
+        {
+            if (Model.POSVM != null)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @Tab4" id="Ticket-tab" data-toggle="tab" href="#Ticket" role="tab" aria-controls="Ticket" aria-selected="true">
+                        @Resource.Ticket
+                    </a>
+                </li>
+            }
+        } 
+     
+    </ul>
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade  @Tab1" id="general" role="tabpanel" aria-labelledby="general-tab">
+
+            @if (Model.StatusId !=0 )
+            {<div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            @if (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia && ViewBag.Audit == true)
+                            {
+                                <div class="col-md-3">
+                                    <label> </label>
+                                    <div class="RadioCheckboxStyle">
+                                        <div class="radio">
+                                            @Html.RadioButton("Type", 0, new { id = "Type_0", @checked = "checked", @class = "message_pri" })
+                                            <label for="Type_0">@Resource.Discrepancia</label>
+
+                                            @Html.RadioButton("Type", 1, new { id = "Type_1", @class = "message_pri" })
+                                            <label for="Type_1">@Resource.Auditoriacompleta</label>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                        @Html.TextAreaFor(m => m.Comment, new { @class = "form-control  " })
+                                        @Html.ValidationMessageFor(m => m.Comment)
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <br />
+                                    <button type="button" id="btnSaveAut" class="btn btn-success">@Resource.Save</button>
+                                </div>
+                            }
+                            else if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto || Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico) && ViewBag.Audit == true)
+                            {
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                        @Html.TextAreaFor(m => m.Comment, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Comment)
+                                    </div>
+                                </div>
+                            }
+                            else if (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo )
+                            {
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                        @Html.TextAreaFor(m => m.Comment, new { @class = "form-control", @readonly = "readonly" })
+                                        @Html.ValidationMessageFor(m => m.Comment)
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            } 
+            <div class="card">
+                <div class="card-body"> 
+                    <div class="row">
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.WHS_WarehouseId_FK, Resource.BranchOffice, new { @class = " " })
+                                @Html.DropDownListFor(m => m.WHS_WarehouseId_FK, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.WHS_WarehouseId_FK)
+                            </div>
+                        </div>
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.FolioS, Resource.Folio, new { @class = " " })
+                                @Html.TextBoxFor(m => m.FolioS, new { @class = "form-control", @readonly = "readonly" })
+                                @Html.ValidationMessageFor(m => m.FolioS)
+                            </div>
+                        </div>
+                        @if (ViewBag.Action != "BoxCutV2")
+                        {
+                            <div class="col-md-2  ">
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.Difference, Resource.Difference, new { @class = " " })
+                                    <br />
+                                    @String.Format("{0:c}", Model.Difference)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <br />
+                            <div class="table-responsive">
+                                <table id="dtBC"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                @Resource.PaymentMethod
+                                            </th>
+                                            <th>
+                                                @Resource.Total
+                                            </th>
+                                            <th>
+                                                @Resource.Total @Resource.System
+                                            </th>
+                                            @if (Model.StatusId !=0) 
+                                            {
+                                                <th>
+                                                    @Resource.Concilation
+                                                </th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.BoxCutItemVM != null)
+                                        {
+                                            for (int i = 0; i < Model.BoxCutItemVM.Count(); i++)
+                                            {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethodId)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].CurrencyId)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].TotalSystem)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].ExchangeRate)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].RPMCode)
+                                                @Html.HiddenFor(a => a.BoxCutItemVM[i].Id)
+                                                @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                {
+                                                    <label>TC: @String.Format("{0:c}", Model.BoxCutItemVM[i].ExchangeRate) </label>
+                                                }
+                                            </td>
+
+                                            @if (ViewBag.Action != "BoxCutV2")
+                                            {
+
+                                                <td class="text-right">
+
+                                                    @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                    {
+                                                        <div class="row">
+                                                            <div class="col-6">
+                                                                @String.Format("{0:c}", Model.BoxCutItemVM[i].Total)
+                                                            </div>
+                                                            <div class="col-6 text-right">
+                                                                @String.Format("{0:c}", Model.BoxCutItemVM[i].Total * Model.BoxCutItemVM[i].ExchangeRate)
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+
+                                                        @String.Format("{0:c}", Model.BoxCutItemVM[i].Total)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.BoxCutItemVM[i].TotalSystem)
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>
+                                                    @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                    {
+                                                        <div class="row">
+                                                            <div class="col-6">
+                                                                @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numericRM", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = Model.BoxCutItemVM[i].ExchangeRate, @data_Id = Model.BoxCutItemVM[i].RetailPaymentMethodId })
+                                                                @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Total)
+                                                            </div>
+
+                                                            <div class="col-6 text-right"><label id="Total@(Model.BoxCutItemVM[i].RetailPaymentMethodId)"></label></div>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (Model.BoxCutItemVM[i].RPMCode == "CREDITO")
+                                                        {
+                                                            @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, "{0:f2}", new { @class = "form-control text-right numericRM", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = "1", @readonly = "readonly" })
+                                                            @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Total)
+                                                        }
+                                                        else
+                                                        {
+                                                            @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numericRM", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = "1" })
+                                                            @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Total)
+                                                        }
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.BoxCutItemVM[i].TotalSystem)
+                                                </td>
+                                            }
+                                            @if (Model.StatusId != 0)
+                                            {
+                                        <td class="text-right">
+                                            @if (Model.BoxCutItemVM[i].ConcilationBC && Model.BoxCutItemVM[i].Total != 0 && (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto || Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico))
+                                            {
+                                                @Html.TextBoxFor(a => a.BoxCutItemVM[i].Concilation, "{0:f2}", new { @class = "form-control text-right numericRM", @type = "number", @min = "0", @max = "1", @data_rate = "1", })
+                                                @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Concilation)
+                                            }
+                                            else if (Model.BoxCutItemVM[i].ConcilationBC && Model.BoxCutItemVM[i].Total != 0)
+                                            {
+                                                @String.Format("{0:c}", Model.BoxCutItemVM[i].Concilation)
+                                            }
+                                            else  
+                                            {
+                                                
+                                            }
+                                        </td>
+                                            }
+                                        </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="font-weight-bold text-right">TOTAL:</td>
+
+
+                                            @if (ViewBag.Action != "BoxCutV2")
+                                            {
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.Total)
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.TotalSystem)
+                                                </td>
+                                            }
+                                            else
+                                            {
+
+                                                <td>
+                                                    @Html.TextBoxFor(m => m.Total, "{0:f2}", new { @class = "form-control text-right", @readonly = "readonly" })
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.TotalSystem)
+                                                </td>
+                                            } 
+
+                                            @if (Model.StatusId != 0)
+                                            {
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.BoxCutItemVM.Sum(s=> s.Concilation))
+                                                </td>
+                                            }
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 offset-sm-1 ">
+                            <h6 class="no-margin no-padding">
+                                Retiro de Efectivo
+                            </h6>
+                            <div class="table-responsive">
+                                <table id="dtBC"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                Denominación
+                                            </th>
+                                            <th class="text-right">
+                                                @Resource.Quantity
+                                            </th>
+                                            <th>
+                                                @Resource.Total
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @if (Model.WithdrawalBillVM != null)
+                                        {
+                                            for (int i = 0; i < Model.WithdrawalBillVM.Count(); i++)
+                                            {
+                                               if (ViewBag.Action != "BoxCutV2")
+                                                {
+                                                    <tr>
+                                                        <td class="text-right">
+                                                            @Html.DisplayFor(a => a.WithdrawalBillVM[i].Bill)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].Bill)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].CurrencyBillId)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].CurrencyBillCode)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].Total)
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @if (Model.WithdrawalBillVM[i].CurrencyBillCode != 1)
+                                                            {
+                                                                @String.Format("{0:f0}", Model.WithdrawalBillVM[i].Total)}
+                                                            else
+                                                            {
+                                                                @String.Format("{0:f2}", Model.WithdrawalBillVM[i].Total)
+                                                            }
+
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].MontoTotal)
+                                                            @String.Format("{0:c2}", Model.WithdrawalBillVM[i].Total * Model.WithdrawalBillVM[i].CurrencyBillCode) 
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td class="text-right">
+                                                            @Html.DisplayFor(a => a.WithdrawalBillVM[i].Bill)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].Bill)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].CurrencyBillId)
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].CurrencyBillCode)
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @Html.TextBoxFor(a => a.WithdrawalBillVM[i].Total, new
+                                                       {
+                                                           @class = "form-control text-right numberRe",
+                                                           @type = "number",
+                                                           @min = "0",
+                                                           @max = "1",
+                                                           @onChange = "updateValueRe(this)",
+                                                           @data_rate = Model.WithdrawalBillVM[i].CurrencyBillCode,
+                                                           @data_id = Model.WithdrawalBillVM[i].CurrencyBillId
+                                                       })
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @Html.HiddenFor(a => a.WithdrawalBillVM[i].MontoTotal)
+                                                            @Html.LabelFor(a => a.WithdrawalBillVM[i].MontoTotal, "0.00", new { Id = "MontoTotal" + Model.WithdrawalBillVM[i].CurrencyBillId })
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                    @if (Model.WithdrawalBillVM != null)
+                                    {
+                                        <tfoot>
+                                            <tr>
+                                                <td>
+                                                </td>
+                                                <td class="font-weight-bold text-right">TOTAL:</td>
+                                                <td class="text-right">
+                                                    <labrl id="MontoTotal">
+                                                        @String.Format("{0:c}", Model.WithdrawalBillVM.Sum(s => s.MontoTotal))
+                                                    </labrl>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> 
+        @if (Model != null)
+        {
+            if (Model.POSVM != null)
+            {
+                <div class="tab-pane fade  @Tab4" id="Ticket" role="tabpanel" aria-labelledby="Ticket-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table id="dtPOS"
+                                               data-pagination="true"
+                                               data-page-size="50"
+                                               data-page-list="[10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-search="true"
+                                               data-detail-view="false"
+                                               data-detail-formatter="detailFormatter"
+                                               data-unique-id="Id"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th data-sortable="true">Ticket</th>
+                                                    <th data-sortable="true">@Resource.Status</th>
+                                                    <th data-sortable="true">@Resource.TypeSale</th>
+                                                    <th data-sortable="true">@Resource.Reference</th>
+                                                    <th data-sortable="true"> @Resource.Customer</th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Seller
+                                                    </th>
+                                                    <th>
+                                                        @Resource.BranchOffice
+                                                    </th>
+                                                    <th class="text-right" data-sortable="true">
+
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th class="text-right" data-sortable="true">
+
+                                                        @Resource.Total
+                                                    </th>
+                                                    <th data-sortable="true">
+
+                                                        @Resource.Invoice
+                                                    </th>
+                                                    @if (PayMethods != null)
+                                                    {
+                                                        foreach (var pay in PayMethods)
+                                                        {
+                                                            <th data-sortable="true" class="ColPayment">
+                                                                @pay.Text
+                                                            </th>
+                                                        }
+                                                    }
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.POSVM)
+                                                    {
+
+                                                        string spanStatusColor = "";
+                                                        bool enablePrintTicket = true, EnableBtnReturn = true;
+
+                                                        <tr>
+                                                            <td>
+                                                                <div class="btn-group" role="group">
+                                                                    @switch (item.Status)
+                                                                    {
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Ticket:
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecargaProceso:
+                                                                            spanStatusColor = "info";
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosFactura:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosAuditoria:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaCerrada:
+                                                                            spanStatusColor = "success";
+
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Facturado:
+                                                                            spanStatusColor = "success";
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CanceladoParcial:
+                                                                            spanStatusColor = "warning";
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Cancelado:
+                                                                            spanStatusColor = "danger";
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoProspecto:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Apartado:
+                                                                            spanStatusColor = "info";
+                                                                            EnableBtnReturn = false;
+
+
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada:
+                                                                            spanStatusColor = "warning";
+                                                                            EnableBtnReturn = false;
+
+                                                                            break;
+                                                                    }
+
+                                                                    @*@if (enablePrintTicket)
+                                                                        {
+                                                                            <a href="@Url.Action("TicketPDF", "POS", new { Id = item.Id_C, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Ticket">
+                                                                                <i class="fas fa-file-pdf"></i>
+                                                                            </a>
+                                                                        }
+                                                                        <a href="@Url.Action("Detail", "POS", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                                            <i class="fas fa-search-plus"></i>
+                                                                        </a>*@
+                                                                </div>
+                                                            </td>
+                                                            <td>@item.Folio</td>
+                                                            <td>
+
+                                                                <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+                                                                @if (item.POSReturn != null)
+                                                                {
+                                                                    <span class="badge purple">@Resource.Return1</span>
+                                                                }
+                                                            </td>
+                                                            <td> @item.RetailTypeSale</td>
+                                                            <td>
+                                                                <a href="@Url.Action("Detail", "POS", new { Id = item.SA_POS_OriginId, Area = "Sales" })" target="_blank" title="@Resource.Detail">
+                                                                    @item.SA_POS_OriginFolio
+                                                                </a>
+
+                                                            </td>
+                                                            <td> @item.Cat_Customer</td>
+                                                            <td>
+                                                                @item.CreatedDate
+                                                            </td>
+                                                            <td>
+                                                                @item.CreatedUserName
+                                                            </td>
+                                                            <td>
+                                                                @item.BranchOffice
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @*@string.Format("{0:N0}", item.PosItems.Sum(a => a.Quantity))*@
+                                                                @string.Format("{0:N0}", item.QuantityItems)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.POSSwapVM != null)
+                                                                {
+                                                                    <span>
+                                                                        @string.Format("{0:c2}", item.Lst_PaymentMethods.Sum(a => a.AmountMXN))
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>
+                                                                        @string.Format("{0:c2}", item.Total)
+                                                                    </span>
+                                                                }
+                                                            </td>
+                                                            <td class="text-center">
+                                                                @if (item.RequireInvoice)
+                                                                {
+                                                                    <span>@Resource.Yes</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>@Resource.No</span>
+                                                                }
+                                                            </td>
+
+                                                            @if (PayMethods != null)
+                                                            {
+                                                                foreach (var pay in PayMethods)
+                                                                {
+                                                                    decimal TotalPay = item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == int.Parse(pay.Value)).ToList().Select(b => b.Amount).ToList().Sum(c => c.Value);
+
+                                                                    //item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == pay.Value).Tolis
+                                                                    <td class="text-right">
+                                                                        @string.Format("{0:c2}", TotalPay)
+                                                                    </td>
+                                                                }
+                                                            }
+                                                        </tr>
+
+                                                    }
+                                                }
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="9"></td>
+                                                    <td class="text-right">
+                                                        <h6>
+                                                            @string.Format("{0:N0}", Model.POSVM.Sum(a => a.QuantityItems))
+                                                        </h6>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <h6>
+                                                            @string.Format("{0:C2}", Model.POSVM.Sum(a => a.Total))
+                                                        </h6>
+                                                    </td>
+                                                    <td></td>
+                                                    @if (PayMethods != null)
+                                                    {
+                                                        foreach (var pay in PayMethods)
+                                                        {
+                                                            decimal TotalPay = Model.POSVM.Sum(z => z.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == int.Parse(pay.Value)).ToList().Select(b => b.Amount).ToList().Sum(c => c.Value));
+
+                                                            //item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == pay.Value).Tolis
+                                                            <td class="text-right">
+                                                                <h6>
+                                                                    @string.Format("{0:c2}", TotalPay)
+                                                                </h6>
+
+                                                            </td>
+                                                        }
+                                                    }
+
+                                                </tr>
+                                            </tfoot>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        } 
+    </div> 
+}
+
+@using (Html.BeginForm("BoxCutLoadV2", "Closed", FormMethod.Post, new { id = "BoxCutLoadForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <input type="hidden" id="WarhouseId" name="WarhouseId" />
+}
+<div class="modal fade" id="deleteLog" style="z-index:10000">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input id="CanBankId" type="hidden" />
+                <h4 class="modal-title w3-text-black">@Resource.Delete</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    @Resource.CancelCXPMessage: <b id="Concept"></b> @Resource.CancelCXPMessage2 <b id="Amount"></b>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Close</button>
+                <button class="btn btn-outline-success btn-xs" id="btnOK" data-dismiss="modal">@Resource.Accept</button>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+
+@section Scripts {
+    <script>
+        'use strict';
+        $(start);
+
+        function start() {
+            var result = 0
+            $("input.numberRe").each(function () {
+
+                var resultItem = parseFloat($(this).val()) * parseFloat($(this).data("rate"));
+                $("#MontoTotal" + $(this).data("id")).text("$" + resultItem.toFixed(2));
+
+                if ($(this).data("rate")) {
+                    var add = parseFloat(this.value) * parseFloat($(this).data("rate"));
+                    result = result + add;
+                }
+            });
+            if (result !=0)
+            $("#MontoTotal").text(result.toFixed(2));
+
+        }
+
+        $("#btnSave").click(function () {
+                      showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+                  });
+
+        $("#btnBasic").click(function () {
+                      showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnBasic").hide();
+            $("#catalogForm").submit();
+        });
+
+        function updateValue(e) {
+
+                      if (parseFloat($(e).data("rate")) != 1) {
+                          var resultItem = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+                    $("#Total" + $(e).data("id")).text("$"+resultItem.toFixed(2));
+                      }
+
+                      var result =0
+            $("input.numericRM").each(function () {
+                          if ($(this).data("rate")) {
+                              var add = parseFloat(this.value) * parseFloat($(this).data("rate"));
+                              result = result + add;
+                          }
+                      });
+            $("#Total").val(result.toFixed(2));
+                  }
+
+        function updateValueRe(e) {
+
+
+                      var resultItem = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+            $("#MontoTotal" + $(e).data("id")).text("$" + resultItem.toFixed(2));
+
+                      var result = 0
+            $("input.numberRe").each(function () {
+                          if ($(this).data("rate")) {
+                              var add = parseFloat(this.value) * parseFloat($(this).data("rate"));
+                              result = result + add;
+                          }
+                      });
+            $("#MontoTotal").text(result.toFixed(2));
+                  }
+
+        $('#WHS_WarehouseId_FK').change(function () {
+            $('#WarhouseId').val($('#WHS_WarehouseId_FK').val());
+            $('#BoxCutLoadForm').submit();
+                  });
+
+        $("#btnSaveAut").click(function () {
+                      showLoading("@Html.Raw(Resource.Processing)");
+                      let _token = getToken();
+
+                      var model = {
+                Id: $("#Id").val(),
+                Type: $('.message_pri:checked').val(),
+                Comment: $("#Comment").val()
+            };
+                  var request = $.ajax({
+                  url: "@Url.Action("SaveAudtBC")"
+                      , method: 'POST'
+                      , data: model
+                      , cache: false
+                  });
+            request.done(function (data) {
+                if (data === 0) {
+                    hideLoading();
+                  Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "@Resource.AnUnexpectedError",
+                        timer: 2000,
+                    });
+              return;
+                }
+                if (data == 1) {
+                    $("#TabNumber").val(1);
+                  var url = new URL(window.location.href);
+                  url.searchParams.set('TabNumber', '1');
+                  window.location.href = url.href;
+
+              }
+
+            });
+
+              request.fail(function (jqXHR, textStatus) {
+                  hideLoading();
+                  Swal.fire({
+                  icon: "error",
+                    title: "Oops...",
+                    html: "@Resource.FailConnectServer",
+                    timer: 2000,
+                });
+              });
+        });
+
+    </script> 
+}

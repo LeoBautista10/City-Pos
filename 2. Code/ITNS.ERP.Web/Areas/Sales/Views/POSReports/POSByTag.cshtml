@@ -1,0 +1,263 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POSReports.POSByTagVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + "VENTA CREDITO";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+
+    int? group2 = ViewBag.Group2 == null ? null : ViewBag.Group2;
+    int? group3 = ViewBag.Group3 == null ? null : ViewBag.Group3;
+}
+<style>
+
+    .itemArticle {
+        white-space: nowrap;
+        overflow-x: auto;
+    }
+
+    .size {
+        width: 550px;
+    }
+
+    .sizeGroup {
+        width: 100px;
+    }
+</style>
+
+@using (Html.BeginForm("POSByTag", "POSReports", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark"  >
+            @Resource.Filters
+        </div>
+        <div  >
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.Type @Resource.BranchOffice  </label>
+                            @Html.DropDownList("TypeBranchId", (IEnumerable<SelectListItem>)ViewBag.TypeBranchOffice, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice </label>
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="TypeSale">@Resource.TypeSale </label>
+                            @Html.DropDownList("TypeSaleId", (IEnumerable<SelectListItem>)ViewBag.TypeSale, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+
+                            @Html.Label("Folio", "TAG", new { @class = "" })
+                            @Html.TextBox("Folio", "", new { @class = "form-control  text-right" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPOSByTag"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true" 
+                           data-cookie="true"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"  
+                           class="bootstrapTable">
+                        <thead>
+                            <tr> 
+                                <th> </th>
+                                <th> @Resource.TypeSale </th>
+                                <th> TAG </th>
+                                <th data-sortable="true">@Resource.Date</th>
+                                <th data-sortable="true">@Resource.Name</th>
+                                <th data-sortable="true">@Resource.CellPhone</th>
+                                <th data-sortable="true">@Resource.Email</th>
+                                <th data-sortable="true">@Resource.Ticket</th> 
+                                <th data-sortable="true">@Resource.BranchOffice</th>
+                                <th data-sortable="true">@Resource.Division</th>
+                                <th data-sortable="true">@Resource.Zone</th>
+                                <th data-sortable="true">@Resource.Plaza</th>
+                                <th data-sortable="true">@Resource.Seller</th>
+                                <th data-sortable="true">No. @Resource.Order</th>
+                                <th class="text-right" data-sortable="true">  @Resource.Total </th>
+                                <th class="text-right" data-sortable="true">  @Resource.Hitch </th>
+                                <th class="text-right" data-sortable="true">  @Resource.Weekly </th>
+                                <th data-sortable="true"> @Resource.Week </th>
+                                <th data-sortable="true">  @Resource.IMEI </th> 
+
+                                <th data-sortable="true"> @Resource.AnnualOrdinaryInterest </th>
+                                <th data-sortable="true">  @Resource.CreditAmount </th> 
+                                <th data-sortable="true"> @Resource.TotalTo @Resource.Pay2 </th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                { 
+                            <tr>
+                                <td>
+                                    <a href="@Url.Action("POSByTagDetail", "POSReports", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                        <i class="fas fa-search-plus"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    @item.TypeSale
+                                </td>
+                                <td>
+                                    @item.Tag
+                                </td>
+                                <td>
+                                    @item.Date
+                                </td>
+                                <td>
+                                    @item.Name
+                                </td>
+                                <td>
+                                    @item.CellPhone
+                                </td>
+                                <td>
+                                    @item.Email
+                                </td>
+                                <td>
+                                    @item.Ticket
+                                </td>
+                                <td>
+                                    @item.BranchOffice
+                                </td>
+                                <td>
+                                    @item.Division
+                                </td>
+                                <td>
+                                    @item.Zone
+                                </td>
+                                <td>
+                                    @item.Plaza
+                                </td>
+                                <td>
+                                    @item.Seller
+                                </td>
+                                <td>
+                                    @item.Order
+                                </td>
+                                <td>
+                                    @string.Format("{0:c0}", item.Total)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c0}", item.Hitch)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c0}", item.Weekly)
+                                </td>
+                                <td>
+                                    @item.Week
+                                </td>
+                                <td>
+                                    @item.IMEI
+                                </td>
+
+                                <td>
+                                    @string.Format("{0:C2}", item.OrdinaryFixedAnnualRate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:C2}", item.CreaditAmount)
+                                </td>
+                                <td>
+                                    @string.Format("{0:C2}", item.TotalAmaountToPay)
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                         
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+
+
+        'use stric';
+        $(start);
+        function start() {
+        }
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSForm').submit();
+        }); 
+          var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelPOSByTag")"
+        }; 
+    </script>
+}
+

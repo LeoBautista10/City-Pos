@@ -1,0 +1,413 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.PurchaseDirectVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ActionMenuOperation != "External")
+    {
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Index", "PurchaseOrders", new { Area = "Purchases" });
+    }
+
+    string Action = ViewBag.Action, Brands = "", TaxesIdSelected="";
+
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+
+    if (ViewBag.Brands != "" && ViewBag.Brands != null)
+    {
+        Brands = Json.Encode(ViewBag.Brands);
+    }
+
+    int? DepartamentId = null, PayTemrId = null, CurrencyId = null, ReferenceId = null, ExternalPO = null, CustomAgentId = null, IncPOId = null, ProviderReciveFromId = null;
+    int ProviderId = 0, WarehouseId = 0, stateId = 0, cityId = 0, PO_LinkId=0;
+
+    bool? foreign = false;
+    string IncPo = "";
+
+
+    if (Model != null)
+    {
+        DepartamentId = Model.DepartmentId;
+        PayTemrId = Model.PaymentTermsId;
+        CurrencyId = Model.CurrencyId;
+        foreign = Model.ProviderForeign;
+        ProviderId = Model.ProviderId == null ? 0 : Model.ProviderId.Value;
+        WarehouseId = Model.WarehouseId == null ? 0 : Model.WarehouseId.Value;
+        ReferenceId = Model.ReferenceId;
+        ExternalPO = Model.PurchaseOrderExternalId;
+        CustomAgentId = Model.CustomAgentId;
+        IncPOId = Model.PO_PurchaseOrderExternalIncId;
+
+        IncPo = Model.PO_Inc;
+        stateId = Model.StateId == null ? 0 : Model.StateId.Value;
+        cityId = Model.CityId == null ? 0 : Model.CityId.Value;
+
+        ProviderReciveFromId = Model.ProviderReciveFromId;
+
+        if (Model.StatusId == 0 || Model.StatusId == 27 || Action == "CreatePurchase" || (Action == "EditPODirectAfterAutorization" && (ViewBag.Admin == true || ViewBag.Compras_Admin == true)))
+        {
+            if (ViewBag.InEnglish)
+            {
+                ViewBag.btnBasic = true;
+                ViewBag.btnBasicName = Resource.SaveDraft;
+            }
+        }
+
+        if(Model.POLinkToAnotherPO)
+        {
+            PO_LinkId = Model.PO_ParentId??0;
+        }
+        if(Model.TaxesId!=null &&Model.TaxesId.Any())
+        {
+            TaxesIdSelected =Json.Encode(Model.TaxesId);
+        }
+    }
+    var jss = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var TypeFile = jss.Serialize(ViewBag.TypeFile);
+
+    bool IsBranch = ViewBag.IsBranch;
+
+    bool DateConfig = false;
+
+    if (ViewBag.DateConfig != null)
+    { DateConfig = ViewBag.DateConfig; }
+
+
+
+    bool DateEdit = false, ManageCases = false;
+
+    if (ViewBag.DateEdit != null)
+    { DateEdit = ViewBag.DateEdit; }
+
+    if (ViewBag.ManageCases != null)
+    {
+        ManageCases = ViewBag.ManageCases;
+    }
+}
+
+
+@using (Html.BeginForm(Action, "PurchaseOrders", FormMethod.Post, new { id = "purchaseOrderForm", Area = "Purchases", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.CompanyId)
+    @Html.HiddenFor(m => m.ProviderForeign)
+    @Html.HiddenFor(m => m.LogisticId)
+    @Html.HiddenFor(m => m.LogisticCompany)
+    @Html.HiddenFor(m => m.PO_PurchaseOrderCloneId)
+    @Html.HiddenFor(m => m.IncludeTaxesItem)
+    @Html.HiddenFor(m => m.InEnglish)
+    @Html.HiddenFor(m => m.SaveAndSend)
+    @Html.HiddenFor(m => m.FromClone)
+    if (Action != "CreatePurchase")
+    {
+        @Html.HiddenFor(m => m.PO_External)
+        @Html.HiddenFor(m => m.TaxeId)
+    }
+
+    if (Action == "AuthorizationPODirect")
+    {
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Information @Resource.Authorization
+            </div>
+            <div class="card-body cardAutorization">
+                <div class="row">
+                    <div class="col-md-2">
+                        @Html.LabelFor(m => m.Authorize, Resource.Authorize, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.Authorize, true, new { id = "Authorize_true" })
+                                <label for="Authorize_true">@Resource.Yes</label>
+                                @Html.RadioButtonFor(m => m.Authorize, false, new { id = "Authorize_false" })
+                                <label for="Authorize_false">@Resource.No</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.Authorize)
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Authorized_Comments, Resource.Comments, new { @class = "" })
+                            @Html.TextAreaFor(m => m.Authorized_Comments, 3, 3, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Authorized_Comments)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <br />
+    @Html.Partial("pvInfoPurchaseDirect")
+
+
+    <br />
+    if (ViewBag.Logistic == true)
+    {
+        if (ViewBag.InEnglish)
+        {
+            @Html.HiddenFor(m => m.RequiredDate)
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    @Resource.ControlL
+                </div>
+                <div class="card-body">
+                    @Html.ValidationMessage("ErrorControlL")
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label id="ETD_S_Label_T">Pickup </label> <label>@Resource.Date</label>
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.ETD_W, false, new { id = "ETD_W_0", @class = "etd_r" })
+                                    <label for="ETD_W_0">@Resource.No</label>
+                                    @Html.RadioButtonFor(m => m.ETD_W, true, new { id = "ETD_W_1", @class = "etd_r" })
+                                    <label for="ETD_W_1">@Resource.Yes</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_Week_LE ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETD_E, "ETD", new { @class = "requiredform", @Id = "ETD_E_Label" }) <label>@Resource.End</label>
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETD_E, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.HiddenFor(m => m.ETD_E)
+                                @Html.ValidationMessageFor(a => a.ETD_E)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label id="ETA_S_Label_T">@Resource.Delivery1 </label> <label>@Resource.Date</label>
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.ETA_W, false, new { id = "ETA_W_0", @class = "eta_r" })
+                                    <label for="ETA_W_0">@Resource.No</label>
+                                    @Html.RadioButtonFor(m => m.ETA_W, true, new { id = "ETA_W_1", @class = "eta_r" })
+                                    <label for="ETA_W_1">@Resource.Yes</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_AWeek_LE ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETA_E, "ETA ", new { @class = "requiredform", @Id = "ETA_E_Label" }) <label>@Resource.End</label>
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETA_E, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.HiddenFor(m => m.ETA_E)
+                                @Html.ValidationMessageFor(a => a.ETA_E)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    @Resource.ControlL
+                </div>
+                <div class="card-body">
+                    @Html.ValidationMessage("ErrorControlL")
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>ETD por @Resource.Week</label>
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.ETD_W, false, new { id = "ETD_W_0", @class = "etd_r" })
+                                    <label for="ETD_W_0">@Resource.No</label>
+                                    @Html.RadioButtonFor(m => m.ETD_W, true, new { id = "ETD_W_1", @class = "etd_r" })
+                                    <label for="ETD_W_1">@Resource.Yes</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_Week">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETD_S, "ETD " + Resource.Start, new { @class = "requiredform " })
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETD_S, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.ETD_S)
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_Week">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETD_E, "ETD", new { @class = "requiredform" }) <label>@Resource.End</label>
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETD_E, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.ETD_E)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>ETA por @Resource.Week</label>
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.ETA_W, false, new { id = "ETA_W_0", @class = "eta_r" })
+                                    <label for="ETA_W_0">@Resource.No</label>
+                                    @Html.RadioButtonFor(m => m.ETA_W, true, new { id = "ETA_W_1", @class = "eta_r" })
+                                    <label for="ETA_W_1">@Resource.Yes</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_AWeek">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETA_S, "ETA " + Resource.Start, new { @class = "requiredform " })
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETA_S, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.ETA_S)
+                            </div>
+                        </div>
+                        <div class="col-md-3 div_AWeek">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ETA_E, "ETA " + Resource.End, new { @class = "requiredform" })
+                                <div class="input-group date week">
+                                    @Html.TextBoxFor(m => m.ETA_E, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.ETA_E)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    <br />
+    @Html.Partial("pvArticlesPurchaseDirect")
+    <br />
+    @Html.Partial("pvUploadFIles")
+}
+
+@section Styles {
+    <style>
+        #Total {
+            font-size: 18px;
+            font-weight: bolder;
+        }
+    </style>
+}
+
+@section Scripts {
+
+
+    <script>
+        var dataValues = {
+            Action: "@Action"
+            ,DepartamentId: "@DepartamentId"
+            ,PayTemrId:"@PayTemrId"
+            ,CurrencyId: "@CurrencyId"
+            ,foreign: "@foreign"
+            ,ProviderId: "@ProviderId"
+            , WarehouseId: "@WarehouseId"
+            , ReferenceId: "@ReferenceId"
+            , ExternalPO: "@ExternalPO"
+            , CustomAgentId: "@CustomAgentId"
+            , IVA: "16"
+            , Brands: '@Html.Raw(Brands)'
+            , IncPo_Id: "@Html.Raw(IncPOId)"
+            , IncPo: "@Html.Raw(IncPo)"
+            , IsBranch: '@Html.Raw(IsBranch)'
+            , IsBranch: '@Html.Raw(IsBranch)'
+            , ProviderReciveFromId :  '@Html.Raw(ProviderReciveFromId)'
+            , Logistic :  '@Html.Raw(ViewBag.Logistic)'
+            , InEnglish: '@Html.Raw(ViewBag.InEnglish)'
+            , PO_LinkId: '@Html.Raw(PO_LinkId)'
+            , DecimalPrecision: '@Html.Raw(ViewBag.DecimalPrecision)'
+            , DateConfig: '@Html.Raw(DateConfig)'
+            , TaxesIdSelected: "@Html.Raw(TaxesIdSelected)"
+            , DateEdit: '@Html.Raw(DateEdit)'
+            , ManageCases: '@Html.Raw(ManageCases)'
+        };
+
+        var urls = {
+            GetDepartament: "@Url.Action("GetDepartament")"
+            ,GetProviders: "@Url.Action("GetProviders")"
+            ,GetArticlesByGroupTypePurchase: "@Url.Action("GetArticlesByGroupTypePurchase")"
+            ,GetWarehouseByTypePurchase: "@Url.Action("GetWarehouseByTypePurchase")"
+            ,GetDeafultDataProvider: "@Url.Action("GetDeafultDataProvider")"
+            ,GetSalesForCustomer: "@Url.Action("GetSalesForCustomer")"
+            ,GetArticlesByGroup: "@Url.Action("GetArticlesByGroup")"
+            ,GetInfoArticle: "@Url.Action("GetInfoArticle")"
+            , GetColor: "@Url.Action("GetColor")"
+            , GetProviderForeing: "@Url.Action("GetProviderForeing")"
+            , Get_ConversionUnitOfMeasure: "@Url.Action("Get_ConversionUnitOfMeasure")"
+            , GetArticleCost: "@Url.Action("GetArticleCost")"
+            , GetFolioExternalPO: "@Url.Action("GetFolioExternalPO")"
+            , GetBuyerByBrand: "@Url.Action("GetBuyerByBrand")"
+            , GetCodeCurrency:"@Url.Action("GetCodeCurrency")"
+            , GetStatesForCountry:"@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getItemIcludeTaxes: "@Url.Action("GetItemIcludeTaxes")"
+            , GetValueTaxes: "@Url.Action("GetValueTaxes")"
+            , GetReciveFrom: "@Url.Action("GetReciveFrom")"
+            , GetPosToLink: "@Url.Action("GetPosToLink")"
+            , GetTaxesById: "@Url.Action("GetTaxesById")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , CurrencyRequired: "@Html.Raw(Resource.Currency+" "+Resource.Required2)"
+            , EstimatedProfit:"@Html.Raw(Resource.EstimatedProfit)"
+            , Start:"@Html.Raw(Resource.Start)"
+            , End: "@Html.Raw(Resource.End)"
+            , required: "@Html.Raw(Resource.Required)"
+        };
+        var ids = {
+            stateId: "@stateId"
+            , cityId: "@cityId"
+        };
+
+    </script>
+
+    <script src="~/js/Areas/Purchases/DirectPurchaseOrder.js?v=181"></script>
+    <script src="~/js/Areas/Purchases/UploadFiles.js?v=1"></script>
+}

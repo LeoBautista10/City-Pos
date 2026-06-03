@@ -1,0 +1,830 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sync.SyncPOLVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.SyncPOL;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("SyncPOL", "Accounting", new { Area = "Sync" });
+
+    if (ViewBag.Update == true)
+    {
+        ViewBag.btnGeneric = true;
+
+        if (Model.Sys_SyncPOLStatusId_FK != 1)
+        {
+            ViewBag.btnEdit = true;
+            ViewBag.btnEditUrl = Url.Action("Edit", "PolicyProcess", new { Model.Id, Area = "Sync" });
+        }
+        if (Model.Sys_SyncPOLStatusId_FK == 4)
+        {
+            ViewBag.btnAuthorize = true;
+        }
+    }
+
+
+    DateTime Start = ViewBag.DateStart;
+    var item = Model;
+    string Color = "";
+
+}
+@section Styles {
+    <style>
+        .thead {
+            background-color: #C1C1C1;
+            color: black;
+            text-align: center;
+        }
+
+            .thead > td {
+                padding: 0% !important;
+            }
+    </style>
+}
+
+@Html.HiddenFor(m=> m.Id)
+<div class="card">
+    <div class="card-body">
+        <h3>
+            @Resource.Policy <span style="font-size:12px;">[ @Resource.Type: @item.Record_Type @item.ProcessType ]</span>
+
+            <button class="btn btn-success btn-sm" type="button" onclick="ExportarExcel();">@Resource.Export @Resource.Excel</button>
+        </h3>
+        @if (Model.Sys_SyncPOLStatusId_FK == 3)
+        {
+            <h4 class="text-danger">
+                <b>  @Resource.Error :</b> @Model.SyncPOLResult
+            </h4>
+        }
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="tb_PolizaDetail" class="table">
+                        <thead>
+                            <tr>
+                                <th class="text-center">
+                                    @Resource.Folio
+                                </th>
+                                <th class="text-center">
+                                    @Resource.PolicyType
+                                </th>
+                                <th class="text-center">
+                                    @Resource.Concept
+                                </th>
+                                <th class="text-center">
+                                    @Resource.DatePolicy
+                                </th>
+                                <th class="text-center">
+                                    @Resource.CreatedDate
+                                </th>
+                                <th class="text-center">
+                                    @Resource.Status
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Total
+                                </th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (item != null)
+                            {
+
+                                <tr>
+                                    <td class="text-center">
+                                        @item.Folio
+                                    </td>
+                                    <td class="text-center">
+                                        @item.PolicyType
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Concept
+                                    </td>
+                                    <td class="text-center">
+                                        @if (ViewBag.Update)
+                                        {
+                                            <span><a href="#" title="@Resource.ChangeDate" class="btn btn-xs btn-outline-info edit-date" data-ref="@Model.Id"><i class="fas fa-redo"></i></a></span>
+                                        }
+                                        @item.Record_Original_Date.ToShortDateString()
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Created_Date.ToShortDateString()
+                                    </td>
+                                    <td class="text-center">
+                                        @item.StatusDescription
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Ammount)
+                                    </td>
+                                    <td></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-right" colspan="6">
+                                        <h5 class="no-padding no-margin">
+                                            <strong>
+                                                @Resource.Total:
+                                            </strong>
+                                        </h5>
+                                    </td>
+                                    <td class="text-right">
+                                        <h5 class="no-padding no-margin">
+                                            <strong>
+                                                @string.Format("{0:c2}", item.Ammount)
+                                            </strong>
+                                        </h5>
+                                    </td>
+                                    <td></td>
+                                </tr>
+
+                                <tr class="thead">
+                                    <td class="text-left">@Resource.Concept</td>
+                                    <td class="text-left">@Resource.Account</td>
+                                    <td class="text-center">@Resource.AccountCode</td>
+                                    <td class="text-right">@Resource.Charge</td>
+                                    <td class="text-right">@Resource.PaymentPol</td>
+                                    <td class="text-center">@Resource.Reference</td>
+                                    <td class="text-center">UUID</td>
+                                    <td class="text-center">@Resource.Diary</td>
+                                </tr>
+
+                                if (item != null)
+                                {
+                                    foreach (var detail in item.items.OrderByDescending(o => o.DETUUID).ThenByDescending(o => o.DETREFERENCIA).ThenByDescending(o => o.DETIMPORTE).ThenByDescending(o => o.DETCTANOMBRE).ThenByDescending(o => o.CargoAbono))
+                                    {
+                                        <tr>
+                                            <td>@detail.DETCONCEPTO</td>
+                                            <td>
+                                                @detail.DETCTANOMBRE
+                                            </td>
+                                            <td class="text-center">
+                                                @if (ViewBag.Update)
+                                                {
+                                                    <span><a href="#" title="@Resource.ChangeAccount" class="btn btn-xs btn-outline-info edit-record" data-ref="@detail.Id" accountId="@detail.IdCuentaContable">@detail.DETCTACODIGO</a></span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@detail.DETCTACODIGO</span>
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @switch (detail.CargoAbono)
+                                                {
+                                                    case 1:
+                                                        <span>$@string.Format("{0,12:N2}", @detail.DETIMPORTE)</span>
+                                                        break;
+                                                    case 2:
+                                                        break;
+                                                    default:
+                                                        break;
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @switch (detail.CargoAbono)
+                                                {
+                                                    case 1:
+                                                        break;
+                                                    case 2:
+                                                        <span>$@string.Format("{0,12:N2}", @detail.DETIMPORTE)</span>
+                                                        break;
+                                                    default:
+                                                        break;
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @detail.DETREFERENCIA
+                                            </td>
+                                            <td class="text-right">
+                                                @detail.DETUUID
+                                            </td>
+                                            <td class="text-right">
+                                                @detail.DETDIARIO
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                        <tfoot class="@(item.items.Where(w => w.CargoAbono == 1).Sum(s => s.DETIMPORTE)!= item.items.Where(w => w.CargoAbono == 2).Sum(s => s.DETIMPORTE)?"alert-danger":"alert-success" )">
+                            <tr>
+                                <td class="font-weight-bold text-right" colspan="3">@Resource.Total </td>
+                                <td class="text-right">
+                                    <span>$@string.Format("{0,12:N2}", item.items.Where(w => w.CargoAbono == 1).Sum(s => s.DETIMPORTE))</span>
+                                </td>
+                                <td class="text-right">
+                                    <span>$@string.Format("{0,12:N2}", item.items.Where(w => w.CargoAbono == 2).Sum(s => s.DETIMPORTE))</span>
+                                </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class=" col-md-12">
+                @if (Model.UUIDSAD != "")
+                {
+                <h6 class="text-info">
+                    <b> UUID:</b>
+                    @foreach (var uuid in Model.UUIDSAD.Split(','))
+                    {
+                        if (uuid != "")
+                        {
+                            @uuid <br />
+
+                        }
+                    }
+                </h6>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.PPInvoiceList != null)
+{
+    if (Model.PPInvoiceList.Count() > 0)
+    {
+        <div class="card">
+            <div class="card-header text-white bg-dark">
+                @Resource.Invoice
+            </div>
+            <div class="card-body">
+                @if (Model != null)
+                {
+                    if (Model.PPInvoiceList.Count() > 0)
+                    {
+                        <div class="table-responsive">
+                            <table id="dt_PPInvoice"
+                                   data-pagination="true"
+                                   data-page-size="100"
+                                   data-page-list="[5, 10, 25, 50, 100, 200]"
+                                   data-show-export="true"
+                                   data-show-columns="true"
+                                   data-cookie="true"
+                                   data-cookie-id-table="dt_PPInvoice"
+                                   data-row-style="rowStyle"
+                                   data-toggle="table"
+                                   data-click-to-select="true"
+                                   data-select-item-name="state"
+                                   data-search="true"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true">
+                                            @Resource.File
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Status <br /> @Resource.Invoice
+                                        </th>
+                                        <th data-sortable="true">Origen</th>
+                                        <th data-sortable="true">Tipo <br /> Factura</th>
+                                        <th data-sortable="true" data-halign="center" data-align="center">
+                                            @Resource.Folio
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Transmitter
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.RFC <br /> @Resource.Transmitter
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.RFC <br /> @Resource.Receiver
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Comments
+                                        </th>
+                                        <th data-sortable="true">
+                                            UUID
+                                        </th>
+
+                                        <th data-sortable="true">
+                                            @Resource.Total
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.ToPay
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Currency
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.ExchangeRate
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Date<br /> @Resource.Invoice
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Date<br /> @Resource.UploadInvoice
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.User <br /> @Resource.Upload
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Date <br /> @Resource.Programming
+                                        </th>
+
+                                        <th data-sortable="true">
+                                            @Resource.Authorized<br />
+                                            @Resource.User
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Comments<br />
+                                            @Resource.Rejected
+                                        </th>
+
+                                        <th data-sortable="true">
+                                            @Resource.Folio <br />
+                                            @Resource.Concilation
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.WayToPay
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.PaymentMethod
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.BranchOffice
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        foreach (var Invoice in Model.PPInvoiceList)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        @foreach (var file in Invoice.InvoiceFileName)
+                                                        {
+                                                            if (Invoice.FromPortalP)
+                                                            {
+                                                                if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                                {
+                                                                    <a href="@Invoice.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-danger btn-xs dowloadfilePDF " title="PDF">
+                                                                        <i class="fa fa-file-pdf"></i>
+                                                                    </a>
+                                                                }
+                                                                else if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                                {
+                                                                    <a href="@Invoice.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" title="XML">
+                                                                        <i class="fa fa-file-code"></i>
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Invoice.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" title="@Resource.Other">
+                                                                        <i class="fa fa-file"></i>
+                                                                    </a>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                                        <i class="fa fa-file-pdf"></i>
+                                                                    </button>
+                                                                }
+                                                                else if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                                        <i class="fa fa-file-code"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                                        <i class="fa fa-file"></i>
+                                                                    </button>
+                                                                }
+                                                            }
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    @switch (Invoice.StatusID)
+                                                    {
+                                                        case 1:
+                                                            Color = "badge-warning";
+                                                            break;
+                                                        case 2:
+                                                            Color = "badge-primary";
+                                                            break;
+                                                        case 3:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                        case 4:
+                                                            Color = "badge-info";
+                                                            break;
+                                                        case 5:
+                                                            Color = "badge-success";
+                                                            break;
+                                                        case 6:
+                                                            Color = "badge-primary";
+                                                            break;
+                                                        case 7:
+                                                            Color = "badge-success";
+                                                            break;
+                                                        case 9:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                        case 11:
+                                                            Color = "badge-dark";
+                                                            break;
+                                                        case 12:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                        case 13:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                    }
+                                                    <h6 class="no-margin no-padding">
+                                                        <span class="badge @Color">@Invoice.Status</span>
+                                                    </h6>
+                                                </td>
+                                                <td>
+                                                    @if (Invoice.FromPortalP)
+                                                    {
+                                                        <h1 class="text-success btn-xs">
+                                                            Portal Proveedor
+                                                        </h1>
+                                                    }
+                                                    else
+                                                    {
+                                                        <h1 class="text-primary btn-xs">
+                                                            Azul
+                                                        </h1>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (Invoice.TipoDeComprobante != "P")
+                                                    {
+                                                        if (Invoice.TypeInvoice != "")
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="@Invoice.TypeInvoice">
+                                                                @Invoice.TypeInvoice
+                                                            </h1>
+                                                        }
+                                                        if (Invoice.Complement && !Invoice.CreditNote)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Complementaria">
+                                                                @Resource.Complementary
+                                                            </h1>
+                                                        }
+                                                        else if (!Invoice.Complement && Invoice.CreditNote)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                                @Resource.CreditNote
+                                                            </h1>
+                                                        }
+                                                        else if (!Invoice.Complement && Invoice.InvoiceCP)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                                @Resource.PaymentComplement
+                                                            </h1>
+                                                        }
+                                                        if (Invoice.Tax)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                                @Resource.Tax
+                                                            </h1>
+                                                        }
+                                                        if (Invoice.Advance)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                                @Resource.Advance
+                                                            </h1>
+                                                        }
+
+                                                        if (Invoice.Third_Parties)
+                                                        {
+                                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                                @Resource.Third_Parties
+                                                            </h1>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                            @Resource.PaymentComplement
+                                                        </h1>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @Invoice.Invoice
+                                                </td>
+
+                                                <td>
+                                                    @Invoice.ProviderName
+                                                </td>
+                                                <td>
+                                                    @Invoice.ProviderRFC
+                                                </td>
+                                                <td>
+                                                    @Invoice.ClientRFC
+                                                </td>
+                                                <td>
+                                                    @Invoice.Comment
+                                                </td>
+                                                <td>
+                                                    @Invoice.UUID
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", Invoice.Amount)
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", Invoice.ToPay)
+                                                </td>
+                                                <td>
+                                                    @Invoice.TypeCoin
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", Invoice.Rate)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", Invoice.InvoiceDate)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", Invoice.CreateDate)
+                                                </td>
+                                                <td>
+                                                    @Invoice.UserUpload
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", Invoice.PrograminDate)
+                                                </td>
+                                                <td>
+                                                    @Invoice.User_Aut
+                                                </td>
+                                                <td>
+                                                    @Invoice.Comment_Reject
+                                                </td>
+                                                <td>
+                                                    @if (Invoice.ToPay != null)
+                                                    {
+                                                        foreach (var bt in Invoice.PayDate)
+                                                        {
+                                                            <a href="~/Bank/Bank/CPDetail/@bt.Value" class="btn btn-outline-info btn-xs">@bt.Text</a>
+                                                            <br />
+                                                        }
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @Invoice.WayToPay
+                                                </td>
+                                                <td>
+                                                    @Invoice.PaymentMethod
+                                                </td>
+                                                <td>
+                                                    @if (Invoice.BranchList != null)
+                                                    {
+                                                        foreach (var bt in Invoice.BranchList)
+                                                        {
+                                                            <label style="width:150px;" class="btn btn-outline-info btn-xs">@bt.Text </label> <br />
+                                                        }
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+
+
+            </div>
+        </div>
+    }
+}
+
+
+@Html.AntiForgeryToken()
+@Html.Hidden("DetailId")
+<div class="modal" id="AccountModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Resource.AccountingAccount</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                @Html.DropDownList("DetailAccountId", (IEnumerable<SelectListItem>)ViewBag.Accounts, Resource.Select + "...", new { @class = "form-control comboBox" })
+                @Html.ValidationMessage("Cuenta contable")
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-success btn-sm" data-dismiss="modal" id="btnSaveChange">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="DateModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Resource.New @Resource.Date </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group ">
+                    @Html.Label(Resource.Date, new { @class = "control-label" })
+                    <div class="input-group date todayConfig">
+                        @Html.TextBox("NewDate", Model.Record_Original_Date, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-success btn-sm" data-dismiss="modal" id="btnSaveDate">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        var detailId = 0;
+        function start() {
+            $(".edit-record").click(edit);
+            $(".edit-date").click(editDate);
+            $("#btnSaveChange").click(save);
+            $("#btnGeneric").html("<i class='fa fa-trash'></i> Eliminar póliza").click(eliminar);
+            $(".delete-policy").click(_deletePolicy);
+            $("#PolicyDetail").bootstrapTable();
+            $("#btnSaveDate").click(saveDate);
+            $("#NewDate").datepicker({
+                autoclose: true
+                , language: Language
+                , format: 'dd/mm/yyyy'
+            }).datepicker('setStartDate', new Date(@Start.Year,@Start.Month-1, 1))
+                .datepicker('setDate', new Date(@Model.Record_Original_Date.Year,@Model.Record_Original_Date.Month-1, @Model.Record_Original_Date.Day));
+            
+            $("#btnAuthorize").click(Authorize);
+        }
+        function Authorize() {
+                  showLoading("@Resource.Processing");
+            var request = $.ajax({
+                    url: '@Url.Action("UpdateStatus", "Accounting", new { Area = "Sync" })'
+                    ,method: "POST"
+                , data: { Id: $("#Id").val() }
+                    ,cache: false
+                });
+            request.done(function (data) {
+                hideLoading();
+                document.location.reload();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                document.location.reload();
+            });
+        }
+        function edit() {
+            $("#DetailId").val($(this).attr("data-ref"));
+            $("#DetailAccountId").val($(this).attr("accountId")).trigger('change');
+            showModal("AccountModal");
+        }
+        function editDate() {
+            $("#DetailId").val($(this).attr("data-ref"));
+            showModal("DateModal");
+        }
+        function save() {
+            showLoading("@Resource.Processing");
+            var request = $.ajax({
+                    url: '@Url.Action("Update", "Accounting", new { Area = "Sync" })'
+                    ,method: "POST"
+                , data: { DetailId: $("#DetailId").val(), DetailAccountId: $("#DetailAccountId").val(), UpdateAllMatchingRecords: $("#updateAll").prop('checked') }
+                    ,cache: false
+                });
+            request.done(function (data) {
+                hideLoading();
+                document.location.reload();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                document.location.reload();
+            });
+        }
+        function saveDate() {
+            showLoading("@Resource.Processing");
+            var request = $.ajax({
+                    url: '@Url.Action("UpdateDate", "Accounting", new { Area = "Sync" })'
+                    ,method: "POST"
+                , data: { Id: $("#DetailId").val(), NewDate: $("#NewDate").val() }
+                    ,cache: false
+                });
+            request.done(function (data) {
+                hideLoading();
+                document.location.reload();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                document.location.reload();
+            });
+
+        }
+        function eliminar() {
+            showModal('confirmProcess');
+        }
+        function _deletePolicy() {
+            showLoading("Eliminando póliza...");
+            $("#DeletePolicyForm").submit();
+        }
+        var urls = {
+             DownloadFile:"@Url.Action("DownloadFile", "Provider", new { ID="ID",Area= "ProviderP" })"
+        };
+        var option = {
+            National: "True",
+            ExpensesPurchaseOrder: "@Html.Raw(ViewBag.ExpensesPurchaseOrder)"
+        }
+        function stateFormatter(value, row, index) {
+            if (row.StatusID != "1" ) {
+                return {
+                    disabled: true
+                };
+            }
+            if (row.TipoDeComprobante === "P") {
+                return {
+                    disabled: true
+                };
+            }
+            if (row.TypeInvoiceId === 3 || row.TypeInvoiceId === 10) {
+                return {
+                    disabled: true
+                };
+            }
+            return value;
+        }
+        function DowloadFileId(Id) {
+            var url = urls.DownloadFile;
+            url = url.replace("ID", String(Id));
+            window.open(url, '_blank');
+        }
+
+
+        function ExportarExcel() {
+            $('#tb_PolizaDetail').tableExport({ type: 'excel' });
+        }
+
+        function ExportarPDF() {
+            $('#tb_PolizaDetail').tableExport({
+                type: 'pdf',
+                pdfmake: {
+                    enabled: true,
+                    pageSize: 'A5',
+                    // by default we use portrait, you can change it to landscape if you wish
+                    pageOrientation: 'portrait',
+                    // [left, top, right, bottom] or [horizontal, vertical] or just a number for equal margins
+                    pageMargins: [40, 60, 40, 60],
+                }
+            });
+        }
+
+    </script>
+}
+
+
+<div class="modal fade" id="confirmProcess" style="z-index:10000">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title w3-text-red">@Resource.ConfirmDeletePolicy</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    @Resource.DeletePolicyConfirmMessage
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-xs delete-policy" data-dismiss="modal">@Resource.Delete @Resource.Policy</button>
+                <button type="button" class="btn btn-default btn-xs" data-dismiss="modal">@Resource.Dont @Resource.Delete @Resource.Policy</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@using (Html.BeginForm("DeletePolicy", "Accounting", FormMethod.Post, new { id = "DeletePolicyForm", Area = "Sync" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="PolicyId" value="@item.Id" />
+}
+

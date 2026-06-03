@@ -1,0 +1,94 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.WarehouseVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Warehouse", new { Area = "Warehouses" });
+    string Action = ViewBag.Action;
+
+    IEnumerable<int> TypeProduct = new List<int>();
+    IEnumerable<int> RolesInCharge = new List<int>();
+    int StateId = 0;
+    int CityId = 0;
+    int WarehouseId = 0;
+
+
+    if (Model != null)
+    {
+        if (Action == "Edit")
+        {
+            WarehouseId = Model.Id.Value;
+        }
+
+        if (Model.TypeProductIds != null)
+        {
+            TypeProduct = Model.TypeProductIds;
+        }
+        RolesInCharge = Model.WarehouseRolesInCharge ?? Model.WarehouseRolesInCharge;
+
+        if (Model.StateId != null)
+        {
+            StateId = Model.StateId.Value;
+        }
+
+        if (Model.CityId != null)
+        {
+            CityId = Model.CityId.Value;
+        }
+    }
+}
+
+@using (Html.BeginForm(Action, "Warehouse", FormMethod.Post, new { id = "warehouseForm", Area = "Warehouses", @enctype = "multipart/form-data" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Comlogistic)
+    if (Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+    }
+
+    @Html.Partial("pvGeneral")
+
+    <br />
+
+    @Html.Partial("pvAddress")
+
+    <br />
+
+    @Html.Partial("pvArticles")
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Warehouses/Warehouse.js?v=101"></script>
+    <script>
+        var dataValues = {
+            TypeProduct: JSON.parse('@Html.Raw(Json.Encode(TypeProduct))')
+            ,StateId: '@StateId'
+            ,CityId: '@CityId'
+            ,WarehouseId: '@WarehouseId'
+            , Action: "@Action"
+            , RolesInCharge: JSON.parse("@Html.Raw(Json.Encode(RolesInCharge))") 
+        };
+
+        var urls = {
+            GetStateForCountry: "@Url.Action("GetStateForCountry")"
+            ,GetCityForState: "@Url.Action("GetCityForState")"
+            ,GetArticles: "@Url.Action("GetArticles")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+    </script>
+}

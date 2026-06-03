@@ -1,0 +1,348 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.TravExp.Trav_ItemVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Card + " / " + Resource.Movements;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    if (ViewBag.Contralor)
+    {
+        ViewBag.btnUpload = true; 
+        ViewBag.btnDowload = true;
+        ViewBag.btnDowloadUrl = Url.Action("DownloadTravExpenseLayout", new { Area = "TravExp" });
+    }
+    string Color = "";
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("Index", "TravExpense", FormMethod.Post, new { id = "TypeExpensesForm", Area = "TravExp" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (ViewBag.Contralor)
+                {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Card", Resource.Card, new { @class = "control-label" })
+                        @Html.DropDownList("Card", (IEnumerable<SelectListItem>)ViewBag.Card, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+                }
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Status", Resource.Status, new { @class = "control-label" })
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtTrav_Item"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtTrav_Item"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        @Resource.Status
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @Resource.Account
+                                    </th>
+                                    <th>
+                                        @Resource.Account <br />
+                                        @Resource.Name
+                                    </th>
+                                    <th>
+                                        @Resource.Concept
+                                    </th>
+                                    <th>
+                                        @Resource.Date
+                                    </th>
+                                    <th>
+                                        @Resource.Comments
+                                    </th>
+                                    <th>
+                                        @Resource.Total
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "TravExpense", new { item.Id, Area = "TravExp" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus "></i>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @switch (item.Status)
+                                                {
+                                                    case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Created:
+                                                        Color = "badge-warning";
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Authorized:
+                                                        Color = "badge-success";
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.NoDeducible:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.DeudoresDiversos:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Complete:
+                                                        Color = "badge-primary";
+                                                        break;
+
+                                                }
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge @Color">@item.StatusName</span>
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.NoAccount
+                                            </td>
+                                            <td>
+                                                @item.CardName
+                                            </td>
+                                            <td>
+                                                @item.Concept
+                                            </td>
+                                            <td>
+                                                @item.DateBank.ToShortDateString()
+                                            </td>
+                                            <td>
+                                                @item.Comments
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.Total)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="MAddFiles" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Add @Resource.Layout</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="InvoiceIdComplement" />
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">@Resource.Layout </label>
+                            <div class=" input-group">
+                                <input id="FileNamexlsx" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="xlsxFile" type="file" accept=".xlsx" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="SaveFile" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Mensaje de error*@
+
+<div class="modal fade" id="alertModalMD" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white no-margin">
+                <h5 id="AlertTitleMD" class="modal-title no-margin no-padding"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul id="alertMessageMD"></ul>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-primary btn-xs" data-dismiss="modal">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var urls = {
+            LoadLayout: "@Url.Action("LoadLayout")"
+        };
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            , RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+        $('#btnUpload').click(function () {
+            $('#MAddFiles').appendTo("body").modal("show");
+        });
+
+
+        $('#btnSearch').click(function () {
+            $('#TypeExpensesForm').submit();
+        });
+        $('#SaveFile').click(function () {
+            var file = $('#xlsxFile')[0].files[0];
+
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.LoadLayout);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "") {
+                                alertModalMD(labels.error, error, "fa fa-check-circle");
+                                $("#FileNamexlsx").val("");
+                                $("#xlsxFile").val("");
+                            }
+                            else {
+                                $("#btnSearch").click();
+                                alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+        });
+
+        //-------------Archivo
+        $('#xlsxFile').change(function () {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+
+                return false;
+            } else {
+                var file = $('#xlsxFile')[0].files[0]
+                if (file) {
+                    $("#FileNamexlsx").val(file.name);
+                }
+            }
+        });
+
+
+        function alertModalMD(title, message, titleIcon) {
+            $("#alertSpanMD").remove();
+
+            if (title != null && title != "")
+                $("#AlertTitleMD").text(title);
+
+            if (message != null && message != "") {
+                $("#alertMessageMD li").remove();
+                $("#alertMessageMD").append(message);
+            }
+
+            if (titleIcon != null && titleIcon != "")
+                $("#AlertTitleMD").before("<span id='alertSpanMD' style='width: 35px; height: 30px; float: left;'><i style='margin-top: 4px;' class='" + titleIcon + " fa-2x'></i></span>")
+
+            $("#alertModalMD").appendTo("body").modal("show");
+        }
+    </script>
+}

@@ -1,0 +1,160 @@
+﻿
+
+@model ITNS.ERP.Web.ViewModels.Catalog.CustomerTagsVM
+@using ITNS.ERP.Localization
+
+@{
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "CustomerTags", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+}
+<style>
+    .form-check-inline {
+        align-items: normal;
+    }
+</style>
+
+
+@using (Html.BeginForm(Action, "CustomerTags", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.HiddenFor(m => m.Id)
+
+        <input type="hidden" id="IsLessPagoContext" name="IsLessPagoContext" value="false" />
+
+
+    <br />
+    <div class="row">
+        <div class="col-md-4 col-sm-12 mx-auto">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+
+                </div>
+                <div class="card-body">
+                    <div class="col-md-12">
+
+                        <div class="form-group  form-group-sm">
+
+
+
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "requiredform" })
+                                <div class="col-md-12">
+                                    @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Custumers, Resource.Select, new { @class = "form-control comboBox" })
+                                    @Html.ValidationMessageFor(m => m.CustomerId)
+                                </div>
+                            </div>
+
+
+                            <div class="ColTransferInvoice">
+                                <div class="form-group">
+                                    <label for="ApplayTo" class="requiredform">@Resource.ApplayTo</label>
+
+                                    <div class="RadioCheckboxStyle">
+                                        <div class="radio">
+                                            @Html.RadioButton("IsTelcel", false, new { @class = "TransferInvoice", id = "TransferInvoiceN", @checked = "checked", @onchange = "toggleTagValidation()" })
+                                            <label for="TransferInvoiceN">PayJoy</label>
+
+                                            @Html.RadioButton("IsTelcel", true, new { @class = "TransferInvoice", id = "TransferInvoiceY", @onchange = "toggleTagValidation()" })
+                                            <label for="TransferInvoiceY">Telcel</label>
+
+                                            @Html.RadioButton("IsTelcel", false, new { @class = "TransferInvoice", id = "TransferInvoiceL", @onchange = "toggleTagValidation()" })
+                                            <label for="TransferInvoiceL">LessPago</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.Tag, string.Format("{0} TAG", Resource.New), new { @class = "requiredform" })
+                                <div class="col-md-12">
+
+                                    @Html.TextBoxFor(m => m.Tag, new
+                                    {
+                                        @class = "form-control required",
+                                        @maxlength = "50",
+                                        @required = "",
+                                        id = "TagInput",
+                                        @pattern = "^[a-zA-Z]+$",
+                                        @oninput = "validateTagInput()"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.Tag)
+                                </div>
+                            </div>
+
+
+
+
+
+                            @*<div class="form-group form-group-sm">
+                                    @Html.LabelFor(m => m.IsTelcel, "¿Es Telcel?", new { @class = "col-md-4 control-label" })
+                                    <div class="col-md-12">
+                                        @Html.CheckBoxFor(m => m.IsTelcel, new { })
+                                        @Html.ValidationMessageFor(m => m.IsTelcel)
+                                    </div>
+                                </div>*@
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+        });
+
+
+
+        function toggleTagValidation() {
+            let isTelcel = document.getElementById("TransferInvoiceY").checked;
+            let isLessPago = document.getElementById("TransferInvoiceL").checked;
+            let tagInput = document.getElementById("TagInput");
+            tagInput.value = "";
+
+            document.getElementById("IsLessPagoContext").value = isLessPago ? "true" : "false";
+
+            if (isLessPago) {
+                tagInput.setAttribute("pattern", ".*");
+                tagInput.setAttribute("oninput", "");
+            } else if (isTelcel) {
+                tagInput.pattern = "^[0-9]+$";
+                tagInput.setAttribute("oninput", "this.value = this.value.replace(/[^0-9]/g, '')");
+            } else {
+
+                tagInput.pattern = "^[a-zA-Z]+$";
+                tagInput.setAttribute("oninput", "this.value = this.value.replace(/[^a-zA-Z]/g, '')");
+            }
+        }
+
+        function validateTagInput() {
+            let isLessPago = document.getElementById("TransferInvoiceL").checked;
+
+            if (isLessPago) {
+                return;
+            }
+
+            let tagInput = document.getElementById("TagInput");
+            tagInput.value = tagInput.value.replace(tagInput.pattern === "^[a-zA-Z]+$" ? /[^a-zA-Z]/g : /[^0-9]/g, '');
+        }
+
+
+        document.addEventListener("DOMContentLoaded", toggleTagValidation);
+
+    </script>
+}
+

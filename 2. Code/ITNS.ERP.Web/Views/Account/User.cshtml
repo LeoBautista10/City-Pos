@@ -1,0 +1,539 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Admin.RegisterViewModel
+@using ITNS.ERP.Localization
+
+@{
+    /**/
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Users", "Account", new { Area = "" });
+    string Action = ViewBag.Action;
+    int WHId = 0;
+    int Plaza = 0;
+    int SocioId = 0;
+    int WarehouseId = 0;
+    IEnumerable<int> CompanyIds = new List<int>();
+    IEnumerable<int> RoleIds = new List<int>();
+
+    IEnumerable<int> UserinChargeIds = new List<int>();
+    IEnumerable<int> GroupsIds = new List<int>();
+    IEnumerable<SelectListItem> Lst_SystemRoles = new List<SelectListItem>();
+
+    bool Credit = ViewBag.Credit;
+    bool POS = ViewBag.POS;
+    if (Model != null)
+    {
+        if (Model.CompanyIds != null)
+        {
+            CompanyIds = Model.CompanyIds;
+        }
+
+
+        if (Model.RoleIds != null)
+        {
+            RoleIds = Model.RoleIds;
+        }
+
+        if (Model.UserInCharge != null)
+        {
+            UserinChargeIds = Model.UserInCharge;
+        }
+        if (Model.GroupIds != null)
+        {
+            GroupsIds = Model.GroupIds;
+        }
+        if (Model.WarehouseId != null)
+        {
+            WHId = Model.WarehouseId.Value;
+        }
+        if (Model.Cat_PlazaId_FK != null)
+        {
+            Plaza = Model.Cat_PlazaId_FK.Value;
+        }
+
+
+    }
+
+    if (ViewBag.SystemRole != null)
+    {
+        Lst_SystemRoles = ViewBag.SystemRole;
+    }
+
+    if (Model.Cre_SocioId != null)
+    {
+        SocioId = Model.Cre_SocioId.Value;
+    }
+    if (Model.WarehouseId != null)
+    {
+        WarehouseId = Model.WarehouseId.Value;
+    }
+}
+
+@section Styles {
+    <style>
+        .select2-container .select2-selection--multiple {
+            height: 60px;
+            overflow: scroll;
+        }
+    </style>
+}
+@using (Html.BeginForm(Action, "Account", FormMethod.Post, new { id = "userForm", Area = "" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.FromClone)
+    @Html.HiddenFor(a => a.Credit)
+    if (Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+    }
+
+    if (Credit)
+    {
+        @Html.Partial("pvCredit")
+
+    }
+    else
+    {
+        @Html.Partial("pvAccountInfo")
+    }
+
+    <br />
+    <br />
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.UserInfo
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Name, Resource.Name, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Name)
+                    </div>
+
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.LastName, Resource.LastName, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.LastName)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.CURP, "CURP", new { @class = "" })
+                        @Html.TextBoxFor(m => m.CURP, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.CURP)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Email, Resource.Email, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Phone, Resource.Phone, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.CellPhone, Resource.CellPhone, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.CellPhone, new { @class = "form-control" })
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.NoEmployee, Resource.NoEmployee, new { @class = "" })
+                        @Html.TextBoxFor(m => m.NoEmployee, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.NoEmployee)
+                    </div>
+                </div>
+                @if (POS)
+                {
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.SalesClerkId, "Indentificador Payjoy", new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.SalesClerkId, new { @class = "form-control" })
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+@section scripts {
+    <script>
+        'use stric';
+        $(start);
+         var dataValues = {
+            SocioId: '@SocioId',
+            WarehouseId: '@WarehouseId',
+            Plaza: '@Plaza'
+
+
+        };
+        function start() {
+
+            $('#Cre_ConvenioId').change(changeSocio);
+            $('#Cre_SocioId').change(changeWarehouse);
+            changeSocio();
+            changeWarehouse();
+            GetWHXPlaza(dataValues.Plaza);
+
+
+        }
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $('#btnSave').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#UserName').prop('disabled', false);
+            $('#btnSave').hide();
+            $('#userForm').submit();
+        });
+
+        if ("@ViewBag.isThisUserAnAdmin" != 'True') {
+            if ('@Action' === 'Edit')
+                $('#UserName').prop('disabled', true);
+        }
+
+        let companyIds = JSON.parse('@Html.Raw(Json.Encode(CompanyIds))');
+        let roleIds = JSON.parse('@Html.Raw(Json.Encode(RoleIds))');
+        let usersInCharge = JSON.parse('@Html.Raw(Json.Encode(UserinChargeIds))');
+        let groupsIds = JSON.parse('@Html.Raw(Json.Encode(GroupsIds))');
+
+
+        $('#CompanyIds').val(companyIds).change();
+        $('#RoleIds').val(roleIds).change();
+        $('#UserInCharge').val(usersInCharge).change();
+        $('#GroupIds').val(groupsIds).change();
+
+        var SystemRole_Json = JSON.parse('@Html.Raw(Json.Encode(Lst_SystemRoles))');
+
+
+
+        $('#CompanyIds').change(function () {
+            companyChange($('#RoleIds').val());
+        });
+
+        companyChange();
+
+        function companyChange() {
+            $('#Plaza').hide();
+            $('#Zone').hide();
+            var CompaniesId = $('#CompanyIds').val();
+            if (CompaniesId === null || CompaniesId === "") return;
+            this .getGroupsByCompany(CompaniesId);
+            this .getRolesByCompany(CompaniesId);
+        }
+
+        function getRolesByCompany(companyIds, ) {
+
+            var Json_companyIds = JSON.stringify(companyIds);
+
+            $('#RoleIds').html('');
+
+            if (Json_companyIds != undefined) {
+                 showLoading('@Resource.Processing');
+            var request = $.ajax({
+                url: '@Url.Action("GetRolePerCompany")'
+                , method: 'POST'
+                , data: { CompanyStrucrtureId: Json_companyIds }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+
+                $.each(SystemRole_Json, function (index, value) {
+                    $('#RoleIds').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+
+                $.each(data, function (index, value) {
+                    $('#RoleIds').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+                $('#RoleIds').val(roleIds).change();
+                hideLoading();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+            }
+
+
+        }
+
+        function getGroupsByCompany(companyIds) {
+            $('#GroupIds').html('');
+
+
+            if (companyIds != undefined ) {
+                showLoading('@Resource.Processing');
+            var request = $.ajax({
+                url: '@Url.Action("GetGroupsByCompanies")'
+                , method: 'POST'
+                , data: { CompanyStructure:companyIds}
+                // data: { CompanyStrucrtureId: Json_companyIds }
+                , cache: false
+
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+                console.log(data);
+                console.warn("ahi ta");
+                /*
+                $.each(SystemRole_Json, function (index, value) {
+                    $('#RoleIds').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+
+                */
+
+
+                $.each(data, function (index, value) {
+                    $('#GroupIds').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+                $('#GroupIds').val(groupsIds).change();
+                hideLoading();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.FailConnectServer)", 'fa fa-times-circle');
+            });
+            }
+        }
+
+        $('#RoleIds').change(function () {
+            var hide = false;
+            var hideZ = false;
+            $('#RoleIds > option:selected').each(function () {
+                if ($(this).text() === 'POS_Supervisor' || $(this).text() === 'POS_Vendedor' || $(this).text() === 'POS_Almacen' || $(this).text() === 'CKT_Vendedor' || $(this).text() === 'CKT_Prospectador') {
+                    hide = true
+                } if ($(this).text() === 'POS_Coordinador') {
+                    hideZ = true
+                }
+            });
+
+            if (hideZ == true) {
+                $('#Zone').show();
+                $('#Plaza').show();
+                $('#Cat_PlazaId_FK').html('');
+                $('#WarehouseId').html('');
+
+            }
+            else {
+                $('#Cat_ZoneId_FK').val('').trigger('change');
+                $('#Zone').hide();
+
+                if (hide == true) {
+                    $('#Plaza').show();
+                    $('#WarehouseId').html('');
+                }
+                else {
+                    $('#Cat_PlazaId_FK').val('').trigger('change');
+                    $('#Plaza').hide();
+                }
+            }
+
+            $('#Cat_PlazaId_FK').change();
+            $('#Cat_ZoneId_FK').change();
+
+        });
+
+        $('#Cat_PlazaId_FK').change(function () {
+            GetWHXPlaza($('#Cat_PlazaId_FK').val());
+        });
+
+        $('#Cat_ZoneId_FK').change(function () {
+            GetPlazaZone($('#Cat_ZoneId_FK').val());
+        });
+
+        function GetWHXPlaza(Plazaid  ) {
+
+            $('#WarehouseId').html('');
+            showLoading('@Resource.Processing');
+            var request = $.ajax({
+                url: '@Url.Action("GetWHXPlaza")'
+                , method: 'POST'
+                , data: { Plazaid: Plazaid }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                $.each(data, function (index, value) {
+                    $('#WarehouseId').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+
+                if ('@WHId' != 0)
+                    $("#WarehouseId").val('@WHId').change();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+        function GetPlazaZone(Zoneid) {
+
+            $('#Cat_PlazaId_FK').html('');
+            $('#WarehouseId').html('');
+            showLoading('@Resource.Processing');
+            var request = $.ajax({
+                url: '@Url.Action("GetPlazaZone")'
+                , method: 'POST'
+                , data: { Zoneid: Zoneid }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                $.each(data, function (index, value) {
+                    $('#Cat_PlazaId_FK').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+
+                if ('@Plaza' != 0)
+                    $("#Cat_PlazaId_FK").val('@Plaza');
+
+
+                $('#Cat_PlazaId_FK').change();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+        function changeSocio() {
+
+            $('#Cre_SocioId').html('');
+
+            var model = {
+                ConvenioId: $('#Cre_ConvenioId').val()
+            };
+
+            if (model.ConvenioId !== undefined && model.ConvenioId !== null && model.ConvenioId !== '') {
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url:'@Url.Action("GetSociosForConvenio")'
+                    , method: 'POST'
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                        hideLoading();
+                        return;
+                    }
+
+                    $('#Cre_SocioId').append($('<option>', { value: '', text: labels.select + '...' }));
+                    $.each(data, function (i, item) {
+                        $('#Cre_SocioId').append($('<option>', {
+                            value: item.Value
+                            , text: item.Text
+                        }));
+                    });
+
+                    if (dataValues.SocioId !== '0')
+                        $("#Cre_SocioId").val(dataValues.SocioId).change();
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                });
+            }
+        }
+        function changeWarehouse() {
+            //$('#cre_inversionistaid').html('');
+            $('#WarehouseId').html('');
+
+            var model = {
+                SocioId: $('#Cre_SocioId').val()
+            };
+
+            if (model.SocioId !== undefined && model.SocioId !== null && model.SocioId !== '') {
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url:'@Url.Action("GetWarehouseBySocio")'
+                    , method: 'POST'
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                        hideLoading();
+                        return;
+                    }
+
+                    $('#WarehouseId').append($('<option>', { value: '', text: labels.select + '...' }));
+                    $.each(data, function (i, item) {
+                        $('#WarehouseId').append($('<option>', {
+                            value: item.Value
+                            , text: item.Text
+                        }));
+                    });
+
+                    if (dataValues.WarehouseId !== '0')
+                        $("#WarehouseId").val(dataValues.WarehouseId).change();
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                });
+            }
+        }
+
+    </script>
+}

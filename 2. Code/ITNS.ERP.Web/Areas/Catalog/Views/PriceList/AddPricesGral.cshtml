@@ -1,0 +1,308 @@
+﻿
+
+@model ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListUpdateData
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PriceList", new { Area = "Catalog", IsMayoreo = Model.Mayoreo });
+    ViewBag.BtnSearch = true;
+    //ViewBag.btnGeneric = true;
+
+    string Action = ViewBag.Action;
+
+    var PL = new List<ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListVM>();
+    if (ViewBag.PriceLists != null)
+    {
+        PL = ViewBag.PriceLists;
+        PL = PL.OrderBy(a => a.Id).ToList();
+    }
+
+
+    string c1 = ViewBag.Classification1;
+    string c2 = ViewBag.Classification2;
+    string c3 = ViewBag.Classification3;
+    string c4 = ViewBag.Classification4;
+    string c5 = ViewBag.Classification5;
+    string c6 = ViewBag.Classification6;
+    string c7 = ViewBag.Classification7;
+
+
+    var IsMayoreo = Model.Mayoreo; //ViewBag.IsMayoreo;
+    string _Action = ViewBag.Action;
+
+}
+<style>
+    /* Product Card */
+    .cardDraganDrop {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin: 20px;
+        padding: 20px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Main Container */
+    .main-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+        width: 100%;
+        height: 200px;
+        border: 2px dashed @Html.Raw(ViewBag.DefaultHeaderBackGroundColor);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    /* Drop Zone Text */
+
+
+    /* Highlighted Drop Zone */
+    .drop-zone.dragged-over {
+        background-color: @Html.Raw(ViewBag.DefaultBodyBackGroundColor);/*rgba(255, 90, 95, 0.2);*/
+    }
+
+
+
+
+    /* Drop Zone Text */
+    .drop-zone-text {
+        text-align: center;
+        font-size: 16px;
+        margin-top: 10px; /* Added to separate text from icons */
+    }
+</style>
+<div class="card" id="cardSearchInputs">
+    <div class="card-header bg-dark text-white">
+        @Resource.Filters
+    </div>
+
+
+    @Html.Hidden("IsMayoreo", @IsMayoreo)
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>@Resource.Brand</label>
+                    @Html.DropDownList("Brand", (IEnumerable<SelectListItem>)ViewBag.Brands, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+
+            @if (c2 != null && c2 != Resource.Classification2)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c2</label>
+                        @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            }
+
+            @if (c1 != null && c1 != Resource.Classification1)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c1</label>
+                        @Html.DropDownList("Cl1", (IEnumerable<SelectListItem>)ViewBag.Cl1, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label>@Resource.Group 1</label>
+                    @Html.DropDownList("Group", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select, new { @class = "form-control comboBox" })
+                </div>
+
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label>@Resource.Group 2</label>
+                    @Html.DropDownList("SubgroupId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>@Resource.Group 3</label>
+                    @Html.DropDownList("Group3Id", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox filter-select" })
+                </div>
+            </div>
+
+
+
+
+            @if (c6 != null && c6 != Resource.Type)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c6</label>
+                        @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            }
+            @if (c7 != null && c7 != Resource.Class)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c7</label>
+                        @Html.DropDownList("Class", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            }
+            @*@if (c3 != null && c3 != Resource.Classification3)
+        {
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label>@c3</label>
+                    @Html.DropDownList("Cl3", (IEnumerable<SelectListItem>)ViewBag.Cl3, Resource.Select, new { @class = "form-control comboBox" })
+                </div>
+            </div>
+        }*@
+            @if (c4 != null && c4 != Resource.Classification4)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c4</label>
+                        @Html.DropDownList("Cl4", (IEnumerable<SelectListItem>)ViewBag.Cl4, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            }
+            @if (c5 != null && c5 != Resource.Classification5)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@c5</label>
+                        @Html.DropDownList("Cl5", (IEnumerable<SelectListItem>)ViewBag.Cl5, Resource.Select, new { @class = "form-control comboBox " })
+                    </div>
+                </div>
+            }
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>@Resource.Article</label>
+                    @Html.DropDownList("ItemId", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using (Html.BeginForm(_Action, "PriceList", FormMethod.Post, new { id = "frmAddPricesGral", Area = "Catalog", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(a=>a.Mayoreo)
+    
+    
+    <br />
+    <div class="card">
+        <div class="card-body">
+            @Html.ValidationSummary(true)
+            <nav>
+                <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                    <button class="nav-link active" id="nav-home-tab" data-toggle="tab" data-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">@Resource.Manual</button>
+                    <button class="nav-link" id="nav-profile-tab" data-toggle="tab" data-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">@Resource.Layout</button>
+                </div>
+            </nav>
+            <div class="tab-content" id="nav-tabContent">
+                <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="fixed-table-toolbar">
+
+                                <div class="columns columns-right btn-group float-right col-sm-1">
+                                    <div class="export btn-group">
+
+                                        @*<a href="@Url.Action("downloadExcelLayout", new {paramter="" })" target="_parent">
+                                        <i class="fas fas fa-download"></i>
+                                    </a>*@
+                                        <button onclick="downloadExcelLayout()" class="btn btn-secondary dropdown-toggle" aria-label="export type" title="Export data" data-toggle="dropdown" type="button" aria-expanded="false">
+                                            <i class="fas fas fa-download"></i>
+                                        </button>
+
+                                    </div>
+                                </div>
+                                <div class="float-right search input-group col-sm-2">
+                                    <div class="input-group-append"><span class="input-group-text"> <i class="fas fa-search"></i></span></div><input class="form-control" id="search" type="text" placeholder="Buscar">
+                                    <div></div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive " id="DivContainTb">
+                                @Html.Partial("dtPriceListItemsEditGral")
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="cardDraganDrop">
+                                <div id="dropZone" class="drop-zone">
+                                    <div class="drop-zone-icons dropHide pr-3">
+                                        <i id="dropzoneIcon" class="fas fa-upload fa-4x "></i>
+                                    </div>
+                                    <span id="drop-zone-text" class="drop-zone-text dropHide">Arrastre y suelte archivos aquí o haga clic para cargar</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Catalog/PriceList/PricelistgraLEdit.js?v=116"></script>
+    <script src="~/js/Areas/sharedJs/Groups.js"></script>
+    <script src="~/js/DragAnDrop.js?v=100"></script>
+
+    <script>
+       var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+           , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+           , search: "@Html.Raw(Resource.Search)"
+           , TheAmountMustBeGreaterThan: "@Html.Raw(Resource.TheAmountMustBeGreaterThan)"
+        };
+
+        var datavalues = {
+            Action    : "@Html.Raw(Action)",
+            AcceptExtensionDrangAndDrop: ".xlsx, .xls"
+        }
+        var urls = {
+              GetSubGroups: "@Url.Action("GetSubGroups", "ArticleSubGroup", new { area= "Catalog" })"
+            , SearchItemsInPriceLists: "@Url.Action("SearchItemsInPriceLists")"
+            , GetThirdGroupBySubGroup: "@Url.Action("GetThirdGroupbySubGroupList", "ArticleThirdGroup",new { area= "Catalog" })"
+            , DownLoadReportIndex: "@Url.Action("GetExcelServer")"
+        };
+
+
+
+    </script>
+}

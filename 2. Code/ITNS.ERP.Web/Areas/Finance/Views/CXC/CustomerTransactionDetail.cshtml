@@ -1,0 +1,244 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXCFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.CustomerLedgerDetail;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CustomerTransactionDetail", "CXC", FormMethod.Post, new { id = "CHDForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCustomerId", Resource.Customer, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCustomerIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CreatedDate
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Charge
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Credit
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.PurchaseOrder
+                                    </th> 
+                                    <th data-align="right">
+                                        @Resource.Remarks
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var client in Model.CXCVM.Select(s => s.Customer).Distinct())
+                                    {
+                                        <tr class="font-weight-bold">
+                                            <td colspan="8"><b>@client</b></td>
+                                        </tr>
+                                        foreach (var item in Model.CXCVM.Where(w => w.Customer == client).OrderBy(o=> o.PaymentDate))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @switch (item.TypeInvoiceId)
+                                                    {
+                                                        case 1://invoice
+                                                            <a href="@Url.Action("Detail", "Invoices", new { Id = item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 2://credit note finantial
+                                                            <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = item.FinancialCreditNoteId, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 3://credit note devolution
+                                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = item.CreditNoteId, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 4://anticipo
+                                                            <a href="@Url.Action("Detail", "ManualInv", new { Id = item.AdvanceId, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 5://service invoice
+                                                            <a href="@Url.Action("Detail", "ManualInv", new { Id = item.ServiceInvoiceId, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 6://cp
+                                                            <a href="@Url.Action("CPDetail", "Bank", new { Id = item.BankTranId, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+
+                                                        case 7://tas
+                                                            <a href="@Url.Action("GetPdfBuilder", "Invoices", new { Id = item.InvoiceTranslateId, InvoiceTranslate = true, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break; 
+
+                                                        default://sale order
+                                                            <a href="@Url.Action("Detail", "Sale", new { Id = item.SaleId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                @item.FolioInvoice
+                                                            </a>
+                                                            break;
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @item.PaymentDate.ToShortDateString()
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.TypeInvoiceId == 1 || item.TypeInvoiceId == 4 || item.TypeInvoiceId == 5)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.Total)
+                                                    }
+                                                </td>
+                                                <td class="text-right text-danger">
+                                                    @if (item.TypeInvoiceId != 1 && item.TypeInvoiceId != 4 && item.TypeInvoiceId != 5)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.Total * -1)
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @item.Currency
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", item.ExchangeRate)
+                                                </td>
+                                                <td>
+                                                    @item.PurchaseOrder
+                                                </td> 
+                                                <td>
+                                                    @item.Observation
+                                                </td>
+                                            </tr>
+
+                                        }
+                                        <tr class="font-weight-bold">
+                                            <td colspan="2"><b>TOTAL</b></td>
+                                            <td colspan="1" class="text-right"> @string.Format("{0:c4}", Model.CXCVM.Where(w => w.Customer == client && (w.TypeInvoiceId == 1 || w.TypeInvoiceId == 4 || w.TypeInvoiceId == 5)).Sum(s => s.Total ))</td>
+                                            <td colspan="1" class="text-right text-danger"> @string.Format("{0:c4}", Model.CXCVM.Where(w => w.Customer == client && (w.TypeInvoiceId != 1 && w.TypeInvoiceId != 4 && w.TypeInvoiceId != 5)).Sum(s => s.Total * -1))</td>
+                                            <td colspan="4"> </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+        var urls = {
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+             $('#CHDForm').submit();
+        });
+         function totalTextFormatter(data) {
+             return '<h6><b>Total</b><h6>';
+         }
+
+         function sumFormatter(data) {
+             field = this.field;
+             var total_sum = data.reduce(function (sum, row) {
+                 var val = row[field].replace("$", "")
+                 return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+             }, 0);
+             return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() + "</b>";
+         }
+    </script>
+}

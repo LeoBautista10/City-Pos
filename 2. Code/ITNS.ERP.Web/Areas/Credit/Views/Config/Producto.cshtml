@@ -1,0 +1,97 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Model
+@model ITNS.ERP.Web.ViewModels.Credit.CreProductoVM
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = Resource.Product;
+    //ViewBag.BtnSave = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Productos", "Config", new { Area = "Credit" });
+
+    string ViewErrors = string.IsNullOrWhiteSpace(ViewBag.Errors) ? string.Empty : ViewBag.Errors;
+    string Action = ViewBag.Action;
+
+    var Opacity = "opacity:1;";
+    if (Model.Origen == OrigenCredito.Financiero)
+    {
+        Opacity = "opacity:1;";
+    }
+
+}
+
+@if (!string.IsNullOrEmpty(ViewBag.Errors))
+{
+    <style>
+        svg {
+            width: 16px;
+            height: auto;
+            fill: white
+        }
+    </style>
+    <div class="card mt-3">
+        <div class="card-header bg-danger text-white ">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.7.2 by @@fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" /></svg>
+            Los siguientes datos requeiren su atención:
+        </div>
+        <div class="card-body">
+            @Html.Raw(ViewErrors)
+        </div>
+    </div>
+}
+
+
+@using (Html.BeginForm(Action, "Config", FormMethod.Post, new { id = "productForm", Area = "Credit", role = "form", @autocomplete = "off" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="CompanyId_FK" value="@Model.CompanyId_FK" />
+
+    @Html.Partial("pvProductoDatosGenerales", Model)
+
+    <div class="row">
+        <div class="col-md-6">
+            @Html.Partial("pvProductoOrigen", Model)
+        </div>
+        <div class="col-md-6">
+            @Html.Partial("pvProductoTipoProducto", Model)
+        </div>
+    </div>
+
+    @Html.Partial("pvProductoComisiones", Model.Comisiones)
+    @Html.Partial("pvProductoRangosBuroCredito", Model.RangosBuro)
+
+    <input type="submit" id="btnSubmitProduct" style="display:none;" />
+
+    <div style="@Opacity">
+        @Html.Partial("pvProductoPlazos", Model.Plazos)
+    </div>
+
+}
+
+@Html.Partial("pvModalProductoRangoBuroCredito", new ITNS.ERP.Web.ViewModels.Credit.CreRangoBuroVM())
+@Html.Partial("pvModalProductoPlazo", new ITNS.ERP.Web.ViewModels.Credit.CreProdPlazosVM())
+@Html.Partial("pvModalProductoComision", new ITNS.ERP.Web.ViewModels.Credit.CreProdComisionesVM())
+
+
+@section Scripts {
+    <script>
+        var labels = {
+            anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+        };
+    </script>
+    <script>
+        var _tipoProducto = @Convert.ToInt32(Model.TipoCredito);
+    </script>
+    <script src="~/js/Areas/Credit/Product.js?v=007"></script>
+}

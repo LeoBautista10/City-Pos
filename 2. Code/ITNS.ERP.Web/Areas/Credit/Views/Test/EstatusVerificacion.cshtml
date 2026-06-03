@@ -1,0 +1,112 @@
+﻿
+@{
+    ViewBag.Title = "Estatus Verificación";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+
+<input class="form-control mt-3" id="_verificationId" type="text" name="id" value="" />
+<br />
+<button class="btn btn-primary" onclick="VerificarDatos()">Verificar</button>
+
+@section Scripts {
+    <script>
+
+        var _verificationId = document.getElementById("_verificationId").value;//  "8eyt98ty49foisgd90d";
+
+        var _verification_interval = 2000;
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function CicloVerificarDatos(i) {
+            if (i == undefined) { i = 1; }
+            showLoading("Verificando " + (i / 10) * 100 + "%...");
+            const formData = new FormData();
+            formData.append("Id", _verificationId);
+            CRE_POS_RequestData(formData, "/Credit/Test/GetMetaMapResult", function (result) {
+                if (parseInt(result.EstatusVerificacion) == 3) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "success",
+                        title: "Crédito Total",
+                        html: "Validación de datos personales aprobada",
+                        allowOutsideClick: false,
+                        confirmButtonColor: "green",
+                        confirmButtonText: "Continuar",
+                    }).then((result) => {
+                    });
+                } else {
+                    if (parseInt(result.EstatusVerificacion) == 6) {
+                        if (i == 10) {
+                            hideLoading();
+                            Swal.fire({
+                                icon: "error",
+                                title: "Crédito Total",
+                                html: "Por el momento no se pudo realizar la evaluación.",
+                                allowOutsideClick: false,
+                                confirmButtonColor: "green",
+                                confirmButtonText: "Continuar",
+                            }).then((result) => {
+                            });
+                        } else {
+                            setTimeout(() => {
+                                CicloVerificarDatos(i + 1);
+                            }, _verification_interval );
+                        }
+                    } else {
+                        hideLoading();
+                        Swal.fire({
+                            icon: "error",
+                            title: "Crédito Total",
+                            html: "La validación de datos personales no fue aprobada.",
+                            allowOutsideClick: false,
+                            confirmButtonColor: "green",
+                            confirmButtonText: "Continuar",
+                        }).then((result) => {
+                        });
+                    }
+
+                }
+
+            });
+
+        }
+
+        function VerificarDatos() {
+            const formData = new FormData();
+            formData.append("Id", document.getElementById("_verificationId").value);
+            CRE_POS_RequestData(formData, "/Credit/Test/GetMetaMapResult", function (result) {
+                console.clear();
+                console.log(result);
+
+            //    if (parseInt(result.EstatusVerificacion) == 3) {
+            //        Swal.fire({
+            //            icon: "success",
+            //            title: "Crédito Total",
+            //            html: "Validación de datos personales aprobada",
+            //            allowOutsideClick: false,
+            //            confirmButtonColor: "green",
+            //            confirmButtonText: "Continuar",
+            //        }).then((result) => {
+            //        });
+            //    } else {
+            //        CicloVerificarDatos();
+            //    }
+            });
+        }
+
+
+    </script>
+
+    
+
+    }

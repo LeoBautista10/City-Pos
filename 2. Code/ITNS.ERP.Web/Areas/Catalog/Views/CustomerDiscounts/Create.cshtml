@@ -1,0 +1,209 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.Manifiesto.CustomerDiscountsVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "CustomerDiscounts", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+
+    string DiscountOptions = "<option value=''>" + Resource.Select + "</option>";
+    if (ViewBag.Discounts != null)
+    {
+        foreach (SelectListItem opc in ViewBag.Discounts)
+        {
+            DiscountOptions += "<option value='" + opc.Value + "'>" + opc.Text + "</option>";
+        }
+
+    }
+
+}
+
+@using (Html.BeginForm(Action, "CustomerDiscounts", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.HiddenFor(m => m.Id)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Cat_CustomerId, Resource.Customer, new { @class = " control-label requiredform" })
+                     
+                        @Html.DropDownListFor(m => m.Cat_CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_CustomerId)
+
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Name, Resource.Name + " " + Resource.Discount, new { @class = "control-label requiredform" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", maxlength = "120" })
+                        @Html.ValidationMessageFor(m => m.Name)
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.ApplyTo, Resource.ApplayTo, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.ApplyTo, (IEnumerable<SelectListItem>)ViewBag.PlaceShipto, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.ApplyTo)
+                    </div>
+                </div>
+                <div class="col-md-2">
+
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Active, Resource.Active, new { @class = "requiredform control-label" })
+
+                        @Html.CheckBoxFor(m => m.Active, new { @checked = "checked" })
+                        @Html.ValidationMessageFor(m => m.Active)
+
+                    </div>
+
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-10">
+                    <button type="button" id="btnAddItem" onclick="addItem()" class="btn btn-outline-success">
+                        <i class="fa fa-plus fa-sm"></i>
+                    </button>
+                    <div class="table-responsive">
+                        <table id="dtDiscounts" class="table table-striped table-bordered table-hover ">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Discount</th>
+                                    <th>@Resource.Percentage</th>
+                                    <th>@Resource.Value</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ItemsDiscount != null)
+                                {
+                                    for (int i = 0; i < Model.ItemsDiscount.Count(); i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @*@Html.DropDownListFor(m => m.ItemsDiscount[i].Cat_DiscountId, (IEnumerable<SelectListItem>)ViewBag.Discounts, new { @class = "form-control comboBox" })*@
+                                                                                   @Html.DropDownListFor(m => m.ItemsDiscount[i].Cat_DiscountId, new SelectList(ViewBag.Discounts, "Value", "Text", Model.ItemsDiscount[i].Cat_DiscountId), Resource.Select , new { @class = "form-control comboBox CostCenter_cbx", data_CostCenterId = "" })
+
+                                                @Html.ValidationMessageFor(m => m.ItemsDiscount[i].Cat_DiscountId)
+                                            </td>
+                                            <td>
+                                                @Html.CheckBoxFor(m => m.ItemsDiscount[i].Percentage, new { @class = "form-control " })
+                                                @Html.ValidationMessageFor(m => m.ItemsDiscount[i].Percentage)
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(m => m.ItemsDiscount[i].Value, new { @class = "form-control numeric text-right", type = "number" })
+                                                @Html.ValidationMessageFor(m => m.ItemsDiscount[i].Value)
+                                            </td>
+                                            <td class="text-right">
+                                                <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItem" onclick='deleteItem(this,event)'>
+                                                    <i class="far fa-trash-alt"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+        </div>
+        </div>
+  
+
+}
+
+@section Scripts {
+    <script>
+
+        let discountOptions = "@Html.Raw(DiscountOptions)";
+        console.warn(discountOptions)
+
+
+            $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+        });
+
+        function addItem() {
+            let index = $('#dtDiscounts>tbody>tr').length;
+            let tbody = $('#dtDiscounts>tbody');
+            let html = getHtmlTr(index, discountOptions);
+            $(html).appendTo(tbody);
+            numeric();
+            comboBox();
+   
+
+        }
+
+        const getHtmlTr = (index, discounts)=> {
+            return `<tr>
+                        <td>
+                            <select name="ItemsDiscount[${index}].Cat_DiscountId" class="form-control comboBox">
+                            ${discounts}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="checkbox" name="ItemsDiscount[${index}].Percentage" value="True"  checked class="form-control comboBox">
+                        </td>
+                        <td class="text-center">
+                            <input type="number" name="ItemsDiscount[${index}].Value" class="form-control numeric text-right">
+                        </td>
+                        <td class="text-right">
+                            <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItem" onclick='deleteItem(this,event)'>
+                                <i class="far fa-trash-alt"></i>
+                            </button>
+                        </td>
+                     </tr>`
+        }
+
+        function deleteItem(e) {
+            let tr = $(e).parent().parent();
+            if (tr === null || tr === undefined)
+                return;
+            tr.remove();
+
+            var index = 0;
+            let tbody = $('#dtDiscounts>tbody>tr');
+            $.each(tbody, function (a, b) {
+                var tr = $(b);
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+                    var name = input.attr('name');
+                    if (name !== undefined)
+                        name = name.replace(/[0-9]/g, index);
+                    input.attr('name', name);
+                });
+
+                tr.find('select').each(function (i, element) {
+                    var input = $(element);
+                    var name = input.attr('name');
+                    if (name !== undefined)
+                        name = name.replace(/[0-9]/g, index);
+                    input.attr('name', name);
+                });
+
+                index++;
+            });
+        }
+
+    </script>
+}
+

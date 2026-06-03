@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreContratosConveniosVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.Contracts + " " + Resource.Agreement;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    //ViewBag.btnExit = true;
+    //ViewBag.btnExitUrl = Url.Action("IndexConvenio", "ConvenioeInversionistas", new { Area = "Credit", ConvenioId = ViewBag.ConvenioId });
+
+}
+
+@using (Html.BeginForm("ContractAgreement", "ConvenioeInversionistas", FormMethod.Post, new { id = "FormMovimientosInversionistas", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreContractAgreement"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center"></th>
+                                    <th data-sortable="true" class="text-center">@Resource.CreatedDate</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Name  @Resource.Contract</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="widget-toolbar d-flex" role="menu">
+                                                <button type="button" class="btn btn-sm btn-outline-danger btn-xs" title="@Resource.SeePDF" onclick="showPdf('@item.Id')">
+                                                    <i class="fa fa-file-pdf"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+
+                                        <td>@item.CreateDate</td>
+                                        <td>@item.NombreContrato</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+    function showPdf(contractId) {
+        $.ajax({
+            url: '@Url.Action("ShowPdf", "ConvenioeInversionistas", new { Area = "Credit" })',
+            method: 'POST',
+            cache: false,
+            data: { ID: contractId },
+            success: function (data) {
+                if (data.url) {
+                    window.open(data.url, '_blank');
+                } else {
+                    @Html.SwalError(Resource.ThereWasAnErrorGettingThePDF, Resource.Contracts + " " + Resource.Agreement);
+                }
+            },
+            error: function (xhr, status, error) {
+
+                @Html.SwalError(Resource.AnUnexpectedError, Resource.Contracts + " " + Resource.Agreement);
+            }
+        });
+    }
+        </script>
+
+    }
+}

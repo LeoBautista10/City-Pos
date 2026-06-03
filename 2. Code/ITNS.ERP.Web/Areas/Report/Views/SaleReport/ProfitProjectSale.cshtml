@@ -1,0 +1,131 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.ProjectSaleUtilityVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Profit + " " + Resource.Project + " " + Resource.Sale;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("ProfitProjectSale", "SaleReport", FormMethod.Post, new { id = "ProfitProjectSaleForm", Area = "Report" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters_ProfitProjectSale")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtProfitProjectSale"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtProfitProjectSale"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Project @Resource.Sale
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Total @Resource.Project @Resource.Sale
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Estimate
+                                    </th>
+                                    <th data-sortable="true data-sorter="priceSorter"">
+                                        @Resource.DocumentWarehouse
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Profit
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Percentage @Resource.Profit
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("ProfitProjectSaleDetail", "SaleReport", new { item.Id, Area = "Report" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @item.Sale
+                                            </td>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @item.Seller
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total_Project)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total_PIL)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total_DW)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Profit)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:p2}", item.PercentageProfit)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ProfitProjectSaleForm').submit();
+        });
+    </script>
+}

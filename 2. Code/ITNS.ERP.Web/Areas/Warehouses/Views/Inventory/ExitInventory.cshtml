@@ -1,0 +1,358 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ExitInventory;
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    string Action = ViewBag.Action;
+}
+
+@using (Html.BeginForm(Action, "Inventory", FormMethod.Post, new { id = "warehouseForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card"> 
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="">
+                            ID
+                        </label>
+                        <input id="ID" class="form-control numericNegative text-right" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.Warehouse</label>
+                        @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.Article</label>
+                        @Html.DropDownListFor(m => m.ArticleId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.Lot</label>
+                        @Html.DropDownList("LotId", Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>
+                            @Resource.Existence
+                        </label>
+                        <input id="ExistenceQuantity" type="number" class="form-control numeric text-right" readonly />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">
+                            @Resource.Exits
+                        </label>
+                        <input id="ToExist" type="number" class="form-control numericNegative text-right" step="0.01" value="1"/>
+                        <span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>
+                            @Resource.Balance
+                        </label>
+                        <input id="CurrentQuantity" type="number" class="form-control numeric text-right" readonly />
+                    </div>
+                </div>
+            </div>
+            <div class=" row">
+                <div class=" col-md-12">
+                    <button type="button" id="btnSaveExist" class="btn btn-success" title="@Resource.Save">
+                        <i class="far fa-save"></i>  @Resource.Save
+                    </button> 
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts { 
+    <script>
+        var dataValues = {
+            Action: "@Action"
+        };
+
+        var urls = {
+              ExitGetLotByArtcileId: "@Url.Action("ExitGetLotByArtcileId")"
+            , ExitGetArtcileByWarehouseId: "@Url.Action("ExitGetArtcileByWarehouseId")"
+            , ExitGetInfoById:"@Url.Action("ExitGetInfoById")"
+            , ExitVale:"@Url.Action("ExitVale")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,AdjustError1: "@Html.Raw(Resource.AdjustError1)"
+            , GreaterThanOrEqualTo: "@Html.Raw(Resource.GreaterThanOrEqualTo)"
+            , AdjustError6: "@Html.Raw(Resource.AdjustError6)"
+            , NotFound: "@Html.Raw(Resource.NotFound)"
+            , ErrorRequeridoMarcado: "@Html.Raw(Resource.ErrorRequeridoMarcado)"
+        };
+
+        var Ids = {
+            WarehouseId:0
+            , ArticleId: 0
+            , LotId:0
+        };
+
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $("#ID").change(searchId).focus();
+            $("#WarehouseId").change(searchWarehouse).change();
+            $("#ArticleId").change(searchArticle);
+            $("#LotId").change(searchLot);
+            $("#ToExist").change(ToExistChange);
+            $("#btnSaveExist").click(SaveExist);
+        }
+
+        function searchId() {
+
+            if ($('#ID').val() === '') {
+                return;
+            }
+            var model = {
+                ID: $('#ID').val()
+            };
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ExitGetInfoById
+                , method: 'POST'
+                , cache: false
+                , data: model
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.NotFound, "error"); 
+                    hideLoading();
+                    return;
+                }
+                if (data.Article === 0)
+                {
+                    Alert(labels.AdjustError6, "error"); 
+                    hideLoading();
+                    return;
+                }
+                Ids.WarehouseId = data.Warehouse;
+                Ids.ArticleId = data.Article;
+                Ids.LotId = data.Lot;
+                $("#WarehouseId").val(Ids.WarehouseId).change();
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error"); 
+            });
+        }
+
+        function searchWarehouse() {
+
+            if ($('#WarehouseId').val() === '') {
+                return;
+            }
+            var model = {
+                ID: $('#WarehouseId').val()
+            };
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ExitGetArtcileByWarehouseId
+                , method: 'POST'
+                , cache: false
+                , data: model
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.anUnexpectedError, "error"); 
+                    hideLoading();
+                    return;
+                }
+                $('#ArticleId').html('');
+                $('#LotId').html('');
+                $.each(data, function (i, item) {
+                    $('#ArticleId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                if (Ids.ArticleId != 0) {
+                    $("#ArticleId").val(Ids.ArticleId).change();
+                }
+                else {
+                    $("#ArticleId").change();
+                }
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error"); 
+            });
+        }
+
+        function searchArticle() {
+
+            if ($('#ArticleId').val() === '' || $('#ArticleId').val() === null) {
+                return;
+            }
+
+            var model = {
+                WarehouseId: $('#WarehouseId').val(),
+                ID: $('#ArticleId').val()
+            };
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ExitGetLotByArtcileId
+                , method: 'POST'
+                , cache: false
+                , data: model
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.anUnexpectedError, "error"); 
+                    hideLoading();
+                    return;
+                }
+
+                $('#LotId').html('');
+                $.each(data, function (i, item) {
+                    $('#LotId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                if (Ids.LotId != 0) {
+                    $("#LotId").val(Ids.LotId).change();
+                }
+                else {
+                    $("#LotId").change();
+                }
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error"); 
+            });
+        }
+
+        function searchLot() {
+            var Lot = $("#LotId  option:selected").text().split("|");
+            if (Lot.length = 2) {
+                $("#ExistenceQuantity").val('');
+                $("#ExistenceQuantity").val($.trim(Lot[1]));
+            }
+
+            if (parseFloat($("#ExistenceQuantity").val()) != 0) {
+                $("#ToExist").val('1');
+            }
+            else { $("#ToExist").val('');}
+            $("#ToExist").change();
+        }
+
+        function ToExistChange() {
+
+            var ToExist = parseFloat($("#ToExist").val());
+            var ExistenceQuantity = parseFloat($("#ExistenceQuantity").val());
+            if (ToExist > ExistenceQuantity) {
+                $("#ToExist").val('');
+                $("#CurrentQuantity").val('');
+                Alert(labels.AdjustError1, "error"); 
+            }
+            else {
+                $("#CurrentQuantity").val('');
+                $("#CurrentQuantity").val(ExistenceQuantity - ToExist);
+            }
+        }
+
+        function SaveExist() {
+
+            var Valide = true;
+            if ($('#LotId').val() === '') {
+                Valide = false;
+            }
+
+            if ($('#ToExist').val() === '') {
+                Valide = false;
+            }
+            else if (parseFloat($('#ToExist').val()) < 0) {
+                $('#ToExist').val('')
+                Valide = false;
+            }
+            if (Valide == false) {
+                Alert(labels.ErrorRequeridoMarcado, "error"); 
+                return;
+            }
+
+
+            var model = {
+                LotItem: $('#LotId').val(),
+                National: true,
+                ToDiscount: parseFloat($('#ToExist').val()),
+                NewQuantity: parseFloat($('#CurrentQuantity').val())
+            };
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ExitVale
+                , method: 'POST'
+                , cache: false
+                , data: model
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.anUnexpectedError, "error"); 
+                    hideLoading();
+                    return;
+                }
+                 
+                Alert(labels.successfullyProcessed, "success");
+
+                hideLoading();
+                $("#ID").val('').change().focus();
+                $("#WarehouseId").val('').change();
+                $("#ArticleId").val('').change();
+                $("#LotId").val('').change();
+                $("#ToExist").val('').change(); 
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error"); 
+            });
+        }
+         
+    </script>
+}

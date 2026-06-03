@@ -1,0 +1,529 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+}
+
+<style>
+
+
+    #portfolio {
+        background: #fff;
+    }
+
+        #portfolio .portfolio-item {
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            height: 260px;
+            width: 100%;
+            display: table;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+            #portfolio .portfolio-item .details {
+                height: 260px;
+                background: #fff;
+                display: table-cell;
+                vertical-align: middle;
+                opacity: 0;
+                transition: 0.3s;
+                text-align: center;
+            }
+
+                #portfolio .portfolio-item .details h4 {
+                    font-size: 16px;
+                    transition: opacity 0.3s, -webkit-transform 0.3s;
+                    transition: transform 0.3s, opacity 0.3s;
+                    transition: transform 0.3s, opacity 0.3s, -webkit-transform 0.3s;
+                    -webkit-transform: translate3d(0, -15px, 0);
+                    transform: translate3d(0, -15px, 0);
+                    font-weight: 700;
+                    color: #333333;
+                }
+
+                #portfolio .portfolio-item .details span {
+                    display: block;
+                    color: #666666;
+                    font-size: 13px;
+                    transition: opacity 0.3s, -webkit-transform 0.3s;
+                    transition: transform 0.3s, opacity 0.3s;
+                    transition: transform 0.3s, opacity 0.3s, -webkit-transform 0.3s;
+                    -webkit-transform: translate3d(0, 15px, 0);
+                    transform: translate3d(0, 15px, 0);
+                }
+
+            #portfolio .portfolio-item:hover .details {
+                opacity: 0.8;
+            }
+
+                #portfolio .portfolio-item:hover .details h4 {
+                    -webkit-transform: translate3d(0, 0, 0);
+                    transform: translate3d(0, 0, 0);
+                }
+
+                #portfolio .portfolio-item:hover .details span {
+                    -webkit-transform: translate3d(0, 0, 0);
+                    transform: translate3d(0, 0, 0);
+                }
+
+
+    /* Portfolio_detail Section
+    --------------------------------*/
+    #portfolio_detail {
+        background: #fff;
+        padding: 80px 0;
+    }
+
+        #portfolio_detail .portfolio-item {
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            height: 260px;
+            width: 100%;
+            display: table;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+            #portfolio_detail .portfolio-item .details {
+                height: 260px;
+                background: #fff;
+                display: table-cell;
+                vertical-align: middle;
+                opacity: 0;
+                transition: 0.3s;
+                text-align: center;
+            }
+
+                #portfolio_detail .portfolio-item .details h4 {
+                    font-size: 16px;
+                    transition: opacity 0.3s, -webkit-transform 0.3s;
+                    transition: transform 0.3s, opacity 0.3s;
+                    transition: transform 0.3s, opacity 0.3s, -webkit-transform 0.3s;
+                    -webkit-transform: translate3d(0, -15px, 0);
+                    transform: translate3d(0, -15px, 0);
+                    font-weight: 700;
+                    color: #333333;
+                }
+
+                #portfolio_detail .portfolio-item .details span {
+                    display: block;
+                    color: #666666;
+                    font-size: 13px;
+                    transition: opacity 0.3s, -webkit-transform 0.3s;
+                    transition: transform 0.3s, opacity 0.3s;
+                    transition: transform 0.3s, opacity 0.3s, -webkit-transform 0.3s;
+                    -webkit-transform: translate3d(0, 15px, 0);
+                    transform: translate3d(0, 15px, 0);
+                }
+
+            #portfolio_detail .portfolio-item:hover .details {
+                opacity: 0.8;
+            }
+
+                #portfolio_detail .portfolio-item:hover .details h4 {
+                    -webkit-transform: translate3d(0, 0, 0);
+                    transform: translate3d(0, 0, 0);
+                }
+
+                #portfolio_detail .portfolio-item:hover .details span {
+                    -webkit-transform: translate3d(0, 0, 0);
+                    transform: translate3d(0, 0, 0);
+                }
+</style>
+
+@if (Model != null && Model.Lst_PaymentMethods != null)
+{
+
+
+
+
+    if (Action == "Create" || Action == null)
+    {
+        <ul class="list-group  list-group-flush" id="lisGrpPayments">
+            <li class="list-group-item">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h5>
+                            @Resource.TotalTo @Resource.Pay2.ToLower() 
+                        </h5>
+                    </div>
+                    <div class="col-md-2">
+                        <h5 id="ModalTotalToPay">$ 0.00</h5>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 id="textPendingPayment">
+                            @Resource.Pending2 
+                        </h5>
+                    </div>
+                    <div class="col-md-3 text-right">
+                        <h5 id="ModalPendingPayment" class="text-danger">$ 0.00</h5>
+                    </div>
+                </div>
+            </li>
+            @for (int i = 0; i < Model.Lst_PaymentMethods.Count(); i++)
+            {
+
+            <li class="list-group-item" style="padding-top:0.25rem; padding-bottom:0.15rem;">
+                <div class="row">
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].RequireReference, new { data_requirereference = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].RequireVoucher, new { data_requirevoucher = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].TpvRequired, new { data_requiretpv = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].FolioIneRequired, new { data_requireine = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].IsThisPaymentMethodCredit, new { data_isthispaymentmethodcredid = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].Cat_CurrencyId, new { data_currencyid = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].ExchangeRate, new { data_exchangerate = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].ReturnFolioRequired, new { data_returnfoliorequired = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].ElectronicPayment, new { data_electronicpayment = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].ItsCounpon, new { data_itscounpon = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].GenerateCoupon, new { data_generatecoupon = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].SA_CouponId, new { @class = "couponid", data_couponid = "" })
+                    @Html.HiddenFor(m => m.Lst_PaymentMethods[i].ItsClubPago, new { data_itsclubpago = "" })
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            @if (Model.Lst_PaymentMethods[i].IsThisPaymentMethodCredit == true || Action == "Swap")
+                            {
+                                @Html.CheckBoxFor(m => m.Lst_PaymentMethods[i].Pay, new { @class = "form-check-input modalpayCheck", @readonly = true, @disabled = "disabled", data_modalpay = "" })
+                            }
+                            else
+                            {
+                                @Html.CheckBoxFor(m => m.Lst_PaymentMethods[i].Pay, new { @class = "form-check-input modalpayCheck", data_modalpay = "" })
+                            }
+
+                            @Html.HiddenFor(m => m.Lst_PaymentMethods[i].Cat_RetailPaymentMethodId)
+                            @Html.LabelFor(m => m.Lst_PaymentMethods[i].Pay, Model.Lst_PaymentMethods[i].Cat_RetailPaymentMethod, new { @class = "form-check-label" })
+                            @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Cat_RetailPaymentMethod)
+
+                        </div>
+                    </div>
+
+                    @if (Model.Lst_PaymentMethods[i].ReturnFolioRequired)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+
+                                @Html.DropDownListFor(m => m.Lst_PaymentMethods[i].ReturnPOSId, (IEnumerable<SelectListItem>)ViewBag.PosReturned, Resource.Select, new { @class = "form-control comboBox ReturnPOSId", data_returnposid = "", disabled = "" })
+                                @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].ReturnPOSId)
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Lst_PaymentMethods[i].ItsCounpon == true)
+                    {
+
+                        if (Model.Lst_PaymentMethods[i].RequireReference)
+                        {
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Reference, new { @class = "form-control validateCoupon", data_modalreference = "", disabled = "", placeholder = Resource.Reference })
+                                    @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Reference)
+                                </div>
+                            </div>
+
+                            @*if (Model.Lst_PaymentMethods[i].IsStringReference)
+                {
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Reference, new { @class = "form-control lettersOnly validateCoupon", data_modalreference = "", disabled = "", placeholder = Resource.Reference })
+                            @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Reference)
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Reference, new { @class = "form-control integer validateCoupon text-right", data_modalreference = "", disabled = "", placeholder = Resource.Reference })
+                            @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Reference)
+                        </div>
+                    </div>
+                }*@
+
+                        }
+                    }
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">$</span>
+                                </div>
+                                @if (Action == "Swap" || Model.Lst_PaymentMethods[i].IsThisPaymentMethodCredit == true || Model.Lst_PaymentMethods[i].ReturnFolioRequired == true)
+                                {
+                                    @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Amount, new { @class = "form-control numeric text-right modalPaymentAmount", @readonly = true, data_modalpaymentamount = "", data_modalcreditamount = "", data_maxval = Model.Lst_PaymentMethods[i].LimitPerPayment, placeholder = Resource.Amount3 })
+                                }
+                                else
+                                {
+                                    if (Model.Lst_PaymentMethods[i].ElectronicPayment == false)
+                                    {
+                                        @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Amount, new { @class = "form-control numeric text-right modalPaymentAmount", @readonly = true, disabled = "", data_modalpaymentamount = "", data_maxval = Model.Lst_PaymentMethods[i].LimitPerPayment, placeholder = Resource.Amount3 })
+                                    }
+                                    else
+                                    {
+                                        @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Amount, new { @class = "form-control numeric text-right modalPaymentAmount", disabled = "", data_modalpaymentamount = "", data_maxval = Model.Lst_PaymentMethods[i].LimitPerPayment, placeholder = Resource.Amount3 })
+                                    }
+
+                                }
+
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Amount)
+                        </div>
+
+                    </div>
+
+                    @if (Model.Lst_PaymentMethods[i].ElectronicPayment == false)
+                    {
+                        <div class="col-md-3">
+
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">$</span>
+                                    </div>
+                                    <input class="form-control numeric text-right" type="number" id="RecibiDinero" data-maxval="@Model.Lst_PaymentMethods[i].LimitPerPayment" placeholder="Recibi" />
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    }
+
+
+                    @if (Model.Lst_PaymentMethods[i].Cat_CurrencyId != 1)//1=MXN
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">$</span>
+                                    </div>
+
+                                    @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].AmountMXN, new { @class = "form-control numeric text-right ", @readonly = true, disabled = "", data_modalpaymentamountmxn = "", placeholder = string.Format("{0} MXN", Resource.Amount3) })
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">MXN</span>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].AmountMXN)
+                            </div>
+
+                        </div>
+                    }
+
+
+                    @if (Model.Lst_PaymentMethods[i].TpvRequired)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+
+                                @Html.DropDownListFor(m => m.Lst_PaymentMethods[i].TpvId, (IEnumerable<SelectListItem>)ViewBag.TPVs, "Seleccione una TPV", new { @class = "form-control comboBox", data_modaltpv = "", disabled = "" })
+                                @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].TpvId)
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Lst_PaymentMethods[i].ItsCounpon == false)
+                    {
+                        if (Model.Lst_PaymentMethods[i].RequireReference)
+                        {
+                            if (Model.Lst_PaymentMethods[i].IsStringReference)
+                            {
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Reference, new { @class = "form-control lettersOnly", data_modalreference = "", disabled = "", placeholder = Resource.Reference })
+                                        @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Reference)
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Reference, new { @class = "form-control integer", data_modalreference = "", disabled = "", placeholder = Resource.Reference })
+                                        @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Reference)
+                                    </div>
+                                </div>
+                            }
+
+                        }
+
+                    }
+
+
+                    @if (Model.Lst_PaymentMethods[i].TpvRequired && Model.Lst_PaymentMethods[i].RequireReference)
+                    {
+
+
+                        <div class="col-md-3">
+                            .
+                        </div>
+                    }
+                    else
+                    {
+
+                    }
+
+                    @if (Model.Lst_PaymentMethods[i].RequireVoucher)
+                    {
+
+                        <div class="col-md-3">
+
+
+
+                            <div class="form-group">
+                                <div class="input-group">
+                                    @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].Voucher, new { @class = "form-control", data_voucherfilename = "", @readonly = "readonly" })
+                                    <div class="input-group-prepend ">
+                                        <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                            <span class=" fa fa-folder"></span>
+                                            @Html.TextBoxFor(m => Model.Lst_PaymentMethods[i].File_Voucher, new { @class = "form-control voucherFile", @data_voucherfile = "", disabled = "", @type = "file", accept = "application/pdf, image/gif, image/jpeg, image/png,image/jpg" })
+                                        </div>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].Voucher)
+                                </div>
+                            </div>
+
+
+
+
+
+
+
+                        </div>
+
+                    }
+
+                    @if (Model.Lst_PaymentMethods[i].FolioIneRequired)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Lst_PaymentMethods[i].FolioIne, new { @class = "form-control integer", type = "text", @minlength = "18", @maxlength = "18", data_modalfolioine = "", disabled = "", placeholder = Resource.Folio + " INE" })
+                                @Html.ValidationMessageFor(m => m.Lst_PaymentMethods[i].FolioIne)
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            </li>
+            
+
+            }
+            @if (Model.Lst_PaymentMethods.Any(a => a.ElectronicPayment == false)) { 
+                <li class="list-group-item" style="padding-top:0.25rem; padding-bottom:0.15rem;">
+                    <div class="row justify-content-end">
+                        <div class="col-md-3 text-right">
+                            <h5>
+                                Cambio:
+                            </h5>
+                        </div>
+                        <div class="col-md-3 text-right">
+                            <h5 id="Lst_PaymentMethods_Cambio">
+                                $0.00
+                            </h5>
+                        </div>
+
+
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <table id="dtPOSPayments" class="table table-striped  table-bordered table-sm ">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>
+                            @Resource.PaymentMethod
+                        </th>
+                        <th>
+                            TPV
+                        </th>
+                        <th>
+                            @Resource.Amount3
+                        </th>
+                        <th>
+                            @Resource.Reference
+                        </th>
+                        <th>
+                            INE
+                        </th>
+                        <th>
+                            @Resource.Files
+                        </th>
+                    </tr>
+                    </thead>
+                <tbody>
+                    @if (Model.Lst_PaymentMethods != null)
+                    {
+                        for (int i = 0; i< Model.Lst_PaymentMethods.Count(); i++)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].ElectronicPayment)
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Cat_RetailPaymentMethodId)
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Cat_RetailPaymentMethod)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].Cat_RetailPaymentMethod)
+                                </td>
+
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Tpv)
+                               @Html.HiddenFor(a => a.Lst_PaymentMethods[i].TpvId)
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].TpvRequired)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].Tpv)
+                                </td>
+
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Amount)
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].AmountMXN)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].Amount)
+                                </td>
+
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Reference)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].Reference)
+                                    <br />
+                                    @if (Model.Lst_PaymentMethods[i].ReturnPOSId != null)
+                                    {
+                                        <a href="@Url.Action("Detail", new { Id = Model.Lst_PaymentMethods[i].ReturnPOSId })" target="_blank">
+                                            @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].RetunrPOsFolio)
+                                        </a>
+                                    }
+
+
+
+                                </td>
+
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].FolioIne)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].FolioIne)
+                                </td>
+
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PaymentMethods[i].Voucher)
+                                    @Html.DisplayFor(a => Model.Lst_PaymentMethods[i].Voucher)
+                                </td>
+
+                                
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    }
+
+}
+

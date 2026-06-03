@@ -1,0 +1,104 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+
+
+@if (Model != null)
+{
+    if (Model.LstInventoryArticleVM != null)
+    {
+        foreach (var GroupId in Model.LstInventoryArticleVM.GroupBy(a => a.GroupId))
+        {
+            var AuditoriaGrupo = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit == false).ToList();
+
+
+            if (AuditoriaGrupo != null && AuditoriaGrupo.Count > 0)
+            {
+                var AgrupadorGrupo = AuditoriaGrupo.First();
+
+                <tr class="table-secondary parent_@AgrupadorGrupo.GroupId" >
+                    <td colspan="14" class="text-left">
+                        <span>
+                            @AgrupadorGrupo.LineProduct
+                        </span>
+                    </td>
+                </tr>
+                foreach (var Item in AuditoriaGrupo)
+                {
+                    if (Item.CurrentQuantity != Item.Count)
+                    {
+                        <tr class=" child_@AgrupadorGrupo.GroupId" >
+                            <td>
+                                @Html.DisplayFor(m => Item.Shelf)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(m => Item.Article)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(m => Item.ArticleDescription)
+                            </td>
+                            <td>
+                                @string.Format("{0}", Item.Serie)
+                            </td>
+                            <td>
+                                @string.Format("{0}", Convert.ToInt32(Item.CurrentQuantity))
+                            </td>
+                            <td>
+                                @string.Format("{0}", Convert.ToInt32(Item.Count))
+                            </td>
+                        </tr>
+                    }
+                }
+            }
+            var SubGrupos = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit).ToList();
+            if (SubGrupos != null && SubGrupos.Count > 0)
+            {
+                foreach (var SubgroupId in SubGrupos.Select(a => a.SubgroupId).Distinct())
+                {
+                    var SUbGroupDataAuditoria = SubGrupos.Where(a => a.SubgroupId == SubgroupId);
+
+                    var AgrupadorSubGrupo = SUbGroupDataAuditoria.First();
+
+                    <tr class="table-secondary parent_@AgrupadorSubGrupo.SubgroupId" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@AgrupadorSubGrupo.GroupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                        <td colspan="14" class="text-left">
+                            <span>
+                                @AgrupadorSubGrupo.LineProduct2
+                            </span>
+                        </td>
+                    </tr>
+
+                    foreach (var Item in SUbGroupDataAuditoria)
+                    {
+                        if (Item.CurrentQuantity != Item.Count)
+                        {
+                            <tr class=" child_@AgrupadorSubGrupo.GroupId" >
+                                <td>
+                                    @Html.DisplayFor(m => Item.Shelf)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(m => Item.Article)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(m => Item.ArticleDescription)
+                                </td>
+                                <td>
+                                    @string.Format("{0}", Item.Serie)
+                                </td>
+                                <td>
+                                    @string.Format("{0}", Convert.ToInt32(Item.CurrentQuantity))
+                                </td>
+                                <td>
+                                    @string.Format("{0}", Convert.ToInt32(Item.Count??0))
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                }
+
+
+
+            }
+
+
+        }
+    }
+}

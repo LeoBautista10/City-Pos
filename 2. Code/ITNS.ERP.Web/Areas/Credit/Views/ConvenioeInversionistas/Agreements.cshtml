@@ -1,0 +1,99 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreConvenioVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AvailabilityOfCapital;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Agreements", "ConvenioeInversionistas", FormMethod.Post, new { id = "FormAgreements", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreAgreements"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" class="text-center">@Resource.Name  @Resource.Agreement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Active</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Capital @Resource.Total @Resource.Agreement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Capital @Resource.Available2 @Resource.Agreement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Capital @Resource.Agreement @Resource.Fraud</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Capital @Resource.Agreement @Resource.In  @Resource.Credits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.NombreConvenio</td>
+                                        <td>
+                                            @if (item.Activo)
+                                            {
+                                                @Resource.Yes
+                                            }
+                                            else
+                                            {
+                                                @Resource.No}
+                                        </td>
+                                        <td>@item.CapitalTotalConvenio</td>
+                                        <td>@item.CapitalDisponibleConvenio</td>
+                                        <td>@item.CapitalConvenioFraude</td>
+                                        <td>@item.CapitalConvenioEnCreditos</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormAgreements").submit();
+        });
+        </script>    }
+
+}

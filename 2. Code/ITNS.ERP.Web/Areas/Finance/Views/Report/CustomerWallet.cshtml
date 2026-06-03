@@ -1,0 +1,135 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Report.CustomerWalletVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.CustomerWallet;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CustomerWallet", "Report", FormMethod.Post, new { Id = "WalletFrm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>@Resource.Customer</label>
+                        @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>@Resource.Seller</label>
+                        @Html.DropDownList("SellerId", (IEnumerable<SelectListItem>)ViewBag.Seller, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>@Resource.WayToPay</label>
+                        @Html.DropDownList("WayToPay", (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>@Resource.Currency</label>
+                        @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtWallet"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtWallet"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CreditLimit
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Credit @Resource.Used
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.WayToPay
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if(Model != null)
+                                {
+                                    foreach(var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @item.Currency
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.CreditLimit)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.CreditUsed)
+                                            </td>
+                                            <td>
+                                                @item.Seller
+                                            </td>
+                                            <td>
+                                                @item.WayToPay
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#WalletFrm").submit();
+        });
+    </script>
+}

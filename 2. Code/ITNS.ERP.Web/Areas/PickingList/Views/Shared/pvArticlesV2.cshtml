@@ -1,0 +1,538 @@
+﻿@model ITNS.ERP.Web.ViewModels.PickingList.PickingListVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+    bool ManageCases = false;
+
+    if (ViewBag.ManageCases != null)
+    {
+        ManageCases = ViewBag.ManageCases;
+    }
+}
+<br />
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.Articles
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+
+                @Html.ValidationMessageFor(a => a.Lst_PickingListItem)
+                <div class="table-responsive">
+                    <table id="dtCustomerRequest" class="table table-sm">
+                        <thead class="thead-dark">
+                            <tr>
+                                @if (Action == "SupplyPickingListV2")
+                                {
+                                    <th style="min-width:150px;">
+                                        @Resource.Accept
+                                    </th>
+                                    <th>
+                                        @Resource.Remarks
+                                    </th>
+                                }
+                                @if (Model != null)
+                                {
+                                    if (Model.Lst_PickingListItem != null)
+                                    {
+                                        if (Model.Lst_PickingListItem.Any(a => a.Kit))
+                                        {
+                                            <th>
+                                                @Resource.kit
+                                            </th>
+                                        }
+                                    }
+                                }
+                                <th style="min-width: 120px;max-width: 150px!important;">
+                                    @Resource.Article
+                                </th>
+                                <th>
+                                    UM
+                                </th>
+                                <th>
+                                    <i class="far fa-calendar-alt"></i>
+                                    @Resource.Required2
+                                </th>
+
+                                <th>
+                                    @Resource.Sold
+                                </th>
+                                @switch (Action)
+                                {
+                                    case "EditPickingList":
+                                    case "NewPinckingListAuto":
+                                    case "NewPinckingListV2":
+                                        <th>
+                                            @Resource.Orders
+                                        </th>
+                                        <th>
+                                            @Resource.ForOrdering
+                                        </th>
+                                        <th>
+                                            @Resource.Available
+                                        </th>
+                                        <th style="min-width:80px;">
+                                            @Resource.Request
+                                        </th>
+                                        if (ManageCases)
+                                        {
+                                            <th>
+                                                @Resource.Cases
+                                            </th>
+                                        }
+
+                                        <th style="min-width:80px !important; max-width:80px!important">
+                                            @Resource.PickingDate
+                                        </th>
+                                        <th style="min-width:100px;">
+                                            @Resource.Remarks
+                                        </th>
+                                        if (Action == "EditPickingList")
+                                        {
+                                            <th>
+                                                @Resource.Comments @Resource.Warehouse
+                                            </th>
+                                        }
+                                        break;
+
+                                    case "SupplyPickingListV2":
+                                        <th>
+                                            @Resource.Comments @Resource.Agent
+                                        </th>
+                                        <th>
+                                            @Resource.Requested
+                                        </th>
+                                        <th style="min-width:50px; max-width:100px;">
+                                            @Resource.PickingDate
+                                        </th>
+                                        <th>
+                                            @Resource.Supply
+                                        </th>
+                                        break;
+                                    case "Detail":
+                                        <th>
+                                            @Resource.Order2
+                                        </th>
+                                        <th>
+                                            @Resource.Comments @Resource.Agent
+                                        </th>
+                                        <th>
+                                            @Resource.Assortment
+                                        </th>
+                                        if (ManageCases)
+                                        {
+                                            <th>
+                                                @Resource.Cases
+                                            </th>
+                                        }
+                                        <th>
+                                            @Resource.Comments @Resource.Warehouse
+                                        </th>
+                                        break;
+                                    case "CancelPickingList":
+                                    case "CancelPickingReject":
+                                        <th>
+                                            @Resource.Requested
+                                        </th>
+                                        break;
+
+
+                                }
+
+                                <th hidden>Json Lots </th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.Lst_PickingListItem != null)
+                                {
+                                    for (int i = 0; i < Model.Lst_PickingListItem.Count; i++)
+                                    {
+
+                                        string DateRequired = string.Format("{0:yyyy-MM-dd}", Model.Lst_PickingListItem[i].RequiredDate);
+
+                                        <tr>
+                                            @if (Action == "SupplyPickingListV2")
+                                            {
+                                                <td>
+                                                    <div class="RadioCheckboxStyle">
+                                                        <div class="radio">
+                                                            @Html.RadioButtonFor(m => m.Lst_PickingListItem[i].Accepted, true, new { id = "Authorize_" + i, name = "Status", @class = "rStatus" })
+                                                            <label for="Authorize_@i">@Resource.Yes</label>
+                                                            @Html.RadioButtonFor(m => m.Lst_PickingListItem[i].Accepted, false, new { id = "Reject_" + i, name = "Status", @class = "rStatus" })
+                                                            <label for="Reject_@i">@Resource.No</label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    @Html.TextAreaFor(a => a.Lst_PickingListItem[i].ObservationAarehouse, 3, 3, new { @class = " form-control ObservationAarehouse", data_ObservationAarehouse = "", @maxlength = "300" })
+                                                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ObservationAarehouse)
+                                                </td>
+                                            }
+
+                                            @if (Model.Lst_PickingListItem.Any(a => a.Kit))
+                                            {
+                                                <td>
+                                                    @Html.TextBoxFor(a => a.Lst_PickingListItem[i].ArticleKit, new { @class = "form-control form-control input-sm", @readonly = "readonly" })
+                                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Kit)
+                                                </td>
+                                            }
+                                            <td>
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].ItsSerie)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].ItsInventory)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].SA_SaleItemId, new { @class = "SA_SaleItemId" })
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleId, new { data_ArticleId = "" })
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].Id, new { data_PickingListId = "" })
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].Article, new { data_Article = "" })
+                                                @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Article)
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Article)
+
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasureId, new { @class = "UnitOfMeasureId" })
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasure, new { @class = "form-control form-control input-sm", data_UM = "", @readonly = "readonly" })
+                                                @Html.DisplayFor(a => a.Lst_PickingListItem[i].UnitOfMeasure)
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].UnitOfMeasure)
+
+                                            </td>
+                                            <td>
+                                                @*<div class="input-group date today">
+                                    @Html.TextBoxFor(a => a.Lst_PickingListItem[i].RequiredDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>*@
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].RequiredDate)
+
+
+                                                <span>
+                                                    @DateRequired
+                                                </span>
+
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].Amount)
+                                                @string.Format("{0:0.0000}", Model.Lst_PickingListItem[i].Amount)
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Amount)
+                                            </td>
+                                            @switch (Action)
+                                            {
+
+                                                case "EditPickingList":
+                                                case "NewPinckingListAuto":
+                                                case "NewPinckingListV2":
+
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].Delivered)
+                                                        @string.Format("{0:0.0000}", Model.Lst_PickingListItem[i].Delivered)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Delivered)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].ToDeliver, new { data_ToDeliver = "" })
+                                                        @string.Format("{0:0.0000}", Model.Lst_PickingListItem[i].ToDeliver)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ToDeliver)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleAvailableInStore, new { data_ArticleAvailableInStore = "" })
+                                                        @string.Format("{0:0.0000}", Model.Lst_PickingListItem[i].ArticleAvailableInStore)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ArticleAvailableInStore)
+                                                    </td>
+                                                    <td>
+                                                        @if (Model.Lst_PickingListItem[i].ItsInventory)
+                                                        {
+                                                            if (Model.Lst_PickingListItem[i].ItsSerie)
+                                                            {
+                                                                if (ViewBag.IsSeriesPresentationByList)
+                                                                {
+                                                                    <div class="input-group">
+                                                                        @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList,
+                                                                        new
+                                                                        {
+                                                                            @class = "form-control input-sm text-right numeric QuantityPinkingListTbl",
+                                                                            data_QuantityPinkingList = "",
+                                                                            @type = "number",
+                                                                            @readonly = "readonly"
+                                                                        })
+
+                                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].NoSeries, new { @class = "NoSeriesHidden", data_noseries = "" })
+
+                                                                        <div class="input-group-append">
+                                                                            <button class="btn btn-outline-primary btn-group-xs btn-xs btnOpen Supplied QuantityToBeSupplied" type="button">
+                                                                                <i class="fas fa-box-open"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <div class="input-group mb-3">
+                                                                        <div class="input-group-prepend">
+                                                                            @Html.HiddenFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "QuantityPickingList", data_QuantityToBeSupplied = "", data_QuantityPinkingList = "" })
+                                                                            <span class="input-group-text QuantityPickingListSpan">
+                                                                                @Model.Lst_PickingListItem[i].QuantityPickingList
+                                                                            </span>
+                                                                        </div>
+                                                                        @Html.TextAreaFor(a => a.Lst_PickingListItem[i].NoSeries, 3, 3, new { @class = "form-control NoSeries", data_noseries = "" })
+
+                                                                        <div class="input-group-append" style="display: block;">
+
+                                                                            <div style="margin-bottom: 5px;">
+                                                                                <button type="button" class="btn btn-xs btn-success" style="width: 30px;" onclick="openModalConsecutiveSeries(event, @i)"><i class="fa fa-plus"></i></button>
+                                                                            </div>
+                                                                            <div class="btn btn-xs btn-success btn-upload" style="width: 30px;">
+                                                                                <i class="fas fa-file-excel"></i>
+                                                                                <input type="file" accept=".xlsx, .xls" onchange="handleFileSeries(event, @i)" />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+
+
+
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="input-group">
+                                                                    @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPinkingListTbl", data_QuantityPinkingList = "", @type = "number", @readonly = "readonly" })
+                                                                    <div class="input-group-append ">
+                                                                        <button class="btn btn-outline-primary btn-group-xs btn-xs btnOpen Supplied QuantityToBeSupplied" type="button">
+                                                                            <i class="fas fa-box-open"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].NoSeries)
+                                                        }
+                                                        else
+                                                        {
+                                                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPinkingListTbl", data_QuantityPinkingList = "", @type = "number" })
+                                                        }
+
+                                                    </td>
+                                                    if (ManageCases)
+                                                    {
+                                        <td class="TdCases text-center">
+                                            @Html.HiddenFor(a => a.Lst_PickingListItem[i].Cases, new { @class = "Cases" })
+                                            <span class="cases">@Model.Lst_PickingListItem[i].Cases</span>
+                                            <br />
+                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Cases)
+                                        </td>
+                                                    }
+                                        <td>
+                                            <div class="input-group date today">
+                                                @Html.TextBoxFor(a => a.Lst_PickingListItem[i].PickingDate, "{0:yyyy-MM-dd}", new { @class = "form-control Dpickingdate", @readonly = "readonly", data_PickingDate = "" })
+                                                <div class="input-group-append add-on btndatePick">
+                                                    <span class="input-group-text">
+                                                        <i class="far fa-calendar-alt"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @Html.HiddenFor(a => a.Lst_PickingListItem[i].PickingDate)
+                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].PickingDate)
+                                        </td>
+                                                    <td>
+                                                        @Html.TextAreaFor(a => a.Lst_PickingListItem[i].Observations, 3, 3, new { @class = "form-control ObservationPickingListItem", @maxlength = "300", data_ObservationsPickingLstNew = "" })
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Observations)
+                                                    </td>
+
+                                                    if (Action == "EditPickingList")
+                                                    {
+                                                        <td>
+                                                            @Html.TextAreaFor(a => a.Lst_PickingListItem[i].ObservationAarehouse, 2, 3, new { @class = "form-control ObservationPickingListItem ObservationWarehouse", @maxlength = "300", data_ObservationsPickingLst = "", disabled = "disabled" })
+                                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ObservationAarehouse)
+                                                        </td>
+                                                    }
+
+                                                    break;
+                                                case "SupplyPickingListV2":
+                                                    <td>
+                                                        @Html.TextAreaFor(a => a.Lst_PickingListItem[i].Observations, 3, 3, new { @class = " form-control ObservationPickingListItem", @maxlength = "300", @readonly = "readonly" })
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Observations)
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPinkingListTbl", data_QuantityPinkingList = "", @type = "number", @readonly = "readonly" })
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group date today">
+                                                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].PickingDate, "{0:yyyy-MM-dd}", new { @class = "form-control Dpickingdate", @readonly = "readonly", data_PickingDate = "" })
+                                                            <div class="input-group-append add-on btndatePick">
+                                                                <span class="input-group-text">
+                                                                    <i class="far fa-calendar-alt"></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].PickingDate)
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group">
+                                                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric", data_QuantityToBeSupplied = "", data_QuantityPinkingList = "", @type = "number", @readonly = "readonly" })
+                                                            <div class="input-group-append ">
+                                                                <button class="btn btn-outline-primary btn-group-xs btn-xs Supplied QuantityToBeSupplied" type="button">
+                                                                    <i class="fas fa-box-open"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityToBeSupplied)
+                                                    </td>
+                                                    break;
+                                                case "Detail":
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "QuantityPinkingListTbl", data_QuantityPinkingList = "" })
+                                                        @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].Observations, new { @class = " ObservationPickingListItem" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].Observations)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Observations)
+                                                    </td>
+                                                    <td>
+                                                        @if (Model.Lst_PickingListItem[i].ItsInventory)
+                                                        {
+                                                            <div class="input-group">
+                                                                @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityToBeSupplied, new { @class = "form-control input-sm text-right numeric", data_QuantityToBeSupplied = "", @type = "number", @readonly = "readonly" })
+                                                                <div class="input-group-append ">
+                                                                    <button class="btn btn-outline-primary btn-group-xs btn-xs Supplied QuantityToBeSupplied" type="button">
+                                                                        <i class="fas fa-box-open"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityToBeSupplied)
+                                                        }
+                                                        else
+                                                        {
+                                                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric", data_QuantityToBeSupplied = "", @type = "number", @readonly = "readonly" })
+                                                        }
+                                                    </td>
+                                                    if (ManageCases)
+                                                    {
+                                                        <td class="tdCases">
+                                                            @Html.DisplayFor(a => a.Lst_PickingListItem[i].Cases)
+                                                        </td>
+                                                    }
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].ObservationAarehouse, new { @class = "  ObservationAarehouse", data_ObservationAarehouse = "" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].ObservationAarehouse)
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ObservationAarehouse)
+                                                    </td>
+                                                    break;
+                                                case "CancelPickingList":
+                                                case "CancelPickingReject":
+                                                    <td>
+                                                        @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPinkingListTbl", data_QuantityPinkingList = "", @type = "number" })
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                    </td>
+                                                    break;
+
+                                            }
+                                            <td hidden>
+                                                @Html.TextBoxFor(a => a.Lst_PickingListItem[i].JsonLots, new { @class = "form-control input-sm text-right ", data_JsonLots = "", @readonly = "readonly" })
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].JsonLots)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                        @if (Action == "Detail")
+                        {
+                            <tfoot>
+
+
+                                @if (ViewBag.InEnglish)
+                                {
+                                    <tr>
+                                        <!-- columnas vacías -->
+                                        <td colspan="5"></td>
+
+                                        <!-- Total label -->
+                                        <td class="text-right">
+                                            <span>Total</span>
+                                        </td>
+
+                                        <!-- Total Quantity -->
+                                        <td class="text-right">
+                                            <span id="tfootTotalQuantity">0</span>
+                                        </td>
+
+                                        <!-- Total Cases (solo si aplica) -->
+                                        <td class="text-right">
+                                            <span id="tfootTotalCases">0</span>
+                                        </td>
+                                    </tr>
+                                }
+
+                             
+                            </tfoot>
+                        }
+
+
+                        @if (Action == "NewPinckingListV2" || Action == "NewPinckingListAuto" || Action == "EditPickingList")
+                        {
+                            <tfoot>
+
+
+                                @if (ViewBag.InEnglish)
+                                {
+                                    <tr>
+                                        <!-- columnas vacías -->
+                                        <td colspan="6"></td>
+
+                                        <!-- Total label -->
+                                        <td class="text-right">
+                                            <span>Total</span>
+                                        </td>
+
+                                        <!-- Total Quantity -->
+                                        <td class="text-right">
+                                            <span id="tfootTotalQuantity">0</span>
+                                        </td>
+
+                                        <!-- Total Cases (solo si aplica) -->
+                                        <td class="text-right">
+                                            <span id="tfootTotalCases">0</span>
+                                        </td>
+                                    </tr>
+                                }
+
+                                <tr>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.Lst_PickingListItem != null)
+                                        {
+                                            if (Model.Lst_PickingListItem.Any(a => a.Kit))
+                                            {
+                                                <td>
+                                                </td>
+                                            }
+                                        }
+                                    }
+                                    <td colspan="8">
+                                        <span class="badge badge-warning">!!@Resource.NotePickingList!!</span>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        }
+
+                    </table>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,296 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sync.SyncPOLVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ERPSyncPOLItems;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+
+
+}
+
+@using (Html.BeginForm("SyncPolItemUser", "Accounting", FormMethod.Post, new { id = "SyncPOLItemForm", Area = "Sync" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+    <div claas="row">
+        <div class="col-md-6">
+            <ul class="nav nav-tabs">
+                <li class=" nav-item "><a class="nav-link active" data-toggle="tab" href="#Detail">@Resource.Detail</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Resume">@Resource.Resume</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="tab-content">
+        <div id="Detail" class="tab-pane fade show active">
+            <br />
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table id="dtSyncPOL"
+                                       data-pagination="true"
+                                       data-page-size="100"
+                                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                                       data-cookie="true"
+                                       data-cookie-id-table="dtSyncPOL"
+                                       data-row-style="rowStyle"
+                                       data-toggle="table"
+                                       data-click-to-select="true"
+                                       data-select-item-name="state"
+                                       data-show-export="true"
+                                       data-show-columns="true"
+                                       data-search="true"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th data-sortable="true">
+                                                @Resource.Policy
+                                                <br />
+                                                @Resource.Date
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Created
+                                                <br />
+                                                @Resource.Date
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.PolicyProcessType
+                                            </th>
+                                            <th data-sortable="true" data-sorter="priceSorter">
+                                                @Resource.Folio
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Concept
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Folio @Resource.PO
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Account
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.AccountCode
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Status
+                                            </th>
+                                            <th data-sortable="true" data-sorter="priceSorter">
+                                                @Resource.Total <br />Pesos
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.ExchangeRate
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.ResponsibleUser
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <div class="btn-group" role="group">
+                                                            <a href="@Url.Action("Detail", "Accounting", new { item.Id, Area = "Sync" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                <i class="fa fa-search-plus"></i>
+                                                            </a>
+                                                        </div>
+                                                    </td>
+
+                                                    <td>
+                                                        @string.Format("{0:yyyy-MM-dd hh:mm tt}", item.Record_Original_Date)
+                                                    </td>
+                                                    <td>
+                                                        @string.Format("{0:yyyy-MM-dd hh:mm tt}", item.Created_Date)
+                                                    </td>
+                                                    <td>
+                                                        @item.ProcessType
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.Folio
+                                                    </td>
+                                                    <td>
+                                                        @item.Concept
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @if (item.LstItem_OperacionFolio != null)
+                                                        {
+                                                            foreach (var p in item.LstItem_OperacionFolio)
+                                                            {
+                                                                <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = p.Value, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                    @p.Text <br />
+                                                                </a>
+                                                            }
+                                                        }
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.Account
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.AccountCode
+                                                    </td>
+                                                    <td>
+                                                        @item.StatusDescription
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @string.Format("{0:c2}", item.Ammount)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.ResponsibleUser
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th class="text-right" colspan="12">
+                                                <h5 class="no-padding no-margin">
+                                                    <strong>
+                                                        @Resource.Total:
+                                                    </strong>
+                                                </h5>
+                                            </th>
+
+                                            <th class="text-right">
+                                                <h5 class="no-padding no-margin">
+                                                    <strong>
+                                                        @string.Format("{0:c2}", Model.Sum(a => a.Ammount))
+                                                    </strong>
+                                                </h5>
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Resume" class="tab-pane fade  ">
+            <br />
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table id="dtSyncPOLResumen"
+                                       data-pagination="true"
+                                       data-page-size="100"
+                                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                                       data-cookie="true"
+                                       data-cookie-id-table="dtSyncPOL"
+                                       data-row-style="rowStyle"
+                                       data-toggle="table"
+                                       data-click-to-select="true"
+                                       data-select-item-name="state"
+                                       data-show-export="true"
+                                       data-show-columns="true"
+                                       data-search="true"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-sortable="true">
+                                                @Resource.Account
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.AccountCode
+                                            </th>
+                                            <th data-sortable="true" data-sorter="priceSorter">
+                                                @Resource.Total <br />Pesos
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.ResponsibleUser
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var item in Model.Select(s => s.AccountCode).Distinct())
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Model.Where(s => s.AccountCode == item).FirstOrDefault().Account
+                                                    </td>
+                                                    <td>
+                                                        @Model.Where(s => s.AccountCode == item).FirstOrDefault().AccountCode
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @string.Format("{0:c2}", Model.Where(s => s.AccountCode == item).Sum(s => s.Ammount))
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Model.Where(s => s.AccountCode == item).FirstOrDefault().ResponsibleUser
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th class="text-right" colspan="2">
+                                                <h5 class="no-padding no-margin">
+                                                    <strong>
+                                                        @Resource.Total:
+                                                    </strong>
+                                                </h5>
+                                            </th>
+
+                                            <th class="text-right">
+                                                <h5 class="no-padding no-margin">
+                                                    <strong>
+                                                        @string.Format("{0:c2}", Model.Sum(a => a.Ammount))
+                                                    </strong>
+                                                </h5>
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+            <br />
+
+            
+            }
+
+            @section Scripts {
+                <script>
+        'use stric';
+        $(start);
+        function start() {
+            $("#btnSearch").click(search);
+            $("#btnGeneric").html("<i class='fa fa-redo'></i> @Resource.Update").attr("title", "@Html.Raw(Resource.Update)").click(function () { showLoading("@Html.Raw(Resource.ReadingData)"); document.location = '/Sync/Accounting/SyncPOL'; });
+        }
+        function search() {
+            showLoading("@Resource.Processing");
+            $('#btnSearch').hide();
+            $("#SyncPOLItemForm").submit();
+        }
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelSyncPolItem")"
+        };
+
+                </script>
+            }

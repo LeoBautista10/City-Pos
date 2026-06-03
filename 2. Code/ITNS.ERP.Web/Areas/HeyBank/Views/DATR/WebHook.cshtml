@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.HeyBank.WebHooks.Queries.GetWebHookVM>
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "DATR - WebHook";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Modules", "DATR", new { Area = "HeyBanK" });
+    ViewBag.btnNewUrl = Url.Action("WebHookCreate", "DATR", new { Area = "HeyBank" });}
+
+@using (Html.BeginForm("Index", "DATR", FormMethod.Post, new { id = "DATRGetWebHook", Area = "HeyBank", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("_WebHook", Model);
+
+
+    @section Scripts {
+        <script>
+
+            var Yes = "@Html.Raw(Resource.Yes)";
+            var No = "@Html.Raw(Resource.No)";
+
+            $(function () {
+                $(".btn_WHDelete").on("click", function () {
+                    let WebHookId = $(this).data("id");
+                    var mensaje = "¿Estás seguro de que deseas eliminar el WebHook No. " + WebHookId + "?";
+                    Swal.fire({
+                        title: "DATR - WebHook",
+                        text: mensaje,
+                        icon: "warning",
+                        showCancelButton: true,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        confirmButtonColor: 'green',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: Yes,
+                        cancelButtonText: No,
+                        reverseButtons: true,
+                        animation: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            FWebHookDelete(WebHookId);
+                        }
+
+                    });
+                });
+
+            });
+            function FWebHookDelete(WebHookId) {
+
+
+                let request = $.ajax({
+                    url: '@Url.Action("WebHookDelete", "DATR", new { Area = "HeyBank" })',
+                    method: 'POST',
+                    cache: false,
+                    data: { Id: WebHookId},
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus) {
+                        document.location = '/HeyBank/DATR/WebHook';
+                    } else {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "DATR - WebHook",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });                    }
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    @Html.SwalError(Resource.AnUnexpectedError, "DATR - WebHook");
+                });
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+             {
+               @Html.SwalError(@TempData["ErrorMessage"].ToString(), "DATR - WebHook");
+
+             }
+
+        </script>
+    }
+}

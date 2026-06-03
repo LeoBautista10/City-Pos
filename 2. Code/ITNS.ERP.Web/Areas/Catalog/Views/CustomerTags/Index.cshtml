@@ -1,0 +1,300 @@
+
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.CustomerTagsVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Catalog + " " + Resource.Customer + " TAGS";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "CustomerTags", new { Area = "Catalog" });
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    bool PosEliminarTags = (User.IsInRole("POS_Gerente") || User.IsInRole("Admin") || User.IsInRole("POS_EliminarClienteTags")); 
+    
+
+}
+
+@using (Html.BeginForm("Index", "CustomerTags", FormMethod.Post, new { Id = "CustomerFrm", Area = "Catalog" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+
+
+    <div class="card">
+        <div class="card-header bg-dark text-white" data-toggle="collapse" href="#collapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="collapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="Tag">TAG </label>
+                            @Html.TextBox("Tag", "", new { @class = "form-control", @maxlength = "20" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-3  ">
+                        <div class="form-group">
+                            <label for="ApplayTo" class="requiredform">@Resource.ApplayTo</label>
+
+
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButton("IsTelcel", false, new { @class = "TransferInvoice", id = "TransferInvoiceN" })
+                                    <label for="TransferInvoiceN">Payjoy</label>
+                                    @Html.RadioButton("IsTelcel", true, new { @class = "TransferInvoice", id = "TransferInvoiceY" })
+                                    <label for="TransferInvoiceY">Telcel</label>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCustomerstags"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtCustomerstags"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                @if (PosEliminarTags)
+                                {
+                                    <th data-sortable="true" data-field="id">
+
+                                    </th>
+                                }
+
+                                <th data-sortable="true">
+                                    @Resource.RFC
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Name
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Email
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PhoneNumber
+                                </th>
+                                <th data-sortable="true">
+                                    TAG
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ApplayTo
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedDate (TAG)
+                                </th>
+
+                            </tr>
+
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr id="rowId_@item.Id">
+                                        @if (PosEliminarTags)
+                                        {
+                                            <td>
+                                                @if (item.CanThisBeDeleted == true)
+                                                {
+
+                                                    <button type="button" onclick="deleteTag('@item.Id','@item.Tag')" class="btn btn-outline-danger btn-xs" title="Eliminar tag">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+
+                                                }
+                                            </td>
+                                        }
+
+
+                                        <td>
+                                            @item.Customer_RFC
+                                        </td>
+                                        <td>
+                                            @item.Customer
+                                        </td>
+                                        <td>
+                                            @item.Customer_Email
+                                        </td>
+                                        <td>
+                                            @item.Customer_Phone
+
+
+
+                                        </td>
+                                        <td>
+                                            @item.Tag
+                                        </td>
+                                        <td>
+                                            @if (item.IsTelcel)
+                                            {
+                                                @:Telcel
+                                            }
+                                            else
+                                            {
+                                                @:PayJoy
+                                            }
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            @string.Format("{0:yyyy-MM-dd HH:mm}", item.CreateDate)
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script>
+        var $table = $('#dtCustomerstags')
+
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#CustomerFrm").submit();
+        });
+
+        function deleteTag(idToDelete,tag) {
+            if (idToDelete === "" || idToDelete === null || idToDelete === undefined)
+                return;
+
+            Swal.fire({
+                title: "@Html.Raw(Resource.Delete)",
+                text: "@Html.Raw(@Resource.AreYouSureToDeleteThisInformation)" + "TAG=" + tag,
+                icon: "question",
+                showConfirmButton: true,
+                showDenyButton: false,
+                showCancelButton: true,
+                confirmButtonText: "@Html.Raw(Resource.Save)",
+                cancelButtonText: "@Html.Raw(Resource.Cancel)",
+                focusConfirm: true,
+                allowOutsideClick: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+
+                    var request = $.ajax({
+                        url: "@Url.Action("DeleteTag", "CustomerTags")"
+                        , method: 'POST'
+                        , data: {
+                            __RequestVerificationToken: getToken(),
+                            Id: idToDelete
+                        }
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data) {
+
+                            Swal.fire({
+                                icon: "success",
+                                title: "Eliminado con éxito!",
+                                timer: 2000,
+                            }).then(function (e) {
+
+                                $('#rowId_' + idToDelete).remove();
+                                //$table.bootstrapTable('removeByUniqueId', idToDelete);
+                                //$table.bootstrapTable('remove', {
+                                //    field: 'id',
+                                //    values: [idToDelete]
+                                //})
+                            });
+
+
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Oops...",
+                                html: "Ocurrio un error inesperado",
+                                timer: 2000,
+                            });
+                        }
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            html: "@Html.Raw(Resource.FailConnectServer)",
+                            timer: 2000,
+                        });
+                    });
+                }
+
+            });
+        }
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelCostumerTags")"
+        };
+
+    </script>
+}

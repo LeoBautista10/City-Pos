@@ -1,0 +1,53 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Teléfono Existe";
+}
+
+<h2><a href="/Credit/Test/TelefonoExiste">Teléfono Existe</a></h2>
+
+    <label for="Id"># Teléfono</label>
+    <input id="Id" class="form-control col-md-3" type="text" name="Id" value="@ViewBag.Id" autofocus onfocus="this.select()" />
+    <br />
+    <input class="btn btn-primary" type="button" value="Aceptar" onclick="ValidarTelefono();"/>
+    <br/>
+<br/>
+<p>¿El número ya existe en la base de datos? <span id="result"></span></p>
+
+
+@section Scripts {
+    <script>
+
+        function ValidarTelefono() {
+            TelefonoExiste();
+        }
+
+        var urls = {
+            TelefonoExiste : "@Url.Action("TelefonoExiste", "CreditPOS", new { area = "Credit" })",
+        }
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                callback(result);
+            } catch (error) {
+                callback({ Error: error });
+            }
+        }
+
+
+        function TelefonoExiste() {
+            const formData = new FormData();
+            formData.append("CelCreditoTotal", $("#Id").val());
+            CRE_POS_RequestData(formData, urls.TelefonoExiste, function (result) {
+                $("#result").text(result.TelefonoExiste);
+            });
+        }
+
+    </script>
+    
+    }

@@ -1,0 +1,57 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Catalog.GeneralAccountVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AccountingAccountsConfiguration;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+}
+
+@using (Html.BeginForm("GeneralAccount", "Company", FormMethod.Post, new { id = "GeneralAccountForm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Model != null)
+    {
+        foreach (var group in Model.GroupBy(a => a.Group))
+        {
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    @group.Key
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.Where(a => a.Group == group.Key))
+                    {
+                        var i = Model.IndexOf(item);
+
+                        @Html.HiddenFor(a => a[i].GeneralAccountId)
+                        @Html.HiddenFor(a => a[i].Name)
+                        @Html.HiddenFor(a => a[i].Group)
+
+                        <div class="row padding-bottom-sm">
+                            <div class="col-md-3">
+                                <label class="requiredform">@Html.DisplayFor(m => Model[i].GeneralAccountId) .- @Html.DisplayFor(m => Model[i].Name)</label>
+                            </div>
+                            <div class="col-md-6">
+                                @Html.DropDownListFor(m => m[i].AccountId, new SelectList(ViewBag.Account, "Value", "Text", Model[i].AccountId), Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m[i].AccountId)
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+}
+
+@section Scripts {
+    <script>
+        $('#btnSave').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#GeneralAccountForm').submit();
+        });
+    </script>
+}

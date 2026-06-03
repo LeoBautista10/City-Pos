@@ -1,0 +1,80 @@
+﻿@using ITNS.ERP.Web.ViewModels.Credit
+@using ITNS.ERP.Web.Helpers
+@{
+    ViewBag.Title = "Renovación de datos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    CreClienteVM Cliente = (CreClienteVM)ViewBag.Cliente;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/Eval";
+
+}
+
+@Html.Partial("pvCreditSteps")
+<div class='card mt-3'>
+    <div class='card-header bg-dark text-white'>
+        @Cliente.NombreCompleto / @ViewBag.Title
+    </div>
+    <div class='card-body'>
+        <div class="row">
+            @if (!Cliente.Vigencia_INE)
+            {
+                <div class="col">
+                    <div class="card mt-3">
+                        <div class="card-header bg-warning text-center">
+                            <strong>Actualización de INE</strong>
+                        </div>
+                        <div class="card-body text-center">
+                            <h4>Se requiere capturar nuevamente el INE.</h4>
+                            <div class="mb-3">
+                                <a href="javascript:;" onclick="TomarDatosBiometricos()" class="btn"><img src="~/Content/img/identificacion.jpg" style="width:235px; height:auto;" /></a>
+                            </div>
+                            <a href="javascript:;" onclick="TomarDatosBiometricos()" class="btn btn-outline-primary">Iniciar proceso</a>
+                        </div>
+                    </div>
+                    <form method="post" action="/Credit/Customer/Data" id="MetaMapCustomerData">
+                        <input type="hidden" name="__RequestVerificationToken" value="" />
+                        <input type="hidden" id="MetaMapData" name="MetaMapData" value="" />
+                    </form>
+                </div>
+            }
+            @if (!Cliente.Vigencia_Comprobante)
+            {
+                <div class="col">
+
+                    <div class="card mt-3">
+                        <div class="card-header bg-warning text-center">
+                            <strong>Actualización de comprobante de domicilio</strong>
+                        </div>
+                        <div class="card-body text-center">
+                            <h4>Se requiere actualizar el comprobante de domicilio.</h4>
+                            <div class="mb-3">
+                                <a href="javascript:;" onclick="RenovarComprobante()" class="btn"><img src="~/Content/img/icono-domicilio.jpg" /></a>
+                            </div>
+                            <a href="javascript:;" onclick="RenovarComprobante()" class="btn btn-outline-primary">Iniciar proceso</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+
+<div style="opacity: 0;">
+    @Html.Partial("pvMetaMap")
+</div>
+
+
+<script>
+    function TomarDatosBiometricos() {
+        document.querySelector("metamap-button").click();
+    }
+    function RenovarComprobante() {
+        showLoading("Procesando");
+        document.location = "/Credit/Customer/RenovarComprobante/@Cliente.CURP";
+    }
+</script>
+
+

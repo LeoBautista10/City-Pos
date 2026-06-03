@@ -1,0 +1,104 @@
+﻿@model List<ITNS.ERP.Web.Areas.Credit.Controllers.OpController.CreditoSinCLABE>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Créditos sin CLABE";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@using (Html.BeginForm("STP", "Op", FormMethod.Post, new { id = "frmSTP", Area = "Credit", @class = "form-horizontal FormToSubmit", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    <table id="dtCreditSTP"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtCreditSTP"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable">
+        <thead>
+            <tr>
+                <th></th>
+                <th data-sortable="true">
+                    @Resource.Number @Resource.Credit
+                </th>
+                <th data-sortable="true">
+                    @Resource.Date
+                </th>
+                <th data-sortable="true">
+                    @Resource.BranchOffice
+                </th>
+                <th data-sortable="true">
+                    @Resource.Customer
+                </th>
+                <th data-sortable="true">
+                    @Resource.Status
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                int c = -1;
+                foreach (var item in Model)
+                {
+                    c++;
+                    <tr>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <a href="javascript:;" class="btn btn-outline-warning btn-xs" role="button" title="@Resource.New">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            @item.Id.ToString("D8")
+                            <input type="hidden" name="creditos[@c]" value="@item.Id" />
+                        </td>
+                        <td>@item.CreatedDate.ToString("dd/MM/yyyy")</td>
+                        <td>@item.Sucursal</td>
+                        <td>@item.Cliente</td>
+                        <td>@item.Estatus</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+
+
+@{
+    if (Model == null)
+    {
+        return;
+    }
+    if (Model.Count == 0)
+    {
+        return;
+    }
+    ViewBag.btnSave = true;
+}
+
+
+@section Scripts {
+
+    <script>
+        function Save() {
+            showLoading("Procesando...");
+            $("#frmSTP").submit();
+        }
+        $("#btnSave").on("click", function () {
+            @Html.SwalConfirm("¿Generar CLABE para cada crédito?", "Save()")
+        });
+    </script>
+
+}

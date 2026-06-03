@@ -1,0 +1,265 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@using ITNS.ERP.Localization
+@{
+    int companyId = ViewBag.CompanyId;
+}
+
+
+@if (Model != null)
+{
+    if (Model.POSTiempoAireItems != null)
+    {
+<div class="row" id="OperadoresRow">
+
+    @*<div class="col-12 OperadorCategorias OperadorCategorias_@operadores.Operador">
+
+
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Operadores</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@operadores.Operador</li>
+                </ol>
+            </nav>
+
+        </div>*@
+
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active"><a href="#" data-breadcrumbVal="Operadores">Operadores</a></li>
+                <li class="breadcrumb-item  " id="breadcrumb-operator" aria-current="page" data-breadcrumbVal=""> </li>
+                <li class="breadcrumb-item" id="breadcrumb-category"><a href="#" data-breadcrumbVal="categories"></a></li>
+            </ol>
+        </nav>
+
+    </div>
+    @foreach (var operadores in Model.POSTiempoAireItems.Where(a=>a.Categorias.Count>0))
+    {
+        string Operator = System.Text.RegularExpressions.Regex.Replace(operadores.Operador, @"[^\w\d]", "_");
+        string fileNameO = null;
+        bool fileExistsO = false;
+        if (operadores.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Arcadial)
+        {
+            fileNameO = operadores.Operador.ToLower()
+                    .Replace("&", "")
+                    .Replace(" ", "_") + ".png";
+            var filePath = Path.Combine(Server.MapPath(string.Format("~/Files/{0}/TAE_Images/Arcadial", companyId)),fileNameO);
+            fileExistsO = System.IO.File.Exists(filePath);
+        }
+        <div class="col-xl-3 col-sm-6 col-12  pt-3 col_operadores">
+            <div class="card" onclick="showCategory('@Operator')">
+                <div class="card-content">
+                    <div class="card-body">
+                        <div class="media">
+
+                           
+                            <div class="media-body text-center">
+                                @if (operadores.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Arcadial && fileExistsO)
+                                {
+                                    string relativePath = Url.Content(string.Format("~/Files/{0}/TAE_Images/Arcadial/{1}", companyId, fileNameO));
+
+                                    <img id="profile"
+                                         class="img-fluid mb-2"
+                                         style="max-width:80px; height:auto;"
+                                         src="@(relativePath)" />
+                                }
+
+                                <h3> @operadores.Operador </h3>
+                                <span>@Resource.Operator.ToLower()</span>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        foreach (var categorias in operadores.Categorias)
+        {
+            string _category = categorias.Categoria.Trim().Replace(" ", "");
+            string classCatgoryCol = string.Format("OperadorCategorias_{0}_{1}", @Operator, _category);
+            string fileNamec = null;
+            bool fileExistsc = false;
+            string filePath = null;
+            if (_category.Count()>0)
+            {
+                if (categorias.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Hit)
+                {
+                    fileNamec = categorias.Sku.ToLower()
+                    .Replace("&", "")
+                    .Replace(" ", "_") + ".png";
+                     filePath = Path.Combine(Server.MapPath(string.Format("~/Files/{0}/TAE_Images/Hit", companyId)), fileNamec);
+                    fileExistsc = System.IO.File.Exists(filePath);
+                }
+                if (categorias.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Arcadial)
+                {
+                    fileNamec = (categorias.Categoria + "_" + categorias.Operador)
+                    .ToLower()
+                    .Replace("&", "")
+                    .Replace(" ", "_") + ".png";
+
+                     filePath = Path.Combine(Server.MapPath(string.Format("~/Files/{0}/TAE_Images/Arcadial", companyId)),fileNamec);
+
+
+                    fileExistsc = System.IO.File.Exists(filePath);
+                }
+
+            }
+
+            <div class="col-xl-3 col-sm-6 col-12  pt-3 OperadorCategorias OperadorCategorias_@Operator">
+                <div class="card" onclick="showServiceItems('@Operator', '@_category')">
+                    <div class="card-content">
+                        <div class="card-body">
+                            <div class="media">
+
+                                <div class="media-body text-center">
+
+                                    @if (categorias.Sku != null)
+                                    {
+                                        if (categorias.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Hit && fileExistsc)
+                                        {
+                                            string relativePath = Url.Content(string.Format("~/Files/{0}/TAE_Images/Hit/{1}", companyId, fileNamec));
+
+
+                                            <img id="profile"
+                                                 class="img-fluid mb-2"
+                                                 style="max-width:80px; height:auto;"
+                                                 src="@relativePath" />
+                                        }
+                                    }
+                                   @if (categorias.SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Arcadial && fileExistsc)
+                                   {
+                                       string relativePath = Url.Content(string.Format("~/Files/{0}/TAE_Images/Arcadial/{1}", companyId, fileNamec));
+
+                                    <img id="profile"
+                                         class="img-fluid mb-2"
+                                         style="max-width:80px; height:auto;"
+                                         src="@(relativePath)" />
+                                    }
+
+
+                                    <h3>
+                                        @if (_category.Length == 0)
+                                        {<span>N/A</span> }
+                                        else
+                                         {<span>@categorias.Categoria</span>}
+                                    </h3>
+                                    <span>@Resource.Category.ToLower()</span>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            foreach (var item in categorias.Items)
+            {
+
+                string Id = (item.Id == null ? item.Sku : item.Id.Value.ToString());
+                ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE? SupplierTAE = item.SupplierTAE;
+                var Sku = item.SkuHit;
+                string fileName = null;
+                bool fileExists = false;
+                string filePathItem = null;
+                if (Sku!=null)
+                {
+                    if (SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Hit)
+                    {
+                        fileName = Sku.ToLower()
+                        .Replace("&", "")
+                        .Replace(" ", "_") + ".png";
+                        filePathItem = Path.Combine(
+                        Server.MapPath(string.Format("~/Files/{0}/TAE_Images/Hit", companyId)),
+                         fileName
+                        );
+                        fileExists = System.IO.File.Exists(filePath);
+                    }
+
+                }
+
+
+                string classCatgoryItemsCol = string.Format("OperadorCategoriaItems_{0}_{1}", Operator, _category);
+                <div class="col-xl-6  col-md-12 col-sm-12 col-12 pt-3 services_items @classCatgoryItemsCol">
+
+                    <div class="card " id="Card_TiempoAire_@Id" onclick="ItemSelectedPagoServicios(event,'@Id')">
+                        <div class="card-content ">
+                            <input type="radio" class="card-input-element  rdio_@classCatgoryItemsCol" id="radio_TiempoAire_@Id" value="[@Operator,@_category,@Id,@item.Precio,@SupplierTAE]"  name="PaqueteSelected" hidden />
+                            <div class="card-body card-input text-center">
+                                @if (Sku != null)
+                                {
+                                    if (SupplierTAE == ITNS.ERP.Model.System.enums.Catalogs.SupplierTAE.Hit && fileExists)
+                                    {
+
+                                        string relativePath = Url.Content(string.Format("~/Files/{0}/TAE_Images/Hit/{1}", companyId, fileName));
+
+
+                                        <img id="profile-img"
+                                             class="img-fluid mb-2"
+                                             style="max-width:80px; height:auto;"
+                                             src="@(relativePath)" />
+                                    }
+                                }
+
+
+                                <h3 class="h6">@item.Descripcion - @string.Format("{0:C2}", item.Precio)</h3>
+                                <span>Vigencia @item.Vigencia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            }
+
+
+        }
+
+
+
+
+    }
+</div>
+
+
+            @*foreach (var operadores in Model.POSTiempoAireItems)
+                {
+                    <div class="row OperadorCategorias OperadorCategorias_@operadores.Operador">
+                        <div class="col-12">
+                            <h3>@operadores.Operador</h3>
+                        </div>
+                        @foreach (var categorias in operadores.Categorias)
+                        {
+                            <div class="col-xl-3 col-sm-6 col-12  pt-3">
+                                <div class="card">
+                                    <div class="card-content">
+                                        <div class="card-body">
+                                            <div class="media">
+
+                                                <div class="media-body text-center">
+                                                    <h3> @categorias.Categoria </h3>
+                                                    <span>@Resource.Category.ToLower()</span>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        }
+
+
+                    </div>
+
+
+
+                }*@
+        }
+    }
+
+
+
+

@@ -1,0 +1,626 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " MEXPO";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+<style>
+    .headtr > td {
+        background-color: #85929e !important;
+        color: #ffff;
+        font-weight: bold;
+    }
+
+    .totalestr > td {
+        background-color: #ECECEC !important;
+    }
+
+    .totalGraltr > td {
+        background-color: #354a5e;
+    }
+
+    h5, h4 {
+        margin: 0px !important;
+    }
+</style>
+
+@using (Html.BeginForm("MonitoringReportPOEX", "Reports", FormMethod.Post, new { id = "ReportsForm", Area = "Purchases" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart">@Resource.DateStart</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Warehouse</label>
+                                @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.PurchaseOrder</label>
+                                @Html.DropDownList("PurchaseOrder", (IEnumerable<SelectListItem>)ViewBag.PurchaseOrders, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Article</label>
+                                @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Provider</label>
+                                @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Currency</label>
+                                @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dt_Mexpo"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>@Resource.Warehouse</th>
+                                    <th>
+                                        @Resource.Operation
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @string.Format("{0}/{1}", Resource.Customer, Resource.Provider)
+                                    </th>
+                                    <th>
+                                        <i class="fa fa-calendar"></i>
+                                        @Resource.Required2
+                                    </th>
+                                    <th>
+                                        <i class="fa fa-calendar"></i>
+                                        @Resource.Delivery1
+                                    </th>
+                                    <th>
+                                        @Resource.Days
+                                    </th>
+                                    <th>
+                                        @Resource.Lot
+                                    </th>
+                                    <th>
+                                        @Resource.Currency
+                                    </th>
+                                    <th>
+                                        @Resource.Amount<br />
+                                        @Resource.Operation
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOfMeasureAbbreviated<br />
+                                        @Resource.Operation
+                                    </th>
+                                    <th>
+                                        @Resource.Amount<br />
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th>@Resource.Amount
+                                    <br />
+                                    @Resource.Transfer
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOfMeasureAbbreviated<br />
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th>
+                                        @Resource.UnitValue
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Tax
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Total
+                                    </th>
+                                    <th>
+                                        @Resource.ER
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Subtotal MXN
+                                    </th>
+
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Tax MXN
+                                    </th>
+
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Total MXN
+                                    </th>
+
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.UnitCost<br />
+                                        $ / KG
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.TotalCost
+                                        <br />
+                                        MXN
+                                    </th>
+                                    <th>@Resource.Observations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+
+                                <tr class="">
+                                    <td>
+                                    </td>
+                                    <td>
+                                        <b style="font-size:14px;">
+                                            @item.Warehouse
+                                            @*@Resource.Contract*@
+                                        </b>
+
+                                    </td>
+                                    <td>
+                                        <b style="font-size:14px;">
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { item.Id, Area = "Purchases" })" target="_blank" title="@Resource.Detail @Resource.PO">
+                                                @item.PrefixFolio
+                                            </a>
+
+                                        </b>
+                                    </td>
+                                    <td colspan="8">
+                                        <b style="font-size:14px;">
+                                            @item.Article
+                                        </b>
+                                    </td>
+                                    <td colspan="8">
+                                        <b style="font-size:14px;">
+                                            @{
+                                                decimal CurrentAmountWSH = item.AmountWarehouse + item.Items.Where(a => a.TypeOperationOP == 6).Sum(b => b.Amount_Warehouse);
+                                                decimal AmountOp = item.Items.Where(a => a.TypeOperationOP != 7 && a.TypeOperationOP != 6 && a.TypeOperationOP != 8).Sum(a => a.Amount_Warehouse);
+                                            }
+                                            @string.Format("{0} {1}", (@CurrentAmountWSH - AmountOp).ToString("0.##"), item.UM_Warehouse)
+                                        </b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            @string.Format("{0:c2}", item.SubtotalMXN + (item.Items.Sum(a => a.SubTotal_MXN)))
+
+                                        </b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            @string.Format("{0:c2}", item.TotalIVA_MXN + (item.Items.Sum(a => a.TotalIVA_MXN)))
+
+                                        </b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            @string.Format("{0:c2}", item.TotalMXN + (item.Items.Sum(a => a.TotalMNX)))
+
+                                        </b>
+                                    </td>
+                                    <td>
+                                    </td>
+                                    <td></td>
+                                    <td>
+                                        
+                                    </td>
+
+                                </tr>
+
+                                        foreach (var item1 in item.Items)
+                                        {
+                                            <tr>
+                                                <td> @item1.Warehouse</td>
+                                                <td>@item1.TypeOperation</td>
+                                                <td>
+
+
+                                                    @switch (item1.TypeOperationOP)
+                                                    {
+                                                        case 1://Picking sin factura
+                                                            <a href="@Url.Action("Detail", "PickingListV2", new {Id= item1.Id_Operation, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                                @item1.FolioOperation
+                                                            </a>
+                                                            break;
+                                                        case 2://Factura(picking con factura)
+                                                            <a href="@Url.Action("Detail", "Invoices", new { Id = item1.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                                @item1.FolioOperation
+                                                            </a>
+                                                            break;
+                                                        case 3://factura pagada
+                                                        case 4://factura pagada parcial
+                                                            <a href="@Url.Action("Detail", "Invoices", new { Id = item1.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                                @item1.FolioOperation
+                                                            </a>
+                                                            break;
+
+                                                        case 5:// Compra realcionada(compra hijo)
+                                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item1.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                                @item1.FolioOperation
+                                                            </a>
+                                                            break;
+                                                        case 6://Nota de credito devolucion
+                                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = item1.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                                @item1.FolioOperation
+                                                            </a>
+                                                            break;
+                                                        case 7://Nota de credito Financiera
+                                                            @*<a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = item1.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">*@
+                                                            @item1.FolioOperation
+                                                            @*</a>*@
+                                                            break;
+                                                        case 8:
+                                                            @item1.FolioOperation
+                                                            break;
+                                                                }
+                                                </td>
+                                                <td>
+                                                    @item1.CustomerProvider
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", item1.RequiredDate)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", item1.DeliveryDate)
+                                                </td>
+
+                                                <td>
+                                                    @{
+                                                                    int DateDiff1 = 0;
+                                                                    string ColorSpan = "badge-danger";
+
+                                                                    if (item1.RequiredDate != null && item1.DeliveryDate != null)
+                                                                    {
+                                                                        DateDiff1 = (item1.RequiredDate.Value - item1.DeliveryDate.Value).Days;
+
+                                                                        if (item1.DeliveryDate <= item1.RequiredDate)
+                                                                        {
+                                                                            ColorSpan = "badge-success";
+                                                                        }
+                                                                    }
+
+                                                                }
+                                                    <span class="badge @ColorSpan">
+                                                        @DateDiff1
+                                                    </span>
+
+
+                                                </td>
+
+                                                <td>@item1.Lote</td>
+                                                <td>
+                                                    @item1.Currency
+                                                </td>
+                                                <td class="text-right">
+                                                    @item1.Amount.ToString("0.##")
+                                                </td>
+                                                <td>
+                                                    @item1.UM
+                                                </td>
+                                                <td class="text-right">
+                                                    @item1.Amount_Warehouse.ToString("0.##")
+                                                </td>
+                                                <td class="text-right">
+                                                    @item1.AmountTransfer.ToString("0.##")
+                                                </td>
+                                                <td>
+                                                    @item1.UM_Warehouse
+                                                </td>
+                                                <td align="right">
+                                                    @string.Format("{0:c4}", item1.UnitValue)
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.SubTotal)
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.TotalIVA)
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.Total)
+                                                </td>
+                                                <td class="text-right">
+                                                    @item1.ExchangeRate.ToString("0.0000")
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.SubTotal_MXN)
+                                                </td>
+
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.TotalIVA_MXN)
+                                                </td>
+
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", item1.TotalMNX)
+                                                </td>
+
+                                                <td>
+                                                        @string.Format("{0:c4}", item.UnitCostMNXKG)
+                                                </td>
+                                                <td>@string.Format("{0:c4}", item1.Amount_Warehouse * item.UnitCostMNXKG)</td>
+                                                <td>@item1.Comments   </td>
+                                            </tr>
+                                        }
+                                        
+                                                        @*<tr class="totalestr">
+
+                                                <td colspan="10" align="right">
+                                                </td>
+                                                <td colspan="3">
+                                                    <h5>
+                                                        @Resource.TotalIncome
+                                                    </h5>
+                                                </td>
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", item.Items.Sum(b => b.SubTotal_MXN))
+
+                                                    </b>
+                                                </td>
+
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", item.Items.Sum(b => b.TotalIVA_MXN))
+
+                                                    </b>
+                                                </td>
+
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", item.Items.Sum(b => b.TotalMNX))
+
+                                                    </b>
+                                                </td>
+
+                                            </tr>*@
+
+                            <tr class="">
+                                <td>@item.Warehouse</td>
+                                <td>
+                                    @Resource.Purchase
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("Detail", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                        @item.PrefixFolio
+                                    </a>
+                                </td>
+                                <td>
+                                    @item.Provider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.RequiredDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DeliveryDate)
+                                </td>
+                                <td>
+                                    @{
+                                        int DateDiff = 0;
+                                        string ColorSpanPO = "badge-danger";
+
+                                        if (item.RequiredDate != null && item.DeliveryDate != null)
+                                        {
+                                            DateDiff = (item.RequiredDate - item.DeliveryDate).Days;
+
+                                            if (item.DeliveryDate <= item.RequiredDate)
+                                            {
+                                                ColorSpanPO = "badge-success";
+                                            }
+                                        }
+                                    }
+                                    <span class="badge @ColorSpanPO">
+                                        @DateDiff
+                                    </span>
+                                </td>
+                                <td> @item.Lot </td>
+                                <td>
+                                    @item.Currency
+                                </td>
+                                <td class="text-right">
+                                    @item.Amount.ToString("0.##")
+                                </td>
+                                <td>
+                                    @item.UM
+                                </td>
+                                <td class="text-right">
+                                    @item.AmountWarehouse.ToString("0.##")
+                                </td>
+                                <td class="text-right">
+
+                                    @item.AmountTransfer.ToString("0.##")
+                                </td>
+                                <td>
+                                    @item.UM_Warehouse
+                                </td>
+                                <td align="right">
+                                    @string.Format("{0:c4}", item.UnitValue)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.Subtotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.Total)
+                                </td>
+                                <td class="text-right">
+                                    @item.ExchangeRate.ToString("0.0000")
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.SubtotalMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalIVA_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalMXN)
+                                </td>
+                                <td>@string.Format("{0:c4}", item.UnitCostMNXKG)</td>
+                                <td>@string.Format("{0:c4}", (item.AmountWarehouse * item.UnitCostMNXKG))</td>
+                                <td>@item.Comments </td>
+                            </tr>
+
+                                        @*<tr class="totalestr">
+
+                                                <td colspan="10" align="right">
+                                                </td>
+                                                <td colspan="3">
+                                                    <h5>
+                                                        @Resource.TotalExpenses
+                                                    </h5>
+                                                </td>
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", (item.SubtotalMXN))
+
+                                                    </b>
+                                                </td>
+
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", (item.TotalIVA_MXN))
+
+                                                    </b>
+                                                </td>
+
+                                                <td align="right">
+                                                    <b>
+                                                        @string.Format("{0:c2}", (item.TotalMXN))
+
+                                                    </b>
+                                                </td>
+
+                                            </tr>*@
+
+                                    }
+                                }
+                            </tbody>
+                            @if (Model != null)
+                                                    {
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="19" align="right">
+                                            <b>
+
+
+                                            </b>
+                                        </td>
+
+
+                                        <td align="right">
+                                            <b>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.SubtotalMXN) + Model.Sum(a => a.Items.Sum(b => b.SubTotal_MXN)))
+
+                                            </b>
+                                        </td>
+
+                                        <td align="right">
+                                            <b>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.TotalIVA_MXN) + Model.Sum(a => a.Items.Sum(b => b.TotalIVA_MXN)))
+
+                                            </b>
+                                        </td>
+
+                                        <td align="right">
+                                            <b>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.TotalMXN) + Model.Sum(a => a.Items.Sum(b => b.TotalMNX)))
+
+                                            </b>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+
+                                    </tr>
+                                </tfoot>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+                                                            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReportsForm').submit();
+                                                        });
+    </script>
+}

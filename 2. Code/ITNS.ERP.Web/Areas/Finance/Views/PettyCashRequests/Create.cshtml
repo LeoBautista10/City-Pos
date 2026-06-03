@@ -1,0 +1,240 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.PettyCashRequestsVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PettyCashRequests", new { Area = "Finance" });
+    ViewBag.btnGeneric = true;
+
+    string Action = ViewBag.Action;
+
+
+
+}
+
+@using (Html.BeginForm(Action, "PettyCashRequests", FormMethod.Post, new { id = "PettyCashRequestsForm", Area = "Finance", enctype = "multipart/form-data" }))
+{
+
+    @Html.HiddenFor(a => a.Id)
+
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.SaveAndRequest)
+    @Html.HiddenFor(a=>a.FoliosRequired)
+
+
+    if (Action != "Create")
+    {
+        <div class="card infoReadOnly">
+
+            <div class="collapse multi-collapse show" id="CollapseInformation">
+                <div class="card-body">
+                    <div class="row">
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.PrefixFolio, Resource.Folio, new { @class = "" })
+                                @Html.TextBoxFor(m => m.PrefixFolio, new { @class = "form-control", @readonly = "" })
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.StatusText, Resource.Status, new { @class = "" })
+                                @Html.TextBoxFor(m => m.StatusText, new { @class = "form-control", @readonly = "" })
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CreateDate, Resource.CreatedDate, new { @class = "" })
+                                @Html.TextBoxFor(m => m.CreateDate, "{0:yyyy-MM-dd hh:mm tt}", new { @class = "form-control", @readonly = "" })
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CreateUser, Resource.CreatedBy, new { @class = "requiredform" })
+                                @Html.TextBoxFor(m => m.CreateUser, new { @class = "form-control", @readonly = "" })
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <br />
+    if (Action != "Create" && Action!="Edit")
+    {
+        @Html.Partial("_pvAuthorize")
+    }
+    <br />
+
+    <div class="card">
+
+        <div class="collapse multi-collapse show" id="CollapseInformation">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.PettyCashId, Resource.PettyCash, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.PettyCashId, (IEnumerable<SelectListItem>)ViewBag.PettyCash, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.PettyCashId)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+
+                            @Html.LabelFor(m => m.AmountRequest, Resource.AmountToRequest, new { @class = "requiredform" })
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">$</span>
+                                </div>
+                                @Html.TextBoxFor(m => m.AmountRequest, new { @class = "form-control numeric text-right", @type = "number" })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.AmountRequest)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.RequestDescription, string.Format("{0} {1}", Resource.Description, Resource.Request2), new { @class = "requiredform" })
+                            @Html.TextAreaFor(m => m.RequestDescription, 3, 3, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.RequestDescription)
+                        </div>
+                    </div>
+
+                </div>
+                @if (Model.FoliosRequired)
+                {
+                    if (Action != "Detail" && Action != "Authorize")
+                    {
+                        <div class="row">
+                            <div class="col-6">
+
+                                <div class="form-group">
+                                    @Html.Label("FolioId", Resource.Folio, new { @class = "" })
+                                    @Html.DropDownList("FolioId", (IEnumerable<SelectListItem>)ViewBag.Folios, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                    @Html.ValidationMessage("FolioId")
+                                </div>
+
+                            </div>
+                            <div class="col-3">
+
+
+                                <br />
+                                <button type="button" id="btnAddToAttend" class="btn btn-outline-success btn-md" title="@Resource.Add">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+
+
+                            </div>
+
+                        </div>
+                    }
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table id="dtFoliosToAttend" class="table table-striped table-bordered table-sm ">
+                                    <caption style="caption-side: top;">
+
+                                        @Html.ValidationMessageFor(m => m.FoliosToAttend)
+                                    </caption>
+                                    <thead class="thead-dark">
+                                        <tr>
+
+                                            <th class="text-center">@Resource.Folio</th>
+                                            <th class="text-center">@Resource.Description @Resource.Folio.ToLower()</th>
+                                            <th class="text-center">@string.Format("{0} ({1})", Resource.City, Resource.Customer)</th>
+                                            @if (Action != "Detail" && Action != "Authorize")
+                                            {
+                                                <th class="text-center"></th>
+                                            }
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null && Model.FoliosToAttend != null)
+                                        {
+                                            for (int i = 0; i < Model.FoliosToAttend.Count(); i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(m => Model.FoliosToAttend[i].FolioId, new { data_folioid = "" })
+                                                        @Html.HiddenFor(m => Model.FoliosToAttend[i].Folio, new { @class = "form-control", @readonly = true })
+                                                        @Html.DisplayFor(m => Model.FoliosToAttend[i].Folio)
+                                                        @Html.ValidationMessageFor(m => Model.FoliosToAttend[i].Folio)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(m => Model.FoliosToAttend[i].Description, new { @class = "form-control", @readonly = true })
+                                                        @Html.DisplayFor(m => Model.FoliosToAttend[i].Description)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(m => Model.FoliosToAttend[i].CustomerCity, new { @class = "form-control", @readonly = true })
+                                                        @Html.DisplayFor(m => Model.FoliosToAttend[i].CustomerCity)
+
+                                                    </td>
+                                                    @if (Action != "Detail" && Action != "Authorize")
+                                                    {
+                                                        <td>
+                                                            <button type="button" class="btn btn-outline-danger btn-xs btnDeleteFolio"><i class="far fa-trash-alt"></i></button>
+                                                        </td>
+
+                                                    }
+
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+
+
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/PettyCash/PettyCashRequests.js?v=110"></script>
+    <script>
+
+        var urls = {
+            GetFolioDataById: "@Url.Action("GetFolioDataById")"
+
+
+        }
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , OnlyExtension: "@Html.Raw(Resource.OnlyExtension)"
+            , TheFolioHasAlreadyBeenAdded: "@Html.Raw(Resource.TheFolioHasAlreadyBeenAdded)"
+            , Request: "@Html.Raw(Resource.Request3)"
+            , MessageToRecject:"@Html.Raw(Resource.CustomerRequestError2)"
+        }
+        var datavalues = {
+            Action:"@Html.Raw(Action)"
+        }
+
+
+    </script>
+
+}

@@ -1,0 +1,124 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Logistic
+@{
+
+    IEnumerable<ITNS.ERP.Web.ViewModels.Logistic.NextActionVM> Notificaciones = new List<ITNS.ERP.Web.ViewModels.Logistic.NextActionVM>();
+    if (ViewBag.NextAction != null)
+    {
+        Notificaciones = ViewBag.NextAction;
+    }
+}
+@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", new { Area = "" }, FormMethod.Post, new { id = "logoutForm", @class = "formLogOff float-right right" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="row">
+            @if (ViewBag.CompanyCount > 1)
+            {
+                <a class="btn btn-secondary margin-right" href="@Url.Action("SelectCompany", "Account", new { Area = "" })" title=" @ViewBag.CompanyName">
+                    <label class="btn-550"> @ViewBag.CompanyRFC  </label>   <i class="fas fa-retweet"></i>
+                </a>
+            }
+            @if (Notificaciones.Count() > 0)
+            {
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="@Resource.Notification">
+                <i class="fa fa-bell"></i>
+                <span class="badge badge-danger">@Notificaciones.Count()</span>
+            </button> 
+            <div class="dropdown-menu " style="width:300px; max-height:700px; overflow-y:scroll" aria-labelledby="dropdownMenuButton">
+                @foreach (var NA in Notificaciones.OrderBy(o => o.RequeridDate))
+                {
+
+                    <a href="@Url.Action("Detail", "Logistics", new { Id = NA.Id_Logistic, Area = "Logistics" })" target="_blank" class="dropdown-item no-margin" title="@Resource.Detail">
+                        <div class="row  alert alert-dark " style="margin-bottom: 0px !important; padding:3px !important; border-radius:0 !important;">
+                            <div class="col-md-6 ">
+                                <b> @NA.PurchaseOrder</b>
+                            </div>
+                            <div class="col-md-6 ">
+                                @NA.RequeridDate.ToShortDateString()
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 @(NA.InTime==true? "alert alert-success": "alert alert-danger")  no-margin " style=" white-space: normal !important; border-radius:0 !important;">
+                                @NA.Description
+                            </div>
+                        </div>
+
+                    </a>
+                } 
+
+            </div>
+        </div>
+            }
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="@Resource.Language">
+                    <i class="fas fa-globe-americas"></i>
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <button type="button" class="dropdown-item" onclick="changeLanguage('es-mx')">
+                        @Resource.Spanish
+                    </button>
+                    <button type="button" class="dropdown-item" onclick="changeLanguage('en-us')">
+                        @Resource.English
+                    </button>
+                </div>
+            </div>
+
+            <a id="menuButton" class="btn btn-550" href="@Url.Action("DownloadManual", "Home", new { Area = "" })" title="@Resource.UserManual">
+                <i class="fas fa-book-open"></i>
+            </a>
+
+            <div class="dropdown">
+                <div id="menuButton" class="btn btn-secondary" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <img src="@ViewBag.ImagenPath" class="user-image" alt="User Image">
+                    <i class="UserName">  @ViewBag.FullUserName</i>
+                    <span class="caret-down"></span>
+                </div>
+                <ul class="dropdown-menu" id="perfilInfo">
+                    <li class="user-header">
+                        <img src="@ViewBag.ImagenPath" class="img-circle img_perfil" alt="User Image">
+                        <p>
+                            @ViewBag.FullUserName
+                        </p>
+
+                        <div class="row justify-content-center">
+                            <div class="col-6">
+                                <a class="btn btn-outline-light btn-xs" href="@Url.Action("UserProfile", "Account", new { Area = "" })">
+                                    <i class="fas fa-user"></i>
+                                    @Resource.Profile
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="user-footer">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button id="btnLogOff" type="button" class="btn btn-outline-dark btn-flat btn-xs" onclick="logoutForm()">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    @Resource.SignOut
+                                </button>
+                            </div>
+                            <div class="col-7 right">
+                                <!--
+                                    <a class="btn btn-outline-dark btn-flat btn-xs" href="@Url.Action("ChangeColors", "Account", new { Area = "" })">
+                                        <i class="fa fa-paint-brush"></i>
+                                        @Resource.ChangeColors
+                                    </a>
+                                -->
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dropdown btn-550">
+                <a href="@Url.Action("IndexTutorials", "VideoTutorialUsers", new { Area = "Admin" })" class="btn btn-secondary" title="@Resource.Help">
+                    <i class="fas fa-question-circle"></i>
+                </a>
+            </div>
+
+        </div>
+    }
+}

@@ -1,0 +1,162 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.ProviderVM
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+        ViewBag.btnExit = true;
+    }
+    if (Action == "Detail")
+    {
+        ViewBag.btnExit = true;
+    }
+    ViewBag.btnExitUrl = Url.Action("Index", "Provider", new { Area = "Catalog" });
+
+    int stateId = 0, cityId = 0, Shipto_StateId = 0, Shipto_Cat_CityId = 0;
+    IEnumerable<int> GroupIds = new List<int>();
+    IEnumerable<int> LogisticIds = new List<int>();
+
+    if (Model != null)
+    {
+        if (Model.GroupIds != null && Model.GroupIds.Count() > 0)
+        {
+            GroupIds = Model.GroupIds;
+        }
+        if (Model.LogisticIds != null && Model.LogisticIds.Count() > 0)
+        {
+            LogisticIds = Model.LogisticIds;
+        }
+
+        stateId = Model.StateId == null ? 0 : Model.StateId.Value;
+        cityId = Model.CityId == null ? 0 : Model.CityId.Value;
+        Shipto_StateId = Model.Shipto_StateId == null ? 0 : Model.Shipto_StateId.Value;
+        Shipto_Cat_CityId = Model.Shipto_Cat_CityId == null ? 0 : Model.Shipto_Cat_CityId.Value;
+
+    }
+}
+
+
+
+@using (Html.BeginForm(Action, "Provider", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.CodeAutogenerate)
+    @Html.HiddenFor(a => a.Id)
+    @Html.ValidationMessageFor(a => a.Lst_items)
+    <div class="card">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                        @Resource.Information @Resource.General
+                    </a>
+                </li>
+                <li class="nav-item InputsRelationToSpecificItems">
+                    <a class="nav-link " id="relationitems-tab" data-toggle="tab" href="#relationitems" role="tab" aria-controls="relationitems" aria-selected="true">
+                        @Resource.ItemRelationship
+                    </a>
+                </li>
+                @if (Action!="Create")
+                {
+                    <li class="nav-item InputsRecivedFrom" id="tab-receivefrom">
+                        <a class="nav-link" id="receivefrom-tab" data-toggle="tab" href="#receivefrom" role="tab" aria-controls="receivefrom" aria-selected="true">
+                            @Resource.RecivedFrom
+                        </a>
+                    </li>
+                }
+
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                    @Html.Partial("pvInformation")
+                    <br />
+                    @Html.Partial("pvAccountInfo")
+                    <br />
+                    @Html.Partial("pvFiscalAddress")
+                    <br />
+                    @Html.Partial("pvDeliveryAddress")
+                    <br />
+                    @Html.Partial("pvContactinformation")
+                    <br />
+                    @Html.Partial("pvAccountingInformation")
+                    <br />
+                    @Html.Partial("pvLogisticsInfromation")
+                    <br />
+                    @if (ViewBag.EditAccount)
+                    {
+                        @Html.Partial("pvAccountForPayment")
+                    }
+
+                </div>
+                <div class="tab-pane fade InputsRelationToSpecificItems" id="relationitems" role="tabpanel" aria-labelledby="agreement-tab">
+                    @Html.Partial("pvItemRelationship")
+                </div>
+                @if (Action != "Create")
+                {
+                    <div class="tab-pane fade InputsRecivedFrom" id="receivefrom" role="tabpanel" aria-labelledby="receivefrom-tab">
+                        @Html.Partial("pvReceiveFrom")
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+    @Html.Partial("pvModalReciveFrom")
+}
+
+
+@section Scripts
+    {
+    <script src="~/js/Areas/Catalog/CountryStateCity.js"></script>
+    <script src="~/js/Areas/Catalog/Provider.js?v=104"></script>
+
+    <script>
+        var ids = {
+            stateId: "@stateId"
+            , CityId: "@cityId"
+            , Shipto_StateId:"@Shipto_StateId"
+            , Shipto_Cat_CityId:"@Shipto_Cat_CityId"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Action: "@Html.Raw(Action)"
+            , AteriscosRequeridos: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+        };
+
+        var urls = {
+            GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , GetItemsBygroup: "@Url.Action("GetItemsBygroup")"
+            , GetDataExpenseAccount: "@Url.Action("GetDataExpenseAccount")"
+            , AddReciveFrom: "@Url.Action("AddReciveFrom")"
+            , GetReciveFrom: "@Url.Action("GetReciveFrom")"
+            , getReciveFromEdit: "@Url.Action("getReciveFromEdit")"
+            , UpdateReciveFrom: "@Url.Action("UpdateReciveFrom")"
+
+
+        };
+
+        $('#GroupIds').val(JSON.parse('@Html.Raw(Json.Encode(GroupIds))')).change();
+        $('#LogisticIds').val(JSON.parse('@Html.Raw(Json.Encode(LogisticIds))')).change();
+
+
+
+    </script>
+}

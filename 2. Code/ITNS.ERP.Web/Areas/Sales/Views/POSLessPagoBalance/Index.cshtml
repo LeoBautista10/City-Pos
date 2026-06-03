@@ -1,0 +1,398 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.LessPagoBalance.LessPagoBalanceVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = string.Format("{0} LessPago", Resource.ControlDesk);
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "POSLessPagoBalance", new { Area = "Sales" });
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    bool UserDelete = false;
+
+    if (ViewBag.UserDelete != null)
+    {
+        UserDelete = ViewBag.UserDelete;
+    }
+}
+
+
+@using (Html.BeginForm("Index", "POSLessPagoBalance", FormMethod.Post, new { id = "LessPagoBalanceForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cold-md-2">
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="table-responsive">
+                    <table id="dtPayJoyBalance"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPayJoyBalance"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-formatter="detailFormatter"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th>@Resource.Folio</th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">Metodo de financiamiento</th>
+                                <th data-sortable="true">@Resource.Quantity<br /> @Resource.Devices</th>
+                                <th data-sortable="true">@Resource.Total @Resource.Sale </th>
+                                <th data-sortable="true">@Resource.Total @Resource.Invoice </th>
+
+                                <th data-sortable="true">@Resource.DischargeDate</th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+
+                                <th data-sortable="true">@Resource.Invoice @Resource.Product</th>
+
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+                                    string spanStatusColor = "";
+
+                            <tr>
+
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        @switch (item.Status)
+                                        {
+                                            case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceStatus.Creado:
+
+
+
+                                                <button onclick="syncReconcile('@item.Id')" class="btn btn-outline-warning btn-xs" title="@Resource.Synchronize">
+                                                    <i class="fas fa-sync"></i>
+                                                </button>
+                                                if (UserDelete == true)
+                                                {
+                                                    <button onclick="questionDelete('@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                }
+
+
+                                                spanStatusColor = "secondary";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceStatus.Conciliando:
+
+
+
+                                                <button onclick="syncReconcile('@item.Id')" class="btn btn-outline-warning btn-xs" title="@Resource.Synchronize">
+                                                    <i class="fas fa-sync"></i>
+                                                </button>
+
+                                                <a href="@Url.Action("ConciliationBitByBit", "POSLessPagoBalance", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.ConciliationBitByBit">
+                                                    <i class="fas fa-cogs"></i>
+                                                </a>
+
+                                                if (UserDelete == true)
+                                                {
+                                                    <button onclick="questionDelete('@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                }
+
+
+
+                                                spanStatusColor = "info";
+
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceStatus.Conciliado:
+
+
+                                                <a href="@Url.Action("ToInvoiceLessPagoBalance", "POSLessPagoBalance", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.Generate @Resource.Invoice">
+                                                    <i class="fas fa-file-invoice-dollar"></i>
+                                                </a>
+                                                if (UserDelete == true)
+                                                {
+                                                    <button onclick="questionDelete('@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                }
+                                                spanStatusColor = "primary";
+
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceStatus.FacturadoParcial:
+
+                                                <a href="@Url.Action("ToInvoiceLessPagoBalance", "POSLessPagoBalance", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.Generate @Resource.Invoice">
+                                                    <i class="fas fa-file-invoice-dollar"></i>
+                                                </a>
+                                                spanStatusColor = "warning";
+
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceStatus.Facturado:
+
+
+                                                spanStatusColor = "success";
+
+                                                break;
+                                        }
+                                        <a href="@Url.Action("Detail", "POSLessPagoBalance", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Add @Resource.Audit">
+                                            <i class="fas fa-search-plus"></i>
+                                        </a>
+                                    </div>
+
+                                </td>
+                                <td>@item.Folio</td>
+                                <td>
+
+                                    <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+
+                                </td>
+                                <td>@item.MetodoDeFinanciamientoTxt </td>
+
+                                <td class="text-right">@item.QuantityDevices </td>
+                                <td class="text-right">@string.Format("{0:N2}", item.ToTalSale) </td>
+                                <td class="text-right">@string.Format("{0:N2}", item.ToTalToInvoice) </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.TrasanccionDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.CreatedDate)
+                                </td>
+
+                                <td class="text-center">
+                                    @if (item.CFDI_InvoiceId != null)
+                                    {
+                                        @item.FolioInvoice
+                                        <br />
+                                        <div class="btn-group" role="group">
+                                        </div>
+                                        <a href="@Url.Action("GetPdfInvoice", "Invoices", new {Id= item.CFDI_InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.ToDownload PDF" target="_blank">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                        <a href="@Url.Action("DowloadXML", "Invoices", new { Id= item.CFDI_InvoiceId, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML" target="_blank">
+                                            <i class="fas fa-file-code"></i>
+                                        </a>
+                                    }
+
+
+
+                                </td>
+
+
+
+                            </tr>
+
+                                }
+                            }
+                        </tbody>
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            search();
+
+        });
+        function search() {
+             showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#LessPagoBalanceForm').submit();
+        }
+
+        function syncReconcile(Id) {
+            showLoading("@Html.Raw(Resource.Processing)");
+            let _token = getToken();
+            var request = $.ajax({
+                url: '@Url.Action("SyncConciliation")'
+                , method: 'POST'
+                , data: {
+                    __RequestVerificationToken: _token,
+                    LessPagoId:Id
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+
+                if (data === 0) {
+
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "@Html.Raw(Resource.AnUnexpectedError)"
+
+                    });
+                    return;
+                }
+
+
+                Swal.fire({
+                    icon: "success",
+                    title: "@Html.Raw(Resource.SuccessfullyProcessed)",
+                    text: ""
+
+                }).then((result) => {
+                    search();
+                });
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                $('#btnModal_SaveClose').show();
+                   Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "@Html.Raw(Resource.AnUnexpectedError)"
+
+                    });
+            });
+
+        }
+
+        function questionDelete(PayjoyBalanceId) {
+            Swal.fire({
+                title:"¿Eliminar?",
+                text: "Los datos seran eliminados y no se podran recuperar, ¿desea continuar? ",
+                icon: "question",
+                showDenyButton: true,
+                denyButtonText:"@Html.Raw(Resource.Cancel)" ,
+                showCancelButton: false,
+                confirmButtonText: "@Html.Raw(Resource.Save)",
+                showLoaderOnConfirm: true,
+                allowOutsideClick: false,
+
+            }).then((result) => {
+                console.log(result);
+                if (result.isConfirmed) {
+
+                    removeConciliacion(PayjoyBalanceId);
+                }
+            });
+        }
+
+        function removeConciliacion(LessPagoBalanceId) {
+            showLoading("@Html.Raw(Resource.Processing)");
+
+            var request = $.ajax({
+                url: '@Url.Action("Delete")'
+                , method: 'POST'
+                , data: {
+                    __RequestVerificationToken: getToken(),
+                    LessPagoBalanceId
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+
+                if (data === 0 || data===1) {
+
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "@Html.Raw(Resource.AnUnexpectedError)"
+
+                    });
+                    return;
+                }
+
+
+                Swal.fire({
+                    icon: "success",
+                    title: "@Html.Raw(Resource.SuccessfullyProcessed)",
+                    text: ""
+
+                }).then((result) => {
+                    search();
+                });
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                $('#btnModal_SaveClose').show();
+                   Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "@Html.Raw(Resource.AnUnexpectedError)"
+
+                    });
+            });
+
+        }
+
+        var urls = {
+
+            DownLoadReportIndex: "@Url.Action("GetExcelPayJoy")"
+
+        };
+
+    </script>
+}

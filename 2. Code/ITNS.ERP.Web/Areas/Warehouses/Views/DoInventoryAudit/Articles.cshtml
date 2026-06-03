@@ -1,0 +1,386 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+
+    ViewBag.btnExit = true;
+
+
+    if (Model.TypeInventoryId == 4)
+    {
+        ViewBag.btnExitUrl = Url.Action("Index", "DoInventoryAudit", new { Area = "Warehouses" });
+    }
+    else
+    {
+        ViewBag.btnExitUrl = Url.Action("IndexB", "DoInventoryAudit", new { Area = "Warehouses" });
+    }
+
+    if (ViewBag.Action == "AdjustAfterClose")
+    {
+        ViewBag.btnSave = true;
+    }
+
+    int Inventory = ViewBag.InventoryId;
+    int Count = ViewBag.Count;
+    bool InventoryWithShelf = ViewBag.InventoryWithShelf;
+
+    bool Admin = ViewBag.Admin;
+
+    var TypeInventory = Model.TypeInventoryId;
+
+
+    if (Model.ContentFile && Model.StatusId != 5 && Model.StatusId != 10 && Admin)
+    {
+        ViewBag.btnAuthorize = true;
+    }
+    if (!Model.ContentFile && Model.TypeInventoryId != 5 && Model.StatusId != 9 && Model.StatusId != 11)
+    {
+        ViewBag.btnGeneric = true;
+    }
+    if ((Model.StatusId == 11) && Model.TypeInventoryId == 4)
+    {
+        ViewBag.btnSave = true;
+    }
+
+
+
+    //int typeInventory = ViewBag.TypeInventoy;
+
+}
+@Html.Partial("pvHeader")
+<br />
+
+@using (Html.BeginForm("Edit", "DoInventoryAudit", FormMethod.Post, new { id = "InventoryForm", Area = "Warehouses" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.TabNumber)
+    @Html.HiddenFor(m => m.Id)
+
+
+    <div class="card ">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                        Lista
+
+                    </a>
+                </li>
+
+
+
+
+                @if (Model.StatusId >= 7 || (Model.StatusId == 5 || Model.StatusId == 3))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="navCount" data-toggle="tab" href="#count" role="tab" aria-controls="general" aria-selected="true">
+                            @Resource.Count
+
+                        </a>
+                    </li>
+
+
+                }
+                <li class="nav-item">
+                    <a class="nav-link" id="navResume" data-toggle="tab" href="#resume" role="tab" aria-controls="general" aria-selected="true">
+                        @Resource.Resume
+
+                    </a>
+                </li>
+
+
+
+
+                @if (Model.TypeInventoryId != 5)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="navArqueo" data-toggle="tab" href="#arqueo" role="tab" aria-controls="general" aria-selected="true">
+                            Arqueos
+
+                        </a>
+                    </li>
+                }
+
+                @if ((Model.IsMissing && Model.ContainsUserTopay) || (Model.TypeInventoryId == 5 && (Model.StatusId >= 7 || Model.StatusId == 5)))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="navFiles" data-toggle="tab" href="#file" role="tab" aria-controls="general" aria-selected="true">
+                            Carátula Contrato
+                        </a>
+                    </li>
+                }
+                @if (Model.StatusId > 1)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="navImages" data-toggle="tab" href="#images" role="tab" aria-controls="general" aria-selected="true">
+                            @Resource.Images
+
+                        </a>
+                    </li>
+
+
+                }
+                @if ((Model.StatusId >= 8 || Model.StatusId == 5) && Model.TypeInventoryId == 4)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="navToPay" data-toggle="tab" href="#toPay" role="tab" aria-controls="general" aria-selected="true">
+                            @Resource.Authorization
+
+                        </a>
+                    </li>
+                }
+
+
+            </ul>
+            <div class="tab-content" id="myTabContent">
+
+                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                    @Html.Partial("pvGeneral")
+                </div>
+
+
+
+
+                @if (Model.StatusId >= 7 || (Model.StatusId == 5 || Model.StatusId == 3))
+                {
+                    <div class="tab-pane fade show" id="count" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvConteo")
+                    </div>
+
+
+
+                }
+                <div class="tab-pane fade show" id="resume" role="tabpanel" aria-labelledby="general-tab">
+                    @Html.Partial("pvResume")
+                </div>
+
+
+                @if (Model.TypeInventoryId != 5)
+                {
+                    <div class="tab-pane fade" id="arqueo" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvArqueo")
+                    </div>
+                }
+
+                @if ((Model.IsMissing && Model.ContainsUserTopay) || (Model.TypeInventoryId == 5 && (Model.StatusId >= 7 || Model.StatusId == 5)))
+                {
+                    <div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvFile")
+                    </div>
+                }
+                @if (Model.StatusId >= 1)
+                {
+
+                    <div class="tab-pane fade" id="images" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvImage")
+                    </div>
+                }
+                @if ((Model.StatusId >= 8 || Model.StatusId == 5) && Model.TypeInventoryId == 4)
+                {
+                    <div class="tab-pane fade show" id="toPay" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvToPaySeller")
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+}
+
+
+
+
+
+
+
+
+@Html.Partial("pvModalAuthorize")
+
+@Html.Partial("pvMissingLabels")
+@Html.Partial("pvModalDeleteImages")
+@section scripts {
+    @if (ViewBag.Action == "AdjustAfterClose")
+    {
+        <script src="~/js/Areas/Warehouses/Audit/DoInventoryAuditArticleAdjust.js?v=107"></script>
+    }
+    <script src="~/js/Areas/Warehouses/Audit/DoInventoryAuditArticle.js?v=105"></script>
+    <script>
+
+           $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+               $("#InventoryForm").submit();
+        });
+
+
+
+        var dataValues = {
+            Inventory: "@Inventory"
+            ,Count: "@Count"
+            , InventoryWithShelf: "@InventoryWithShelf"
+            , IsMissing: "@Model.IsMissing"
+            , TabNumber: "@Model.TabNumber"
+             , TypeInventory: "@TypeInventory"
+        };
+           var urls = {
+            GetArticle: '@Url.Action("GetArticle")'
+            ,AddCount: '@Url.Action("AddCount")'
+            ,CloseCount: '@Url.Action("CloseCount")'
+            , Index: '@Url.Action("Index")'
+            , IndexB: '@Url.Action("IndexB")'
+            , Authorize: '@Url.Action("Authorize")'
+            , GetMissing: '@Url.Action("GetMissing")'
+            , SaveMissing: '@Url.Action("SaveMissing")'
+            , Upload: '@Url.Action("Upload")'
+            , DeleteImage: '@Url.Action("DeleteImage")'
+
+
+           };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Count: "@Html.Raw(Resource.Count)"
+            ,ItWasAlreadyClosed: "@Html.Raw(Resource.ItWasAlreadyClosed)"
+            ,CountError2: "@Html.Raw(Resource.CountError2)"
+            ,CountError3: "@Html.Raw(Resource.CountError3)"
+            ,CountError4: "@Html.Raw(Resource.CountError4)"
+            ,CountError5: "@Html.Raw(Resource.CountError5)"
+            ,CountError6: "@Html.Raw(Resource.CountError6)"
+            , CountError7: "@Html.Raw(Resource.CountError7)"
+            , Name: "@Html.Raw(Resource.Name)"
+            , Quantity: "@Html.Raw(Resource.Quantity)"
+            , Add: "@Html.Raw(Resource.Add)"
+            , missingMessage : "@Html.Raw(Resource.Missing) (@Html.Raw(Resource.Label))"
+
+        };
+
+
+
+
+
+        $(document).ready(function () {
+
+            var total = 0;
+            var totalSystem = 0;
+            var totalFin = 0;
+            var totalSystemFin = 0;
+
+            $('#dtArqueoInv tbody tr').each(function () {
+
+                var totalValue = parseFloat($(this).find('.text-right:eq(0)').text().replace(/[^\d.-]/g, '')) || 0;
+                var totalSystemValue = parseFloat($(this).find('.text-right:eq(1)').text().replace(/[^\d.-]/g, '')) || 0;
+
+                var totalValueFin = parseFloat($(this).find('.text-right:eq(2)').text().replace(/[^\d.-]/g, '')) || 0;
+                var totalSystemValueFin = parseFloat($(this).find('.text-right:eq(3)').text().replace(/[^\d.-]/g, '')) || 0;
+
+                total += totalValue;
+                totalSystem += totalSystemValue;
+                totalFin += totalValueFin;
+                totalSystemFin += totalSystemValueFin;
+            });
+
+            $('#ArqTotalInv').val(total.toFixed(2));
+            $('#ArqTotalSystemInv').val(totalSystem.toFixed(2));
+            $('#ArqTotalInvFin').val(totalFin.toFixed(2));
+            $('#ArqTotalSystemInvFin').val(totalSystemFin.toFixed(2));
+        });
+
+
+$(document).ready(function() {
+    $('.percentage').change(function() {
+        var totalInventory = parseFloat('@Model.ToPayInventory');
+        var totalPercentage = 0;
+        var hasNonZeroPercentage = false;
+        var percentages = [];
+
+
+        $('.percentage').each(function() {
+            var percentageValue = parseFloat($(this).val());
+            if (!isNaN(percentageValue)) {
+                totalPercentage += percentageValue;
+                if (percentageValue !== 0) {
+                    hasNonZeroPercentage = true;
+                }
+                percentages.push(percentageValue);
+            }
+        });
+
+        if (totalPercentage > 100) {
+            var excess = totalPercentage - 100;
+            for (var i = 0; i < percentages.length; i++) {
+                if (percentages[i] > excess) {
+                    percentages[i] -= excess;
+                    break;
+                } else {
+                    excess -= percentages[i];
+                    percentages[i] = 0;
+                }
+            }
+            $('.percentage').each(function(index) {
+                if (percentages[index] !== undefined) {
+                    $(this).val(percentages[index].toFixed(2));
+                }
+            });
+            totalPercentage = 100;
+        }
+
+
+        if (hasNonZeroPercentage) {
+            var totalQuantity = totalInventory;
+            if (totalPercentage !== 0) {
+                if (totalInventory < 0) {
+                    totalQuantity = totalInventory * (totalPercentage / 100);
+                } else {
+                    totalQuantity = 0 * (totalPercentage / 100);
+                }
+
+            }
+            $('.percentage').each(function() {
+                var index = $(this).attr('id').split('_')[1];
+                var percentage = parseFloat($(this).val()) || 0;
+                var quantity = totalQuantity * (percentage / totalPercentage);
+                $('#quantity_' + index).text(quantity.toFixed(2));
+                var inputName = 'LstInventorySellerVM[' + index + '].Quantity';
+                var hiddenInput = $('input[name="' + inputName + '"]');
+                if (hiddenInput.length === 0) {
+                    hiddenInput = $('<input type="hidden" name="' + inputName + '" />');
+                    $('form').append(hiddenInput);
+                }
+                hiddenInput.val(quantity.toFixed(2));
+            });
+        } else {
+
+            $('.quantity').text('0.00');
+
+            $('.percentage').each(function() {
+                var index = $(this).attr('id').split('_')[1];
+                var inputName = 'LstInventorySellerVM[' + index + '].Quantity';
+                var hiddenInput = $('input[name="' + inputName + '"]');
+                if (hiddenInput.length === 0) {
+                    hiddenInput = $('<input type="hidden" name="' + inputName + '" />');
+                    $('form').append(hiddenInput);
+                }
+                hiddenInput.val('0.00');
+            });
+        }
+    });
+});
+
+
+
+
+
+
+
+    </script>
+}

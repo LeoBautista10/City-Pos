@@ -1,0 +1,100 @@
+﻿@model ITNS.ERP.Web.Areas.Credit.Controllers.SaleCanceledController.CancelSaleDataVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.Title = "Cancelación de venta";
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">@ViewBag.Title</div>
+    <div class="card-body">
+
+        @using (Html.BeginForm("UpdateCancelSale", "SaleCanceled", FormMethod.Post, new { id = "frmUpdateCancelSale", Area = "Credit", enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="Id" value="@Model.Id" />
+
+            <div class="form-group">
+                <label for="CausaCancelacion" class="form-label requiredform">@Resource.CancellationComments</label>
+                <textarea id="CausaCancelacion" name="CausaCancelacion" class="form-control" maxlength = "500" rows = "4" required="required"></textarea>
+                <p id="char-count" class="mt-2 small" style="float:right;"></p>
+            </div>
+
+            <input type="submit" id="btnSubmit" style="visibility : hidden;" />
+        }
+    </div>
+</div>
+@section Scripts{
+
+    <script>
+
+        const textarea = document.querySelector('#CausaCancelacion');
+        const charCountElement = document.querySelector('#char-count');
+        const maxChars = 500;
+
+
+        $(function () {
+            charCountElement.innerHTML = `Caracteres: 0 / ${maxChars}`;
+            $("#btnSave").on("click", function () {
+                if ($("#CausaCancelacion").val().trim() == "") {
+                    @Html.SwalError("La causa de cancelación es requerida.")
+                    return;
+                }
+                ActualizarDatos();
+            });
+        });
+
+        function Salir() {
+            showLoading("Procesando...");
+            document.location = "/";
+        }
+
+        function ActualizarDatos() {
+
+            let frm = document.getElementById("frmUpdateCancelSale");
+            let formData = new FormData(frm);
+
+            CRE_POS_RequestData(formData, frm.getAttribute("action"), function (result) {
+                if (result != null) {
+                    if (result.success) {
+                        @Html.SwalSuccess("Datos actualizados con éxito.","Crédito Total", "Salir()")
+                    }
+                    return;
+                };
+                @Html.SwalError("La información no pudo ser actualizada.")
+            });
+        }
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                callback(result);
+            } catch (error) {
+                callback({ Error: error });
+            }
+        }
+
+        textarea.addEventListener('input', () => {
+            const charCount = textarea.value.length;
+            charCountElement.innerHTML = `Caracteres: ${charCount} / ${maxChars}`;
+
+            if (charCount > maxChars) {
+                textarea.value = textarea.value.substring(0, maxChars);
+            }
+        });
+
+
+    </script>
+
+}
+
+
+

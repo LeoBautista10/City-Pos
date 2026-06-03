@@ -1,0 +1,498 @@
+﻿@model ITNS.ERP.Web.ViewModels.PDFResumeVM
+@using ITNS.ERP.Localization
+
+@{
+    decimal? totalMissing = 0;
+    decimal? totalInventario = 0;
+
+
+    decimal? ArqInicio = 0;
+    decimal? SystemInicio = 0;
+
+    decimal? ArqFin = 0;
+    decimal? SystemFin = 0;
+
+
+    // Calcular los totales
+    if (Model != null)
+    {
+        foreach (var item in Model.LstInventoryDifferenceVM)
+        {
+            if (item.GroupId == null && item.SubgroupId == null)
+            {
+                totalMissing += item.ToPay;
+            }
+            else if (item.GroupId != null || item.SubgroupId != null)
+            {
+                totalInventario += item.ToPay;
+            }
+        }
+    }
+
+
+    for (int i = 0; i < Model.LstArqueoItemVM.Count(); i++)
+    {
+        ArqInicio += Model.LstArqueoItemVM[i].Total;
+        SystemInicio += Model.LstArqueoItemVM[i].TotalSystem;
+    }
+
+    for (int i = 0; i < Model.LstArqueoItemFin.Count(); i++)
+    {
+        ArqFin += Model.LstArqueoItemFin.ElementAt(i).Total;
+        SystemFin += Model.LstArqueoItemFin.ElementAt(i).TotalSystem;
+    }
+
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" type="image/x-icon" href="~/favicon.ico" />
+    <title>PDF-@Resource.Resume </title>
+    <style>
+        table tbody td {
+            padding-top: 5px !important;
+        }
+
+            table tbody td:first-child {
+                padding-top: 10px;
+            }
+
+        table {
+            width: 100%;
+            font-size: x-small;
+            padding-top: 20px !important;
+        }
+
+
+        .Headtd {
+            /*background-color:darkgray;*/
+            background-color: #005C8B;
+            color: #ffffff;
+            font-size: 12px;
+            text-align: center;
+            padding-top: 10px;
+            font-weight: bold;
+        }
+
+        .tdPersonali {
+            border-collapse: separate;
+            border-spacing: 5px;
+        }
+
+        tfoot {
+            background-color: #c0bdbd;
+        }
+        .observation-box {
+            margin-top: 20px;
+            border: 1px solid black;
+            padding: 10px;
+        }
+
+    </style>
+</head>
+<body>
+    <table style="position: relative;">
+        <tr>
+            <td>
+                <img src="@Server.MapPath(ViewBag.CompanyLogo)" width="100" height="60" style="position: absolute; left: 0; top: 0;" />
+            </td>
+            <td>
+                <div style="padding-left: 120px; text-align: left;">
+                    <h1>@Model.CompanyName</h1>
+                </div>
+
+                <h4>RELACION DE FALTANTES Y SOBRANTES DE INVENTARIOS</h4>
+            </td>
+        </tr>
+    </table>
+
+
+
+
+
+    <hr />
+
+    <table>
+        <tbody>
+
+            <tr>
+                <td align="left">
+                    <strong>@Resource.Folio.ToUpper() : @Model.FolioProgramming</strong>
+                </td>
+
+            </tr>
+            <tr>
+                <td align="left">
+                    <strong>@Resource.BranchOffice.ToUpper() : @Model.Warehouse </strong>
+                </td>
+            </tr>
+
+            <tr>
+                <td align="left">
+                    <strong>@Resource.Date.ToUpper() : @Model.Date </strong>
+                </td>
+            </tr>
+            @*<tr>
+                    <td align="left">
+                        <strong>@Resource.Sellers.ToUpper() : @String.Join(", ", Model.LstInventorySellerVM.Select(s => s.FullName))</strong>
+                    </td>
+                </tr>*@
+            <tr>
+                <td align="left">
+                    <strong>@Resource.Type.ToUpper() : @Model.InventoryType</strong>
+                </td>
+            </tr>
+            @*@foreach (var item in Model.LstInventorySellerVM)
+                {
+                    <tr>
+                        <td>
+                            <strong>@item.FullName</strong>
+                            <span style="display: inline-block; width: 50px; text-align: right;">@item.Percentage%</span>
+                            <span style="display: inline-block; width: 100px; text-align: right;">$@item.Quantity</span>
+                        </td>
+                    </tr>
+                }*@
+
+
+        </tbody>
+    </table>
+
+    <hr />
+
+    <table>
+        <thead>
+            <tr>
+
+
+
+                <th>
+                    Responsable(s)
+                </th>
+
+
+                <th align="right">
+
+                    Porcentaje
+                </th>
+
+
+                <th align="right">
+                    Cantidad
+                </th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.LstInventorySellerVM)
+            {
+                <tr>
+
+                    <td>@item.FullName</td>
+                    <td align="right">@item.Percentage%</td>
+                    <td align="right">$@item.Quantity</td>
+
+
+
+                </tr>
+
+            }
+        </tbody>
+    </table>
+
+
+
+
+
+
+
+
+    <hr />
+    @*///planeacion*@
+    <table>
+        <thead>
+            <tr>
+                <th align="left">LINEA</th>
+                @if (Model.TypeInventoryId != 5)
+                {
+
+
+                    <th>
+                        FALTANTE
+                    </th>
+
+
+                    <th>
+
+                        SOBRANTE
+                    </th>
+
+
+                    <th>
+                        DIFERENCIA
+                    </th>
+                }
+                else
+                {
+                    <th align="right">
+                        Conteo por Grupo
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.LstInventoryDifferenceVM)
+            {
+                <tr>
+
+
+                    @if (item.GroupId != null || item.SubgroupId != null)
+                    {
+                        if (item.SubgroupId == null)
+                        {
+                            <td align="left">
+                                @item.Group
+                            </td>
+                        }
+
+                        else
+                        {
+                            <td align="left">
+                                @item.Subgroup
+                            </td>
+                        }
+                        if (Model.TypeInventoryId != 5)
+                        {
+                            <td align="right">
+                                @String.Format("${0:N2}", item.MissingMoney)
+                            </td>
+                            <td align="right">
+                                @String.Format("${0:N2}", item.SpareMoney)
+                            </td>
+                            <td align="right">
+                                @String.Format("${0:N2}", item.Missing)
+                            </td>
+                        }
+                        else
+                        {
+                            <td align="right">
+                                @String.Format("{0:N0}", item.CountByGroup)
+                            </td>
+                        }
+
+
+                    }
+
+
+                </tr>
+
+            }
+            @if (Model.TypeInventoryId != 5)
+            {
+                <tr>
+                    <td colspan="3" align="right"><strong>FALTANTE DE INVENTARIO :</strong></td>
+                    <td align="right"><strong>@String.Format("${0:N2}", totalInventario)</strong></td>
+
+                </tr>
+            }
+
+
+            @foreach (var item in Model.LstInventoryDifferenceVM)
+            {
+
+                <tr>
+                    @if (item.GroupId == null && item.SubgroupId == null)
+                    {
+                        <td align="left" colspan="3">
+                            @item.missingLabel
+                        </td>
+                        <td align="right">
+                            @String.Format("${0:N2}", @item.ToPay)
+                        </td>
+                    }
+                </tr>
+
+            }
+            @if (Model.TypeInventoryId != 5)
+            {
+                <tr>
+                    <td colspan="3" align="right"><strong>TOTAL MULTAS, FALTANTES Y SOBRANTES DEPOSITADOS :</strong></td>
+                    <td align="right"><strong>@String.Format("${0:N2}", totalMissing)</strong></td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" align="right"><strong>DIRERENCIA A PAGAR :</strong></td>
+                    <td align="right"><strong>@String.Format("${0:N2}", totalInventario + totalMissing)</strong></td>
+                </tr>
+            }
+
+
+
+
+        </tbody>
+    </table>
+
+
+    <hr />
+    @*///calidad*@
+    <table>
+        <tbody>
+            <tr>
+                <td style="text-align: justify;">
+                    <p>
+                        El recuento físico del inventario y las mercancías señaladas en este reporte y sus anexos fueron hechos en mi presencia, y son mi entera responsabilidad los faltantes y sobrantes que se detallan en este reporte.  Así mismo autorizo al empleador para que retenga y cobre de mi liquidación final de Prestaciones Sociales, salarios e indemnizaciones los saldos que esté adeudando, si llegase a finalizar mi contrato de trabajo antes de completar el pago total de este faltante.
+                        Debo y pagaré la cantidad de _______________________
+                    </p>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <hr />
+
+
+
+
+    @if (Model.LstArqueoItemVM.Any())
+    {
+        <table>
+            <tbody>
+                <tr class="Headtd">
+                    <td colspan="3">
+                        ARQUEO DE CAJA
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left">
+                        <strong>@Resource.Bankwithdrawal.ToUpper() ARQUEO INICIO : </strong>@String.Format("${0:N2}", @Model.WithdrawalArqueoInicio)
+                    </td>
+                    <td align="left">
+                        <strong>@Resource.Bankwithdrawal.ToUpper() ARQUEO FIN : </strong> @String.Format("${0:N2}", @Model.WithdrawalArqueoFin)
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left">
+                        <strong>@Resource.Date.ToUpper() ARQUEO INICIO : </strong>@Model.DateFirstArqueo
+                    </td>
+                    <td align="left">
+                        <strong>@Resource.Date.ToUpper() ARQUEO FIN : </strong> @Model.DateSecondArqueo
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>@Resource.PaymentMethod.ToUpper()</th>
+                    <th align="right"> ARQUEO INICIO</th>
+                    <th align="right">@Resource.System INICIO</th>
+                    <th align="right">ARQUEO FIN</th>
+                    <th align="right">@Resource.System FIN</th>
+                </tr>
+            </thead>
+
+            <tbody id="divArqItem">
+                @for (var i = 0; i < Model.LstArqueoItemVM.Count(); i++)
+                {
+                    <tr>
+                        <td>@Model.LstArqueoItemVM[i].RetailPaymentMethod</td>
+                        <td align="right">@((Model.LstArqueoItemVM.Any() &&  Model.LstArqueoItemVM[i]!=null)? Model.LstArqueoItemVM[i].Total.ToString("C2"): "")</td>
+                        <td align="right">@((Model.LstArqueoItemVM.Any() && Model.LstArqueoItemVM[i] != null) ? Model.LstArqueoItemVM[i].TotalSystem.ToString("C2"):"")</td>
+                        <td align="right">@((Model.LstArqueoItemFin.Any() && Model.LstArqueoItemFin[i] != null) ? Model.LstArqueoItemFin[i].Total.ToString("C2") : "")</td>
+                        <td align="right">@((Model.LstArqueoItemFin.Any() && Model.LstArqueoItemFin[i] != null) ? Model.LstArqueoItemFin[i].TotalSystem.ToString("C2") : "")</td>
+                    </tr>
+                }
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <td class="font-weight-bold text-right">TOTAL:</td>
+                    <td align="right">
+                        @String.Format("${0:N2}", ArqInicio)
+                    </td>
+                    <td align="right">
+                        @String.Format("${0:N2}", SystemInicio)
+                    </td>
+                    <td align="right">
+                        @String.Format("${0:N2}", ArqFin)
+                    </td>
+                    <td align="right">
+                        @String.Format("${0:N2}", SystemFin)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="font-weight-bold text-right">DIFERENCIA:</td>
+                    <td colspan="2" align="right">
+                        @String.Format("${0:N2}", SystemInicio - ArqInicio)
+                    </td>
+                    <td colspan="2" align="right">
+                        @String.Format("${0:N2}", SystemFin - ArqFin)
+                    </td>
+
+                </tr>
+            </tfoot>
+
+        </table>
+    }
+
+    <hr />
+    <div>
+        <h6>OBSERVACIONES</h6>
+    </div>
+    <hr />
+    <footer>
+        <table class="tdPersonali">
+            <tbody>
+                <tr class="Headtd">
+                    <td colspan="6">
+                        @Resource.Firm.ToUpper() @Resource.Authorized.ToUpper()
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+
+                        <hr />
+                        @Resource.Responsible.ToUpper()
+                    </td>
+                    <td colspan="2">
+
+                        <hr />
+                        @Resource.Responsible.ToUpper()
+                    </td>
+                    <td colspan="2">
+
+                        <hr />
+                        @Resource.Responsible.ToUpper()
+                    </td>
+
+                </tr>
+                <tr>
+                    <td colspan="2">
+
+                        <hr />
+                        SUPERVISOR
+                    </td>
+                    @if (Model.TypeInventoryId != 5)
+                    {
+                        <td colspan="2">
+
+                            <hr />
+                            AUDITOR
+                        </td>
+                    }
+
+                </tr>
+            </tbody>
+        </table>
+    </footer>
+
+
+
+</body>
+</html>
+
+

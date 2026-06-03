@@ -1,0 +1,125 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.Reports.InvoiceReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + Resource.Customer;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime Star = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime End = Star.AddMonths(1).AddDays(-1);
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Customer", "Reports", FormMethod.Post, new { id = "InvoiceRForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card ">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", Star, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", End, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table id="dtSeller"
+                               data-show-export="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtSeller"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Total<br />  @Resource.Sale
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.Select(s => s.Customer).Distinct())
+                                    {
+                                <tr>
+                                    <td>
+                                        @item
+                                    </td>
+                                    <td>
+                                        @Model.Where(w => w.Customer == item).FirstOrDefault().Seller
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model.Where(w => w.Customer == item).Sum(s => s.Subtotal_MX))
+                                    </td>
+                                </tr>
+
+                                    }
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading(labels.processing);
+            $('#btnSearch').hide();
+            $('#InvoiceRForm').submit();
+        });
+    </script>
+}

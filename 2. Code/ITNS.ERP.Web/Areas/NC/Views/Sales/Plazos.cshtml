@@ -1,0 +1,566 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+@model ITNS.ERP.Web.Areas.NC.Controllers.SalesController.DatosCotizador
+@{
+
+    bool debug = false;
+
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.Title = "Plazos";
+    ViewBag.Breadcrumbs = "Crédito|Plan de pago";
+
+
+    decimal PorcentajeEnganche = 0;
+    decimal MontoAFinanciar = 0;
+    decimal MontoPagoComisiones = 0;
+    decimal MontoPagoDiferencial = 0;
+    int TotalPagosSemanales = 0;
+    decimal Enganche = 0;
+    decimal PagoAdicional = 0;
+    decimal PagoSemanal = 0;
+    decimal TotalAPagar = 0;
+    decimal Intereses = 0;
+    decimal Capital = 0;
+    int DiaPago = -1;
+    decimal MontoPreAutorizado = 0;
+    decimal MontoAPagarPorCliente = 0;
+    decimal PagoInicial = 0;
+
+    //ITNS.ERP.Web.Helpers.Credit.CapPlazosVM Plazos = new ITNS.ERP.Web.Helpers.Credit.CapPlazosVM();
+    //if (ViewBag.Plazos != null)
+    //{
+    //    Plazos = (ITNS.ERP.Web.Helpers.Credit.CapPlazosVM)ViewBag.Plazos;
+    //    if (Plazos.MontoTotalCompra > 0)
+    //    {
+    //        PorcentajeEnganche = Plazos.Enganche / Plazos.MontoTotalCompra;
+    //        MontoAFinanciar = Plazos.MontoAFinanciar;
+    //        MontoPagoComisiones = Plazos.MontoPagoComisiones;
+    //        MontoPagoDiferencial = Plazos.MontoPagoDiferencial;
+    //        TotalPagosSemanales = Plazos.Plazos.FirstOrDefault().SemanasPlazos;
+
+    //        Enganche = Plazos.EngancheTotal;
+    //        PagoAdicional = Plazos.EngancheAdicional;
+
+    //    }
+    //}
+
+    ITNS.ERP.Services.Credit.ViewModels.Credito.dtoCapPlazosCredit Plazos = new ITNS.ERP.Services.Credit.ViewModels.Credito.dtoCapPlazosCredit();
+    if (ViewBag.Plazos != null)
+    {
+        Plazos = (ITNS.ERP.Services.Credit.ViewModels.Credito.dtoCapPlazosCredit)ViewBag.Plazos;
+        if (Plazos.MontoTotalCompra > 0)
+        {
+            PorcentajeEnganche = Plazos.Enganche / Plazos.MontoTotalCompra;
+            MontoAFinanciar = Plazos.MontoAFinanciar;
+            MontoPagoComisiones = Plazos.MontoPagoComisiones;
+            MontoPagoDiferencial = Plazos.MontoPagoDiferencial;
+            TotalPagosSemanales = Plazos.Plazos.FirstOrDefault().SemanasPlazos;
+
+            Enganche = Plazos.EngancheTotal;
+            PagoAdicional = Plazos.EngancheAdicional;
+            MontoAPagarPorCliente = Plazos.EngancheTotal + Plazos.EngancheAdicional;
+            PagoInicial = Plazos.EngancheTotal - Plazos.EngancheAdicional;
+
+        }
+    }
+
+
+    ViewBag.Telefono = string.Empty;
+    CreDatosCreditoVM DatosCredito = null;
+    if (ViewBag.DatosCredito != null)
+    {
+        DatosCredito = (CreDatosCreditoVM)ViewBag.DatosCredito;
+        ViewBag.Telefono = DatosCredito.Telefono;
+    }
+
+    int CurrentUserWarehouseId = 0;
+    if (ViewBag.CurrentUserWarehouseId != null)
+    {
+        CurrentUserWarehouseId = (int)ViewBag.CurrentUserWarehouseId;
+    }
+
+
+    var btnActivarEquipoUrl = "SearchDeviceV2()";
+
+    //btnActivarEquipoUrl = "GenerarContrato()";
+
+    var frmInputType =  debug ? "text" : "hidden";
+
+}
+
+<style>
+    .bold {
+        font-weight: bold;
+    }
+
+    tr.bold td {
+        color: green !important;
+    }
+
+    #codigo-aceptacion, #CelCreditoTotal {
+        font-size: 1.25em;
+    }
+</style>
+
+@if (DatosCredito != null)
+{
+    MontoPreAutorizado = DatosCredito.MontoPreAutorizado;
+    <table class="table table-bordered table-condensed small">
+        <tr>
+            <td>
+                <span class="small text-muted">Crédito @Model.OrigenCredito</span><br />
+                @DatosCredito.CreditoId.ToString("D8")
+            </td>
+            <td>
+                <span class="small text-muted">Cliente</span><br />
+                @DatosCredito.NombreCliente
+            </td>
+            <td>
+                <span class="small text-muted">Monto Autorizado</span><br />
+                @DatosCredito.MontoPreAutorizado.ToString("C")
+            </td>
+        </tr>
+    </table>
+
+}
+<input type="hidden" id="Plazos_EngancheTotal" value="@Plazos.EngancheTotal" />
+<input type="hidden" name="Plazos_PagoInicial" id="Plazos_PagoInicial" value="@PagoInicial" />
+
+
+<form method="post" autocomplete="off" id="frmPlazos">
+
+    <input type="@frmInputType" name="Credito" value="@Model.Credito" />
+    <input type="@frmInputType" name="Precio" value="@Model.Precio" />
+    <input type="@frmInputType" name="Articulo" value="@Model.Articulo" />
+    <input type="@frmInputType" name="ArticuloId" value="@Model.ArticuloId" />
+    <input type="@frmInputType" name="MontoPreAutorizado" value="@MontoPreAutorizado" />
+    <input type="@frmInputType" name="IMEI" value="@Model.IMEI" />
+    <input type="@frmInputType" name="Candado" value="@Model.Candado" />
+
+    <input type="@frmInputType" name="MontoAFinanciar" value="@MontoAFinanciar" />
+    <input type="@frmInputType" name="MontoPagoComisiones" value="@MontoPagoComisiones" />
+    <input type="@frmInputType" name="MontoPagoDiferencial" value="@MontoPagoDiferencial" />
+    <input type="@frmInputType" name="Semanas" value="@TotalPagosSemanales" />
+    <input type="@frmInputType" id="MontoAPagarPorCliente" name="MontoAPagarPorCliente" value="@MontoAPagarPorCliente" />
+
+    <input type="@frmInputType" name="Enganche" value="@Enganche" />
+    <input type="@frmInputType" name="PagoSemanal" id="frmPlazos-PagoSemanal" value="@PagoSemanal" />
+    <input type="@frmInputType" name="TotalAPagar" id="frmPlazos-TotalAPagar" value="@TotalAPagar" />
+    <input type="@frmInputType" name="Intereses" id="frmPlazos-Intereses" value="@Intereses" />
+    <input type="@frmInputType" name="Capital" id="frmPlazos-Capital" value="@Capital" />
+    <input type="@frmInputType" name="DiaPago" id="frmPlazos-DiaPago" value="@DiaPago" />
+    <input type="@frmInputType" name="OrigenCredito" id="frmPlazos-DiaPago" value="@Model.OrigenCredito" />
+    <input type="@frmInputType" name="PagoAdicional" id="PagoAdicional" value="@Model.PagoAdicional" />
+
+</form>
+
+<div class="card" id="DatosPlan">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-12">
+                <button class="btn btn-sm btn-primary" id="btn-search-button" style="float:right;" onclick="javascript: Cotizar();">Recalcular</button>
+                @ViewBag.Title
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="bold">Artículo: @Model.Articulo | @Model.ArticuloDescripcion</p>
+
+        <table class="table table-striped table-sm">
+            <tr>
+                <td>Número de Crédito</td>
+                <td class="text-right text-end">@Model.Credito.ToString("D8")</td>
+            </tr>
+            <tr>
+                <td>Monto Pre Autorizado</td>
+                <td class="text-right text-end">@Plazos.MontoPreAutorizado.ToString("C")</td>
+            </tr>
+            <tr>
+                <td>Monto Total Compra</td>
+                <td class="text-right text-end">@Model.Precio.ToString("C")</td>
+            </tr>
+            <tr>
+                <td>Pago mínimo requerido</td>
+                <td class="text-right text-end">@PagoInicial.ToString("C")</td>
+            </tr>
+            <tr>
+                <td>Pago adicional (para reducir el pago semanal)</td>
+                <td><input class="form-control col-4 text-right text-end" type="number" name="_PagoAdicional" id="_PagoAdicional" value="@Model.PagoAdicional" /></td>
+            </tr>
+            <tr>
+                <td class="bg-success text-white"><strong>Pago Inicial</strong></td>
+                <td class="bg-success text-white text-right text-end">@Plazos.EngancheTotal.ToString("C")</td>
+            </tr>
+        </table>
+
+        <table class="table table-sm table-bordered" id="tabla-plazos-credito-total">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th class="text-center">Plazo (semanas)</th>
+                    <th class="text-right text-end">Pago Inicial</th>
+                    <th class="text-right text-end">Pago Semanal</th>
+                    <th class="text-right text-end">Total a Pagar</th>
+                </tr>
+            </thead>
+            <tbody id="detalle-plazos-credito-total">
+                @foreach (var plazo in Plazos.Plazos)
+                {
+                    var capital = plazo.TotalSemanal - plazo.TotalInteresPlazo;
+                    var totalIntereses = plazo.TotalInteresPlazo * plazo.SemanasPlazos;
+                    var totalCapital = capital * plazo.SemanasPlazos;
+                    var radioId = "btnRadio_" + plazo.SemanasPlazos;
+                    var trDataRef = "btnRadio_" + plazo.SemanasPlazos;
+                <tr data-ref="@trDataRef" data-ref-intereses="@plazo.TotalInteresPlazo" data-ref-capital="@capital">
+                    <td class="text-center">
+
+                        <div class="form-check">
+                            <label class="form-check-label" for="@radioId">
+                                <input class="form-check-input" type="radio" name="Plazo" id="@radioId" value="@plazo.SemanasPlazos" onclick="SeleccionarPlazo(this)">
+                            </label>
+                        </div>
+
+                    </td>
+                    <td class="text-center">
+                        <label for="@radioId" style="display:block;">
+                            @plazo.SemanasPlazos
+                        </label>
+                    </td>
+                    <td id="pago_inicial_display" class="text-right text-end">
+                        <label for="@radioId" style="display:block;">
+                            @Plazos.EngancheTotal.ToString("C")
+                        </label>
+                    </td>
+                    <td class="text-right text-end">
+                        <label for="@radioId" style="display:block;">
+                            @plazo.TotalSemanal.ToString("C")
+                        </label>
+                    </td>
+                    <td class="text-right text-end">
+                        <label for="@radioId" style="display:block;">
+                            @plazo.TotalCredito.ToString("C")
+                        </label>
+                    </td>
+                </tr>
+                }
+
+            </tbody>
+        </table>
+
+        <div class="text-end">
+            <input class="btn btn-primary btn-sm btn-confirmar-plazo" onclick="ConfirmarPlan()" type="button" value="Continuar" disabled />
+        </div>
+
+    </div>
+</div>
+
+
+@if (DatosCredito != null)
+{
+
+    <table class="table table-sm " id="tabla-datos-equipo" style="display:none;">
+        <thead>
+            <tr>
+                <th>Equipo a adquirir</th>
+                <th class="text-right text-end">Valor del equipo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-success bold">@Model.Articulo | @Model.ArticuloDescripcion</td>
+                <td class="text-right text-end">@Model.Precio.ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="table table-sm " id="tabla-plan-pagos" style="display:none;">
+        <thead>
+            <tr>
+                <th class="text-center">Plazo (semanas)</th>
+                <th class="text-right text-end">Pago Inicial</th>
+                <th class="text-right text-end">Pago Semanal (<span id="dia-pago"></span>)</th>
+                <th class="text-right text-end">Total a Pagar</th>
+            </tr>
+        </thead>
+        <tbody id="plan-seleccionado">
+            <tr>
+                <td class="text-center" id="plan-semanas-seleccionadas"></td>
+                <td class="text-right text-end text-success bold" id="plan-pago-inicial"></td>
+                <td class="text-right text-end text-success bold" id="plan-pago-semanal"></td>
+                <td class="text-right text-end" id="plan-pago-total"></td>
+            </tr>
+        </tbody>
+        <tfoot id="confirmar-datos">
+            <tr>
+                <td colspan="4">
+                    <div class="alert alert-warning text-center mt-3">Confirmar que la información esté correcta.</div>
+                    <div class="text-right text-end">
+                        <input type="button" class="btn btn-primary btn-activar-equipo" onclick="@btnActivarEquipoUrl" value="Continuar" />
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+
+
+    <br />
+
+    @Html.Partial("pvSMS")
+
+    @Html.Partial("~/Areas/Sales/Views/POS/pvModalCreditoTotalQR.cshtml")
+
+
+}
+
+
+
+@if (Model.OrigenCredito == "POS")
+{
+
+    using (Html.BeginForm("Create", "POS", FormMethod.Post, new { id = "POSForm", Area = "Sales", enctype = "multipart/form-data" }))
+    {
+        @Html.Partial("pvPOSVM", (ITNS.ERP.Web.ViewModels.Sales.POS.POSVM)ViewBag.POSVM)
+    }
+}
+
+
+@section Scripts {
+
+    <script>
+        var SwapCreditoTotal = false;
+        var _IsSwap = false;
+        var CurrentUserWarehouseId = @CurrentUserWarehouseId;
+        var _IMEI = '@Model.IMEI';
+        var pv = 4;
+        var credito_id = @Model.Credito;
+        var CandadoId_FK = @Model.Candado;
+    </script>
+
+    <script>
+        var urls = {
+            PlazosCredito : "@Url.Action("PlazosCredito", "Sales", new { area = "NC" })",
+            DatosCredito: "@Url.Action("DatosCredito", "Sales", new { area = "NC" })",
+            ClientesCredito : "@Url.Action("ClientesCredito", "Sales", new { area = "NC" })",
+            CreditoTotalID: "@Url.Action("CreditoTotalID", "Sales", new { area = "NC" })",
+            CreditoTotalID: "@Url.Action("CreditoTotalID", "Sales", new { area = "NC" })",
+            InstruccionesApps: "@Url.Action("AppsCredito", "Sales", new { area = "NC" })",
+            EnviarContrato: "@Url.Action("EnviarContrato", "Sales", new { area = "NC" })",
+            ValidarCodigoAceptacion: "@Url.Action("ValidarCodigoAceptacion", "Sales", new { area = "NC" })",
+            DatosClienteVenta : "@Url.Action("DatosClienteVenta", "Sales", new { area = "NC" })",
+            DatosClienteCredito : "@Url.Action("DatosClienteCredito", "Sales", new { area = "NC" })",
+            SearchDevice: "@Url.Action("SearchDevice", "Sales", new { area = "NC" })",
+            SwapDeviceRequest: "@Url.Action("SwapDeviceRequest", "Swap", new { area = "NC" })",
+            CheckRequest : "@Url.Action("CheckRequest", "Cancel", new { area = "NC" })",
+            QRCode: "@Url.Action("CodigoQR", "Sales", new { area = "NC" })",
+            CantidadMaximaPagosDiarios: "@Url.Action("CantidadMaximaPagosDiarios", "CreditPOS", new { area = "NC" })",
+            EnviarCodigoAceptacion: "@Url.Action("EnviarCodigoAceptacion", "CreditPOS", new { area = "NC" })",
+            CTSwap: "@Url.Action("CTSwap", "POS", new { area = "Sales" })",
+            ValidarPago: "@Url.Action("ValidarPago", "CreditPOS", new { area = "NC" })",
+            TelefonoExiste: "@Url.Action("TelefonoExiste", "CreditPOS", new { area = "NC" })",
+            EnrolamientoDispositivo : "@Url.Action("EnrollDevice", "Sales", new { area = "NC" })",
+            EnrolamientoDispositivoStatus : "@Url.Action("EnrollStatus", "Sales", new { area = "NC" })",
+            SearchForEnroll : "@Url.Action("SearchForEnroll", "Sales", new { area = "Credit" })",
+        };
+    </script>
+
+    <script>
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+    </script>
+
+    <script>
+        function weeksToMonths(weeks) {
+            const months = weeks / 4.34524; // 1 month is approximately equal to 4.34524 weeks
+            return (Math.round(months * 100) / 100).toFixed(0); // round to 2 decimal places
+        }
+    </script>
+
+    <script>
+        function SeleccionarPlazo(e) {
+            $("#tabla-plazos-credito-total tr").removeClass("table-primary");
+            $(e).parent().parent().parent().parent().addClass("table-primary");
+            $(".btn-confirmar-plazo").prop("disabled", false);
+
+            var tr = e.parentNode.parentNode.parentNode.parentNode;
+
+            var intereses = tr.getAttribute("data-ref-intereses");
+            var capital = tr.getAttribute("data-ref-capital");
+            var semanas = tr.childNodes[3].innerText;
+
+
+            $("#frmPlazos-Intereses").val(intereses);
+            $("#frmPlazos-Capital").val(capital);
+
+            $("#plan-semanas-seleccionadas").text(tr.childNodes[3].innerText);
+            $("#plan-pago-inicial").text(tr.childNodes[5].innerText);
+            $("#plan-pago-semanal").text(tr.childNodes[7].innerText);
+            $("#plan-pago-total").text(tr.childNodes[9].innerText);
+
+            $("#frmPlazos-PagoSemanal").val(tr.childNodes[7].innerText.replace("$", "").replace(",", ""));
+            $("#frmPlazos-TotalAPagar").val(tr.childNodes[9].innerText.replace("$", "").replace(",", ""));
+
+        }
+
+        const DiasSemana = {
+            0: "Domingo",
+            1: "Lunes",
+            2: "Martes",
+            3: "Miércoles",
+            4: "Jueves",
+            5: "Viernes",
+            6: "Sábado",
+        }
+
+        async function DiaPago() {
+
+            const { value: dia } = await Swal.fire({
+                title: "Selección del día de pago",
+                input: "select",
+                inputOptions: DiasSemana,
+                inputValue: new Date().getDay(),
+                inputPlaceholder: "Seleccione el día de pago",
+                showCancelButton: true,
+                animation: false,
+                showCancelButton: true,
+                confirmButtonColor: 'green',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'SI',
+                cancelButtonText: 'NO',
+                reverseButtons: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                inputValidator: (value) => {
+                    if (!value) {
+                        return "El día es requerido.";
+                    }
+                    $("#frmPlazos-DiaPago").val(value);
+                    $("#dia-pago").text(DiasSemana[value]);
+                    ConfirmarDatos();
+
+                }
+            });
+        }
+
+        function ConfirmarPlan() {
+            @Html.SwalConfirm("Confirmar el plan de pagos seleccionado.", "DiaPago()")
+        }
+
+        function ConfirmarDatos() {
+            $("#DatosPlan").hide();
+            $("#tabla-plan-pagos").show();
+            $("#tabla-datos-equipo").show();
+            $("#tabla-plazos-credito-total").show();
+        }
+
+        function SMS() {
+            $("#pvSMS").show();
+            $("#confirmar-datos").hide();
+
+        }
+
+        function EnviarCodigoSMS() {
+
+            var formData = new FormData();
+            formData.append("CreditoId", @Model.Credito);
+            formData.append("CelCreditoTotal", $("#CelCreditoTotal").val());
+            showLoading("Procesando...");
+            CRE_POS_RequestData(formData, "/NC/Sales/EnviarCodigoSMS", function (result) {
+                hideLoading();
+                if (result.CelCreditoTotal == 'Duplicado') {
+                    @Html.SwalError("Este número de teléfono ya está registrado en la base de datos con otro cliente.");
+                    return;
+                } else {
+                    $("#pvSMS").hide();
+                    $("#pvSMSConfirm").show();
+                    $(".enviar-codigo-contrato-telefono").text(result.CelCreditoTotal);
+                    $("#CelCreditoTotal").val(result.CelCreditoTotal);
+                    setTimeout(function () {
+                        $("#codigo-aceptacion").focus();
+                    }, 1000);
+                }
+            });
+
+        }
+
+        function ValidarCodigoSMS() {
+
+            var formData = new FormData();
+            formData.append("CreditoId", @Model.Credito);
+            formData.append("Codigo", $("#codigo-aceptacion").val());
+            showLoading("Procesando...");
+
+            CRE_POS_RequestData(formData, "/NC/Sales/ValidarCodigoSMS", function (result) {
+                hideLoading();
+                if (!result.CodigoAceptacion) {
+                    @Html.SwalError("Código inválido.");
+                    return;
+                } else {
+                    @Html.SwalSuccess("Código válido.", "Crédito Total", "GenerarContrato()");
+                }
+            });
+
+        }
+
+        function GenerarContrato() {
+            $("#frmPlazos").attr("action", "/NC/Sales/Evidencia").submit();
+        }
+
+    </script>
+
+    @Html.Partial("pvCandado")
+
+    <script>
+
+    let _Enganche = @Enganche;
+    let _MontoPagoComisiones = @MontoPagoComisiones;
+    let _MontoPagoDiferencial = @MontoPagoDiferencial;
+
+    function PagoAdicional() {
+
+        let __pago_adicional = 0;
+        let __pago_inicial = parseInt($(`input[name="Plazos_PagoInicial"]`).val().trim());
+
+        if (__pago_inicial != 0) {
+            __pago_adicional = (__pago_inicial - _Enganche - _MontoPagoDiferencial - _MontoPagoComisiones);
+        }
+
+        let MontoAPagarPorCliente = parseFloat($("#Plazos_PagoInicial").val());
+        let _PagoAdicional = parseFloat($("#_PagoAdicional").val());
+        let _PlazosEngancheTotal = parseFloat($("#Plazos_EngancheTotal").val());
+        $("#PagoAdicional").val(_PagoAdicional);
+        MontoAPagarPorCliente = MontoAPagarPorCliente + _PagoAdicional;
+        $("#MontoAPagarPorCliente").val(MontoAPagarPorCliente);
+
+    }
+
+    function Cotizar() {
+        PagoAdicional();
+        $("#frmPlazos").submit();
+    }
+
+    $("#btnCerrarModalQR").on("click", function () {
+        $("#pvModalCreditoTotalQR").modal('hide');
+    })
+    $("#btnDispositivoRegistrado").on("click", function () {
+        $("#pvModalCreditoTotalQR").modal('hide');
+        SearchDeviceV3();
+    });
+    $("#PagoAdicional").on("blur", function () {
+        PagoAdicional();
+    });
+    </script>
+
+}
+
+
+
+

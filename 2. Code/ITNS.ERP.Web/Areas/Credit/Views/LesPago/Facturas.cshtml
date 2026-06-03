@@ -1,0 +1,123 @@
+﻿@using ITNS.ERP.Web.ViewModels.Credit
+@model List<ITNS.ERP.Services.Credit.Services.DatosFacturaLesPago>
+@{
+    ViewBag.Title = "Les Pago - Facturas Por Número de Pedido";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnSearch = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/LesPago";
+
+    ITNS.ERP.Services.Credit.Services.DatosFacturaLesPago FirstRow = null;
+
+    if (Model != null)
+    {
+        FirstRow = Model.FirstOrDefault();
+    }
+}
+
+
+@using (Html.BeginForm("Facturas", "LesPago", FormMethod.Post, new { Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @onsubmit = "formSubmited()" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-6">
+            <label class="control-label mb-2" for="Id">Escriba el número de pedido LesPago</label>
+            <div class="input-group mb-3">
+                <input type="text" class="form-control w-250" name="Id" id="Id" required autocomplete="off" value="@ViewBag.Id" />
+            </div>
+
+        </div>
+    </div>
+    <input type="submit" id="btnSubmit" value="Aceptar" style="opacity:0;" />
+}
+
+
+@if (FirstRow != null)
+{
+    <div class="table-responsive">
+
+        <table class="table table-condensed small">
+            <thead>
+                <tr>
+                    <th class="bg-success text-white">Cliente</th>
+                    <th class="bg-success text-white">Fecha Venta</th>
+                    <th class="bg-success text-white">Dispositivo</th>
+                    <th class="bg-success text-white">IMEI</th>
+                </tr>
+                <tr>
+                    <th>@FirstRow.NombreCliente</th>
+                    <th>@FirstRow.TiempoPedido.ToString("dd/MM/yyyy")</th>
+                    <th>@FirstRow.DescripcionDispositivo</th>
+                    <th>@FirstRow.IMEI</th>
+                </tr>
+            </thead>
+
+        </table>
+
+        <table id="dtFacturasLesPago"
+               data-pagination="true"
+               data-page-size="100"
+               data-page-list="[5, 10, 25, 50, 100, 200]"
+               data-show-export="true"
+               data-show-columns="true"
+               data-cookie="true"
+               data-cookie-id-table="dtFacturasLesPago"
+               data-row-style="rowStyle"
+               data-toggle="table"
+               data-click-to-select="true"
+               data-select-item-name="state"
+               data-search="true"
+               class="bootstrapTable small">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Fecha</th>
+                    <th>Tipo Factura</th>
+                    <th class="text-right text-end">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var factura in Model)
+                {
+                <tr>
+                    <td>
+                        <a target="_blank" href="/Sales/Invoices/GetPdfInvoice/@factura.Path">
+                            <i class="fa fa-2x fa-file-invoice-dollar"></i>
+                        </a>
+                        <a style="margin-left:20px;" target="_blank" href="/Sales/Invoices/DowloadXML/@factura.Path">
+                            <i class="fa fa-2x fa-code"></i>
+                        </a>
+                    </td>
+                    <td>@factura.TiempoPedido.ToString("dd/MM/yyyy")</td>
+                    <td>@factura.TipoOperacion</td>
+                    <td class="text-right text-end">@factura.Total.ToString("C")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+
+
+    </div>
+
+
+}
+
+@section Scripts {
+    <script>
+
+        function formSubmited() {
+            $("#btnSearch").prop("disabled", true);
+            showLoading('Procesando...');
+        }
+
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                $("#btnSubmit").click();
+            });
+        });
+
+    </script>
+}
+

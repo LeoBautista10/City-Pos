@@ -1,0 +1,111 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.NC.Dynamic.DynamicClientWeightingVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = Resource.ClientWeighting;
+    ViewBag.btnSave = true;
+}
+@using (Html.BeginForm("ClientWeighting", "Dynamic", FormMethod.Post, new { id = "FormDynamicClientWeighting", Area = "NC", role = "form" }))
+{
+    <style>
+
+    .bg-dark {
+        background-color: #0AAD0A !important;
+    }
+
+    .border-bottom {
+        border: 0 !important;
+    }
+    </style>
+    <br />
+    <br />
+    if (Model != null)
+    {
+        <div class="card">
+            <div class="card-header bg-dark text-white fw-semibold d-flex align-items-center justify-content-between"
+                 data-bs-toggle="collapse"
+                 data-bs-target="#CollapseWeight"
+                 role="button"
+                 aria-expanded="false"
+                 aria-controls="CollapseWeight">
+                <span><i class="fa fa-sync-alt me-2"></i> @Resource.Configuration @Resource.ClientWeighting</span>
+                <i class="fa fa-chevron-down small opacity-75"></i>
+            </div>
+            <div class="modal-body pt-5">
+                <div class="container">
+                    <br />
+                    <div class="row mb-2 border-bottom pb-2 fw-bold text-center ">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-2 col-4">
+                        </div>
+                        <div class="col-md-3 col-8">@Resource.Weight2</div>
+                    </div>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <div class="row mb-1 border-bottom pb-1 align-items-center">
+                            @Html.HiddenFor(m => m[i].Id)
+                            @Html.HiddenFor(m => m[i].Tipo)
+
+
+                            <div class="col-md-3">
+                            </div>
+                            <div class="col-md-2 col-4 text-start fw-bold">
+                                <span class="mb-0">@Html.DisplayFor(m => m[i].Tipo)</span>
+                            </div>
+
+                            <div class="col-md-3 col-8">
+                                @Html.TextBoxFor(m => m[i].Ponderacion, new { @class = "form-control text-end decimal", placeholder = Resource.Weight2 })
+                                @Html.ValidationMessageFor(m => m[i].Ponderacion, "", new { @class = "text-danger mt-1 text-center" })
+                            </div>
+                        </div>
+                    }
+                    <hr />
+                    <div class="row mt-3">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-2 col-4 text-start fw-bold">
+                            <span class="mb-0">Total</span>
+                        </div>
+                        <div class="col-md-3 col-8">
+                            @Html.TextBoxFor(m => m[0].TotalPonderacion, new { @id = "TotalWeight", @class = "form-control text-end", @readonly = "readonly" })
+                            @Html.ValidationMessageFor(m => m[0].TotalPonderacion, "", new { @class = "text-danger text-center" })
+
+                        </div>
+                    </div>
+                    <br />
+                </div>
+            </div>
+        </div>
+    }
+
+    @section Scripts {
+        <script src="~/js/Areas/NC/Dynamic/DynamicClientWeighting.js?v=1"></script>
+        <script src="~/js/Areas/NC/Utilities/Decimal.js"></script>
+
+        <script>
+            Breadcrumb("@ViewBag.Title");
+            var datavalues = {
+                ViewBagSocioId: @Html.Raw(Json.Encode(ViewBag.SocioId)),
+                SelectAnOption: "@Html.Raw(Resource.SelectAnOption)",
+                Processing: "@Html.Raw(Resource.Processing)"+"...",
+
+            };
+            var urls = {
+                btnSave: "@Url.Action("SaveClientWeighting", "Dynamic", new { Area = "NC" })",
+            };
+
+
+        @if (TempData["Error"] != null)
+        {
+             @Html.SwalError(@TempData["Error"] as string)
+        }
+
+       @if (TempData["Exitoso"] != null)
+        {
+             @Html.SwalSuccess(@TempData["Exitoso"] as string)
+        }
+
+        </script>
+    }
+}
+

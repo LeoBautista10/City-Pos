@@ -1,0 +1,382 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.POSVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Sales.POS
+
+
+@{
+    ViewBag.Title = "Evidencia "+Resource.Audit + " PayJoy";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+    //ViewBag.BtnNew = true;
+    //ViewBag.btnNewUrl = Url.Action("Create", "PayJoyAudit", new { Area = "Sales" });
+    bool UserAdmin = ViewBag.UserAdmin;
+
+    DateTime DateTimeNow = DateTime.Now.Date;
+
+
+
+    string pathFile = ViewBag.DefaultPathFiles;
+    string[] extensions = new string[] { "jpg", "png", "jpeg", "gif" };
+
+}
+<style>
+
+    .swal2-textarea {
+        text-transform: uppercase
+    }
+</style>
+@using (Html.BeginForm("Index", "PayJoyAudit", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                  
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                          <div class="col-md-2">
+                              <div class="form-group form-group-sm">
+                                  <label class="control-label" id="customer">@Resource.Status </label>
+                                  @Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.StatusFilter, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                              </div>
+                            </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice </label>
+                            @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                    @*<div class="col-md-2">
+            <div class="form-group form-group-sm">
+                <label class="control-label" id="Customer">@Resource.Customer </label>
+                @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+            </div>
+        </div>*@
+                    @*<div class="col-md-2">
+            <div class="form-group form-group-sm">
+                <label class="control-label" id="Status">@Resource.Status </label>
+                @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+            </div>
+        </div>*@
+                    <div class="col-md-2">
+                        <div class="form-group">
+
+                            @Html.Label("Folio", Resource.Ticket, new { @class = "" })
+                            @Html.TextBox("Folio", "", new { @class = "form-control  text-right" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="table-responsive">
+                    <table id="dtPOS"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPOS"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th>
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">Ticket</th>
+
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Total
+                                </th>
+                                <th>
+                                    @Resource.Files
+                                </th>
+                                <th>@Resource.Comments</th>
+                                <th>Cambio de Estatus</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                var modelList = Model.ToList();
+
+                                for (int i = 0; i < modelList.Count(); i++)
+                                {
+                                    string BadgeType = "";
+                            <tr>
+                                @Html.HiddenFor(x => modelList[i].Id)
+                                @Html.HiddenFor(x => modelList[i].Folio)
+                                @Html.HiddenFor(x => modelList[i].CreatedDate)
+                                @Html.HiddenFor(x => modelList[i].BranchOffice)
+                                @Html.HiddenFor(x => modelList[i].Total)
+                                @Html.HiddenFor(x => modelList[i].Comments)
+
+                                <td>
+                                    @Html.HiddenFor(x => modelList[i].Id)
+                                </td>
+                                <td class="text-left">
+                                    @switch (modelList[i].StatusEvidence)
+                                    {
+                                        case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Autorizhed:
+                                            BadgeType = "badge-success";
+                                            break;
+                                        case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Rejected:
+                                            BadgeType = "badge-danger";
+                                            break;
+                                        case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Pending:
+                                            BadgeType = "badge-warning";
+                                            break;
+                                        case ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.AutomticDischarge:
+                                            BadgeType = "w3-vivid-purple";
+                                            break;
+                                        default:
+                                            BadgeType = "badge-info";
+                                            break;
+
+
+                                    }
+                                    <h6 class="no-margin no-padding">
+                                        <span class="badge @BadgeType"> @modelList[i].StatusEviedenceString</span>
+                                    </h6>
+
+                                   
+                                </td>
+                                <td>
+
+                                    <a href="@Url.Action("Detail", "POS", new { Id = modelList[i].Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                        @modelList[i].Folio
+                                    </a>
+
+                                </td>
+                                <td>@modelList[i].CreatedDate</td>
+                                <td>@modelList[i].BranchOffice</td>
+                                <td class="text-right">@string.Format("{0:c2}", modelList[i].Total)</td>
+                                <td>
+                                    <!-- Agregar un icono por cada elemento en Lst_POSAuditVM -->
+                                    @if (modelList[i].Lst_POSAuditVM != null && modelList[i].Lst_POSAuditVM.Any())
+                                    {
+                                        string dFlex = "d-flex";
+                                        if (modelList[i].Lst_POSAuditVM.Count < 3)
+                                        {
+                                            dFlex = "";
+                                        }
+
+                                        <div class="row">
+                                            @foreach (var img in modelList[i].Lst_POSAuditVM)
+                                    {
+                                        string NameFile = img.Cat_RetailTypeFileName;
+                                        string FolderLocation = img.FromPayments ? "Vouchers" : "Audit";
+                                        string CurrentpAthFile = Path.Combine(pathFile, modelList[i].BranchOfficeId.ToString(), modelList[i].Folio, FolderLocation, img.FileName);
+                                        var fileExtension = img.FileName.Substring(img.FileName.LastIndexOf('.') + 1).ToLower();
+
+                                                <div class="col-md-3 col-sm-6 align-items-stretch @dFlex pb-3">
+                                                    <div class="card popup" style="width: 5rem;">
+                                                        @if (extensions.Contains(fileExtension.ToLower()))
+                                                        {
+                                                            <a href="@Url.Content(CurrentpAthFile)" data-lightbox="image-@i" data-title="@NameFile">
+                                                                <img class="card-img-top " src="@Url.Content(CurrentpAthFile)" alt="@NameFile" style="max-height: 100px; max-width: 100px;">
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (fileExtension.ToLower() == "pdf")
+                                                            {
+                                                                <a href="@Url.Action("DownloadFiles", "POS", new { id = img.Id, FromPay = img.FromPayments, Area = "Sales" })" title="@Resource.Download" download>
+                                                                    <img class="card-img-top" src="~/Content/icons/iconPdf.png" alt="PDF" style="max-height: 100px; max-width: 100px;">
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <img class="card-img-top" src="~/Content/icons/picture_not_avalaible.jpg" alt="Not Available" style="max-height: 100px; max-width: 100px;">
+                                                            }
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+
+
+
+
+                                </td>
+
+
+
+                                <td>
+                                    @if (modelList[i].StatusEvidence != ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Autorizhed && modelList[i].StatusEvidence != ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Rejected)
+                                    {
+                                        @Html.TextAreaFor(x => modelList[i].commentAudit, new
+                                         {
+                                             @class = "form-control ObservationsItem",
+                                             id = "comments_" + modelList[i].Id,
+                                             rows = 3,
+                                             cols = 70,
+                                             onblur = "validateComments(this, '" + modelList[i].Id + "')"
+                                         })
+                                    }
+                                    else
+                                    {
+
+                                        @Html.TextAreaFor(x => modelList[i].commentAudit, new
+                                        {
+                                            @class = "form-control ObservationsItem",
+                                            id = "comments_" + modelList[i].Id,
+                                            rows = 3,
+                                            cols = 70,
+                                            onblur = "validateComments(this, '" + modelList[i].Id + "')",
+                                             @readonly = "readonly"
+                                        })
+
+                                    }
+
+
+
+
+                                    <span id="Error_@modelList[i].Id" class="text-danger"></span>
+                                </td>
+                                <td>
+
+                                    @if (modelList[i].StatusEvidence != ITNS.ERP.Model.System.enums.Sales.POS.PayJoyAuditoriaStatus.Rejected)
+                                    {
+                                        @*@Html.DropDownListFor(x => modelList[i].StatusEvidenceValue, (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select, new { @class = "form-control comboBox " })*@
+
+
+
+                                        @Html.DropDownListFor(
+                                               x => modelList[i].StatusEvidenceValue,
+                                               (IEnumerable<SelectListItem>)ViewBag.Status,
+                                               Resource.Select,
+                                               new
+                                                    {
+                                                   @class = "form-control comboBox",
+                                                   onchange = "statusChanged(this, '" + modelList[i].Id + "')",
+                                                   id = "status_" + modelList[i].Id
+                                               }
+                                           )
+
+
+                                        @Html.HiddenFor(x => modelList[i].StatusEvidence)
+                                    }
+
+
+
+                                </td>
+
+                            </tr>
+                                }
+                            }
+
+
+
+                        </tbody>
+
+                        <tfoot>
+
+                        </tfoot>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Sale/POS/PayJoyAudit.js?v=2"></script>
+    <script>
+       var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , save: "@Html.Raw(Resource.Save)"
+            , cancel: "@Html.Raw(Resource.Cancel)"
+        };
+
+
+
+          var urls = {
+              Save: "@Url.Action("Save")"
+        };
+
+    </script>
+}

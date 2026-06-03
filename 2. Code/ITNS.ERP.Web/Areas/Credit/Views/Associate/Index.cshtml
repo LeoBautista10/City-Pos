@@ -1,0 +1,186 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.Title = "Productos por Socio";
+    ViewBag.Breadcrumbs = ViewBag.Title;
+    ViewBag.btnSave = true;
+    ViewBag.btnSearch = true;
+
+    IEnumerable<SelectListItem> Socios = null;
+    if (ViewBag.Socios != null)
+    {
+        Socios = (IEnumerable<SelectListItem>)ViewBag.Socios;
+    }
+}
+
+
+
+@if (Socios == null)
+{
+    return;
+}
+
+<link rel="stylesheet" href="~/Content/libs/dx/dev-extreme/css/dx.softblue.css" />
+
+
+
+
+@using (Html.BeginForm("Index", "Associate", FormMethod.Post, new { id = "frmAssociate", Area = "Credit" }))
+{
+    <div class="card mt-3 card-dropdown">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <label class="form-label" for="socio">Socio</label>
+
+                <select class="form-control comboBox required" name="Id" id="socio" required onchange="DisableSaveButton()">
+                    <option value="">Seleccione un socio</option>
+                    @foreach (var socio in Socios)
+                    {
+                        if (socio.Selected)
+                        {
+                            <option value="@socio.Value" selected>@socio.Text</option>
+                        }
+                        else
+                        {
+                            <option value="@socio.Value">@socio.Text</option>
+                        }
+                    }
+                </select>
+
+            </div>
+
+        </div>
+    </div>
+}
+
+<script>
+    function DisableSaveButton() {
+        $("#btnSave").prop("disabled", true);
+        $("#lista_articulos_socio").hide();
+    }
+    setTimeout(function () {
+        $("#btnSearch").on("click", function () {
+            showLoading("Procesando...");
+            $("#frmAssociate").submit();
+        })
+    }, 1000);
+</script>
+
+@if (ViewBag.Id == null)
+{
+    return;
+}
+
+<div id="lista_articulos_socio">
+    <form id="frmArticulosSocio" action="/Credit/Associate/SetItems" method="post">
+        <input type="hidden" name="socio" value="@ViewBag.Id" />
+        <input type="hidden" name="articulos" id="articulos" />
+    </form>
+    <div class="card mt-3">
+        <div class="card-header bg-dark text-white">
+            @ViewBag.Title
+        </div>
+        <div class="card-body">
+            <label class="form-label mt-3">Productos habilitados para venta <span id="cantidad">(0)</span></label>
+            <div class="dx-viewport">
+                <div id="treeview"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <script src="~/Content/libs/dx/dev-extreme/js/dx.all.js"></script>
+    <script src="~/Content/libs/dx/js/dx.aspnet.data.js"></script>
+
+    <script>
+        var productos = @Html.Raw(ViewBag.Productos);
+
+        $(function () {
+            $("#btnSave").on("click", function () {
+                Verificar();
+            });
+        });
+
+        function GuardarDatos() {
+            $("#frmArticulosSocio").submit();
+        }
+
+        function Verificar() {
+            var cantidad = $("#articulos").val().trim();
+            if (cantidad.length == 0) {
+                @Html.SwalConfirm("No hay ningún artículo seleccionado. ¿Continuar?", "GuardarDatos()");
+                return;
+            }
+            GuardarDatos();
+        }
+
+    </script>
+
+    <script>
+        $(function () {
+            var selectedEmployeesList = $("#selected-employees").dxList({
+                itemTemplate: function (item) {
+                    return "<div>" + item.prefix + " " + item.fullName + ")</div>";
+                }
+            }).dxList("instance");
+
+            var treeView = $("#treeview").dxTreeView({
+                items: productos.items,
+                showCheckBoxesMode: "normal",
+                selectByClick: true,
+                onSelectionChanged: function (e) {
+                    syncSelection(e.component);
+                },
+                onContentReady: function (e) {
+                    syncSelection(e.component);
+                },
+                itemTemplate: function (item) {
+                    if (item.position == '')
+                        return "<div>" + item.fullName + "</div>";
+                    else
+                        return "<div>" + item.fullName + " (" + item.position + ")</div>";
+                }
+            }).dxTreeView('instance');
+
+            function syncSelection(treeView) {
+                var selectedEmployees = treeView.getSelectedNodes()
+                    .map(function (node) { return node.itemData; });
+
+                GetSelected(treeView.getSelectedNodes());
+            }
+
+            function GetSelected(items) {
+                var c = 0;
+                selected = '';
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    if (item.parent != undefined) {
+                        if (item.text != undefined) {
+                            c++;
+                            selected += item.text + ",";
+                        }
+                    }
+                }
+                if (selected.length > 0) {
+                    selected = selected.substring(0, selected.length - 1);
+                }
+                $("#cantidad").text("(" + c + ")");
+                $("#articulos").val(selected);
+            }
+
+        });
+
+
+    </script>
+
+}

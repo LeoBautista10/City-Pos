@@ -1,0 +1,110 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PolicyTemplate", new { Area = "Catalog" });
+    string Action = ViewBag.Action;
+}
+
+<div id="ngPolicyTemplate" ng-controller="ngPolicyTemplate">
+
+    @using (Html.BeginForm(Action, "PolicyTemplate", FormMethod.Post, new { id = "PolicyTemplateForm", Area = "Catalog", @class = "form", role = "form" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+        <input type="hidden" id="PolicyData" name="PolicyData" />
+    }
+    @Html.Partial("pvPolicyItem")
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">
+                @Resource.PolicyTemplate
+            </h5>
+            <div class="panel-body">
+                <div class="row ">
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label for="Code" class="requiredform">@Resource.TemplateCode</label>
+                            <input type="text" name="Code" id="Code" ng-model="PolicyTemplate.Code" class="form-control" />
+                            @Html.ValidationMessage("Code")
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label for="Name" class="requiredform">@Resource.ShortDescription</label>
+                            <input type="text" name="Name" id="Name" ng-model="PolicyTemplate.Name" class="form-control" />
+                            @Html.ValidationMessage("Name")
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group form-group-sm">
+                            <label for="IsRecurrent" class="requiredform">@Resource.VisibleToUser</label>
+                            <input type="checkbox" name="Name" id="IsRecurrent" ng-model="PolicyTemplate.IsRecurrent" class="form-control" ng-checked="PolicyTemplate.IsRecurrent" ng-true-value="true" ng-false-value="false" value="true"/>
+                            @Html.ValidationMessage("IsRecurrent")
+                        </div>
+                    </div>
+                </div>
+                <h5 class="card-title">
+                    @Resource.Departures
+                </h5>
+                <div class="row">
+                    <table class="table template-items">
+                        <thead>
+                            <tr class="bg-light">
+                                <td>
+                                    <a href="javascript:;" class="down" title="@Resource.MoveDown"><i class="fa fa-arrow-down"></i></a>
+                                    &nbsp;
+                                    <a href="javascript:;" class="up" title="@Resource.MoveUp"><i class="fa fa-arrow-up"></i></a>
+                                </td>
+                                <td class="text-left">@Resource.AccountingAccount</td>
+                                <td class="text-center">@Resource.Charge</td>
+                                <td class="text-center">@Resource.Payment1</td>
+                                <td class="text-center">
+                                    <input class="btn btn-outline-primary btn-xs" type="button" value="@Resource.Add" ng-click="NewItem();" />
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="{{$index}}" ng-repeat="item in PolicyTemplate.PolicyItems" style="display:none;" ng-show="PolicyTemplate.PolicyItems.length>0">
+                                <td class="text-center" ><input type="radio" name="option" value="up" class="option"/> </td>
+                                <td>
+                                    <span ng-bind="item.AccountDescription"></span>
+                                </td>
+                                <td class="text-center">
+                                    <span ng-bind="item.Percent" ng-show="item.Type==1"></span><span ng-show="item.Type==1">%</span>
+                                </td>
+                                <td class="text-center">
+                                    <span ng-bind="item.Percent" ng-show="item.Type==2"></span><span ng-show="item.Type==2">%</span>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-outline-warning btn-xs" ng-click="RemoveItem($index)"><i class="fa fa-trash"></i></button>
+                                    &nbsp;&nbsp;
+                                    <button class="btn btn-outline-info btn-xs" ng-click="EditItem($index)"><i class="fa fa-pencil-alt"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td class="text-center"><span ng-bind="SumItemType(1)"></span>%</td>
+                                <td class="text-center"><span ng-bind="SumItemType(2)"></span>%</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    
+    <script src="~/Content/libs/angular/angular.min.js"></script>
+    <script src="~/Content/libs/angular/ng.js"></script>
+    <script>var PolicyTemplate = @Html.Raw(@ViewBag.PolicyTemplate);var Accounts = @Html.Raw(@ViewBag.Accounts);</script>
+    <script src="~/js/Areas/Catalog/ng-PolicyTemplate.js"></script>
+}

@@ -1,0 +1,311 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Cancelar crédito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Controller = "Cancel";
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/";
+    ViewBag.btnSearch = true;
+    int TipoFolio = ViewBag.TipoFolio == null ? 0 : (int)ViewBag.TipoFolio;
+
+}
+
+
+
+<div class="card mt-3 card-busqueda">
+    <div class="card-header  bg-dark text-white">
+        Búsqueda
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm("CURP", Controller, FormMethod.Get, new { id = "frmBuscarCliente", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+        {
+            @Html.Partial("pvDatosBusquedaCliente")
+        }
+    </div>
+</div>
+
+<div class="card mt-3">
+
+    <div class="card-header bg-dark text-white">
+        Información del crédito
+    </div>
+
+    <div class="card-body">
+
+
+        @using (Html.BeginForm("INE", Controller, FormMethod.Post, new { id = "frmIniciarProceso", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+        {
+            <div id="table-container"></div>
+        }
+
+    <script id="table-template" type="text/x-handlebars-template">
+
+        <label for="CURP" class="form-label">CURP del cliente *</label>
+        <input class="form-control col-md-4" type="text" name="__CURP__" value="{{Cliente.CURP}}" disabled  />
+        <br />
+
+        <h4>Cliente</h4>
+        <table class="bootstrapTable">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#with Cliente}}
+                <tr>
+                    <td class="text-center">{{Id}}</td>
+                    <td>{{NombreCompleto}}</td>
+                    <td>{{DireccionCompleta}}</td>
+                </tr>
+                {{/with}}
+            </tbody>
+        </table>
+        <br />
+        <h4>Crédito</h4>
+        <table class="bootstrapTable">
+            <thead>
+                <tr>
+                    <th># Crédito</th>
+                    <th>Estatus del crédito</th>
+                    <th>Fecha asignación</th>
+                    <th>Vigencia</th>
+                    <th>Fecha activación</th>
+                    <th>Fecha límite para @Html.Raw(ViewBag.Title)</th>
+                    <th>Saldo pendiente</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#with Credito}}
+                <tr>
+                    <td class="text-center">{{Id}}</td>
+                    <td class="text-center">{{Estatus}}</td>
+                    <td class="text-center">{{Created_Date}}</td>
+                    <td class="text-center">{{Vigencia}}</td>
+                    <td class="text-center">{{FechaActivacion}}</td>
+                    <td class="text-center">
+
+                        {{#switch Proceso}}
+                        {{#case "PuedeCancelarse"}}
+                        {{FechaMaximaCancelacion}}
+                        {{/case}}
+                        {{#case "PuedeDevolverse"}}
+                        {{FechaMaximaDevolucion}}
+                        {{/case}}
+                        {{#default}}
+
+                        {{/default}}
+                        {{/switch}}
+
+                    </td>
+                    <td class="text-center">{{as_currency SaldoPendiente}}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-xs" disabled id="btnGeneric" onclick="ConfirmarProceso();">@ViewBag.Title</button>
+                    </td>
+                </tr>
+                {{/with}}
+            </tbody>
+        </table>
+
+        {{#with Credito}}
+        <input type="hidden" name="CreditoId" value="{{Id}}" />
+        <input type="hidden" name="CreditoActivo" value="{{FechaActivacion}}" />
+        <input type="hidden" name="IMEI" value="{{IMEI}}" />
+        {{/with}}
+
+        {{#with Cliente}}
+        <input type="hidden" name="CURP" id="__CURP" value="{{CURP}}" />
+        <input type="hidden" name="NombreCliente" value="{{NombreCompleto}}" />
+        {{/with}}
+
+        <input type="hidden" name="TipoFolio" id="__TipoFolio" value="@TipoFolio" />
+        <input type="hidden" name="CurrentCompanyId" id="__CurrentCompanyId" value="@ViewBag.CurrentCompanyId" />
+        <input type="hidden" name="CurrentUserId" id="__CurrentUserId" value="@ViewBag.CurrentUserId" />
+
+    </script>
+
+
+    </div>
+
+</div>
+
+
+
+
+
+@section Scripts {
+
+
+    <script>
+        let DialogTitle = "Crédito Total";
+        let OperationMessage = "@Html.Raw(ViewBag.Title)";
+        let API_URL = "http://localhost:44370/api/Creditos/POS/Search";
+        let OperationBit = "PuedeCancelarse";
+        let ConfirmMessage = `¿Iniciar proceso para cancelar este crédito?`;
+        let Status = ["PreAutorizado", "ActivoEnTiempo", "ActivoRetraso"];
+        let InvalidStatus = "El crédito tiene un estatus no permitido para esta operación.";
+        const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmOTU1MzA3Yy0xMTExLTRkM2ItOWZlOS05NTJiMjdiN2ZkMjciLCJVc2VySWQiOiI3MTYiLCJ1bmlxdWVfbmFtZSI6InBlcGUuaGVybmFuZGV6IiwiQ29tcGFueUlkIjoiMSIsImVtYWlsIjoiam9zZS5oZXJuYW5kZXpAaXRucy5jb20ubXgiLCJVc2VyV2FyZWhvdXNlSWQiOiI0MDciLCJuYmYiOjE3NDcwODc4MzksImV4cCI6MTc0NzExNjYzOSwiaXNzIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NDQzNzAvIiwiYXVkIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NDQzNzAvIn0.dfnpil0NywAqJbE2u7k4nj5joTgL-U0L-hC8iHrqDRo';
+    </script>
+
+    <script src="~/js/Areas/Credit/CreRequest.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@latest/dist/handlebars.js"></script>
+
+    <script>
+
+        // Handlebars Helpers
+
+        Handlebars.registerHelper('each', function (context, options) {
+            let ret = '';
+            for (let i = 0, j = context.length; i < j; i++) {
+                ret += options.fn(context[i]);
+            }
+            return ret;
+        });
+        Handlebars.registerHelper('as_currency', function (n) {
+            return parseFloat(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+        })
+        Handlebars.registerHelper('as_date', function (value) {
+            if (value == null || value == undefined || value == "") {
+                return "";
+            }
+            let dt = new Date(value);
+            return ('0' + dt.getDate()).slice(-2) + '/' + ('0' + (dt.getMonth() + 1)).slice(-2) + '/' + dt.getFullYear();
+        })
+
+        Handlebars.registerHelper('switch', function (value, options) {
+            this._switch_value_ = value;
+            var html = options.fn(this);
+            delete this._switch_value_;
+            return html;
+        });
+
+        Handlebars.registerHelper('case', function (value, options) {
+            if (value == this._switch_value_) {
+                return options.fn(this);
+            }
+        });
+
+        Handlebars.registerHelper('default', function (options) {
+            return options.fn(this);
+        });
+
+    </script>
+
+    <script>
+
+        // Búsqueda de crédito
+
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                Search();
+            });
+        });
+
+        function Search() {
+
+            var _field = document.getElementById(current_search_field);
+
+            if (_field == undefined)
+                return;
+
+            showLoading("Procesando...");
+
+            $("#btnGeneric").prop("disabled", true);
+
+            document.getElementById('table-container').innerHTML = "";
+
+            const formData = new FormData();
+            formData.append(_field.getAttribute("name"), _field.value);
+            let _param = _field.getAttribute("name") + "=" + _field.value;
+
+            CRE_Request_API(formData, API_URL + "?" + _param, token)
+                .then(function (response) {
+                    hideLoading();
+                    if (response.Message == undefined) {
+                        ShowResult(response);
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: DialogTitle,
+                            html: response.Message,
+                            allowOutsideClick: false,
+                        });
+                    }
+                })
+        }
+
+        // Despliegue de información
+
+        function ShowResult(result) {
+            let Model = JSON.parse(result);
+            Model.Credito["Proceso"] = OperationBit;
+            if (!Status.includes(Model.Credito.Estatus)) {
+                Swal.fire({
+                    icon: "error",
+                    title: DialogTitle,
+                    html: InvalidStatus,
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+                return;
+            }
+
+            if (Model.Credito.FolioAutorizacion != 0) {
+                Swal.fire({
+                    icon: "error",
+                    title: DialogTitle,
+                    html: `Este crédito está en revisión con el folio ${Model.Credito.FolioAutorizacion} en mesa de control.`,
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+                return;
+            }
+
+
+            $(".card-busqueda").hide();
+
+            const template = Handlebars.compile(document.getElementById('table-template').innerHTML);
+            const html = template(Model);
+            document.getElementById('table-container').innerHTML = html;
+
+            bootstrapTable();
+
+            if (Model.Credito[OperationBit] == true) {
+                $("#btnGeneric").prop("disabled", false);
+            }
+        }
+
+
+
+    </script>
+
+    <script>
+
+        function ConfirmarProceso() {
+            Swal.fire({
+                icon: "info",
+                title: "@ViewBag.Title",
+                showCancelButton: true,
+                confirmButtonColor: "green",
+                cancelButtonColor: "#d33",
+                cancelButtonText: "NO",
+                confirmButtonText: "SI",
+                html: ConfirmMessage,
+                allowOutsideClick: false,
+                animation: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#frmIniciarProceso").submit();
+                }
+            });
+        }
+    </script>
+
+
+}

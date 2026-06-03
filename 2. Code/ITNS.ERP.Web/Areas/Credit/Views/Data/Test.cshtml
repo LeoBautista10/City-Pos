@@ -1,0 +1,88 @@
+﻿@model List<string>
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Tablas base de datos";
+
+    ViewBag.btnGeneric = true;
+
+    var Tabla = string.Empty;
+    if (!string.IsNullOrEmpty(ViewBag.Tabla))
+    {
+        Tabla = ViewBag.Tabla;
+        ViewBag.Title = Tabla + " - Tablas base de datos";
+    }
+
+    string att = "id='dt" + Tabla + "' data-pagination='true' data-page-size='5' data-page-list='[5, 10, 25, 50, 100, 200]' data-show-export='true' data-show-columns='true' data-cookie='true' data-cookie-id-table='dt" + Tabla + "' data-row-style='rowStyle' data-toggle='table' data-click-to-select='true' data-select-item-name='state' data-search='false' data-show-jump-to='true' data-url='/Credit/Data/Query/" + Tabla + "' data-side-pagination='server' class='bootstrapTable table-sm'";
+
+
+    string Datos = string.Empty;
+    if (!string.IsNullOrEmpty(ViewBag.Html))
+    {
+        Datos = ViewBag.Html;
+        Datos = Datos.Replace("<table", "<table " + att);
+        //Datos = Datos.Replace("<thead><tr >", "<thead><tr ><th data-checkbox='true' ></th>");
+    }
+}
+
+<div class="container-fluid">
+
+    @if (Model.Count() > 0)
+    {
+        <form id="frmTabla">
+            <select class="form-control select2" id="tabla" name="Id">
+                <option value="">Seleccione una tabla</option>
+                @foreach (var item in Model)
+                {
+                    if (item == Tabla)
+                    {
+                        <option value="@item" selected>@item</option>
+                    }
+                    else
+                    {
+                        <option value="@item">@item</option>
+                    }
+                }
+            </select>
+        </form>
+        if (!string.IsNullOrEmpty(ViewBag.Html))
+        {
+            <div class="table-responsive">
+                @Html.Raw(Datos)
+            </div>
+        }
+    }
+
+</div>
+
+
+
+
+
+@*<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+    </div>
+</div>*@
+
+@section Scripts {
+    <script>
+
+        $(function () {
+
+            $(`#btnGeneric`).text(`Mostrar datos`).on("click", function () {
+                showLoading("Procesando...");
+                $("#frmTabla").submit();
+            });
+
+            var $table = $('#dt' + '@Tabla')
+
+            $table.bootstrapTable('checkInvert');
+
+        })
+    </script>
+
+}

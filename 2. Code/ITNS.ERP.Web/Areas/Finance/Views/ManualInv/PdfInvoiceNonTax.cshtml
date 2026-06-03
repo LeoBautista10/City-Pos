@@ -1,0 +1,963 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoicePDF
+@using ITNS.ERP.Localization
+@{
+    Layout = null;
+
+
+    decimal IVA = ViewBag.IVA;
+    decimal? Subtotal = Model.SubTotal; //ViewBag.SubTotal;
+    decimal SubtotalIVA = Model.Impuestos;// ViewBag.Impuestos;
+    decimal Total = Model.Total;//ViewBag.Total;
+    string ImporteLetra = ViewBag.Numbertxt;
+
+
+
+    var img = ViewBag.IMG;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+
+    <title>PDF-@Model.Folio </title>
+    <style>
+        body, table, td, th, p, h1, h2, h3, h4, h5, h6 {
+            font-size: 12px !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+        }
+
+
+        .padre {
+            width: 100%;
+            text-align: center;
+        }
+
+        .hijo_center {
+            display: inline-block;
+        }
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 15px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+        }
+        .datagrid_none {
+            font: normal 12px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+            margin-top: 1px;
+        }
+
+
+            .datagrid table td, .datagrid table th {
+                padding: 5px 5px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 12px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 16px;
+            }
+
+                .datagrid table thead th:first-child {
+                    border: none;
+                }
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 12px;
+                font-weight: normal;
+                height: 18px;
+            }
+
+            .datagrid table tfoot td {
+                color: black;
+                font-weight: bold;
+                font-size: 12px;
+                font-weight: normal;
+                height: 20px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #E1EEF4;
+                color: #00496B;
+            }
+
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+
+        div.dhtmlx_window_active, div.dhx_modal_cover_dv {
+            position: fixed !important;
+        }
+
+        .tbl_subtotal {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+            .tbl_subtotal td {
+                padding-left: 20px;
+            }
+
+        .div_dts_gral {
+            padding-bottom: 40px;
+            padding-top: 5px;
+        }
+
+        .tbl_gral_dts {
+            width: 100%;
+            font-size: small;
+        }
+
+            .tbl_gral_dts td {
+                width: 50%;
+            }
+
+        .tb_row_subtotal {
+        }
+
+        .ImportecoLetra {
+            background-color: @ViewBag.CompanyColorPDF;
+            color: #ffffff !important;
+            font-size: 12px;
+            font-style: normal;
+            border-left: 1px solid @ViewBag.CompanyColorPDF;
+            height: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .ColorBg {
+            background-color: #005C8B;
+            color: #ffffff !important;
+            font-size: 12px;
+            border-color: none;
+        }
+      
+    </style>
+</head>
+<body>
+
+    <table style="width:100%;">
+        <tr>
+
+
+            <td style="width:25%;"></td>
+
+
+            <td style="width:50%; text-align:center; vertical-align: top;">
+
+                <img src="@Server.MapPath(ViewBag.CompanyLogo)"
+                     style="display:block; margin:0 auto; max-width:300px; height:auto;" />
+
+                <br />
+
+                <p style="font-size:11px; margin:0; text-align:center;">
+
+                    <b>@Model._Company.RFC.ToUpper()</b><br />
+                    @Model._Company.OutdoorNumber.ToUpper() @(Model._Company.InteriorNumber!=null?Model._Company.InteriorNumber.ToUpper():"") @Model._Company.Street.ToUpper()<br />
+                    @Model._Company.City.ToUpper(), @Model._Company.State.ToUpper(), @Model._Company.PostalCode.ToUpper()<br />
+                    @Model._Company.Country.ToUpper()<br />
+                    @Resource.Phone.ToUpper() : @(Model._Company.PhoneNumber!=null? Model._Company.PhoneNumber.ToUpper())<br />
+                </p>
+
+            </td>
+
+
+            <td style="width:25%; vertical-align: top; font-size:12px;">
+
+                <div style="width:100%; text-align:right; ">
+
+
+                    <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                        <b style="">@Resource.PurchaseOrder.ToUpper() @Resource.Invoice.ToUpper()</b><br />
+                    </div>
+
+                    <br />
+
+
+                    <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                        <b>@Model.Folio.ToUpper()</b>
+                    </div>
+
+                    <br /><br />
+
+
+                          <div style="display:inline-block; width:150px; text-align:center; border-bottom:3px solid; padding-bottom:2px;">
+                              <b>@Resource.Date.ToUpper():</b>
+                              @string.Format("{0:" + ViewBag.FormatDate + "}", Model.DateOfIssue)<br />
+                          </div>
+
+                </div>
+
+            </td>
+
+        </tr>
+    </table>
+
+   
+    <br />
+    <br />
+    <div class="div_dts_gral">
+        <table class="tbl_gral_dts" cellpadding="5" style="width:100%; border-collapse: collapse;">
+            <tbody>
+                <tr style="border: 1px solid #E1EEF4; vertical-align: top;">
+                    <td style="width:40%; vertical-align: top; text-align:left; font-size: 12px !important;">
+                        <strong>@Resource.BillTo.ToUpper():</strong> <br />
+                        <p style="font-size:11px; margin:0;">
+                            @if (Model.Sale_InvoiceToVM == null)
+                            {
+                                <span>
+                                    @Model._Customer.Name.ToUpper() <br />
+                                </span>
+
+
+
+                                <span>
+                                    @Model._Customer.CustomerBillTo.OutdoorNumber.ToUpper() @(Model._Customer.CustomerBillTo.InteriorNumber!=null?Model._Customer.CustomerBillTo.InteriorNumber.ToUpper():"") @Model._Customer.CustomerBillTo.Street.ToUpper()<br />
+                                    @Model._Customer.CustomerBillTo.City.ToUpper() , @Model._Customer.CustomerBillTo.State.ToUpper() , @Model._Customer.CustomerBillTo.PostalCode<br />
+                                    @Model._Customer.CustomerBillTo.Country.ToUpper() <br />
+                                    @Resource.Phone.ToUpper() .@( Model._Customer.PhoneNumber!=null?Model._Customer.PhoneNumber.ToUpper():"") &nbsp; &nbsp;
+                                </span>
+
+
+                                <br />
+                                <span>
+                                  
+                                </span>
+
+                            }
+                            else
+                            {
+                                <span>
+                                    @Model.Sale_InvoiceToVM.LegalName.ToUpper() <br />
+                                </span>
+
+
+
+                                <span>
+                                    @Model.Sale_InvoiceToVM.OutdoorNumber.ToUpper() @(Model.Sale_InvoiceToVM.InteriorNumber!=null?Model.Sale_InvoiceToVM.InteriorNumber.ToUpper():"") @Model.Sale_InvoiceToVM.Street.ToUpper()<br />
+                                    @Model.Sale_InvoiceToVM.City.ToUpper() @Model.Sale_InvoiceToVM.State.ToUpper(), @Model.Sale_InvoiceToVM.PostalCode<br />
+                                    @Model.Sale_InvoiceToVM.Country.ToUpper()<br />
+                                    @Resource.Phone.ToUpper() .@(Model.Sale_InvoiceToVM.Phone!=null? Model.Sale_InvoiceToVM.Phone.ToUpper():"") &nbsp; &nbsp;
+                                </span>
+                                <br />
+                                <span>
+                                    
+                                </span>
+
+                            }
+                        </p>
+                    </td>
+
+                    <td style="width:25%;"></td>
+
+
+                    <td style="width: 35%; vertical-align: top; text-align: left; font-size: 12px !important; ">
+                        <strong>@Resource.ShipTo.ToUpper():</strong><br />
+                        <p style="font-size:11px; margin:0;">
+                            @if (Model._ShipTo != null)
+                            {
+                                <span>
+                                    @Model._ShipTo.Name.ToUpper() <br />
+                                    @Model._ShipTo.OutdoorNumber.ToUpper() @(Model._ShipTo.InteriorNumber!=null?Model._ShipTo.InteriorNumber.ToUpper():"") @Model._ShipTo.Street.ToUpper()<br />
+                                    @Model._ShipTo.City.ToUpper() @Model._ShipTo.State.ToUpper(), @Model._ShipTo.PostalCode<br />
+                                    @Model._ShipTo.Country.ToUpper()<br />
+                                </span>
+                            }
+                        </p>
+                        <br />
+                        <strong>@Resource.Information.ToUpper():</strong><br />
+                        <p style="font-size:11px; margin:0;">
+                            <span>
+                                @Resource.WayToPay.ToUpper()  @Model.WayToPay.ToUpper() <br />
+                            </span>
+
+                        </p>
+                    </td>
+
+                 
+
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+    <br />
+    <!--Items-->
+    <div class="datagrid">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        @Resource.Key.ToUpper()<br />
+                        @Resource.Product.ToUpper()/@Resource.Service.ToUpper()
+                    </th>
+                    <th>
+                        @Resource.Quantity.ToUpper()
+                    </th>
+                    <th>
+                        UM
+                    </th>
+                    <th>
+                        @Resource.Concept.ToUpper()/@Resource.Description.ToUpper()
+                    </th>
+                    <th>
+                        @Resource.UnitValue.ToUpper()
+                    </th>
+                    <th style="width:50px;">
+                        @Resource.Amount2.ToUpper()
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.LstInvoice != null)
+                {
+                    foreach (var item in Model.LstInvoice)
+                    {
+                        if (item.Lst_item_items != null)
+                        {
+                            foreach (var item2 in item.Lst_item_items)
+                            {
+                                <tr>
+                                    <td>
+                                        @item2.Code_SAT
+                                    </td>
+                                    <td style="text-align:right">
+                                        @string.Format("{0:0.00}", item2.QuantityToBeSupplied)
+                                    </td>
+                                    <td>
+                                        @item2.UnitOfMeasure-@item2.UnitOfMeasureDescription
+                                    </td>
+                                    <td>
+                                        @item2.Observation.ToUpper()
+                                    </td>
+                                    <td style="text-align:right">
+                                        @string.Format("{0:0.00}", item2.UnitPrice)
+                                    </td>
+                                    <td style="text-align:right">
+                                        @string.Format("{0:0.00}", item2.Importe)
+                                    </td>
+                                </tr>
+                            }
+                        }
+
+                    }
+
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="ImportecoLetra">@Resource.AmountWithLetter.ToUpper()</td>
+                    <td class="tb_row_subtotal">@Resource.Subtotal.ToUpper():</td>
+                    <td class="tb_row_subtotal" style="
+        text-align: right;
+        font-size: 12px;
+        line-height: 12px;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-family: Arial, sans-serif;
+        letter-spacing: 0;
+        word-break: keep-all;
+        overflow: visible;
+    ">
+                        <span style="display:inline-block; white-space:nowrap;">
+                            @string.Format("{0:c2}", Subtotal)
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tb_row_subtotal" colspan="4" rowspan="3">
+                        @ImporteLetra.ToUpper()
+                    </td>
+                    <td class="tb_row_subtotal">@Resource.VAT.ToUpper() @(SubtotalIVA==0?0:IVA)%:</td>
+                    <td class="tb_row_subtotal" style="
+        text-align: right;
+        font-size: 12px;
+        line-height: 12px;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-family:  Arial, sans-serif;
+        letter-spacing: 0;
+        word-break: keep-all;
+        overflow: visible;
+    ">
+                        <span style="display:inline-block; white-space:nowrap;">
+                            @string.Format("{0:c2}", SubtotalIVA)
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tb_row_subtotal " style="border-top:solid 1px #005C8B !important">
+                        @if (Model.Retention)
+                        {
+                            <b>@Resource.Subtotal.ToUpper():</b>
+                        }
+                        else
+                        {
+                            <b>@Resource.Total.ToUpper()</b>
+                        }
+                    </td>
+                    <td class="tb_row_subtotal" colspan="3" style="
+
+        text-align: right;
+        font-size: 12px;
+        line-height: 12px;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-family:  Arial, sans-serif;
+        letter-spacing: 0;
+        word-break: keep-all;
+        overflow: visible;
+        border-top:solid 1px #005C8B !important
+    ">
+
+                        @if (Model.Retention)
+                        {
+                            <b>@string.Format("{0:c2}", Subtotal + SubtotalIVA)</b>
+                        }
+                        else
+                        {
+                            <span style="display:inline-block; white-space:nowrap;">
+                                @string.Format("{0:c2}", Total)
+                            </span>
+                        }
+                    </td>
+                </tr>
+                @if (Model.Retention)
+                {
+                    <tr>
+
+                        <td class="tb_row_subtotal">
+                            @Resource.Retention @Resource.VAT.ToUpper() @Model.RetentionRate.Value.ToString("N2")%:
+                        </td>
+                        <td class="tb_row_subtotal" style="text-align:right">@string.Format("{0:c2}", Model.RetentionAmount) </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="tb_row_subtotal " style="border-top:solid 1px black !important"> <b>@Resource.Total.ToUpper():</b></td>
+                        <td class="tb_row_subtotal" style="text-align:right; border-top:solid 1px black !important"><b>@string.Format("{0:c2}", (Total))</b></td>
+                    </tr>
+                }
+
+
+            </tfoot>
+        </table>
+    </div>
+    <!--COmentariios-->
+    <div class="datagrid" style="padding-top: 5px !important; font-size: 12px !important; ">
+        <table>
+            <thead>
+                <tr>
+                    <th>@Resource.Remarks.ToUpper():</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!string.IsNullOrEmpty(Model.Comments))
+                {
+                    <tr>
+                        <td>
+                            @(Model.Comments!=null?Model.Comments.ToUpper():"")
+                        </td>
+                    </tr>
+                }
+                <tr>
+                    <td>
+
+                        @Resource.DocomentInvoicePDF.ToUpper()
+                        @if (Model.LegendInvoice != "")
+                        {
+                            <span>
+                                @Model.LegendInvoice
+                            </span>
+
+                        }
+
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!--Carta porte-->
+    @if (Model.InvoiceTransferInformationVM != null)
+    {
+        <div class="datagrid" style="padding-top:5px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="6">
+                            @Resource.Detail.ToUpper() Complemento Carta Porte
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="alt" style="">
+                        <td>
+                            @Resource.Folio.ToUpper() @Resource.Transaction.ToUpper()
+                        </td>
+                        <td>
+
+                            @Resource.InternationalTransport.ToUpper()
+                        </td>
+                        <td>
+                            REGIMEN ADUANERO
+                        </td>
+                        <td>
+                            @Resource.TransportationRoute.ToUpper()
+                        </td>
+                        <td>
+                            @Resource.Country.ToUpper() @Resource.Origin.ToUpper()/@Resource.Destination.ToUpper()
+                        </td>
+                        <td>
+                            @Resource.Total.ToUpper()   @Resource.DistanceTraveled.ToUpper()
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.IdCCp
+                        </td>
+
+                        <td>
+                            @if (Model.InvoiceTransferInformationVM.TranspInternac == true)
+                            {
+                                <span>@Resource.Yes.ToUpper()</span>
+                            }
+                            else
+                            {
+                                <span>@Resource.No.ToUpper()</span>
+                            }
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.RegimenAduanero
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.ViaEntradaSalida
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.PaisOrigenDestino
+                        </td>
+
+                        <td>
+                            @Model.InvoiceTransferInformationVM.TotalDistanciaRec
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+
+            <br />
+            <!--Detalle trasnporte-->
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="8">
+                            @Resource.Detail.ToUpper() @Resource.Transport.ToUpper()
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="alt" style="">
+                        <td width="20%">
+                            <b>
+                                @Resource.Permission.ToUpper()
+                            </b>
+                        </td>
+                        <td width="10%">
+                            <b>
+                                @Resource.PermitNumber.ToUpper() SCT
+                            </b>
+                        </td>
+                        <td width="30%">
+                            <b>
+                                @Resource.VehicleConfiguration.ToUpper()
+                            </b>
+                        </td>
+                        <td width="7%">
+                            <b>
+                                @Resource.LicensePlate.ToUpper()
+                            </b>
+                        </td>
+                        <td width="5%">
+                            <b>
+                                @Resource.Year.ToUpper()
+                            </b>
+                        </td>
+                        <td width="8%">
+                            <b>
+                                PESO BRUTO
+                            </b>
+                        </td>
+                        <td width="13%">
+                            <b>
+                                @Resource.Trailer.ToUpper()
+                            </b>
+                        </td>
+                        <td width="7%">
+                            <b>
+                                @Resource.LicensePlate.ToUpper()
+                            </b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.AutoTransporteVM.TipoPermiso
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.AutoTransporteVM.NumPermiso
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.IdentificacionVehicularVM.ConfiguracionVehicular
+                        </td>
+
+                        <td>
+                            @Model.InvoiceTransferInformationVM.IdentificacionVehicularVM.Placa
+                        </td>
+                        <td>
+                            @Model.InvoiceTransferInformationVM.IdentificacionVehicularVM.AnioModelo
+                        </td>
+                        <td>
+                            @string.Format("{0:0.00}", Model.InvoiceTransferInformationVM.IdentificacionVehicularVM.Max_Load)
+
+                        </td>
+                        <td>
+                            @if (Model.InvoiceTransferInformationVM.RemolquesVM != null)
+                            {
+                                <span>
+                                    @Model.InvoiceTransferInformationVM.RemolquesVM.Sys_SubtipoRemolque
+                                </span>
+                            }
+
+                        </td>
+                        <td>
+                            @if (Model.InvoiceTransferInformationVM.RemolquesVM != null)
+                            {
+                                <span>
+                                    @Model.InvoiceTransferInformationVM.RemolquesVM.Placa
+                                </span>
+                            }
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+            <!--Seguros-->
+            <table>
+                <tbody>
+                    <tr class="alt">
+                        <td>
+                            <b>
+                                @Resource.LiabilityInsurance.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.CivilLiabilityPolicy.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.EnvironmentInsurer.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.EnvironmentPolicy.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.CargoInsurer.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.CargoPolicy.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.SurePrime.ToUpper()
+                            </b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.AseguraRespCivil</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.PolizaRespCivil</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.AseguraMedAmbiente</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.PolizaMedAmbiente</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.AseguraCarga</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.PolizaCarga</td>
+                        <td>@Model.InvoiceTransferInformationVM.Seguros.PrimaSeguro</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+            <!--Origenes/destinos-->
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="8">@Resource.Origin.ToUpper()/@Resource.Destination.ToUpper()</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="alt">
+                        <td width="7%"><b>ID</b></td>
+                        <td width="6%">
+                            <b>@Resource.Type.ToUpper()</b>
+                        </td>
+                        <td width="10%">
+                            <b>@Resource.RFC.ToUpper()</b>
+                        </td>
+                        <td width="23%">
+                            <b>@Resource.Name.ToUpper()</b>
+                        </td>
+                        <td width="12%">
+                            <b>@Resource.TaxResidence.ToUpper()</b>
+                        </td>
+                        <td width="12%">
+                            <b>@Resource.TaxIdentity.ToUpper()</b>
+                        </td>
+                        <td width="17%">
+                            <b>@Resource.DepartureOrArrivalDate.ToUpper()</b>
+                        </td>
+                        <td width="8%"><b> @Resource.DistanceTraveled.ToUpper() (KM)</b></td>
+                    </tr>
+                    @foreach (var location in Model.InvoiceTransferInformationVM.Lst_LocationsVM)
+                    {
+                        <tr>
+                            <td>
+                                @location.ID_Ubicacion
+                            </td>
+                            <td>
+                                @location.TipoUbicacionText
+                            </td>
+                            <td>
+                                @location.RFC_RemitenteDestinatario
+                            </td>
+                            <td>
+                                @location.NombreRemitenteDestinatario
+                            </td>
+                            <td>
+                                @location.ResidenciaFiscal
+                            </td>
+                            <td>
+                                @location.NumRegIdTrib
+                            </td>
+                            <td>
+                                @location.FechaHora_SalidaLlegada
+                            </td>
+                            <td>
+                                @location.DistanciaRecorrida
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"></td>
+                            <td colspan="5">
+                                <b>
+                                    @Resource.Home2.ToUpper():
+                                </b>  @location.Domicilio
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!--Figuras de trasnporte-->
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="5"> @Resource.CarrierData.ToUpper()</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="alt">
+                        <td>
+                            <b>
+                                @Resource.TypesFigure.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.RFC.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.Name.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.DriversLicense.ToUpper()
+                            </b>
+                        </td>
+                        <td>
+                            <b>
+                                @Resource.Direction.ToUpper()
+                            </b>
+                        </td>
+
+                    </tr>
+                    <tr>
+                        <td>@Model.InvoiceTransferInformationVM.OperadoresVM.TipoFIgura</td>
+                        <td>@Model.InvoiceTransferInformationVM.OperadoresVM.RFCFigura</td>
+                        <td>@Model.InvoiceTransferInformationVM.OperadoresVM.NombreFigura</td>
+                        <td>@Model.InvoiceTransferInformationVM.OperadoresVM.NumeroLiciencia</td>
+                        <td>@Model.InvoiceTransferInformationVM.OperadoresVM.FullAdress</td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+            <br />
+            <!--Detalle Mercancias-->
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="9">@Resource.Detail.ToUpper()  @Resource.Goods.ToUpper()</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="alt">
+                        <td width="27%">
+                            <b>
+                                @Resource.Key.ToUpper()<br />
+                                @Resource.Product.ToUpper()/@Resource.Service.ToUpper()
+
+                            </b>
+                        </td>
+                        <td width="8%" style="text-align:right">
+                            <b>
+                                @Resource.Quantity.ToUpper()
+                            </b>
+                        </td>
+                        <td width="7%">
+                            <b>
+                                @Resource.Unity.ToUpper()
+                            </b>
+                        </td>
+
+                        <td width="7%">
+                            <b>
+                                @Resource.HazardousMaterial.ToUpper()
+                            </b>
+                        </td>
+                        <td width="11%">
+                            <b>
+                                @Resource.Type.ToUpper() @Resource.HazardousMaterial.ToUpper()
+                            </b>
+                        </td>
+                        <td width="10%">
+                            <b>
+                                @Resource.PackagingID.ToUpper()
+                            </b>
+                        </td>
+                        <td width="10%" style="text-align:right">
+                            <b>
+                                @Resource.Weight.ToUpper() KG
+                            </b>
+                        </td>
+                        <td width="10%">
+                            <b>
+                                @Resource.TariffFraction.ToUpper()
+                            </b>
+                        </td>
+                        <td width="10%">
+                            <b>
+                                PEDIMENTO
+                            </b>
+                        </td>
+
+                    </tr>
+                    @foreach (var goods in Model.InvoiceTransferInformationVM.Lst_GoodsVM)
+                    {
+                        <tr>
+                            <td>@goods.BienesTransp @goods.Descripcion</td>
+                            <td>@string.Format("{0:0.00}", goods.Cantidad) </td>
+                            <td>@goods.UnitOfMeasure</td>
+                            <td>
+                                @if (goods.MaterialPeligroso == true)
+                                {
+                                    @Resource.Yes
+                                }
+                                else
+                                { @Resource.No}
+                            </td>
+                            <th>@goods.CveMaterialPeligroso</th>
+                            <td>@goods.TipoEmbalaje</td>
+                            <td>@string.Format("{0:0.00}", goods.Peso_Kg)</td>
+                            <td>@goods.FraccionArancelaria</td>
+                            <td>@goods.Pedimentos</td>
+
+                        </tr>
+                    }
+                </tbody>
+
+                <tfoot>
+                    <tr><td colspan="5"></td></tr>
+                    <tr>
+                        <td colspan="2">
+                            <b>@Resource.GrossWeight.ToUpper() @Resource.Total.ToUpper():</b>
+                            @string.Format("{0:0.00}", Model.InvoiceTransferInformationVM.PesoBrutoTotal)
+                        </td>
+                        <td colspan="2">
+                            <b>
+                                @Resource.UnitOfMeasureAbbreviated.ToUpper():
+                            </b>
+                            @Model.InvoiceTransferInformationVM.UnitOfMeasurement
+                        </td>
+                        <td colspan="2">
+                            <b>
+                                @Resource.Number @Resource.Total.ToUpper() @Resource.Goods.ToUpper()
+                            </b>
+                            @string.Format("{0:0.00}", Model.InvoiceTransferInformationVM.Lst_GoodsVM.Count())
+
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+
+
+
+
+
+
+</body>
+</html>

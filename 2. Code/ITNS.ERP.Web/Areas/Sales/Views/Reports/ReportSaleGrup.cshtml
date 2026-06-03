@@ -1,0 +1,272 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.ReportSaleGroupVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Reporte de ventas diarias por grupo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = DateTime.Now;
+    DateTime DateEnd = DateTime.Now;
+
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("ReportSaleGrup", "Reports", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div>
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date  ">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Division</label>
+                            @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Zone</label>
+                            @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.State</label>
+                            @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.City</label>
+                            @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="TypeSale">@Resource.TypeSale </label>
+                            @Html.DropDownList("RetailTypeSale", (IEnumerable<SelectListItem>)ViewBag.RetailTypeSale, Resource.Select, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice</label>
+                            @Html.ListBox("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Resource.Plaza
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in ViewBag.VGroup)
+                                    {
+                                        <th>
+                                            @item
+                                        </th>
+                                    }
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.Select(s=> new {s.PName, s.WName}).Distinct())
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.PName
+                                        </td>
+                                        <td>
+                                            @item.WName
+                                        </td>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var Detail in ViewBag.VGroup)
+                                            {
+                                                <td class="text-right">
+                                                    @string.Format("{0:c2}", Model.Where(w => w.PName == item.PName && w.WName == item.WName && w.GName== Detail).Sum(s=> s.Total))
+                                                </td>
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" class="text-right">
+                                    <strong>Total:</strong>
+                                </td>
+                                @if (Model != null)
+                                { 
+                                    foreach (var Detail in ViewBag.VGroup)
+                                    {
+                                        <td class="text-right">
+                                            <strong>
+                                                @string.Format("{0:c2}", Model.Where(w => w.GName == Detail).Sum(s => s.Total))
+                                            </strong>
+                                        </td>
+                                    }
+                                }
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+
+
+        'use strict';
+        $(start);
+
+
+          var urls = {
+              DownLoadReportIndex: "@Url.Action("GetExcelReportSaleGroup")"
+          };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSForm').submit();
+        });
+
+        function start() {
+
+            $('#State').change();
+        }
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                var model = {
+                    StateId: $('#State').val()
+                };
+
+                if (model.StateId !== null && model.StateId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetCityForState")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+
+    </script>
+}
+

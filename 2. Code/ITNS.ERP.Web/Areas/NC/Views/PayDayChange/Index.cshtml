@@ -1,0 +1,306 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+@using ITNS.ERP.Web.Helpers
+
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Operaciones sobre crédito";
+
+    bool Error = !string.IsNullOrEmpty(ViewBag.Error);
+    bool ReadOnly = !string.IsNullOrEmpty(ViewBag.Error);
+    string disabled = Error ? "disabled" : string.Empty;
+
+    int CreditoId = 0;
+    if (ViewBag.CreditoId != null) { CreditoId = Convert.ToInt32(ViewBag.CreditoId); }
+    if (Error) { CreditoId = 0; }
+    var Focus = "#CreditoId";
+    bool CreditoConIMEI = false;
+    if (ViewBag.CreditoConIMEI != null)
+    {
+        CreditoConIMEI = Convert.ToBoolean(ViewBag.CreditoConIMEI);
+        if (CreditoConIMEI)
+        {
+            Focus = "#IMEI";
+        }
+    }
+    if (Model != null)
+    {
+        Focus = "#imei";
+    }
+    string Action = ViewBag.Action;
+    string FrmAction = ViewBag.action;
+    ViewBag.Title = "Cambio dia pago Crédito Financiero";
+    var ButtonLabel = "Buscar";
+    if (Model != null)
+    {
+        ButtonLabel = "Solicitar Autorización";
+        FrmAction = "/Credit/Cancel/Folio";
+    }
+
+    var imagenes = new List<string>();
+
+    imagenes.Add("ine_front");
+    imagenes.Add("ine_back");
+    imagenes.Add("selfie");
+
+
+    imagenes.Add("f1");
+    imagenes.Add("f2");
+    imagenes.Add("f3");
+    imagenes.Add("f4");
+    imagenes.Add("f5");
+    imagenes.Add("f6");
+
+    var DiasSemana = ViewBag.DiasSemana as List<ITNS.ERP.Web.Areas.NC.Controllers.PayDayChangeController.DiaVM>;
+
+}
+
+@Html.Partial("~/Areas/Credit/Views/Shared/_CssImagenes.cshtml", imagenes)
+
+
+<style>
+
+    .bg-dark {
+        background-color: #0AAD0A !important;
+    }
+
+    .header-identificacion-equipo, .header-identificacion-cliente, .confirmar-presencia-cliente {
+        display: none;
+    }
+
+    .border-bottom {
+        border: 0 !important;
+    }
+
+    .base64_img {
+        width: 50%;
+        height: auto;
+    }
+
+    .ct_hidden {
+        opacity: 0;
+        height: 0;
+    }
+
+    .file-control-label {
+        width: 200px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .w-250 {
+        /*max-width: 275px !important;*/
+        font-size: 25px !important;
+    }
+
+    span[data-valmsg-for] {
+        display: block !important;
+    }
+</style>
+
+
+
+
+
+<div class="row g-2">
+    <div class="col-12">
+        <!-- input -->
+        <div class="mb-3">
+            <form method="post" action="" id="frmSolicitud" onsubmit="javascript:showLoading('Procesando...')" enctype="multipart/form-data">
+                <input type="hidden" name="Action" value="@ViewBag.Action" />
+                <input type="hidden" id="ine_frontBase64" name="ine_frontBase64" />
+                <input type="hidden" id="ine_backBase64" name="ine_backBase64" />
+                <input type="hidden" id="selfieBase64" name="selfieBase64" />
+
+
+                <label for="CreditoId" class="form-label">Número de crédito  *</label>
+                <p class="small text-muted">(ActivoEnTiempo)</p>
+
+
+                <div class="input-group mb-3">
+                    <input type="number" onkeydown="limit(this);" onkeyup="limit(this);" class="form-control w-250 @(ButtonLabel != "Buscar" ? "bg-light text-muted border-0" : "")" name="CreditoId" id="CreditoId" required autocomplete="off" value="@ViewBag.CreditoId" onfocus="this.select()" @(ButtonLabel != "Buscar" ? "readonly" : "") />
+                    @if (ButtonLabel == "Buscar")
+                    {
+                        <button class="btn btn-primary" type="button" id="btnFrmSolicitud"><i class="fa fa-search"></i></button>
+                    }
+                    <button class="btn btn-secondary btnExit" type="button"><i class="fa fa-backspace"></i></button>
+                </div>
+
+
+
+                @if (Model != null)
+                {
+
+
+                    <h3 for="imei" class="form-label text-center">Cambio dia de Pago *</h3>
+                    <br />
+                    <label for="imei" class="form-label">@Resource.Client: @ViewBag.Cliente</label>
+                    <br />
+                    <label for="imei" class="form-label">@Resource.NextPayment: @ViewBag.FechaSigPago</label>
+                    <br />
+                    <input type="hidden" name="Financiera" value="@ViewBag.Financiera">
+
+                    @*<h6 for="imei" class="form-label">Selecciona un día:</h6>*@
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">Selecciona un día:</label>
+                        <div class="row g-2">
+                            @foreach (var item in DiasSemana)
+                            { 
+
+                                var id = string.Format("dia_{0}", item.NumDia);
+                                <div class="col-6 col-md-3">
+                                    <input type="checkbox" class="btn-check day-checkbox" name="diaSemana" value="@item.NumDia" id="@id" autocomplete="off">
+                                    <label class="btn btn-outline-primary w-100 py-2" for="@id">@item.Nombre<br />@item.Fecha.ToString("dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"))</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <br />
+
+                    <label for="Motivo" class="form-label">Motivo *</label>
+                    <input type="text" class="form-control w-250" name="motivo_cancelacion" id="Motivo" required autocomplete="off" value="@ViewBag.Motivo" onfocus="this.select()" />
+                    <br />
+
+                    <p>Identificación del cliente</p>
+
+                    <div class="row mt-3 pb-3 text-center image_input border-bottom border-black">
+                        <div class="col-md-12 col-lg-4 mb-3">
+                            <label class="label-form btn btn-outline-primary file-control-label" style="cursor:pointer" for="ine_front">Tomar fotografía de INE (Frente) *</label>
+                            <input type="file" name="INEFront" class="form-control-file required" id="ine_front" accept="image/jpeg;capture=camera" required />
+                            <span data-valmsg-for="ine_front"></span>
+                            <div id="ine_front_image"></div>
+                        </div>
+                        <div class="col-md-12 col-lg-4 mb-3">
+                            <label class="label-form btn btn-outline-primary file-control-label" style="cursor:pointer" for="ine_back">Tomar fotografía de INE (Posterior) *</label>
+                            <input type="file" name="INEBack" class="form-control-file required" id="ine_back" accept="image/jpeg;capture=camera" required />
+                            <span data-valmsg-for="ine_back"></span>
+                            <div id="ine_back_image"></div>
+                        </div>
+                        <div class="col-md-12 col-lg-4 mb-3">
+                            <label class="label-form btn btn-outline-primary file-control-label" style="cursor:pointer" for="selfie">Tomar fotografía al Cliente *</label>
+                            <input type="file" name="selfie" class="form-control-file required" id="selfie" accept="image/jpeg;capture=camera" required />
+                            <span data-valmsg-for="selfie"></span>
+                            <div id="selfie_image"></div>
+                        </div>
+                    </div>
+
+
+                }
+
+                @if (ButtonLabel != "Buscar")
+                {
+                    <hr />
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <button class="btn btn-primary" type="button" id="btnFrmSolicitud">@ButtonLabel</button>
+                        </div>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+    <script>
+        var credito_id = @CreditoId;
+        var _imei_valido = false;
+        $("@Focus").focus();
+        Breadcrumb("@ViewBag.Title");
+    </script>
+
+    @if (Error)
+    {
+        <script>
+            window.onload = function () {
+                Swal.fire({
+                title: "Crédito Total",
+                    text: `@Html.Raw(ViewBag.Error)`,
+                    icon: "error",
+                });
+            }
+        </script>
+    }
+
+
+    <script>
+        function limit(element) {
+            var max_chars = 10;
+
+            if (element.value.length > max_chars) {
+                element.value = element.value.substr(0, max_chars);
+            }
+        }
+    </script>
+
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+    <script>
+
+        var URL = {
+            "ApprovalRequest":  "@Url.Action("ApprovalRequest", "Cancel", new { Area = "NC" })",
+            "CheckRequest": "@Url.Action("CheckRequest", "Cancel", new { Area = "Credit" })",
+            "CheckIMEI": "@Url.Action("IMEICredito", "Cancel", new { Area = "Credit" })"
+        }
+
+        $(start);
+
+        function start() {
+
+            $(".btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Salir del proceso actual?", "document.location='/NC/Op'")
+            });
+
+            $(".day-checkbox").on("change", function () {
+                if (this.checked) {
+                    $(".day-checkbox").not(this).prop("checked", false);
+                }
+            });
+
+
+            $("#btnGeneric").removeClass("btn-outline-info").addClass("btn-danger mr-3").text("Cancelar Crédito");
+
+
+            $("#btnFrmSolicitud").on("click", function () {
+
+                if (credito_id == 0) {
+                    $("#frmSolicitud").submit();
+                    return;
+                }
+
+                if (!CT_CheckRequired()) {
+                    @Html.SwalError("Se requieren los campos marcados con <span style='color:red;'>*</span>.")
+                    return;
+                }
+
+                if ($(".day-checkbox:checked").length === 0) {
+                    @Html.SwalError(Resource.YouMustSelectAtLeastOneDayOfTheWeek)
+                    return;
+                }
+                var motivo = $('#Motivo').val();
+                if (!motivo || motivo.trim() === "") {
+                    @Html.SwalError(Resource.Reason2 + ": " +Resource.CannotBeEmpty)
+                    return;
+                }
+
+                $("#frmSolicitud").attr("action", "/NC/PayDayChange/Folio").submit();
+
+
+            });
+
+
+        }
+
+
+    @{
+    }
+    </script>
+
+    @Html.Partial("~/Areas/Credit/Views/Shared/_ScriptImagenes.cshtml", imagenes);
+
+
+}

@@ -1,0 +1,291 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXCFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AccountsReceivable;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+}
+<style>
+    .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.danger {
+        background: #FF9933 !important;
+        color: black !important;
+        text-align: center !important;
+        border-left: 1px solid #dddddd;
+        font-weight: bold;
+    }
+
+        .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.succes {
+            background: #2ECC71 !important;
+            color: black !important;
+            text-align: center !important;
+            border-left: 1px solid #dddddd;
+            font-weight: bold;
+        }
+</style>
+@using (Html.BeginForm("Index", "CXC", FormMethod.Post, new { id = "CXCForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCustomerId", Resource.Customer, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        @Html.ValidationMessageFor(m => m.cmbCustomerId)
+                    </div>
+                </div> 
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot1" class="control-label">Slot 1</label>
+                        @Html.TextBoxFor(m => m.Slot1, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot1Val" class="field-validation-error"  ></label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot2" class="control-label">Slot 2</label>
+                        @Html.TextBoxFor(m => m.Slot2, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot2Val" class="field-validation-error"  ></label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot3" class="control-label">Slot 3</label>
+                        @Html.TextBoxFor(m => m.Slot3, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot3Val" class="field-validation-error"  ></label>
+                    </div>
+                </div> 
+            </div>
+        </div>
+    </div>
+    <br /> 
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPivot"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-show-footer="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Observations
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ShipTo
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date @Resource.Pay
+                                    </th>
+                                    <th data-sortable="true" data-footer-Formatter="totalTextFormatter" data-align="center">
+                                        @Resource.Days @Resource.Pay
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter">
+                                        @Resource.OriginalValue
+                                    </th>
+                                    <th>
+                                        @Resource.Currency
+                                    </th>
+                                    <th >
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter"> 
+                                        @Resource.Value MXN
+                                    </th>
+                                    <th data-field="Slot_1" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_1"> @Model.Slot1 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot_2" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_2"> @Model.Slot2 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot_4" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_4">< @Model.Slot3 @Resource.Days</span>
+                                    </th> 
+                                </tr> 
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.CXCVM)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @switch (item.StatusID)
+                                                {
+                                                    case 1:
+                                                        Color = "badge-warning";
+                                                        break;
+                                                    case 2:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 3:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case 4:
+                                                        Color = "badge-info";
+                                                        break;
+                                                    case 5:
+                                                        Color = "badge-success";
+                                                        break;
+                                                    case 6:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 7:
+                                                        Color = "badge-info";
+                                                        break;
+                                                }
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge @Color">@item.Status</span>
+                                                </h6>
+
+                                           
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("DetailEXT", "Invoices", new { Id=item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.FolioInvoice
+                                                </a>
+                                            </td>
+                                            <td>@item.Observation</td>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>@item.ShipTo</td>
+                                            <td>
+                                                @item.PaymentDate
+                                            </td>
+                                            <td>
+                                                @item.LimitPaymentDate.ToShortDateString()
+                                            </td>
+                                            <td>
+                                                @item.PaymentDaysActual
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Amount)
+                                            </td>
+                                            <td>
+                                                @item.Currency
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.AmountER)
+                                            </td>
+
+                                            <td class="text-right">
+                                                @if (item.PaymentDaysActual < 0 && item.PaymentDaysActual >= (30 * -1))
+                                                {
+                                                    @:@string.Format("{0:c4}", item.AmountER)
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @if (item.PaymentDaysActual < (30 * -1) && item.PaymentDaysActual >= (60 * -1))
+                                                {
+                                                    @:@string.Format("{0:c4}", item.AmountER)
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @if (item.PaymentDaysActual < (90 * -1))
+                                                {
+                                                    @:@string.Format("{0:c2}", item.AmountER)
+                                                }
+                                            </td> 
+                                        </tr>
+
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        function totalTextFormatter(data) {
+            return '<h6><b>Total</b><h6>';
+        }
+        function sumFormatter(data) {
+            var field = this.field;
+            var total_sum  = data.reduce(function (sum, row) {
+                    var val = row[field].replace("$", "")
+                    return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+                }, 0); 
+            return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() +"</b>";
+        }
+
+        function DowloadFileId(Id) {
+            var url = "@Url.Action("DownloadFile",new { ID="ID"})";
+            url = url.replace("ID", String(Id));
+            window.open(url, '_blank');
+        }
+        $('#btnSearch').click(function () {
+            if (ValidationSlot()) {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#CXCForm').submit();
+            }
+        });
+
+        function ValidationSlot() {
+            $("input").removeClass("input-validation-error");
+            $(".field-validation-error").text('');
+            var valid = true;
+            if (parseInt($("#Slot1").val()) >= parseInt($("#Slot2").val())) {
+                $("#Slot1").addClass("input-validation-error");
+                $("#Slot1Val").text("El Slot 1 no puede ser mayor al Slot 2");
+                valid = false;
+            }
+            if (parseInt($("#Slot2").val()) < parseInt($("#Slot1").val() || parseInt($("#Slot2").val()) > parseInt($("#Slot3").val()))) {
+                $("#Slot2").addClass("input-validation-error");
+                $("#Slot2Val").text("El Slot 2 no puede ser mayor al Slot 3 y menor al Slot 1");
+                valid = false;
+            }
+            if (parseInt($("#Slot3").val()) < parseInt($("#Slot2").val())) {
+                $("#Slot3").addClass("input-validation-error");
+                $("#Slot3Val").text("El Slot 3 no puede ser menor al Slot 2");
+                valid = false;
+            }
+
+            return valid;
+        }
+    </script>
+}

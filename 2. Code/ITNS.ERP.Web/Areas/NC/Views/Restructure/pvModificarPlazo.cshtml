@@ -1,0 +1,147 @@
+﻿
+@{
+    Layout = null;
+}
+
+<button class="btn btn-outline-primary btn-sm btn-reestructura" id="btnAumentarPlazo" onclick="AumentarPlazo()" disabled>Aumentar</button>
+
+<button class="btn btn-outline-primary btn-sm btn-reestructura" id="btnReducirPlazo" onclick="ReducirPlazo()" disabled>Reducir </button>
+
+<p style="display: none;" id="PlazosNoDisponibles">Reestructuración de plazos no disponible.</p>
+
+
+<script>
+
+    let _nuevoPlazo = 0;
+
+
+    function AumentarPlazo() {
+        const inputValue = 0;
+        const _min = MinimoIncrementoSemanas + Plazos;
+        const _max = PlazoMaximoIncremento + Plazos;
+        const { value: plazo } = Swal.fire({
+            title: "Aumentar Plazo",
+            html: `Plazo actual: ${Plazos}`,
+            input: "text",
+            inputLabel: "Nuevo plazo",
+            inputValue,
+            showCancelButton: true,
+            animation: false,
+            showCancelButton: true,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonColor: 'green',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'SI',
+            cancelButtonText: 'NO',
+            reverseButtons: true,
+            inputAttributes: {
+                min: (MinimoIncrementoSemanas + Plazos),
+                max: (PlazoMaximoIncremento + Plazos)
+            },
+            inputValidator: (value) => {
+                if (!value) {
+                    return "El nuevo plazo es requerido.";
+                }
+                if (isNaN(value)) {
+                    return "El nuevo plazo debe ser un valor numérico.";
+                }
+
+                if (_min > 0 || _max > 0) {
+                    var price = parseFloat(value);
+                    if (price < _min || price > _max) {
+                        return "El nuevo plazo debe estar entre  " + _min + " y " + _max;
+                    }
+                }
+
+                _nuevoPlazo = (value - Plazos);
+                NuevoPlazo(_nuevoPlazo, "aumento");
+            }
+        });
+    }
+
+    function ReducirPlazo() {
+        const inputValue = 0;
+        const _min = MinimoIncrementoSemanas - Plazos;
+        const _max = PlazoMaximoDecremento - Plazos;
+        const { value: plazo } = Swal.fire({
+            title: "Reducir Plazo",
+            input: "text",
+            html: `Plazo actual: ${Plazos}`,
+            inputLabel: "Nuevo plazo",
+            inputValue,
+            showCancelButton: true,
+            animation: false,
+            showCancelButton: true,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonColor: 'green',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'SI',
+            cancelButtonText: 'NO',
+            reverseButtons: true,
+            inputAttributes: {
+                min: (MinimoIncrementoSemanas - Plazos),
+                max: (PlazoMaximoDecremento - Plazos)
+            },
+            inputValidator: (value) => {
+                if (!value) {
+                    return "El plazo a pagar es requerido.";
+                }
+                if (isNaN(value)) {
+                    return "El plazo debe ser un valor numérico.";
+                }
+
+                if (_min > 0 || _max > 0) {
+                    var price = parseFloat(value);
+                    if (price < _min || price > _max) {
+                        return "El plazo debe estar entre  " + _min + " y " + _max;
+                    }
+                }
+                _nuevoPlazo = (value - Plazos);
+                NuevoPlazo(_nuevoPlazo, "decremento");
+            }
+        });
+    }
+
+    async function NuevoPlazo(value, aumento_decremento) {
+
+        ocultar_datos_credito();
+        preparar_tabla_pagos();
+
+        parametros_ahorro_costo = {
+            tipo: "",
+            aumento_decremento: "",
+            valor: "",
+            pago_semanal: "",
+            plazos: ""
+        }
+
+        let formData = new FormData();
+        formData.append("NuevoPlazo", value);
+        formData.append("Credito", CreditoId_FK);
+        var response = await CRE_Request_Data_POS(formData, "/NC/Restructure/CambioPlazo");
+
+        console.log(response);
+        display(response);
+
+        let valor = response["plan_pagos"][response["plan_pagos"].length - 1]["AhorroDelCliente"];
+
+        let pago_Semanal = response["plan_pagos"][response["plan_pagos"].length - 1]["PagoNuevo"];
+        pago_Semanal = FormatoMoneda.format(pago_Semanal);
+
+        parametros_ahorro_costo = {
+            tipo: "plazo",
+            aumento_decremento : aumento_decremento,
+            valor : valor,
+            pago_semanal: pago_Semanal,
+            plazos : response["plan_pagos"].length
+        }
+
+        mostrar_ahorro_costo();
+
+
+
+    }
+
+</script>

@@ -1,0 +1,407 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Warehouses.TransformationMaterial.TransformationMaterialVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "TransformationMaterialsV2", new { Area = "Warehouses" });
+
+    string Action = ViewBag.Action;
+    //ViewBag.Title = Resource.ConversionOfMaterials;
+}
+
+@if (Action != "Create") {
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group ">
+                    @Html.LabelFor(m => m.Folio, Resource.Folio, new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.Folio, new { @class = "form-control", @readonly = "readonly" })
+                    @Html.ValidationMessageFor(m => m.Folio)
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group ">
+                    @Html.LabelFor(m => m.CreateDate, Resource.DateOrder, new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.CreateDate, new { @class = "form-control", @readonly = "readonly" })
+                    @Html.ValidationMessageFor(m => m.CreateDate)
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group ">
+                    @Html.LabelFor(m => m.UserCreate, Resource.User, new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.UserCreate, new { @class = "form-control", @readonly = "readonly" })
+                    @Html.ValidationMessageFor(m => m.UserCreate)
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<br />}
+
+@using (Html.BeginForm(Action, "TransformationMaterialsV2", FormMethod.Post, new { id = "frmTransfromationsMaterials", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card infoReadOnly">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.WarehouseId, Resource.Warehouse, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouses, Resource.Select + "...", new { @class = "form-control comboBox " })
+                        @Html.ValidationMessageFor(m => m.WarehouseId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.Comments, Resource.Comments, new { @class = "control-label" })
+                        @Html.TextAreaFor(m => m.Comments, 2, 1, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Comments)
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            @Resource.MaterialsToConvert
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    @if (Action == "Create")
+                                    {
+                                        <button type="button" id="btnAddMP" class="btn btn-outline-success">
+                                            <i class="fa fa-plus fa-lg"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive ">
+                                        <table id="dtMP" class="table table-striped table-bordered table-hover ">
+                                            <caption>
+                                                @Html.ValidationMessageFor(m => m.Product_MP)
+                                            </caption>
+                                            <thead class="thead-dark">
+                                                <tr>
+                                                    <th>
+
+                                                        @Resource.Article
+                                                    </th>
+                                                    <th>
+                                                        UM
+                                                    </th>
+                                                    <th>
+                                                        @Resource.AverageCost
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Comments
+                                                    </th>
+                                                    @if (Action == "Create")
+                                                    {
+
+                                                        <th>
+
+                                                        </th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    if (Model.Product_MP != null)
+                                                    {
+                                                        for (int i = 0; i < Model.Product_MP.Count; i++)
+                                                        {
+                                                <tr>
+
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Product_MP[i].JsonLots, new { data_jsonlotmp = "" })
+
+                                                        @Html.HiddenFor(a => a.Product_MP[i].Index, new { @class = "form-control text-center index", @readonly = "readonly" })
+                                                        @Html.HiddenFor(a => a.Product_MP[i].ArticleId, new { data_articleIidmp = "" })
+                                                        @Html.HiddenFor(a => a.Product_MP[i].Article)
+                                                        @Html.DisplayTextFor(a => a.Product_MP[i].Article)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Product_MP[i].UM, new { data_umtxtmp = "" })
+                                                        @Html.HiddenFor(a => a.Product_MP[i].UMId, new { data_umidmp = "" })
+                                                        @Html.DisplayTextFor(a => a.Product_MP[i].UM)
+                                                    </td>
+                                                    <td align="right">
+                                                        @Html.HiddenFor(a => a.Product_MP[i].AverageCost, new { data_averagecost = "" })
+                                                        @string.Format("{0:C2}", Model.Product_MP[i].AverageCost)
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group">
+                                                            @Html.TextBoxFor(a => a.Product_MP[i].Amount, new { @class = "form-control text-right numeric AmountArticleTable", data_AmountArticleMP = "", @type = "number", @min = "1", @readonly = "readonly" })
+                                                            <div class="input-group-append">
+                                                                <button class="btn btn-outline-success btn-group-xs btn-xs btn_viewLots" type="button">
+                                                                    <i class="fas fa-boxes"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+
+                                                        @Html.ValidationMessageFor(a => a.Product_MP[i].Amount)
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextAreaFor(a => a.Product_MP[i].Comments, 1, 3, new { @class = "form-control " })
+                                                        @Html.ValidationMessageFor(a => a.Product_MP[i].Comments)
+
+                                                    </td>
+                                                    @if (Action == "Create")
+                                                    {
+                                                        <td>
+                                                            <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItemMP"><i class="far fa-trash-alt"></i></button>
+                                                        </td>
+                                                    }
+
+                                                </tr>
+                                                        }
+
+                                                    }
+                                                }
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="2" class="text-right text Total"> @Resource.Total</td>
+                                                    <td id="tbTotalAverageMP" class="bold text-right Total" style="padding-right:5px;">
+                                                    @if(Model != null && Model.Product_MP!=null) { 
+                                                    <span>@string.Format("{0:C2}", Model.Product_MP.Sum(a => a.AverageCost))</span>
+                                                    }
+                                                    </td>
+                                                    <td id="tbTotalMP" class="bold text-right Total" style="padding-right:5px;"></td>
+                                                    <td></td>
+                                                    @if (Action == "Create")
+                                                    {
+                                                <td></td>
+                                                    }
+                                                    
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <br />
+         
+           
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            @Resource.ConvertedMaterial
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    @if (Action == "Create")
+                                    {
+                                        <button type="button" id="btnAddPT" class="btn btn-outline-success">
+                                            <i class="fa fa-plus fa-lg"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <br />
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive ">
+                                        <table id="dtPT" class="table table-striped table-bordered table-hover ">
+                                            <caption>
+                                                @Html.ValidationMessageFor(m => m.Product_PT)
+                                            </caption>
+                                            <thead class="thead-dark">
+                                                <tr>
+                                                    <th>
+                                                        @Resource.Article
+                                                    </th>
+                                                    <th>
+                                                        UM
+                                                    </th>
+                                                    @if (ViewBag.TransformationMaterialMerma == false)
+                                                    {
+                                                        <th>
+                                                            % @Resource.UnitCost
+                                                        </th>
+                                                    }
+                                                    <th>
+                                                        @Resource.UnitCost
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Comments
+                                                    </th>
+
+                                                    @if (Action == "Create")
+                                                    {
+                                                        <th>
+
+                                                        </th>
+                                                    }
+
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    if (Model.Product_PT != null)
+                                                    {
+                                                        for (int i = 0; i < Model.Product_PT.Count; i++)
+                                                        {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Product_PT[i].JsonLots, new { data_jsonlotmp = "" })
+
+
+
+
+                                                        @Html.HiddenFor(a => a.Product_PT[i].Index, new { @class = "form-control text-center index", @readonly = "readonly" })
+                                                        @Html.HiddenFor(a => a.Product_PT[i].ArticleId, new { data_ArticlePT = "" })
+                                                        @Html.HiddenFor(a => a.Product_PT[i].Article)
+                                                        @Html.DisplayTextFor(a => a.Product_PT[i].Article)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Product_PT[i].UM)
+                                                        @Html.HiddenFor(a => a.Product_PT[i].UMId)
+                                                        @Html.DisplayTextFor(a => a.Product_PT[i].UM)
+                                                    </td>
+                                                    @if (ViewBag.TransformationMaterialMerma == false)
+                                                    {
+                                                        <td>
+
+                                                            @Html.TextBoxFor(a => a.Product_PT[i].PercentageUnitCost, new { @class = "form-control text-right numeric ProductPT_PercentageUnitCost ", data_ProductPTPercentageUnitCost = "", @type = "number", @min = "0" })
+                                                            @Html.ValidationMessageFor(a => a.Product_PT[i].PercentageUnitCost)
+                                                        </td>
+                                                    }
+                                                    <td>
+                                                        @Html.TextBoxFor(a => a.Product_PT[i].UnitCost, new { @class = "form-control text-right numeric ProductPT_UnitCost ", data_ProductPTUnitCost = "", @type = "number", @min = "0" })
+                                                        @Html.ValidationMessageFor(a => a.Product_PT[i].UnitCost)
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(a => a.Product_PT[i].Amount, new { @class = "form-control text-right numeric ProductPT_Amount ", data_AmountArticlePT = "", @type = "number", @min = "1" })
+                                                        @Html.ValidationMessageFor(a => a.Product_PT[i].Amount)
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextAreaFor(a => a.Product_PT[i].Comments, 1, 3, new { @class = "form-control " })
+                                                        @Html.ValidationMessageFor(a => a.Product_PT[i].Comments)
+                                                    </td>
+                                                    @if (Action == "Create")
+                                                    {
+                                                        <td>
+                                                            <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItemMP"><i class="far fa-trash-alt"></i></button>
+                                                        </td>
+                                                    }
+
+                                                </tr>
+                                                        }
+
+                                                    }
+                                                }
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="2" class="text-right text Total"> @Resource.Total</td>
+                                                    @if (ViewBag.TransformationMaterialMerma == false)
+                                                    {
+                                                        <td id="tbTotalPercentagePT" class="bold text-right Total" style="padding-right:5px;"></td>
+                                                    }
+                                                    <td>
+                                                    </td>
+                                                    <td id="tbTotalPT" class="bold text-right Total" style="padding-right:5px;"></td>
+                                                    <td colspan="3"></td>
+                                                    @if (Action == "Create")
+                                                    {
+                                                        <td></td>
+                                                    }
+                                                    
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@Html.Partial("pvModalAddArticlesMP")
+@Html.Partial("pvModalAddArticlesPT")
+@section Styles {
+    <style>
+        .Total {
+            font-size: 18px;
+            font-weight: bolder;
+        }
+    </style>
+}
+@section Scripts {
+
+
+    <script src="~/js/Areas/Warehouses/TransformacionMaterials/Create.js?v=110"></script>
+
+
+    <script>
+        var dataValues = {
+            Action: "@Html.Raw(Action)",
+            PO_Prefix: "@Html.Raw(ViewBag.PO_Prefix)"
+    }
+
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan )"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , ErrorDuplicateData: "@Html.Raw(Resource.YouHaveAlreadyAddedThisArticle)"
+            , MaterialsToConvert: "@Html.Raw(Resource.MaterialsToConvert)"
+            , ConvertedMaterial: "@Html.Raw(Resource.ConvertedMaterial)"
+            , NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+            , Lot: "@Html.Raw(Resource.Lot)"
+            , ExceedTheExistenceInTheLot: "@Html.Raw(Resource.ExceedTheExistenceInTheLot)"
+            , TheSumOfTheValuesMustBe: "@Html.Raw(Resource.TheSumOfTheValuesMustBe)"
+
+        };
+
+        var urls = {
+            GetArticlesByWarehouse: "@Url.Action("GetArticlesByWarehouse")"
+            , GetUnitMeasurement: "@Url.Action("GetUnitMeasurement")"
+            , GetLotSForArticle:"@Url.Action("GetLotSForArticle")"
+    };
+
+
+    </script>
+}

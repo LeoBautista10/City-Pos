@@ -1,0 +1,476 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Dashboard.DashResult.DashResultVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + Resource.Expenses;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Expense", new { Area = "ProviderP" });
+
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("Index", "Expense", FormMethod.Post, new { id = "InvoiceForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div id="" class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Companies</label>
+                        @Html.DropDownList("Company", (IEnumerable<SelectListItem>)ViewBag.Company, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Division</label>
+                        @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Zone</label>
+                        @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Plaza</label>
+                        @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchOffice</label>
+                        @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Expenses</label>
+                        @Html.DropDownList("ExpenseId", (IEnumerable<SelectListItem>)ViewBag.Expenses, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Type", 0, new { id = "Type_0", @checked = "checked" })
+                            <label for="Type_0">@Resource.Full</label>
+                            @Html.RadioButton("Type", 1, new { id = "Type_1" })
+                            <label for="Type_1">@Resource.Invoice</label>
+                            @Html.RadioButton("Type", 2, new { id = "Type_2" })
+                            <label for="Type_2">@Resource.PettyCash</label>
+                            @Html.RadioButton("Type", 3, new { id = "Type_3" })
+                            <label for="Type_3">@Resource.Manual</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPPInvoice"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtPPInvoice"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Origin
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Company
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Comments
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PettyCash <br />
+                                        UUID
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Expenses 1
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Expenses 2
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Origin
+                                            </td>
+                                            <td>
+                                                @item.Company
+                                            </td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.Prov
+                                            </td>
+                                            <td>
+                                                @item.Comment
+                                            </td>
+                                            <td>
+                                                @item.PettyCash
+                                            </td>
+                                            <td>
+                                                <button type="button" onclick="ChangeBranchOffice(@item.RegisterId, @item.BranchId,@item.TOrigin)" class="btn btn-outline-dark btn-xs" title="@Resource.Edit @Resource.TypeInvoice">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                @item.Branch
+                                            </td>
+                                            <td>
+                                                <button type="button" onclick="ChangeExpense(@item.RegisterId, @item.ExpenseId,@item.TOrigin)" class="btn btn-outline-dark btn-xs" title="@Resource.Edit @Resource.TypeInvoice">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                @item.Expense1
+                                            </td>
+                                            <td>
+                                                @item.Expense2
+                                            </td>
+                                            <td class="text-right">
+                                                <button type="button" onclick="ChangeTotal(@item.RegisterId, @item.BranchId,@item.TOrigin,'@string.Format("{0:n2}", item.Total*-1)')" class="btn btn-outline-dark btn-xs" title="@Resource.Edit @Resource.Amount">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                @string.Format("{0:c2}", item.Total * -1)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                @if (Model != null)
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-right"><b>@Resource.Total</b> </td>
+                                        <td class="text-right"> <b> @string.Format("{0:c2}", Model.Sum(s => s.Total * -1)) </b> </td>
+                                    </tr>
+                                }
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@*Cabio de Sucrusal*@
+
+<div class="modal fade" id="MBranchOffice" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input id="RegisterId" type="hidden" />
+                <input id="BranchId" type="hidden" />
+                <input id="TOrigin" type="hidden" />
+                <h5 id="" class="modal-title no-margin no-padding">@Resource.BranchOffice  </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <div class="col-md-12">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("BranchOffice", Resource.BranchOffice, new { @class = "control-label" })
+                        @Html.DropDownList("BranchOffice", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnBranchOffice" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+@*Cabio de Gasto*@
+
+<div class="modal fade" id="MExpense" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input id="ExpensesId" type="hidden" />
+                <h5 id="" class="modal-title no-margin no-padding">@Resource.Expenses  </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <div class="col-md-12">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Expenses", Resource.Expenses, new { @class = "control-label" })
+                        @Html.DropDownList("Expenses", (IEnumerable<SelectListItem>)ViewBag.Expenses, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnExpenses" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*Cabio de Total*@
+
+<div class="modal fade" id="MTotal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+             
+                <h5 id="" class="modal-title no-margin no-padding">@Resource.BranchOffice  </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <div class="col-md-12">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Total", Resource.Amount, new { @class = "control-label" })
+                        @Html.TextBox("Total","0", new { @class = "form-control|", })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnChangeTotal" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var urls = {
+            ChangeBranchOffice: "@Url.Action("ChangeBranchOffice")",
+            DownLoadReportIndex:"@Url.Action("GetExcelExpense")",
+            ChangeTypeExpense:"@Url.Action("ChangeTypeExpense")",
+            ChangeTotal:"@Url.Action("ChangeTotal")"
+        };
+
+
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            ,RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+        };
+
+        $("#btnSearch").click(function () {
+            $("#InvoiceForm").submit();
+        })
+
+        function ChangeBranchOffice(RegisterId, BranchId,TOrigin)
+        {
+            showLoading(labels.processing);
+            $("#RegisterId").val(RegisterId);
+            $("#BranchId").val(BranchId);
+            $('#BranchOffice').val(BranchId).trigger('change')
+            $("#TOrigin").val(TOrigin);
+            $('#MBranchOffice').appendTo("body").modal("show");
+            hideLoading();
+        }
+
+        $("#btnBranchOffice").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                RegisterId: $('#RegisterId').val(),
+                BranchId: $('#BranchId').val(),
+                TOrigin: $('#TOrigin').val(),
+                BranchOffice: $('#BranchOffice').val()
+            };
+
+            var request = $.ajax({
+                url: urls.ChangeBranchOffice
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                $('#MBranchOffice').appendTo("body").modal("hide");
+                if (data === '1') {
+                    alertModal(labels.error, labels.successfullyProcessed, "fa fa-check-circle");
+                    setTimeout(location.reload(), 9000000);
+                } else if (data === '0') {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                } else {
+                    alertModal(labels.error, data, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+
+
+        function ChangeExpense(RegisterId, ExpensesId, TOrigin) {
+            showLoading(labels.processing);
+            $("#RegisterId").val(RegisterId);
+            $("#ExpensesId").val(ExpensesId);
+            $('#Expenses').val(ExpensesId).trigger('change')
+            $("#TOrigin").val(TOrigin);
+            $('#MExpense').appendTo("body").modal("show");
+            hideLoading();
+        }
+
+        $("#btnExpenses").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                RegisterId: $('#RegisterId').val(),
+                ExpenseId: $('#Expenses').val(),
+                TOrigin: $('#TOrigin').val()
+            };
+
+            var request = $.ajax({
+                url: urls.ChangeTypeExpense
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                $('#MExpense').appendTo("body").modal("hide");
+                if (data === '1') {
+                    alertModal(labels.error, labels.successfullyProcessed, "fa fa-check-circle");
+                    setTimeout(location.reload(), 9000000);
+                } else if (data === '0') {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                } else {
+                    alertModal(labels.error, data, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+
+
+
+        function ChangeTotal(RegisterId, BranchId, TOrigin, total) {
+            showLoading(labels.processing);
+            $("#RegisterId").val(RegisterId);
+            $("#BranchId").val(BranchId); 
+            $("#TOrigin").val(TOrigin);
+            $("#Total").val(total);
+            $('#MTotal').appendTo("body").modal("show");
+            hideLoading();
+        }
+
+        $("#btnChangeTotal").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                RegisterId: $('#RegisterId').val(),
+                BranchId: $('#BranchId').val(),
+                TOrigin: $('#TOrigin').val(),
+                Total: $('#Total').val()
+            };
+
+            var request = $.ajax({
+                url: urls.ChangeTotal
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                $('#MBranchOffice').appendTo("body").modal("hide");
+                if (data === '1') {
+                    alertModal(labels.error, labels.successfullyProcessed, "fa fa-check-circle");
+                    setTimeout(location.reload(), 9000000);
+                } else if (data === '0') {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                } else {
+                    alertModal(labels.error, data, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+    </script>
+}
+

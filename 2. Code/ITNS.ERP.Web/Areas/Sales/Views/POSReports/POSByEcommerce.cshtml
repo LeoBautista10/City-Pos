@@ -1,0 +1,569 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.POSVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.DailySale + " Ecommerce";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    var Clspan = 0;
+    if (ViewBag.RFC == "RIGR880531N59")
+    {
+        Clspan = 11;
+    }
+    else
+    {
+        Clspan = 9;
+    }
+
+    ViewBag.btnSearch = true;
+    bool UserAdmin = ViewBag.UserAdmin;
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+    bool PosReturn = false, PosCancel = false, PoscCancelApartado = false,
+
+         PosSwap = false, POS_ActualizarImei = false, PosCancelPayjoy = false, POS_CancelarLessPago = false;
+
+    if (ViewBag.PosReturn != null)
+    {
+        PosReturn = ViewBag.PosReturn;
+    }
+
+    if (ViewBag.PosCancel != null)
+    {
+        PosCancel = ViewBag.PosCancel;
+    }
+
+    if (ViewBag.PoscCancelApartado != null)
+    {
+        PoscCancelApartado = ViewBag.PoscCancelApartado;
+    }
+
+    if (ViewBag.PosCancelPayjoy != null)
+    {
+        PosCancelPayjoy = ViewBag.PosCancelPayjoy;
+    }
+
+    POS_CancelarLessPago = ViewBag.PosCancelPayjoy ?? false;
+
+    string GenerateTicketId = "";
+    if (ViewBag.TicketId != null)
+    {
+        GenerateTicketId = ViewBag.TicketId;
+    }
+
+    if (ViewBag.PosSwap != null)
+    {
+        PosSwap = ViewBag.PosSwap;
+    }
+
+
+
+    int MaximunDaysToCancel = 0, MaximunDaysToReturn = 0, MaximumDaysCancelPayjoy = 0;
+
+    if (ViewBag.MaximunDaysToCancel != null)
+    {
+        MaximunDaysToCancel = ViewBag.MaximunDaysToCancel;
+    }
+
+    if (ViewBag.MaximunDaysToReturn != null)
+    {
+        MaximunDaysToReturn = ViewBag.MaximunDaysToReturn;
+    }
+    DateTime DateTimeNow = DateTime.Now.Date;
+
+    if (ViewBag.POS_ActualizarImei != null)
+    {
+        POS_ActualizarImei = ViewBag.POS_ActualizarImei;
+    }
+
+    if (ViewBag.MaximumDaysCancelPayjoy != null)
+    {
+        MaximumDaysCancelPayjoy = ViewBag.MaximumDaysCancelPayjoy;
+    }
+
+    bool Pos_PJChangePrice = (User.IsInRole("Admin") || User.IsInRole("POS_Admin") || User.IsInRole("POS_CambioPrecio_PayJoy"));
+
+
+
+}
+<style>
+    .swal2-textarea {
+        text-transform: uppercase
+    }
+
+    .preview {
+        position: relative;
+        display: inline-block;
+        margin: 10px;
+    }
+
+        .preview img {
+            width: 100px;
+            height: 100px;
+            margin-right: 10px;
+        }
+
+    .icon-overlay {
+        position: absolute;
+        top: 30%;
+        right: 35%;
+        color: white;
+        background-color: rgba(0,0,0,0.6);
+        border-radius: 50%;
+        padding: 10px;
+        font-size: 1.5rem;
+    }
+</style>
+@using (Html.BeginForm("POSByEcommerce", "POSReports", FormMethod.Post, new { id = "POSEcommerceForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+          
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice </label>
+                            @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="Customer">@Resource.Customer </label>
+                            @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select, new { @class = "form-control comboBox" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+
+                            @Html.Label("Folio", Resource.Ticket, new { @class = "" })
+                            @Html.TextBox("Folio", "", new { @class = "form-control  text-right" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="StatusId">@Resource.Status </label>
+                            @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.CmbStatus, Resource.Select, new { @class = "form-control comboBox" })*@
+                            @Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.CmbStatus, Resource.Select, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="table-responsive">
+                    <table id="dtPOS"
+                           data-pagination="true"
+                           data-page-size="200"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPOS"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th></th>
+                                <th data-sortable="true">Ticket</th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">@Resource.TypeSale</th>
+                                <th data-sortable="true">@Resource.Reference</th>
+                                <th data-sortable="true"> @Resource.Customer</th>
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Days
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Seller
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Quantity
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true">
+
+                                    @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">
+
+                                    @Resource.Folio
+                                    <br />
+                                    @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">
+                                    Errores en facturación
+                                </th>
+                                <th>
+                                    @string.Format("{0} {1}", Resource.Name, Resource.Reference)
+                                </th>
+
+
+                                @if (ViewBag.RFC == "RIGR880531N59")
+                                {
+                                    <th data-sortable="true">
+
+                                        @Resource.Reason2
+                                    </th>
+
+                                    <th data-sortable="true">
+
+                                        @Resource.Beneficiary
+                                    </th>
+                                }
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.TrackingNumber
+                                </th>
+                                <th data-sortable="true">
+
+                                    Fecha Liberación
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    bool _PosCancel = PosCancel;
+
+                                    string spanStatusColor = "";
+                                    bool enablePrintTicket = true, EnableBtnReturn = (item.POSSwapVM == null);
+                                    int _MaximumDaysCancel = MaximunDaysToCancel;
+                            <tr class="@(item.Warning==true?" alert-danger":"")">
+
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        @switch (item.Status)
+                                        {
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.Ticket:
+
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosFactura:
+
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosAuditoria:
+
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecargaProceso:
+
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaCerrada:
+                                                spanStatusColor = "success";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.Facturado:
+                                                spanStatusColor = "success";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.CanceladoParcial:
+                                                spanStatusColor = "warning";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.Cancelado:
+                                                spanStatusColor = "danger";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoProspecto:
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.Apartado:
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada:
+                                                spanStatusColor = "warning";
+                                                break;
+
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.EsperandoPago:
+
+
+                                                spanStatusColor = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaNoProcesada:
+                                                spanStatusColor = "danger";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecoleccionPendiente:
+                                                spanStatusColor = "primary";
+                                                break;
+                                        }
+                                        <a href="@Url.Action("TicketPDF", "POS" , new { Id=item.Id_C, Area="Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Ticket">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+
+                                        <a href="@Url.Action("Detail", "POS" , new { Id=item.Id, Area="Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                            <i class="fas fa-search-plus"></i>
+                                        </a>
+                                    </div>
+
+
+                                </td>
+                                <td>@item.Folio</td>
+                                <td>
+
+                                    <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+                                    @if (item.POSReturn != null)
+                                    {
+                                        <span class="badge purple">@Resource.Return1</span>
+
+                                    }
+                                </td>
+                                <td> @item.RetailTypeSale</td>
+                                <td>
+                                    <a href="@Url.Action(" Detail", "POS" , new { Id=item.SA_POS_OriginId, Area="Sales" })" target="_blank" title="@Resource.Detail">
+                                        @item.SA_POS_OriginFolio
+                                    </a>
+
+
+                                </td>
+                                <td> @item.Cat_Customer</td>
+                                <td>
+                                    @item.CreatedDate
+                                </td>
+                                <td>
+                                    @if (item.Status == ITNS.ERP.Model.System.enums.Retail.POSStatus.RecoleccionPendiente)
+                                    {
+                                        @( item.CreatedDate.HasValue
+                                            ? (DateTime.Now.Date - item.CreatedDate.Value.Date).Days
+                                            : 0 )
+                                    }
+                                </td>
+
+                                <td>
+                                    @item.CreatedUserName
+                                </td>
+                                <td>
+                                    @item.BranchOffice
+                                </td>
+                                <td class="text-right">
+                                    @if (item.TypeSaleItsAReturn == true)
+                                    {
+                                        <span>
+                                            @string.Format("{0:N0}", item.QuantityItems * -1)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @string.Format("{0:N0}", item.QuantityItems)
+                                        </span>
+
+
+                                    }
+
+                                </td>
+                                <td class="text-right">
+
+                                    @if (item.TypeSaleItsAReturn == true)
+                                    {
+                                        <span>
+                                            @string.Format("{0:c2}", item.Total * -1)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @string.Format("{0:c2}", item.Total)
+                                        </span>
+
+                                    }
+
+
+
+                                </td>
+                                <td class="text-center">
+                                    @if (item.RequireInvoice)
+                                    {
+                                        <span>@Resource.Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@Resource.No</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.ErrorInvoiced != true)
+                                    {
+                                        <span>@item.FolioInvoice</span>
+                                    }
+
+
+
+                                </td>
+                                <td>
+                                    @if (item.RequireInvoice && item.ErrorInvoiced == true)
+                                    {
+
+                                        <p style="max-width: 150px;">
+                                            @item.ErrorInvoiceDescription
+                                        </p>
+                                    }
+                                </td>
+                                <td>
+                                    <small>
+                                        @item.ProspectName
+                                    </small>
+
+                                </td>
+                                @if (ViewBag.RFC == "RIGR880531N59")
+                                {
+                                    <td>@item.ReasonCancelation</td>
+                                    <td>@item.Prospectador</td>
+                                }
+                                <td>
+                                    @item.TrackingNumber
+                                </td>
+                                <td>
+                                    @if (item.Status == ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada)
+                                    {
+                                       @item.Date_Modified.Value
+                                    }
+                                </td>
+                            </tr>
+
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="@Clspan"></td>
+                                <td class="text-right">
+                                    <h6>
+                                        @string.Format("{0:N0}", Model.Sum(a => a.QuantityItems))
+                                    </h6>
+                                </td>
+                                <td class="text-right">
+                                    <h6>
+                                        @string.Format("{0:C2}", (Model.Where(a => a.TypeSaleItsAReturn == false).Sum(a => a.Total) - (Model.Where(a => a.TypeSaleItsAReturn == true).Sum(a => a.Total) ?? 0)))
+                                    </h6>
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*@Html.Partial("pvModalCloseEcommerceSale")POSByEcommerce*@
+@section Scripts {
+   
+
+    <script>
+
+       
+
+          $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+              $('#POSEcommerceForm').submit();
+
+        });
+
+         var labels = {
+                                            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+             , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+             , save: "@Html.Raw(Resource.Save)"
+             , cancel: "@Html.Raw(Resource.Cancel)"
+        };
+
+        var urls = {
+            TicketPDF: "@Url.Action("TicketPDF", new {Id= GenerateTicketId })",
+            CloseLayawayExpired: "@Url.Action("CloseLayawayExpired")",
+            GetPayJoyData: "@Url.Action("GetPayJoyData")",
+            UpdatePayJoyImei: "@Url.Action("UpdatePayJoyImei")",
+            DownLoadReportIndex: "@Url.Action("GetExcelPOS")",
+            CloseSaleEcommerce: "@Url.Action("CloseSaleEcommerce")",
+            GetItemsByPOsEcommerce: "@Url.Action("GetItemsByPOsEcommerce")",
+            UpdatePricePJ: "@Url.Action("UpdatePricePJ")"
+        };
+
+        var dataValues = {
+            GenerateTicketId: "@Html.Raw(GenerateTicketId)"
+
+        };
+
+    </script>
+
+
+}
+

@@ -1,0 +1,252 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Customers", "Bureau", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm("Customer", "Bureau", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+           Detalle de cliente en buró interno
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>
+                        <input type="radio" name="tipo" value="curp" checked />
+                        CURP
+                    </label>
+                    <input type="text" class="form-control buscar" id="buscar_por_curp" autofocus />
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        <input type="radio" name="tipo" value="telefono" />
+                        Celular registrado
+                    </label>
+                    <input type="number" class="form-control integer buscar" id="buscar_por_telefono" disabled style="text-transform:uppercase" />
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        <input type="radio" name="tipo" value="nombre" />
+                        Nombre de la persona
+                    </label>
+                    <input type="text" class="form-control buscar" id="buscar_por_nombre" disabled style="text-transform:uppercase" />
+                </div>
+            </div>
+            <div class="mt-5"></div>
+            <table id="tabla-detalle-clientes"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtBuroClientes"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                            class="bootstrapTable"
+                   >
+                <thead>
+                    <tr>
+                        <th data-sortable="true">
+                            Nombre
+                        </th>
+                        <th data-sortable="true">
+                            CURP
+                        </th>
+                        <th data-sortable="true">
+                            Telefono
+                        </th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="detalle-clientes">
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+}
+
+@Html.Partial("pvModalAddCustomer")
+
+@section Scripts {
+    <script>
+
+        var clienteId = 0;
+
+        var buscar_por_tipo = 'curp';
+        var valor_buscar_por = '';
+
+        $(function () {
+            $('input[name="tipo"]').on("click", function () {
+                buscar_por_tipo = $(this).val();
+                valor_buscar_por = '#buscar_por_' + $(this).val();
+                $('.buscar').prop("disabled", true);
+                $('#buscar_por_' + $(this).val()).prop("disabled", false).focus();
+                $("#detalle-clientes").html('');
+            });
+
+
+
+            $('#curp').focus();
+
+            $('#buscar_por_curp').keypress(function (e) {
+                if (e.key === "Enter") {
+                    BuscarClientes();
+                    e.preventDefault();
+                }
+            });
+
+
+            $('#buscar_por_telefono').keypress(function (e) {
+                if (e.key === "Enter") {
+                    BuscarClientes();
+                    e.preventDefault();
+                }
+            });
+
+            $('#buscar_por_nombre').keypress(function (e) {
+                if (e.key === "Enter") {
+                    BuscarClientes();
+                    e.preventDefault();
+                }
+            });
+
+
+            $("#btnAgregarCliente").on("click", function () {
+                AgregarCliente();
+            });
+
+            $("#btnSave").click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#btnSave").hide();
+                $('.infoReadOnly').prop('disabled', false);
+                $("#frmParameter").submit();
+            });
+
+            $("#btnSearch").click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                BuscarClientes();
+            });
+
+
+            $(`input[value="curp"]`).click();
+
+        });
+
+
+
+
+        function BuscarClientes() {
+
+
+            $("#detalle-clientes").html('');
+
+            var request = $.ajax({
+                url: "/Credit/Bureau/BuscarClientes"
+                , method: 'POST'
+                , cache: false
+                , data: { tipo: buscar_por_tipo, valor: $(valor_buscar_por).val()}
+            });
+
+            request.done(function (data) {
+                if (data === null) {
+                    return;
+                }
+
+                var no_records = `<tr class="no-records-found"><td colspan="4">No se encontraron registros que coincidan</td></tr>`;
+
+                var icono_agregar_usuario = `<svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-user-plus"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M16 19h6" /><path d="M19 16v6" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4" /></svg>`;
+
+
+                $("#detalle-clientes").append(no_records);
+                for (var i = 0; i < data.length; i++) {
+                    var link = `<a href="javascript:;" data-ref="` + data[i].Id + `" class="btn btn-outline-danger btn-xs agregar-cliente" role="button" title="agregar a buró interno">` + icono_agregar_usuario + `</a>`;
+                    var tr = `<tr><td>` + data[i].NombreCompleto + `</td><td>` + data[i].CURP + `</td><td>` + data[i].Telefono + `</td><td class="text-center">` + link + `</td></tr>`;
+                    $("#detalle-clientes").append(tr);
+                }
+
+                hideLoading();
+
+                if (data.length > 0) {
+                    var $tr = $(`tr[class="no-records-found"]`);
+                    $tr.hide();
+                }
+
+                bootstrapTable();
+
+                $('.agregar-cliente').on("click", function () {
+
+                    clienteId = $(this).attr("data-ref");
+
+                    var $row = $(this).closest("tr"),
+                        $nombre = $row.find("td:nth-child(1)"),
+                        curp = $row.find("td:nth-child(2)"),
+                        $telefono = $row.find("td:nth-child(3)");
+
+
+                    $("#nombre_cliente").text($nombre.text());
+                    $("#curp_cliente").text(curp.text());
+                    $("#telefono_cliente").text($telefono.text());
+
+
+
+                    $("#modalNewCustomer").appendTo('body').modal('show');
+                });
+
+
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+
+        }
+
+        function AgregarCliente() {
+
+            var bloqueo = $("#chkBloqueo").is(':checked');
+            var comentario = $("#comentario").val();
+
+            if (comentario.length == 0) {
+                $("#comentario").addClass("border border-danger");
+                return;
+            }
+
+            showLoading('@Html.Raw(Resource.Processing)');
+
+            $("#comentario").removeClass("border border-danger");
+
+            var request = $.ajax({
+                url: "/Credit/Bureau/AgregarCliente"
+                , method: 'POST'
+                , cache: false
+                , data: { ClienteId: clienteId, Comentario: comentario, EstatusBuro: 1, Bloqueo: bloqueo }
+            });
+
+            request.done(function (data) {
+                document.location = '/Credit/Bureau/Customers';
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+
+        }
+
+
+    </script>
+}

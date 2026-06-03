@@ -1,0 +1,99 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Model
+@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+}
+
+@{
+    if (Model.Credito_Estatus == EstatusCredito.TerminadoDevolucion)
+    {
+        <div class="alert alert-danger text-center">
+            Este crédito fue devuelto. Folio @Model.FolioAutorizacion_Id.
+        </div>
+        return;
+    }
+
+    if (Model.Credito_Estatus.ToString().ToLower().Contains("devolucion"))
+    {
+
+
+        if (Model.Credito_Estatus == EstatusCredito.DevolucionAprobada)
+        {
+            <div class="alert alert-danger text-center">
+                Se aprobó la devolución de este crédito. Folio @Model.FolioAutorizacion_Id. Pendiente regresar el equipo al almacén.
+            </div>
+            return;
+        }
+
+
+    }
+
+
+    if (Model.FolioAutorizacion_Tipo == TipoFolioAutorizacion.DevolucionCredito)
+    {
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Terminado)
+        {
+            <div class="alert alert-danger text-center">
+                Este crédito fue devuelto. Folio @Model.FolioAutorizacion_Id.
+            </div>
+            return;
+
+        }
+
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Aprobado)
+        {
+            <div class="alert alert-danger text-center">
+                Se aprobó la devolución de este crédito. Folio @Model.FolioAutorizacion_Id. Pendiente regresar el equipo al almacén.
+            </div>
+            return;
+        }
+
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Pendiente)
+        {
+            <div class="alert alert-danger text-center">
+                <h6>Este crédito está en revisión en mesa de control. Folio @Model.FolioAutorizacion_Id. (@Model.FolioAutorizacion_Tipo)</h6>
+            </div>
+            return;
+
+        }
+
+    }
+
+
+    if (Model.PuedeDevolverse)
+    {
+
+        if (Model.Credito_Estatus == EstatusCredito.PreAutorizado || Model.Credito_Estatus == EstatusCredito.ActivoEnTiempo || Model.Credito_Estatus == EstatusCredito.ActivoRetraso)
+        {
+
+            <div class="text-center">
+                @Html.Partial("pvReturnLink", Model)
+            </div>
+
+        }
+    }
+    else
+    {
+        if (Model.FolioAutorizacion_Id > 0)
+        {
+            switch (Model.FolioAutorizacion_Estatus)
+            {
+                case EstatusFolioAutorizacion.Pendiente:
+                case EstatusFolioAutorizacion.NoAprobado:
+                    <div class="alert alert-danger text-center">
+                        Este crédito está en revisión en mesa de control. Folio @Model.FolioAutorizacion_Id. (@Model.FolioAutorizacion_Tipo)
+                    </div>
+                    break;
+
+            }
+            return;
+
+        }
+
+    }
+
+
+
+}

@@ -1,0 +1,182 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreditReactivation.CreditReactivationVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.CreditReactivation;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    bool Reactivate = ViewBag.Reactivate != null ? (bool)ViewBag.Reactivate : false;
+    ViewBag.btnGeneric = Reactivate;
+
+    //ViewBag.btnGenericUrl = Url.Action("Reactivate", "CreditReactivation", new { ID = ViewBag.CreditoId, Area = "Credit" });
+}
+
+
+@using (Html.BeginForm("Index", "CreditReactivation", FormMethod.Post, new { id = "FormCreditReactivation", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.SearchForCreditToReactivate
+        </div>
+        <div class="collapse show" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-12">
+                        <label for="Nombre" class="form-label fw-bold">
+                            Crédito a Reactivar
+                        </label>
+
+                        <div class="input-group input-group-lg">
+                            <input type="text"
+                                   class="form-control fw-bold @(Reactivate ? "bg-body-secondary text-dark" : "")"
+                                   id="CreditoId"
+                                   name="CreditoId"
+                                   value="@ViewBag.CreditoId"
+                                   @(Reactivate ? "readonly" : "") />
+                            @if (Reactivate)
+                            {
+                                <a href="@Url.Action("Index", "CreditReactivation", new {Area = "Credit" })" class="btn btn-secondary d-flex align-items-center">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                            }
+                        </div>
+                        <label class="text-muted">(Solo para créditos terminados en Fraude).</label>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    if (Model != null && !string.IsNullOrWhiteSpace(Model.NombreCliente))
+    {
+        <div class="card mt-3">
+            <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#detalleCreditReactivation">
+                <h6>Datos de Credito</h6>
+            </div>
+            <div class="collapse show" id="detalleCreditReactivation">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">@Resource.Client</dt>
+                        <dd class="col-sm-9">@Model.NombreCliente</dd>
+
+                        <dt class="col-sm-3">@Resource.Brand</dt>
+                        <dd class="col-sm-9">@Model.Marca</dd>
+
+                        <dt class="col-sm-3">@Resource.Model</dt>
+                        <dd class="col-sm-9">@Model.Modelo</dd>
+
+                        <dt class="col-sm-3">   @Resource.IMEI</dt>
+                        <dd class="col-sm-9">@Model.IMEI</dd>
+
+                        <dt class="col-sm-3">@Resource.Total @Resource.Pending2</dt>
+                        <dd class="col-sm-9">@Model.TotalPendiente.ToString("C")</dd>
+
+                        <dt class="col-sm-3">@Resource.Total @Resource.Capital</dt>
+                        <dd class="col-sm-9">@Model.CapitalPendiente.ToString("C")</dd>
+
+                        <dt class="col-sm-3">@Resource.Total @Resource.Interest</dt>
+                        <dd class="col-sm-9">@Model.InteresPendiente.ToString("C")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+    }
+
+    @section Scripts {
+
+        <script>
+
+            var Reactivate = "@Html.Raw(Resource.Reactivate)";
+            var Yes = "@Html.Raw(Resource.Yes)";
+            var No = "@Html.Raw(Resource.No)";
+            var ViewBagCreditoId = @Html.Raw(Json.Encode(ViewBag.CreditoId));
+            var CreditReactivation = "@Html.Raw(Resource.CreditReactivation)";
+
+            $(function () {
+
+
+
+               $("#btnGeneric").removeClass("btn btn-outline-info")
+                   .addClass("btn btn-outline-warning")
+                   .html('<i class="fas fa-sync"></i> ' + Reactivate);
+
+               $("#btnSearch").click(function () {
+                   showLoading("@Html.Raw(Resource.Processing)");
+                   $("#btnSearch").hide();
+                   $("#FormCreditReactivation").submit();
+               });
+                $("#btnGeneric").on("click", function () {
+                    let creditoId = $("#CreditoId").val();
+                    var mensaje = "¿Estás seguro de que deseas reactivar el crédito No. " + creditoId + "?";
+                    Swal.fire({
+                        title: CreditReactivation,
+                        text: mensaje,
+                        icon: "warning",
+                        showCancelButton: true,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        confirmButtonColor: 'green',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: Yes,
+                        cancelButtonText: No,
+                        reverseButtons: true,
+                        animation: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            FReactivate(creditoId);
+                        }
+
+                    });
+                });
+
+           });
+            function FReactivate(CreditoId) {
+
+
+                let request = $.ajax({
+                    url: '@Url.Action("Reactivate", "CreditReactivation", new { Area = "Credit" })',
+                    method: 'POST',
+                    cache: false,
+                    data: { Id: CreditoId},
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus) {
+                        document.location = '/Credit/CreditReactivation/Index';
+                    } else {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: CreditReactivation,
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });                    }
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    @Html.SwalError(Resource.AnUnexpectedError, Resource.CreditReactivation);
+                });
+            }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+                @Html.SwalError(@TempData["ErrorMessage"].ToString(), Resource.CreditReactivation);
+
+        }
+        </script>
+    }
+
+}
+
+

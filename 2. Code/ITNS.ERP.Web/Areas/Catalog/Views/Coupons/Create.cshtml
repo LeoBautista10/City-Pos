@@ -1,0 +1,192 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.Coupons.CouponVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Coupons", new { Area = "Catalog" });
+
+    string Action = "";
+    if (ViewBag.Action != null)
+    {
+        Action = ViewBag.Action;
+    }
+    bool UserCuponFinanciera = ViewBag.UserCuponFinanciera;
+
+
+}
+
+@using (Html.BeginForm(Action, "Coupons", FormMethod.Post, new { id = "CouponsForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()<div class="row justify-content-center">
+        <div class="col-md-4 col-12  ">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        @if (Action == "Detail")
+                        {
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.Code, Resource.Code, new { @class = "control-label requiredform" })
+                                    @*@Html.TextBoxFor(a => a.Code, new { @class = "form-control " })*@
+                                    @Html.TextBoxFor(a => a.CodeEncode, new { @class = "form-control " })
+                                    @Html.ValidationMessageFor(a => a.Code)
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.BranchOfficeId, Resource.BranchOffice, new { @class = "control-label requiredform" })
+                                    @Html.TextBoxFor(a => a.BranchOffice, new { @class = "form-control " })
+                                    @Html.ValidationMessageFor(a => a.BranchOfficeId)
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.BranchOfficeId, Resource.BranchOffice, new { @class = "control-label requiredform" })
+                                    @Html.DropDownListFor(a => a.BranchOfficeId, (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select, new { @class = "form-control comboBox" })
+                                    @Html.ValidationMessageFor(a => a.BranchOfficeId)
+                                </div>
+                            </div>
+                        }
+
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Percentage, Resource.Type, new { @class = "requiredform" })
+                                <div class="RadioCheckboxStyle">
+                                    <div class="radio">
+                                        @Html.RadioButtonFor(m => m.Percentage, true, new { id = "Percentage_True", @class = "Percentage" })
+                                        <label for="Percentage_True">@Resource.Percentage</label>
+                                        @Html.RadioButtonFor(m => m.Percentage, false, new { id = "Percentage_False", @class = "Percentage" })
+                                        <label for="Percentage_False">@Resource.Amount</label>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.Percentage)
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group" id="divAmount">
+                                @Html.LabelFor(m => m.AmountPercentage, Resource.Amount, new { @class = "requiredform" })
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="IconPertage">$</span>
+                                    </div>
+                                    @Html.TextBoxFor(m => m.Amount, new { @class = "form-control text-right integer", @type = "number" })
+                                </div>
+                                @Html.ValidationMessageFor(m => m.Amount)
+                            </div>
+
+                            <div class="form-group" id="divAmountPercentage">
+                                @Html.LabelFor(m => m.AmountPercentage, Resource.Amount, new { @class = "requiredform" })
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="IconPertage">%</span>
+                                    </div>
+                                    @Html.TextBoxFor(m => m.AmountPercentage, new { @class = "form-control text-right integer", @type = "number" })
+                                </div>
+
+                                @Html.ValidationMessageFor(m => m.AmountPercentage)
+                            </div>
+
+
+                        </div>
+                        @if (Action == "Create")
+                        {
+                            if (UserCuponFinanciera)
+                            {
+                                <div class="col-md-12">
+                                    <div class="form-group form-group-sm">
+                                        @Html.LabelFor(a => a.OnlyValidForSaleWithFinancial, string.Format("{0} {1}", Resource.ApplayTo, Resource.Financial), new { @class = "control-label " })
+                                        @Html.DropDownListFor(a => a.OnlyValidForSaleWithFinancial, (IEnumerable<SelectListItem>)ViewBag.Financials, Resource.Select, new { @class = "form-control comboBox" })
+                                        @Html.ValidationMessageFor(a => a.OnlyValidForSaleWithFinancial)
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.OnlyValidForSaleWithFinancial, string.Format("{0} {1}", Resource.ApplayTo, Resource.Financial), new { @class = "control-label " })
+                                    @Html.TextBoxFor(a=>a.OnlyValidForSaleWithFinancial_TXT, new {@class="form-control" })
+                                    @Html.ValidationMessageFor(a => a.OnlyValidForSaleWithFinancial)
+                                </div>
+                            </div>
+                        }
+
+                        @if (Action == "Detail")
+                        {
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.CreatedBy, Resource.CreatedBy, new { @class = "control-label requiredform" })
+                                    @Html.TextBoxFor(a => a.CreatedBy, new { @class = "form-control " })
+                                    @Html.ValidationMessageFor(a => a.CreatedBy)
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group form-group-sm">
+                                    @Html.LabelFor(a => a.DateEnd, Resource.EndOfValidity, new { @class = "control-label requiredform" })
+                                    @Html.TextBoxFor(a => a.DateEnd, new { @class = "form-control " })
+                                    @Html.ValidationMessageFor(a => a.DateEnd)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+
+
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        function start() {
+            $("#btnSave").click(save);
+            $('.Percentage').change(percentageChange);
+            percentageChange();
+
+            if ("@Html.Raw(Action)" === "Detail") {
+                $('#CouponsForm :input').prop('disabled', true);
+                $('#btnSave').hide();
+            }
+        }
+
+        function save() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $("#CouponsForm").submit();
+        }
+
+        function percentageChange() {
+            
+            var data = $('input[name="Percentage"]:checked').val();
+            if (data === "True") {
+                $('#divAmountPercentage').show();
+                $('#divAmount').hide();
+                
+            
+            }
+            else {
+                $('#divAmountPercentage').hide();
+                $('#divAmount').show();
+              
+                
+            }
+        };
+
+    </script>
+}

@@ -1,0 +1,358 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreConvenioeInversionistaVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.InvestorsOfAnAgreement;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+    bool BtnNew = ViewBag.btnCreate;
+    ViewBag.btnGeneric = BtnNew;
+    string Action = ViewBag.Action;
+
+
+    ViewBag.btnGenericUrl = Url.Action("Create", "ConvenioeInversionistas", new { ID = ViewBag.ConvenioId, Area = "Credit" });}
+
+
+@using (Html.BeginForm(Action, "ConvenioeInversionistas", FormMethod.Post, new { id = "FormConvenioeInversionistas", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label><strong>@Resource.Capital @Resource.Total @Resource.Agreement</strong></label>
+                                <span>@ViewBag.CapitalTotalConvenio</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label><strong>@Resource.Capital @Resource.Available2 @Resource.Agreement:</strong></label>
+                                <span>@ViewBag.CapitalDisponibleConvenio</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label><strong>@Resource.Capital @Resource.Agreement @Resource.Fraud:</strong></label>
+                                <span>@ViewBag.CapitalConvenioFraude</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label><strong>@Resource.Capital @Resource.Agreement @Resource.In @Resource.Credits:</strong></label>
+                                <span>@ViewBag.CapitalConvenioEnCreditos</span>
+                            </div>
+                        </div>
+                        @if (ViewBag.btnCreate != false)
+                        {
+                        <button type="button" class="btn btn-danger" id="contractAgreementButton">
+                            <i class="fas fa-file-contract"></i> @Resource.Contracts
+                        </button>
+
+                        }
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreConvenioeInversionistas"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center"></th>
+                                    <th class="text-center">@Resource.Investor</th>
+                                    <th class="text-center">@Resource.Capital</th>
+                                    <th class="text-center">@Resource.Participation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item  in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="widget-toolbar d-flex" role="menu">
+                                                <a href="#" class="AddCapitalId btn btn-sm btn-outline-success btn-xs me-10" role="button" title="@Resource.Contribute" data-id="@item.Id"
+                                                   data-nameagreement="@item.NombreConvenio" data-nameinvestor="@item.NombreInversionista" data-capitalinvestor="@item.Capital">
+                                                    <i class="fa fa-money-bill-alt"></i> <i class="fa fa-plus"></i>
+                                                </a>
+
+                                                <a href="#" class="WithdrawCapitalId btn btn-sm btn-outline-danger btn-xs me-10" role="button" title="@Resource.Bankwithdrawal" data-id="@item.Id"
+                                                   data-nameagreement="@item.NombreConvenio" data-nameinvestor="@item.NombreInversionista" data-capitalinvestor="@item.Capital"
+                                                   data-participation="@item.Participacion" data-maxamountwithdraw="@item.MontoMaximoDisponibleRetirar">
+                                                    <i class="fa fa-dollar-sign"></i> <i class="fa fa-minus"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>@item.NombreInversionista</td>
+                                        <td>@item.Capital</td>
+                                        <td>@item.Participacion</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+
+@Html.Partial("pvAddCapital");
+
+@section Scripts {
+    <script>
+        var ViewBagCapitalDisponibleConvenio= @Html.Raw(Json.Encode(ViewBag.CapitalDisponibleConvenio));
+        var ViewBagCapitalTotalConvenio = @Html.Raw(Json.Encode(ViewBag.CapitalTotalConvenio));
+
+        var TheAmountMustBeGreaterThan = "@Html.Raw(Resource.TheAmountMustBeGreaterThan)";
+        var CannotBeEmpty = "@Html.Raw(Resource.CannotBeEmpty)";
+        var Description = "@Html.Raw(Resource.Description)";
+        var MaxStringLength = "@Html.Raw(Resource.MaxStringLength)";
+        var OnlyNumericValuesAreAccepted = "@Html.Raw(Resource.OnlyNumericValuesAreAccepted)";
+        var ViewBagConvenioId = @Html.Raw(Json.Encode(ViewBag.ConvenioId));
+        var AnUnexpectedError = "@Html.Raw(Resource.AnUnexpectedError)";
+        var CapitalError = "@Html.Raw(Resource.Capital)";
+        var TitleModalContributeCapital = "@Html.Raw(@Resource.Contribute+ " "+ @Resource.Capital)";
+        var TitleModalWithdrawCapital = "@Html.Raw(@Resource.Bankwithdrawal+ " "+ @Resource.Capital)";
+        var Contribute = "@Html.Raw(@Resource.Contribute)";
+        var Withdrawal = "@Html.Raw(@Resource.Bankwithdrawal)";
+        var Investors = "@Html.Raw(@Resource.Investors)";
+
+        var convenioeInversionistaId = null;
+        var boolAddCapital = false;
+
+
+        $(function () {
+
+            $("#btnGeneric").removeClass("btn btn-outline-info")
+                .addClass("btn btn-outline-primary")
+                .html('<i class="fas fa-plus"></i> ' + Investors);
+
+            $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormConvenioeInversionistas").submit();
+            });
+
+            $("#btnGeneric").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnGeneric").hide();
+            $("#FormConvenioeInversionistas").submit();
+            });
+
+            $("#contractAgreementButton").click(function () {
+             var convenioId = '@ViewBag.ConvenioId';
+             var url = '@Url.Action("ContractAgreement", "ConvenioeInversionistas", new { ConvenioId = "__ConvenioId__", Area = "Credit" })'.replace('__ConvenioId__', convenioId);
+             window.open(url, '_blank');
+            });
+
+            $(".AddCapitalId").click(function () {
+                convenioeInversionistaId = $(this).data("id");
+                $("#pvAddCapital").appendTo('body').modal('show');
+                $(".WithdrawDiv").hide();
+
+                $("#ModalNameAgreement").text($(this).data("nameagreement"));
+                $("#ModalNameInvestor").text($(this).data("nameinvestor"));
+                $("#ModalCapitalInvestor").text($(this).data("capitalinvestor"));
+
+                $("#CapitalContribute").val("");
+                $("#Descripcion").val("");
+                $("#errorMessageModal").text("");
+                $("#etiqueta-Title").text(TitleModalContributeCapital);
+                $("#btnContributeCapital")
+                    .removeClass("btn-danger")
+                    .addClass("btn-success")
+                    .text(Contribute);
+
+                boolAddCapital = true;
+            });
+
+            $(".WithdrawCapitalId").click(function () {
+                convenioeInversionistaId = $(this).data("id");
+                $("#pvAddCapital").appendTo('body').modal('show');
+                $(".WithdrawDiv").show();
+
+                $("#ModalNameAgreement").text($(this).data("nameagreement"));
+                $("#ModalNameInvestor").text($(this).data("nameinvestor"));
+                $("#ModalCapitalInvestor").text($(this).data("capitalinvestor"));
+
+                $("#ModalCapitalAgreement").text(ViewBagCapitalTotalConvenio);
+                $("#ModalCapitalAgreementAvailable").text(ViewBagCapitalDisponibleConvenio);
+                $("#ModalParticipationInvestor").text($(this).data("participation"));
+                $("#ModalMaxAmountWithdraw").text($(this).data("maxamountwithdraw"));
+
+
+                $("#CapitalContribute").val("");
+                $("#Descripcion").val("");
+                $("#errorMessageModal").text("");
+                $("#etiqueta-Title").text(TitleModalWithdrawCapital);
+                $("#btnContributeCapital")
+                    .removeClass("btn-success")
+                    .addClass("btn-danger")
+                    .text(Withdrawal);
+
+
+                boolAddCapital = false;
+
+            });
+
+            $("#btnContributeCapital").click(function () {
+                if (boolAddCapital) {
+                    showLoading("@Html.Raw(Resource.Processing)");
+                    FContributeCapital(convenioeInversionistaId);
+                } else {
+                    showLoading("@Html.Raw(Resource.Processing)");
+                    FWithdrawCapital(convenioeInversionistaId);
+
+                }
+            });
+
+            $("#CapitalContribute").on("input", function (event) {
+                let numericValue = event.target.value.replace(/\D/g, '');
+                if (numericValue === '') {
+                    event.target.value = '';
+                    return;
+                }
+                event.target.value = (parseInt(numericValue) / 100).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+            });
+
+        });
+
+        function FContributeCapital(id) {
+
+            let capitalContribute = $("#CapitalContribute").val();
+            capitalContribute = capitalContribute.replace(/[^0-9.-]+/g, '');
+            let descripcion = $("#Descripcion").val();
+            if (!FValidateContributeCapital(capitalContribute, descripcion)) {
+                return;
+            }
+            let request = $.ajax({
+                url: "/Credit/ConvenioeInversionistas/ContributeCapital"
+                , method: 'POST'
+                , cache: false
+                , data: { CapitalContribute: capitalContribute, ConvenioeInversionistaId: id, Descripcion: descripcion}
+            });
+
+            request.done(function (data) {
+                let errorMessage = $("#errorMessageModal");
+                hideLoading();
+                if (data.Estatus === false) {
+                    errorMessage.text(data.Error).show();
+                } else {
+                    document.location = '/Credit/ConvenioeInversionistas/IndexConvenio?ConvenioId=' + ViewBagConvenioId;
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                errorMessage.text(`${AnUnexpectedError}`).show();
+            });
+
+        }
+
+        function FWithdrawCapital(id) {
+
+            let capitalContribute = $("#CapitalContribute").val();
+            capitalContribute = capitalContribute.replace(/[^0-9.-]+/g, '');
+            let descripcion = $("#Descripcion").val();
+            if (!FValidateContributeCapital(capitalContribute, descripcion)) {
+                return;
+            }
+
+            let request = $.ajax({
+                url: "/Credit/ConvenioeInversionistas/WithdrawCapital"
+                , method: 'POST'
+                , cache: false
+                , data:  { CapitalContribute: capitalContribute, ConvenioeInversionistaId: id, Descripcion: descripcion }
+            });
+
+            request.done(function (data) {
+                let errorMessage = $("#errorMessageModal");
+                hideLoading();
+                if (data.Estatus === false) {
+                    errorMessage.text(data.Error).show();
+                } else {
+                    document.location = '/Credit/ConvenioeInversionistas/IndexConvenio?ConvenioId=' + ViewBagConvenioId;
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                errorMessage.text(`${AnUnexpectedError}`).show();
+            });
+
+        }
+
+
+        function FValidateContributeCapital(capital, descripcion) {
+            let regex = /^[0-9]+(\.[0-9]+)?$/;
+            let minAmount = 0;
+            let maxDescriptionLength = 500;
+            let errorMessage = $("#errorMessageModal");
+            errorMessage.hide();
+            if (!regex.test(capital))
+            {
+                errorMessage.text(`${CapitalError}: ${OnlyNumericValuesAreAccepted}`).show();
+                hideLoading();
+                return false;
+            }
+            if (parseFloat(capital) <= minAmount) {
+                errorMessage.text(`${CapitalError}: ${TheAmountMustBeGreaterThan} ${minAmount}`).show();
+                hideLoading();
+                return false;
+            }
+
+            if (descripcion.length === 0) {
+                errorMessage.text(`${Description}: ${CannotBeEmpty}`).show();
+                hideLoading();
+                return false;
+            }
+            if (descripcion.length > maxDescriptionLength) {
+                errorMessage.text(`${Description}: ${MaxStringLength} ${maxDescriptionLength}`).show();
+                hideLoading();
+                return false;
+            }
+            return true;
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+                @Html.SwalError(@TempData["ErrorMessage"].ToString(), Resource.InvestorsOfAnAgreement);
+
+        }
+    </script>
+}
+
+

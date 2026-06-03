@@ -1,0 +1,105 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.HistoricalCurrencyVM
+@using ITNS.ERP.Localization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("HistoricalCurrency", "Currency", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+
+
+    DateTime Date = DateTime.Now;
+}
+
+
+
+@using (Html.BeginForm(Action, "Currency", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @*if (ViewBag.Action == "Edit")
+        {
+            @Html.HiddenFor(m => m.Id)
+        }*@
+    @Html.HiddenFor(m => m.Id)
+    <div class="row">
+        <div class="col-md-4 offset-4">
+            <div class="card">
+                <div class="card-header bg-dark text-white"></div>
+                <div class="card-body">
+                    
+                    <div class="col-md-12">
+                        <div class="form-group form-group-sm">
+                            @*<label for="Currency" class="col-md-4 control-label requiredform">@Resource.Currency</label>*@
+                            @Html.LabelFor(m => m.CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                            <div class="col-md-12">
+                                @if (ViewBag.BTnEdit)
+                                {
+                                    @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", disabled = "disabled" })
+                                    @Html.HiddenFor(m => m.CurrencyId)
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                                }
+
+                                @Html.ValidationMessageFor(m => m.CurrencyId)
+                            </div>
+                        </div>
+
+                       
+
+                        <div class="form-group form-group-sm">
+                            <label for="DateStart" class="col-md-4 control-label requiredform">@Resource.Date</label>
+                            <div class="col-md-12">
+                                <div class="input-group @(ViewBag.BTnEdit? "":"date")">
+                                    @Html.TextBoxFor(m => m.CurrencyDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text ">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+
+                                </div>
+                                @Html.ValidationMessageFor(m => m.CurrencyDate)
+                            </div>
+                        </div>
+
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.ExchangeRate, Resource.ExchangeRate, new { @class = "col-md-4 control-label requiredform" })
+                            <div class="col-md-12">
+                                @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control numeric", onkeypress = "validateInput(event)" })
+                                @Html.ValidationMessageFor(m => m.ExchangeRate)
+                            </div>
+                        </div>
+                    </div>
+                    @*@if (Action == "Edit")
+                        {
+                            <p class="text-muted small">@Resource.LastUpdate: @Model.DateUpdate / @Model.UpdatedBy</p>
+                        }*@
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section Scripts {
+    <script>
+        $('#btnSave').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#catalogForm').submit();
+        });
+
+        function validateInput(event) {
+            var key = event.key;
+            var allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete', '.']; // Teclas permitidas: retroceso, flecha izquierda, flecha derecha, suprimir
+
+            // Comprobar si la tecla está en el arreglo de teclas permitidas o si es un número
+            if (allowedKeys.indexOf(key) === -1 && (isNaN(Number(key)) || key === ' ')) {
+                event.preventDefault(); // Prevenir la entrada del carácter no permitido
+            }
+        }
+    </script>
+}

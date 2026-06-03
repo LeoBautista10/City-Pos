@@ -1,0 +1,124 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Requisitions.RequisitionVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+    bool CostCenterActive = ViewBag.CostCenter;
+}
+
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.Articles
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div id="divOpenModal" class="col-md-4 no-display">
+                <button type="button" id="btnOpenModal" class="btn btn-outline-success" title="@Resource.Add">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtArticle" class="table table-striped table-bordered table-sm">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>@Resource.Code</th>
+                                <th>@Resource.Name</th>
+                                <th>@Resource.UnitOfMeasure</th>
+                                <th>@Resource.Quantity</th>
+                                <th>@Resource.UnitCost</th>
+                                <th id="th_SuggestedPrice">@Resource.RequestedAmount</th>
+                                @if (CostCenterActive)
+                                {
+                                    <th>@Resource.CostCenter</th>
+                                }
+
+                                <th>@Resource.Observations</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.Item != null)
+                                {
+                                    for (int i = 0; i < Model.Item.Count; i++)
+                                    {
+                                        <tr>
+                                            @Html.HiddenFor(a => a.Item[i].ArticleId, new { data_ArticleId = "" })
+                                            @Html.HiddenFor(a => a.Item[i].Manual)
+                                            @Html.HiddenFor(a=>a.Item[i].CostCenterActive)
+                                            <td>
+                                                @Html.HiddenFor(a => a.Item[i].Code)
+                                                @Html.DisplayFor(a => a.Item[i].Code)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.Item[i].Name)
+                                                @Html.DisplayFor(a => a.Item[i].Name)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.Item[i].UnitOfMeasureId)
+                                                @Html.HiddenFor(a => a.Item[i].UnitOfMeasure)
+                                                @Html.DisplayFor(a => a.Item[i].UnitOfMeasure)
+                                                @Html.ValidationMessageFor(a => a.Item[i].UnitOfMeasureId)
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(a => a.Item[i].Quantity, new { @class = "form-control text-right numeric", @type = "number" })
+                                                @Html.ValidationMessageFor(a => a.Item[i].Quantity)
+                                            </td>
+                                            <td>
+                                                @if (Model.Item[i].ArticleId == -1)
+                                                {
+                                                    @Html.TextBoxFor(a => a.Item[i].UnitCost, new { @class = "form-control text-right numeric", @type = "number" })
+                                                }
+                                                else
+                                                {
+                                                    @Html.TextBoxFor(a => a.Item[i].UnitCost, new { @class = "form-control text-right numeric", @type = "number", @readonly = true })
+                                                }
+                                            </td>
+                                            @if (Model.SuggestedPriceByGroup)
+                                            {
+                                                <td>
+                                                    
+                                                    @Html.TextBoxFor(a => a.Item[i].SuggestPrice, new { @class = "form-control text-right numeric", @type = "number" })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].SuggestPrice)
+                                                </td>
+                                            }
+
+                                            @if (CostCenterActive)
+                                            {
+                                                
+                                                <td>
+                                                   
+                                                    @Html.DropDownListFor(m => m.Item[i].CostCenterId, new SelectList(ViewBag.CostCenter_data, "Value", "Text", Model.Item[i].CostCenterId), Resource.Select + "...", new { @class = "form-control comboBox CostCenter_cbx", data_CostCenterId = "" })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].CostCenterId)
+                                                </td>
+                                            }
+
+                                            <td>
+                                                @Html.TextAreaFor(a => a.Item[i].Observations, 1, 1, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.Item[i].Observations)
+                                            </td>
+                                            <td>
+                                                @if (Action == "Create" || Action == "Edit")
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger btn-xs btnDeleteArticle" title="@Resource.Delete">
+                                                        <i class="far fa-trash-alt"></i>
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

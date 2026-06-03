@@ -1,0 +1,189 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryDifferenceLogVM>
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Resúmen LOG";
+
+
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1); // Primer día del mes actual
+    DateTime DateEnd = DateTime.Now; // Fecha actual
+
+
+    ViewBag.btnSearch = true;
+
+}
+
+
+
+
+@using (Html.BeginForm("InventoryDifferenceLog", "DoInventoryAudit", FormMethod.Post, new { id = "FoliosForm", Area = "Warehouses" }))
+{
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label> @Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label> @Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+
+                        <table id="dtResumeLog"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie-id-table="dtRoles"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+
+
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        Linea
+                                    </th>
+                                    <th>
+                                        @Resource.Missing
+                                    </th>
+                                    <th>
+                                        @Resource.Missing (Nuevo)
+                                    </th>
+                                    <th>
+                                        Sobrante
+                                    </th>
+                                    <th>
+                                        Sobrante (Nuevo)
+                                    </th>
+                                    <th>
+                                        @Resource.Comments
+                                    </th>
+                                    <th>
+                                        @Resource.User
+                                    </th>
+                                    <th>
+                                        @Resource.Date
+                                    </th>
+
+
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+
+
+                                            <td>
+                                                @item.FolioS
+                                            </td>
+                                            <td>
+                                                @item.Linea
+                                            <td class="text-right">
+                                                @string.Format("{0:0.00}", item.OldMissing)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:0.00}", item.NewMissing)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:0.00}", item.OldSpare)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:0.00}", item.NewSpare)
+                                            </td>
+                                            <td>
+                                                @item.Comments
+                                            </td>
+                                            <td>
+                                                @item.User
+                                            </td>
+                                            <td class="text-left">
+                                                @item.DateCreated.ToString("yyyy-MM-dd hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)
+                                            </td>
+
+
+                                        </tr>
+                                    }
+                                }
+
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#FoliosForm').submit();
+        });
+
+
+    </script>
+}

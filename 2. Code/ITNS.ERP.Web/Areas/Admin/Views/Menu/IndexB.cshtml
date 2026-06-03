@@ -1,0 +1,212 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.MenuVM>
+@{
+    ViewBag.Title = "Estructura de menú del sistema";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var version = DateTime.Now.ToOADate();
+    int? Id = ViewBag.Id;
+    var q = string.IsNullOrEmpty(ViewBag.q) ? string.Empty : ViewBag.q;
+    if (ViewBag.TopLevelMenu != "Menú Raíz")
+    {
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = "/Admin/Menu/IndexB/" + ViewBag.ParentId;
+    }
+    ViewBag.btnSearch = true;
+    ViewBag.btnNew = true;
+    ViewBag.btnNewUrl = "/Admin/Menu/Create/" + ViewBag.Id;
+
+}
+
+@if (Model == null)
+{
+    <div class="alert alert-info text-center">Sin información para mostrar</div>
+    return;
+}
+
+<style>
+
+    .tblListado {
+        border: solid 1px #efefef;
+        border-collapse: collapse;
+        padding: 10px;
+        width: 400px;
+    }
+
+        .tblListado th {
+            background-color: #efefef;
+            font-weight: bold;
+        }
+
+        .tblListado tbody td {
+            border-bottom: solid 1px #ccc;
+            padding: 10px;
+        }
+
+    .grey {
+        background-color: #efefef;
+    }
+</style>
+
+@using (Html.BeginForm("Search", "Menu", FormMethod.Post, new { id = "frmSearchMenu", Area = "Admin", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card mt-3 card-search">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        <label for="q">Criterio de búsqueda</label> <span class="text-muted">en Nombre, Url</span>
+                        <input type="text" name="q" id="q" class="form-control" value="@q" placeholder="buscar en nombre, url" required/>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input type="submit" value="Buscar" style="opacity:0;" id="btnSubmit"/>
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">@ViewBag.TopLevelMenu</div>
+    <div class="card-body">
+
+        @{
+            string[] arr = null;
+            if (ViewBag.NavMenu != null)
+            {
+                string nav = ViewBag.NavMenu;
+                arr = nav.Split('@');
+
+            }
+
+        }
+        @if (arr != null)
+        {
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    @foreach (var item in arr)
+                    {
+                        var a = item.ToString().Split('|');
+                        var href = "/Admin/Menu/IndexB/" + a[1].Trim();
+                        var text = a[0].Trim();
+                        <li class="breadcrumb-item"><a href="@href" style="text-decoration:underline;">@text</a></li>
+                    }
+                </ol>
+            </nav>
+        }
+
+        <table id="dtMenu"
+               data-pagination="true"
+               data-page-size="100"
+               data-page-list="[5, 10, 25, 50, 100, 200]"
+               data-show-export="true"
+               data-show-columns="true"
+               data-cookie="true"
+               data-cookie-id-table="dtMenu"
+               data-row-style="rowStyle"
+               data-toggle="table"
+               data-click-to-select="true"
+               data-select-item-name="state"
+               data-search="true"
+               class="bootstrapTable table table-hover">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Nombre</th>
+                    <th>Url</th>
+                    <th>Activo</th>
+                    <th class="text-right">Items en submenú</th>
+                </tr>
+            </thead>
+            @foreach (var menu in Model)
+            {
+                <tr>
+                    <td>
+
+                        <div class="btn-group" role="group">
+                            <a href="/Admin/Menu/Edit/@menu.Id" class="btn btn-outline-warning btn-xs" title="Editar">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a href="/Admin/Menu/IndexB/@menu.Id" class="btn btn-outline-primary btn-xs" title="Ver submenú">
+                                <i class="fa fa-list"></i>
+                            </a>
+
+                        </div>
+
+                    </td>
+                    <td>@menu.Name</td>
+                    <td>@menu.Url</td>
+                    <td class="text-center">
+                        @{
+                            if (menu.Active == true)
+                            {
+                                <span>Activo</span>
+                            }
+                            else
+                            {
+                                <span>Inactivo</span>
+                            }
+                        }
+                    </td>
+                    <td class="text-right">@menu.SubmenuItemsCount.ToString("N0")</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        function openSearch() {
+            let element = document.querySelector('.card-search');
+            if (element == undefined) return;
+            let card_header = element.querySelector('.card-header');
+            if (card_header.classList.contains("collapsed")) {
+                card_header.click();
+            }
+            setTimeout(function () {
+                let q = document.getElementById("q");
+                if (q == undefined) return;
+                q.focus();
+            }, 200)
+        }
+
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                let obj = document.querySelector(`input[name="q"]`);
+                if (obj) {
+                    if (obj.value.trim() == '') {
+                        @Html.SwalError("Escriba un criterio de búsqueda.", "Error", "openSearch()")
+
+                    } else {
+                        $("#btnSubmit").click();
+                    }
+                }
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var context = document.querySelector(".bootstrapTable");
+            if (context != null) {
+                var instance = new Mark(context);
+                let obj = document.querySelector(`input[name="q"]`);
+                if (obj) {
+                    instance.mark(obj.value);
+                }
+            }
+        });
+
+    </script>
+
+}

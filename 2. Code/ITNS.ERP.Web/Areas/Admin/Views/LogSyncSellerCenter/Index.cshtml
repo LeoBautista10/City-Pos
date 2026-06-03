@@ -1,0 +1,200 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.Log.SellerCenter.LogSyncSellerCenterVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Log + " Seller Centers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+@using (Html.BeginForm("Index", "LogSyncSellerCenter", FormMethod.Post, new { id = "FormSellercenters", Area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header  bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+
+            </div>
+
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label requiredform" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label  requiredform" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Seller Centers", new { @class = "control-label" })
+                        @Html.DropDownList("SellerCenterId", (IEnumerable<SelectListItem>)ViewBag.Sellercenters, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2 ">
+                    @Html.Label(Resource.ProcessedSuccessfully, new { @class = "" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("SuccesfullyProcessed", true, new { id = "SuccesfullyProcessedYes" })
+                            <label for="SuccesfullyProcessedYes">@Resource.Yes</label>
+                            @Html.RadioButton("SuccesfullyProcessed", false, new { id = "SuccesfullyProcessedNo" })
+                            <label for="SuccesfullyProcessedNo">@Resource.No</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 ">
+                    @Html.Label(Resource.TypeOperation, new { @class = "" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("New", true, new { id = "NewYes" })
+                            <label for="NewYes">@Resource.New</label>
+                            @Html.RadioButton("New", false, new { id = "NewNo" })
+                            <label for="NewNo">@Resource.Modifications</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">Seller center</th>
+                                <th data-sortable="true">
+                                    @Resource.Order2
+                                </th>
+                                <th data-sortable="true">@Resource.OrderDetail</th>
+                                <th data-sortable="true">
+                                    @Resource.Operation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ProcessedSuccessfully
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Comments
+                                </th>
+
+                                <th data-sortable="true"> SKU</th>
+                                <th data-sortable="true">@Resource.Comments</th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var log in Model)
+                                {
+                                    foreach (var item in log.Items)
+                                    {
+                            <tr class="">
+                                <td>
+                                    @log.SellerCenter
+                                </td>
+                                <td>
+                                    @log.OrderFolio
+                                </td>
+                                <td>@item.OrderItemId</td>
+                                <td>
+                                    @if (log.AddModify)
+                                    {
+                                        <span class="badge badge-pill badge-info">
+                                            @Resource.New
+                                        </span>
+
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-pill badge-warning">
+                                            @Resource.Modifications
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.OperationSuccessful)
+                                    {
+                                        <span class="badge badge-pill badge-success">@Resource.SuccessfullyProcessed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-pill badge-danger">@Resource.Error</span>
+                                    }
+                                </td>
+                                <td>
+                                    @log.Comments
+                                </td>
+
+                                <td>@item.SKU</td>
+                                <td>
+                                    @item.Comments
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd hh:mm tt}", item.CreateDate)
+                                </td>
+                            </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#FormSellercenters').submit();
+        });
+    </script>
+}

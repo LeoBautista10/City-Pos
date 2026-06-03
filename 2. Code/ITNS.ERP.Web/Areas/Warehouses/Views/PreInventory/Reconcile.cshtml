@@ -1,0 +1,280 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    //ViewBag.btnExitUrl = Url.Action("IndexB", "DoInventoryAudit", new { Area = "Warehouses" });
+
+
+
+
+
+    int id = Model.Id;
+
+    int typeInventory = Model.TypeInventoryId;
+
+    ViewBag.btnExitUrl = Url.Action("Index", "PreInventory", new { Area = "Warehouses" });
+
+
+}
+<style>
+    /*.total-row {
+        background-color: yellow;
+    }*/
+    .row-group {
+        background-color: grey;
+    }
+</style>
+@Html.Partial("pvHeader")
+<br />
+@using (Html.BeginForm("Reconcile", "PreInventory", FormMethod.Post, new { id = "reconcileForm", Area = "Warehouses" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-body">
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReconcile" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Shelf</th>
+                                    <th>@Resource.Article</th>
+                                    <th>@Resource.Description</th>
+
+
+                                    <th>@Resource.Serie</th>
+                                    <th>@Resource.InStock</th>
+                                    <th>@Resource.Count</th>
+                                    <th>@Resource.Concilation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int index = 0; // Inicializar el índice de registros
+
+                                }
+                                @if (Model != null)
+                                {
+                                    if (Model.LstInventoryArticleVM != null)
+                                    {
+                                        foreach (var GroupId in Model.LstInventoryArticleVM.GroupBy(a => a.GroupId))
+                                        {
+                                            var AuditoriaGrupo = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit == false).ToList();
+
+                                            if (AuditoriaGrupo != null && AuditoriaGrupo.Count > 0)
+                                            {
+                                                var AgrupadorGrupo = AuditoriaGrupo.First();
+
+                                                <tr class="table-secondary parent_@AgrupadorGrupo.GroupId" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@AgrupadorGrupo.SubgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id">
+                                                    <td colspan="14" class="text-left">
+                                                        <span>
+                                                            @AgrupadorGrupo.LineProduct
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                foreach (var Item in AuditoriaGrupo)
+                                                {
+                                                    if (Item.CurrentQuantity != Item.Count)
+                                                    {
+                                                        <tr class=" child_@AgrupadorGrupo.GroupId" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@AgrupadorGrupo.SubgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id" data-articleid="@Item.ArticleId">
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].Shelf", Item.Shelf)
+                                                                @Html.DisplayFor(m => Item.Shelf)
+                                                            </td>
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].Article", Item.Article)
+                                                                @Html.DisplayFor(m => Item.Article)
+                                                            </td>
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].ArticleDescription", Item.ArticleDescription)
+                                                                @Html.DisplayFor(m => Item.ArticleDescription)
+                                                            </td>
+
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].Serie", Item.Serie)
+                                                                @string.Format("{0}", Item.Serie)
+                                                            </td>
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].CurrentQuantity", Item.CurrentQuantity)
+                                                                @string.Format("{0}", Convert.ToInt32(Item.CurrentQuantity))
+                                                            </td>
+                                                            <td>
+                                                                @Html.Hidden("[" + index + "].Count1", Item.Count)
+                                                                @string.Format("{0}", Convert.ToInt32(Item.Count))
+                                                            </td>
+                                                            <td>
+                                                                @Html.TextBox("[" + index + "].CountFinal", null, new { @class = "form-control text-right numeric widthNumber" })
+
+                                                                @Html.ValidationMessage("[" + index + "].CountFinal")
+                                                            </td>
+
+
+                                                        </tr>
+                                                        index++;
+                                                    }
+
+                                                }
+                                            }
+
+
+                                            var SubGrupos = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit).ToList();
+                                            if (SubGrupos != null && SubGrupos.Count > 0)
+                                            {
+                                                foreach (var SubgroupId in SubGrupos.Select(a => a.SubgroupId).Distinct())
+                                                {
+                                                    var SUbGroupDataAuditoria = SubGrupos.Where(a => a.SubgroupId == SubgroupId);
+
+                                                    var AgrupadorSubGrupo = SUbGroupDataAuditoria.First();
+
+                                                    <tr class="table-secondary parent_@AgrupadorSubGrupo.SubgroupId" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@AgrupadorSubGrupo.GroupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                                                        <td colspan="14" class="text-left">
+                                                            <span>
+                                                                @AgrupadorSubGrupo.LineProduct2
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+
+                                                    foreach (var Item in SUbGroupDataAuditoria)
+                                                    {
+                                                        if (Item.CurrentQuantity != Item.Count)
+                                                        {
+                                                            <tr class=" child_@AgrupadorSubGrupo.GroupId" data-agroupadorid="@AgrupadorSubGrupo.GroupId" data-groupid="@AgrupadorSubGrupo.GroupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id" data-articleid="@Item.ArticleId">
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].Shelf", Item.Shelf)
+                                                                    @Html.DisplayFor(m => Item.Shelf)
+                                                                </td>
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].Article", Item.Article)
+                                                                    @Html.DisplayFor(m => Item.Article)
+                                                                </td>
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].ArticleDescription", Item.ArticleDescription)
+                                                                    @Html.DisplayFor(m => Item.ArticleDescription)
+                                                                </td>
+
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].Serie", Item.Serie)
+                                                                    @string.Format("{0}", Item.Serie)
+                                                                </td>
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].CurrentQuantity", Item.CurrentQuantity)
+                                                                    @string.Format("{0}", Convert.ToInt32(Item.CurrentQuantity))
+                                                                </td>
+                                                                <td>
+                                                                    @Html.Hidden("[" + index + "].Count1", Item.Count)
+                                                                    @string.Format("{0}", Convert.ToInt32(Item.Count))
+                                                                </td>
+                                                                <td>
+                                                                    @Html.TextBox("[" + index + "].CountFinal", null, new { @class = "form-control text-right numeric widthNumber" })
+
+                                                                    @Html.ValidationMessage("[" + index + "].CountFinal")
+                                                                </td>
+
+
+                                                            </tr>
+                                                            index++;
+                                                        }
+                                                    }
+
+                                                }
+
+
+
+                                            }
+
+
+                                        }
+                                    }
+                                }
+
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        @*$('#btnSave').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#reconcileForm').submit();
+        });*@
+
+        var urls = {
+            recoSave: '@Url.Action("recoSave")'
+           };
+
+
+        $('#btnSave').click(ssaver);
+
+
+        function ssaver() {
+            var request = $.ajax({
+                url: urls.recoSave,
+                method: 'POST',
+                data: {
+                    Id: @id
+                },
+                cache: false
+            });
+
+            request.done(function (data) {
+
+                if (data) {
+
+
+
+                       window.location.href = "/Warehouses/PreInventory/Index";
+
+
+
+
+                }
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+
+
+        }
+        function searchInTable(elem, indexTD) {
+            var filter, table, tr, td, i, txtValue;
+
+            filter = elem.value.toUpperCase();
+
+            table = document.getElementById("dtReconcile");
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td")[indexTD];
+                if (td) {
+                    txtValue = td.textContent || td.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+}

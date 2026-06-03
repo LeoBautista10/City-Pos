@@ -1,0 +1,135 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Report.SPAccountBalanceVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AccountingAccount + " " + Resource.Balance;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateEnd = DateTime.Now;
+}
+
+@using (Html.BeginForm("AccountBalance", "Report", FormMethod.Post, new { Id = "SPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.ResponsibleUser</label>
+                        @Html.DropDownList("UsersId", (IEnumerable<SelectListItem>)ViewBag.Users, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtSPAccount"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtASR"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Account
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Description
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Balance
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ResponsibleUser
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if(Model != null)
+                                {
+                                    foreach(var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        @item.Account
+                                    </td>
+                                    <td>
+                                        @item.Description
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Balance)
+                                    </td>
+                                    <td>
+                                        @item.ResponsibleUser
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-right">
+                                        <strong>
+                                            @Resource.Total:
+                                        </strong>
+                                    </td>
+                                    <td class="text-right">
+                                        <strong>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Balance))
+                                        </strong>
+                                    </td>
+                                    <td class="text-right"> 
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#SPForm').submit();
+        });
+    </script>
+}

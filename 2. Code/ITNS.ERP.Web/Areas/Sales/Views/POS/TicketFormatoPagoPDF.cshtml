@@ -1,0 +1,202 @@
+﻿@model ITNS.ERP.Web.ViewModels.TicketVM
+@using ITNS.ERP.Localization
+
+@{ 
+    var thank = ViewBag.Thanks;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" type="image/x-icon" href="~/favicon.ico" />
+    <title>Ticket PDF</title>
+    <style>
+
+        body {
+
+            font-family: 'Courier Prime',monospace;
+            margin: 0;
+            padding: 0;
+            text-align: center; /* Centrar el texto*/
+            font-size: 8px;  /*Tamaño de letra 10px */
+            font-weight: bold;
+        }
+
+        .ticket {
+            border: 1px solid #ccc;
+            padding: 5px;
+            /*width: 40mm;*/
+
+        }
+
+        .ticket-header,
+        .ticket-details,
+        .suc-address {
+            margin: 0;
+            padding: 0;
+        }
+
+            .ticket-header h4,
+            .ticket-details p,
+            .company-details p,
+            .suc-address p,
+            .customer p,
+            .leyend p {
+                margin: 0;  /*Eliminar margen */
+                line-height: 1;  /*Establecer la altura de línea a 1 para reducir el espacio entre líneas */
+            }
+
+        .noMargin {
+            margin: 0; /*Eliminar margen */
+            line-height: 1; /*Establecer la altura de línea a 1 para reducir el espacio entre líneas */
+        }
+        .leyend p {
+            text-align: justify;
+        }
+
+        .thanks b {
+            text-transform: uppercase;
+        }
+
+        .ticket-header {
+            margin-bottom: 10px;
+        }
+
+        .ticket-details {
+            margin-bottom: 15px;
+        }
+
+        .customer, .products {
+            text-align: left;
+        }
+
+        @@media all {
+   div.saltopagina{
+      display: none;
+   }
+}
+
+@@media print{
+   div.saltopagina{
+      display:block;
+      page-break-before:always;
+   }
+}
+
+    </style>
+
+</head>
+<body>
+    <div class="ticket">
+
+        @Html.Partial("TicketPDF_Head")
+
+
+
+
+        <div class="customer-address">
+            <p style="font-size: 11px;">NO.TICKET @Model.Folio</p>
+        </div>
+        <div class="customer">
+            <p>Cte: @Model.ProspectName</p>
+            <p>Vendedor : @Model.CreatedUserName</p>
+            <p style="font-size: 8px;">Fecha: @string.Format("{0:dd-MM-yyyy hh:mm:ss tt}", @Model.CreatedDate)</p>
+        </div>
+        <hr />
+        <div class="customer-address">
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+            <span style="font-size: 10px; display: inline-block; vertical-align: middle;">@Resource.Products.ToUpper()</span>
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+        </div>
+        <hr />
+
+        <div class="products">
+            <table style="width: 100%;">
+                <tbody>
+                    @foreach (var item in Model.PosItems)
+                    {
+                        <tr>
+                            <td colspan="2" style="font-size: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold;">
+                                @item.ItemDescription
+                                @if (item.Cancel)
+                                {
+                                    <span>-- @Resource.Cancelled.ToUpper()</span>
+                                }
+
+
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 50%; text-align: left; font-size: 8px; font-weight: bold;">Cant: @string.Format("{0:0}", item.Quantity)</td>
+                            <td style="width: 50%; text-align: right; font-size: 8px; font-weight: bold;">@string.Format("{0:C2}", item.Price)</td>
+                        </tr>
+                    }
+
+
+
+                    <tr>
+                        @*<td colspan="2" style="text-align: right; font-size: 8px;">Total: @string.Format("{0:C2}", Model.Subtotal)</td>*@
+                        @*<td colspan="2" style="text-align: right; font-size: 8px; font-weight: bold;">Total: @string.Format("{0:C2}", Model.PosItems.Sum(a => a.Total))</td>*@
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+
+
+
+        <hr />
+        <div class="customer-address">
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+            <span style="font-size: 10px; display: inline-block; vertical-align: middle;">@Resource.Total.ToUpper() A PAGAR</span>
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+        </div>
+        <hr />
+
+
+        @if ((Model.Lst_PaymentMethods != null && Model.Lst_PaymentMethods.Count > 0) || Model.PosItems.Any(a => a.Cancel))
+        {
+            <table style="width: 100%;">
+                @foreach (var PM in Model.Lst_PaymentMethods.Where(a => a.ItsClubPago))
+                {
+
+
+                    <tr>
+                        <td style="width: 50%; font-size: 6px; text-align: left; font-weight: bold;"> @PM.Cat_RetailPaymentMethod</td>
+                        <td style="width: 50%; text-align: right; font-size: 9px; font-weight: bold;">@string.Format("{0:C2}", PM.Amount)</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="padding-top:10px !important">
+                            <span style="font-size:9px">
+                                Escanee esta Referencia para pago en CADENA
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <img width="140" height="50" src="@ViewBag.cbarras" /><br />
+                            <span style="font-size:8px">
+                                @PM.ExtraInfoVM.Referencia
+                            </span>
+                        </td>
+                    </tr>
+
+
+
+
+                }
+
+
+            </table>
+        }
+
+
+
+
+
+
+    </div>
+</body>
+</html>

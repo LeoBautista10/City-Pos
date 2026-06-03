@@ -1,0 +1,95 @@
+﻿
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+
+@{
+    ViewBag.Title = "Cancelación de crédito " + ViewBag.CreditoId;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string NombreCliente = string.IsNullOrEmpty(ViewBag.NombreCliente) ? string.Empty : ViewBag.NombreCliente;
+    string Action = "ApprovalRequest";
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "javascript:;";
+
+    ViewBag.EtiquetaAcccion = "cancelar";
+
+}
+@{
+    bool CreditoActivo = ViewBag.CreditoActivo == null ? false : Convert.ToBoolean(ViewBag.CreditoActivo);
+    int Paso = ViewBag.CreditStep == null ? 1 : (int)ViewBag.CreditStep;
+    List<string> Pasos = new List<string>();
+    Pasos.Add("Identificación de cliente y motivo");
+
+    string MensajeConfirmacion = "Confirmo la presencia del cliente en sucursal";
+
+    if (CreditoActivo)
+    {
+        Action = "IMEI";
+        Pasos.Add("Información del equipo");
+        MensajeConfirmacion += " y equipo en devolución";
+
+    }
+    MensajeConfirmacion += ".";
+
+    ViewBag._Steps = Pasos;
+
+    var imagenes = new List<string>();
+    imagenes.Add("ine_front");
+    imagenes.Add("ine_back");
+    imagenes.Add("selfie");
+
+
+}
+
+@{
+    @Html.Partial("_CssImagenes", imagenes);
+}
+
+
+@Html.Partial("pvSteps")
+
+@using (Html.BeginForm(Action, "Cancel", FormMethod.Post, new { Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.Partial("pvINE")
+}
+
+
+
+
+
+@section Scripts {
+
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+    <script>
+        $(start);
+
+        function start() {
+            $("#btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Salir del proceso de cancelación?", "Salir()")
+            });
+        }
+
+        function Salir() {
+            document.location='/Credit/Cancel';
+        }
+
+        function ValidarDatos(frm) {
+            if (!CT_CheckRequired()) {
+                CT_Mensaje_Error();
+                return;
+            }
+
+            showLoading("Procesando");
+            frm.submit();
+
+        }
+
+    </script>
+
+    @Html.Partial("_ScriptImagenes", imagenes);
+
+
+
+}
+

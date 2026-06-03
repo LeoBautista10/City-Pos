@@ -1,0 +1,161 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.ReportsCredits.RSaleProcessCtVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Reporte proceso de venta CT";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //ViewBag.BtnNew = true;
+
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+
+
+}
+
+@using (Html.BeginForm("ReportSalesProccessCT", "ReportCR", FormMethod.Post, new { id = "PaymentsReceivedBranchForm", Area = "Credit" }))
+{
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Date</label>
+                            <div class="input-group date">
+                                @Html.TextBox("Date", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReportSalesProcessCt"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtArticleType"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th data-sortable="true">
+                                        # @Resource.Total fotos
+                                    </th>
+                                    <th data-sortable="true">
+                                        # Fotos exitosas
+                                    </th>
+                                    <th data-sortable="true">
+                                        # @Resource.Credits preautorizados
+                                    </th>
+                                    <th data-sortable="true">
+                                        # Créditos otorgados hoy, activados hoy
+                                    </th>
+                                    <th data-sortable="true">
+                                        # Créditos activados hoy, creados otro día
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Fecha.ToString("yyyy-MM-dd")
+                                            </td>
+                                            <td>
+                                                @item.WarehouseName
+                                            </td>
+                                            <td>
+                                                @item.TotalFotos
+                                            </td>
+                                            <td>
+                                                @item.FotosExitosas
+                                            </td>
+                                            <td>
+                                                @item.CreditosPreautorizados
+                                            </td>
+                                            <td>
+                                                @item.CreditosActivadosMismoDiaCreadosMismoDia
+                                            </td>
+                                            <td>
+                                                @item.CreditosActivadosMismoDiaCreadosDiferenteDia
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    <script>
+
+
+           var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#PaymentsReceivedBranchForm").submit();
+        });
+
+         var urls = {
+             DownLoadReportIndex:"@Url.Action("GetExcelReportSalesProccessCT")"
+        }
+
+    </script>
+}
+
+

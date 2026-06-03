@@ -1,0 +1,151 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Warehouses.InventoryVM
+@using ITNS.ERP.Localization
+
+@{ 
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+    ViewBag.BtnSave = true;
+}
+
+
+@using (Html.BeginForm("ChangeCost", "Receptions", FormMethod.Post, new { id = "ReceptionsForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.Folio</label>
+                        <input name="Folio" id="Folio" type="number" class="form-control  text-right" step="0.01" value="" />
+                        <span class="field-validation-error" id="modalFolio" hidden>@Resource.Required</span>
+                    </div>
+                </div>
+                <div class=" col-md-1">
+                    <br />
+                    <button type="button" id="btnSearch" class="btn btn-primary btn-xs" title="@Resource.Search"> @Resource.Search
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.Article</label>
+                        @Html.DropDownListFor(m => m.ArticleId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="requiredform">@Resource.UnitCost</label>
+                        <input id="Cost" name="Cost" type="number" class="form-control  text-right" step="0.01" value="1" /> 
+                    </div>
+                </div>
+            </div> 
+        </div>
+    </div>
+}
+
+
+@section scripts {
+    <script>
+
+        var urls = {
+            LoadChangeCostData: "@Url.Action("LoadChangeCostData")",
+            LoadChangeCostArtcile: "@Url.Action("LoadChangeCostArtcile")",
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,AdjustError1: "@Html.Raw(Resource.AdjustError1)"
+            , GreaterThanOrEqualTo: "@Html.Raw(Resource.GreaterThanOrEqualTo)"
+            , AdjustError6: "@Html.Raw(Resource.AdjustError6)"
+            , ErrorRequeridoMarcado: "@Html.Raw(Resource.ErrorRequeridoMarcado)"
+        }; 
+        'use strict';
+        $(start);
+
+        function start() {
+            $("#btnSave").hide();
+            $('#btnSave').click(save);
+            $('#btnSearch').click(LoadArticle);
+        }
+
+        function LoadArticle() {
+            if ($('#Folio').val() != "" && $('#Folio').val() != undefined) {
+                $('#ArticleId').html('');
+                var model = {
+                    Folio: $('#Folio').val(),
+                };
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url: urls.LoadChangeCostArtcile
+                    , method: 'POST'
+                    , cache: false
+                    , data: model
+                });
+
+                request.done(function (data) {
+                    $('#ArticleId').append($('<option>', { value: '', text: labels.select + '...' }));
+                    $.each(data, function (i, item) {
+                        $('#ArticleId').append($('<option>', {
+                            value: item.Value
+                            , text: item.Text
+                        }));
+                    });
+                    $("#btnSave").show();
+                    $('#btnSave').click(save);
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    Alert(labels.failConnectServer, "error");
+                });
+            }
+        }
+
+        function save() {
+
+            $("#ReceptionsForm").submit();
+        }
+
+        //function GetData() {
+
+        //    $('#ArticleId').html('');
+        //    var model = {
+        //        Folio: $('#Folio').val(),
+        //    };
+        //    showLoading(labels.processing);
+
+        //    var request = $.ajax({
+        //        url: urls.LoadChangeCostArtcile
+        //        , method: 'POST'
+        //        , cache: false
+        //        , data: model
+        //    });
+
+        //    request.done(function (data) {
+        //        $('#ArticleId').append($('<option>', { value: '', text: labels.select + '...' }));
+        //        $.each(data, function (i, item) {
+        //            $('#ArticleId').append($('<option>', {
+        //                value: item.Value
+        //                , text: item.Text
+        //            }));
+        //        });
+        //        hideLoading();
+        //    });
+
+        //    request.fail(function (jqXHR, textStatus) {
+        //        hideLoading();
+        //        Alert(labels.failConnectServer, "error");
+        //    });
+        //}
+    </script>
+}

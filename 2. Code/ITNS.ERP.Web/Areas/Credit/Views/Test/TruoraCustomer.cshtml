@@ -1,0 +1,57 @@
+﻿
+@{
+    ViewBag.Title = "TruoraCustomer";
+    ViewBag.btnSave = true;
+
+    var Url_RegistroCliente = "DataTruoraEx";
+    var Url_RenovacionINE = "DataTruoraRenovacionINEEx";
+
+}
+
+<h2>TruoraCustomer</h2>
+
+
+<input type="text" />
+
+<div class="card mt-3 mt-3">
+    <div class="card-header text-white bg-dark">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+        <p>Truora Data</p>
+        <form method="post" action="/Credit/Customer/@Url_RenovacionINE" id="frmTruoraData">
+            @Html.AntiForgeryToken()
+
+            <input type="text" class="form-control" id="TruoraProcessId" value="IDPae3e53d4dded4620bf7239d83d4aaf39"/>
+            <input type="hidden" id="TruoraDocumentResultVM" name="TruoraData" value="" />
+
+            <textarea id="TruoraData" style="width:85%;" rows="15"></textarea>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Credit/CreRequest.js"></script>
+    <script>
+        $("#btnSave").on("click", function () {
+            LeerResultado();
+        });
+
+        async function LeerResultado() {
+            const formData = new FormData();
+            formData.append("Id", $("#TruoraProcessId").val());
+            var result = await CRE_Request_Data_POS(formData, "/Credit/Eval/GetTruoraResult");
+            $("#TruoraDocumentResultVM").val(`:DocumentResult":"{` + JSON.stringify(result.DocumentResult) + `}`);
+            $("#TruoraData").val(`"DocumentResult":"{` + JSON.stringify(result.DocumentResult) + `}`)
+
+            $("#TruoraDocumentResultVM").val(JSON.stringify(result));
+            $("#TruoraData").val(JSON.stringify(result))
+
+
+            console.log(JSON.stringify(result));
+            showLoading("Procesando...");
+            $("#frmTruoraData").submit();
+        }
+    </script>
+
+}

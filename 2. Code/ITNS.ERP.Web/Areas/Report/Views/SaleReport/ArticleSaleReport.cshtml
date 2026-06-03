@@ -1,0 +1,267 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.Reports.InvoiceReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.NetSalesByProduct;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+    DateTime DateStart = DateTime.Now.AddDays(-(DateTime.Now.Day - 1));
+    DateTime DateEnd = DateTime.Now;
+}
+
+@using (Html.BeginForm("ArticleSaleReport", "SaleReport", FormMethod.Post, new { Id = "ASRFrm", Area = "Report" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.RequiredDate  @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Article</label>
+                        @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Currency</label>
+                        @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.TypeInvoice</label>
+                        @Html.DropDownList("CmbTypeInvoice", (IEnumerable<SelectListItem>)ViewBag.TypeInvoice, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtASR"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtASR"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Code
+                                    </th>
+                                    <th>
+                                        @Resource.Name
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOf <br /> @Resource.Measure
+                                    </th>
+                                    <th>
+                                        @Resource.Quantity
+                                    </th>
+                                    <th>
+                                        @Resource.Currency
+                                    </th>
+                                    <th>
+                                        @Resource.TypeOf2 <br /> @Resource.Exchange
+                                    </th>
+                                    <th>
+                                        @Resource.Unitary <br /> @Resource.Price
+                                    </th>
+                                    <th>
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th>
+                                        @Resource.VAT
+                                    </th>
+                                    <th>
+                                        @Resource.Total
+                                    </th>
+                                    <th>
+                                        USD <br /> @Resource.Subtotal
+                                    </th>
+                                    <th>
+                                        MXN <br /> @Resource.Subtotal
+                                    </th>
+                                    <th>
+                                        MXN <br /> @Resource.TotalCost
+                                    </th>
+                                    <th>
+                                        @Resource.Utility
+                                    </th>
+                                    <th>
+                                        % <br /> @Resource.Utility
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Code
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td class="text-center">
+                                                @item.UM
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n4}", item.Amount)
+                                            </td>
+                                            <td class="text-center">
+                                                @item.Currency
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.PU)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.IVA)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Total)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal_USD)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal_MX)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.MXN_TotalCost)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Utility_NetSalesProduct)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:p2}", item.UtilityPercentage_NetSalesProduct)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="10" align="right">
+                                        <b>
+                                            @Resource.Total:
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_USD))
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_MX))
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.MXN_TotalCost))
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Utility_NetSalesProduct))
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        @if (Model.Sum(a => a.Subtotal_MX) != 0)
+                                        {
+                                            <b>
+                                                @string.Format("{0:p2}", Model.Sum(a => a.Utility_NetSalesProduct) / Model.Sum(a => a.Subtotal_MX))
+                                            </b>
+                                        }
+                                        else
+                                        {
+                                            <b>
+                                                0.00 %
+                                            </b>
+                                        }
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts
+{
+    <script>
+         $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ASRFrm").submit();
+         });
+
+        var urls = {
+
+                 DownLoadReportIndex: "@Url.Action("ArticleSaleReportToExcel")"
+
+            };
+
+    </script>
+}

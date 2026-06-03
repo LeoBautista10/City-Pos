@@ -1,0 +1,130 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreCustomerIndexVM>
+@using ITNS.ERP.Localization
+
+@{
+    DateTime dt = DateTime.Now;
+    if (ViewBag.Date != null)
+    {
+        dt = ViewBag.Date;
+    }
+    int Total = 0;
+    if (Model != null)
+    {
+        Total = Model.Count();
+    }
+
+    ViewBag.Title = "Clientes registrados. Fecha: " + dt.ToString("dd/MM/yyyy");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    #date {
+        height: 25px;
+        padding: 5px;
+        font-size: 11px;
+        line-height: 1.5;
+        border-radius: 3px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+</style>
+
+
+<div class="card mt-3 mt-3">
+    <div class="card-header text-white bg-dark">
+        <div style="float:right;">
+            @Total.ToString("N0") &nbsp;
+            <input type="date" id="date" value="@dt.ToString("yyyy-MM-dd")" />
+        </div>
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+        <table id="dtCustomersByDate"
+               data-pagination="true"
+               data-page-size="100"
+               data-page-list="[5, 10, 25, 50, 100, 200]"
+               data-show-export="true"
+               data-show-columns="true"
+               data-cookie="true"
+               data-cookie-id-table="dtCustomersByDate"
+               data-row-style="rowStyle"
+               data-toggle="table"
+               data-click-to-select="true"
+               data-select-item-name="state"
+               data-search="true"
+               class="bootstrapTable">
+            <thead>
+                <tr>
+                    <th>@Resource.Id</th>
+                    <th>
+                        @Resource.FullName
+                    </th>
+                    <th>
+                        Fecha Registro
+                    </th>
+                    <th>
+                        CURP
+                    </th>
+                    <th>
+                        Teléfono
+                    </th>
+                    <th>
+                        @Resource.Email
+                    </th>
+                    <th>
+                        @Resource.Address
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>
+                                @string.Format("{0} {1} {2}", @item.Nombre, item.ApPaterno, item.ApMaterno)
+                            </td>
+                            <td class="text-center">
+                                @item.FechaRegistro.ToString("dd/MM/yyyy")
+                            </td>
+                            <td>
+                                @item.CURP
+                            </td>
+                            <td>
+                                @item.Telefono
+                            </td>
+                            <td>
+                                @item.Email
+                            </td>
+                            <td>@item.DireccionCompleta</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let url = "/Credit/Customer/Today/";
+        $("#date").on("change", function () {
+            show_data($(this).val());
+        })
+        function show_data(dt) {
+            showLoading("Procesando...");
+            document.location = url + "?date=" + dt;
+        }
+    </script>
+}
+
+

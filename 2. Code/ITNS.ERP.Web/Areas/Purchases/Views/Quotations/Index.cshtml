@@ -1,0 +1,142 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Quotations.QuotationVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Quotations;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Quotations", new { Area = "Purchases" });
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Index", "Quotations", FormMethod.Post, new { id = "QuotationForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtQuotations"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtQuotations"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="center">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Applicant
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Group
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Requisitions
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ExpirationDate
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Detail", "Quotations", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.StatusId)
+                                                    {
+                                                        case 10:
+                                                            <span class="badge badge-info">@Resource.Created</span>
+                                                            break;
+                                                        case 12:
+                                                            <span class="badge badge-success">@Resource.Awarded</span>
+                                                            break;
+                                                    }
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.Created_User
+                                            </td>
+                                            <td>
+                                                @item.Group
+                                            </td>
+                                            <td>
+                                                @item.FoliosRequisitions
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Created_Date)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.ExpirationDate)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvPendingReqModal")
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/QuotationIndex.js"></script>
+    <script>
+        var urls = {
+            GetPendingReq: "@Url.Action("GetPendingReq")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+    </script>
+}

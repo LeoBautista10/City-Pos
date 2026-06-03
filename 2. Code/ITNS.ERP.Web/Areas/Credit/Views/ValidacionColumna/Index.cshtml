@@ -1,0 +1,130 @@
+﻿@using ITNS.ERP.Web.ViewModels.Credit
+@model List<CreValidacionColumnaVM>
+@{
+    ViewBag.Title = "Validación de columnas";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnNew = true;
+    ViewBag.btnNewUrl = "/Credit/ValidacionColumna/Create";
+}
+
+
+
+<div class="table-responsive">
+    <table id="dtValidacionColumna"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtValidacionColumna"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable">
+        <thead>
+            <tr>
+                <th class="text-center"></th>
+                <th>Id</th>
+                <th>Contexto</th>
+                <th>Columna</th>
+                <th>Validación</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center">
+                            <a href="/Credit/ValidacionColumna/Edit/@item.Id" title="editar" style="margin-right:10px;">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a href="/Credit/ValidacionColumna/Clone/@item.Id" title="duplicar" style="margin-right:10px;">
+                                <i class="fa fa-copy"></i>
+                            </a>
+                            <a href="javascript:void(0);" onclick="Eliminar(@item.Id)" title="eliminar" style="margin-right:10px;">
+                                <i class="fa fa-trash text-danger"></i>
+                            </a>
+                        </td>
+                        <td>@item.Id</td>
+                        <td>@item.Contexto</td>
+                        <td>@item.Columna</td>
+                        <td>@item.TipoValidacion</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+
+@using (Html.BeginForm("Eliminar", "ValidacionColumna", FormMethod.Post, new { Area = "Credit", id = "frmEliminar", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" id="inputDeleteId" value="0" />
+}
+
+
+@section Scripts {
+    <script src="~/js/Areas/Credit/CreRequest.js"></script>
+    <script>
+
+        async function _eliminar(id) {
+            var formData = new FormData();
+            formData.append("Id", id);
+            showLoading('Procesando...');
+
+
+            var response = await CRE_Request_Data_POS(formData, "/Credit/ValidacionColumna/Delete/");
+
+            hideLoading();
+
+            if (response.result) {
+                Swal.fire({
+                    icon: "success",
+                    title: "Validación Columna",
+                    html: "Registro eliminado con éxito.",
+                    allowOutsideClick: false,
+                    animation: false,
+                }).then((result) => {
+                    document.location.reload();
+                });
+                return;
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Validación Columna",
+                    html: "El registro no pudo ser eliminado.",
+                    animation: false,
+                    allowOutsideClick: false,
+                });
+                return;
+            }
+        }
+
+        function Eliminar(id) {
+            Swal.fire({
+                title: "Confirmar",
+                icon: "warning",
+                html: "¿Eliminar esta validación?",
+                confirmButtonColor: "green",
+                showCancelButton: true,
+                cancelButtonText: "Cerrar",
+                confirmButtonText: "Eliminar",
+                animation: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    _eliminar(id);
+                }
+            });
+        }
+
+
+    </script>
+}
+

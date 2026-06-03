@@ -1,0 +1,272 @@
+﻿@model ITNS.ERP.Services.Credit.ViewModels.ImagenesAdicionales.ImagenAdicionalSaveVM
+
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.Title = "Automatización de lectura de Imágenes";
+    ViewBag.BtnSave = true;
+
+
+    var Id = ViewBag.Id;
+}
+
+<style>
+
+    .file-input-container {
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .file-input-container input[type="file"] {
+            margin-right: 10px;
+            height: auto;
+        }
+
+        .file-input-container .file-name {
+            margin-left: 10px;
+            display: inline-block;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+</style>
+
+
+
+@using (Html.BeginForm("SaveImage", "ImageReadingAutomation", FormMethod.Post, new { id = "imgFrm", Area = "Credit", enctype = "multipart/form-data" }))
+{
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <input type="hidden" name="IdReferencia" value="@Id" />
+            </div>
+
+            <div class="card-body">
+                <div id="error-message" class="text-danger" style="display:none;"></div>
+
+                <div class="col-md-12">
+                    <div class="form-group form-group-sm">
+                        <ul class="list-unstyled">
+                            <li>
+                                <img src="@Url.Content(ViewBag.CompanyLogo)" width="140" height="60" alt="Logo Empresa" />
+                            </li>
+                        </ul>
+
+                        <ul class="list-unstyled">
+                            @for (int i = 0; i < ViewBag.ListTags.Count; i++)
+                            {
+            <li>
+                @ViewBag.ListTags[i]
+                <br />
+                <div class="file-input-container">
+                    <label class="file-input-label">
+                       
+                        <i class="fa fa-camera"></i>
+                        <input type="file" name="ImagenesAdicionalesList[@i].Imagen" accept="image/*" capture="camera" class="form-control" onchange="previewImage(this, 'preview_@i'); displayFileName(this, 'file-name_@i');" required style="display: none;" />
+                    </label>
+                    <span class="file-name" id="file-name_@i"></span>
+                </div>
+
+                <input type="hidden" name="ImagenesAdicionalesList[@i].ImagenTag" value="@ViewBag.ListTags[i]" />
+                <br />
+                <img id="preview_@i" src="#" alt="Vista previa de la imagen" style="display:none; max-width: 200px; max-height: 200px;" />
+                <br />
+            </li>}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+@section Scripts {
+    <script>
+        @*$("#btnSave").click(function () {
+            if (validateForm()) {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#btnSave").hide();
+                $("#imgFrm").submit();
+            }
+        });*@
+
+
+        'use stric';
+        $(start);
+        function start() {
+            $('#btnSave').click(save);
+
+        }
+
+          var urls = {
+              SaveImage: "@Url.Action("SaveImage")",
+              Exit :  '@Url.Action("LogOff","Account", new { area=""})'
+        };
+
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var preview = document.getElementById(previewId);
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+
+        function displayFileName(input, fileNameId) {
+            var fileName = input.files[0].name;
+            var fileNameSpan = document.getElementById(fileNameId);
+            fileNameSpan.textContent = fileName;
+        }
+
+        function validateForm() {
+            var isValid = true;
+            $('#error-message').hide().text('');
+            $('input[type="file"]').each(function () {
+                if (!this.files.length) {
+                    isValid = false;
+                    $(this).addClass('is-invalid');
+                } else {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                $('#error-message').text("Por favor, ingrese las imagenes correspondientes.").show();
+            }
+
+            return isValid;
+        }
+
+        @*function save() {
+             if (validateForm()) {
+                 showLoading("@Html.Raw(Resource.Processing)");
+
+                 var request = $.ajax({
+                     url: urls.SaveImage
+                     , method: 'POST'
+                     , data: {
+                         model: Id
+
+                     }
+                     , cache: false
+                 });
+
+            }
+        }*@
+
+
+        function save() {
+    if (validateForm()) {
+        showLoading("@Html.Raw(Resource.Processing)");
+
+        var formData = new FormData($('#imgFrm')[0]);
+
+        $.ajax({
+            url: urls.SaveImage,
+            method: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            cache: false,
+            success: function (response) {
+                hideLoading();
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Imágenes guardadas exitosamente",
+                        timer: 2000,
+                        didClose: function () {
+                            $('#imgFrm')[0].reset();
+
+                            $('img[id^="preview_"]').each(function () {
+                                $(this).attr('src', '#').hide();
+                            });
+
+                            $('span[id^="file-name_"]').each(function () {
+                                $(this).text('');
+                            });
+
+                            ExitSCreen();
+
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: response.errorMessage,
+                        timer: 2000,
+                        didClose: function () {
+                            $('#imgFrm')[0].reset();
+
+                            $('img[id^="preview_"]').each(function () {
+                                $(this).attr('src', '#').hide();
+                            });
+
+                            $('span[id^="file-name_"]').each(function () {
+                                $(this).text('');
+                            });
+
+                            ExitSCreen();
+
+                        }
+                    });
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                hideLoading();
+                var errorResponse = jqXHR.responseText || "Error al procesar la solicitud";
+                $('#error-message').text('Error: ' + errorResponse).show();
+            }
+        });
+    }
+}
+
+
+
+        function ExitSCreen() {
+
+
+            let _token = getToken();
+
+            var request = $.ajax({
+                url: urls.Exit
+                , method: 'POST'
+                , cache: false
+                , data: {
+                    __RequestVerificationToken: _token,
+
+                }
+            });
+
+            request.done(function (data) {
+
+                window.location.reload(true);
+
+       
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal('Error', 'aqui', 'fa fa-times-circle');
+            });
+
+
+
+
+
+
+        }
+
+    </script>
+}

@@ -1,0 +1,131 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+@{
+    int ajusteColspan = 1;
+}
+
+
+@if (Model != null)
+{
+    if (Model.LstInventoryArticleVM != null)
+    {
+        foreach (var GroupId in Model.LstInventoryArticleVM.GroupBy(a => a.GroupId))
+        {
+            var AuditoriaGrupo = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit == false).ToList();
+            var AgrupadorGrupo = AuditoriaGrupo.First();
+
+            <tr class="table-secondary parent_@AgrupadorGrupo.GroupId">
+
+                <td colspan="@(15 + ajusteColspan)" class="text-left" onclick="toggleChild('@AgrupadorGrupo.GroupId')">
+                    <span class="">
+                        <i id="parent-IconToggle-@AgrupadorGrupo.GroupId" class="fa-lg fas fa-caret-right "></i>
+                    </span>
+                    <span>
+                        @AgrupadorGrupo.LineProduct
+                    </span>
+                </td>
+            </tr>
+
+            foreach (var Item in AuditoriaGrupo.OrderBy(x => x.ArticleName).ThenBy(x => x.LineProduct2))
+            {
+                <tr class=" child-@AgrupadorGrupo.GroupId hidden" data-agroupadorid="@AgrupadorGrupo.GroupId">
+                    <td>
+                        @Item.LineProduct
+                    </td>
+                    <td>
+                        @Item.LineProduct2
+                    </td>
+                    <td>
+                        @Item.LineProduct3
+                    </td>
+                    <td>
+                        @Item.Code
+                    </td>
+
+                    <td>
+                        @Item.Article
+                    </td>
+                    <td>
+                        @Item.ArticleDescription
+                    </td>
+                    <td class="text-right td_UltimatePrice td_price">
+                        @string.Format("{0:c2}", Item.UltimatePrice)
+                    </td>
+                    <td>
+                        @Item.Serie
+                    </td>
+                    <td class="text-right td_CurrentQuantity">
+                        @string.Format("{0:n0}", Item.CurrentQuantity)
+                    </td>
+                    <td class="text-right td_Count-@Item.ArticleId td_count">
+                        @string.Format("{0:n0}", @Item.Count)
+                    </td>
+                    <td class="text-right td_Missing">
+                        @string.Format("{0:n0}", Item.MissingCKT)
+                    </td>
+                    <td class="text-right td_Missing">
+                        @string.Format("{0:n0}", Item.Merma)
+                    </td>
+                    <td class="text-right td_Spare">
+                        @string.Format("{0:n0}", Item.Spare)
+                    </td>
+                    <td class="text-right td_MissingMoney tdMIssingMoney">
+                        @string.Format("{0:c2}", Item.MissingMoney)
+                    </td>
+                    <td class="text-right td_SpareMoney tdSpareMoney">
+                        @string.Format("{0:c2}", Item.SpareMoney)
+                    </td>
+                    <td class="text-center badge" data-semaforoid="@Item.TrafficLightCount">
+                        @if (Item.CurrentQuantity == Item.Count)
+                        {
+                            <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                        }
+                        else
+                        {
+                            switch (Item.TrafficLightCount)
+                            {
+
+                                case 0:
+                                    <span class="badge badge-warning"><i class="fa fa-exclamation-triangle"> A</i></span>
+                                    break;
+                                case 1:
+                                    <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                    break;
+                                case 2:
+                                    <span class="badge badge-danger"><i class="fa fa-close"></i> X</span>
+                                    break;
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+
+            <tr class="total-row-sobrantefaltanteGurpo-@AgrupadorGrupo.GroupId total-row-sobrantefaltante" data-agroupadorid="@AgrupadorGrupo.GroupId">
+                <td colspan="@(12 + ajusteColspan)">Total:</td>
+                <td class="text-right tdFaltantes">
+                    @string.Format("-{0:c2}", AuditoriaGrupo.Sum(item => item.MissingMoney))
+
+                </td>
+                <td class="text-right td_sobrantes">
+                    @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney))
+                </td>
+
+                <td>
+                    <input type="hidden" name="Grupo1" value="@AgrupadorGrupo.GroupId" />
+                </td>
+            </tr>
+
+            <tr class="total-row-total-pagoGrupo-@AgrupadorGrupo.GroupId total-row-total-pago" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId">
+                <td colspan="@(12 + ajusteColspan)">Diferencia a pagar:</td>
+                <td colspan="@(1 + ajusteColspan)" class="text-right tdTotal">
+                    @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney) - AuditoriaGrupo.Sum(item => item.MissingMoney))
+                </td>
+                <td></td>
+            </tr>
+        }
+    }
+}
+
+
+
+

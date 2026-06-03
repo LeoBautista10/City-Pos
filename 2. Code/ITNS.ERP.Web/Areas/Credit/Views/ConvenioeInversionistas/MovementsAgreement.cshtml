@@ -1,0 +1,89 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreMovimientosCapitalConvenioVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.CapitalTransactions;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("MovementsAgreement", "ConvenioeInversionistas", FormMethod.Post, new { id = "FormMovimientosConvenio", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtMovementsAgreement"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" class="text-center">@Resource.CreatedDate</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Name  @Resource.Agreement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.TypeMovement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Origin @Resource.Movement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.CreateDate</td>
+                                        <td>@item.ConvenioNombre</td>
+                                        <td>@System.Text.RegularExpressions.Regex.Replace(item.TipoMovimiento, "(?<!^)([A-Z])", " $1")</td>
+                                        <td>@System.Text.RegularExpressions.Regex.Replace(item.OrigenMovimiento, "(?<!^)([A-Z])", " $1")</td>
+                                        <td>@item.Monto.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormMovimientosConvenio").submit();
+        });
+        </script>    }
+
+}

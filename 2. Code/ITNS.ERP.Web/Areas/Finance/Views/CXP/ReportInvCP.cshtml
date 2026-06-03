@@ -1,0 +1,245 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Cost.ReportConCPVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Invoice + " | " + Resource.Complement;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = DateTime.Now.AddMonths(-1);
+    DateTime DateEnd = DateTime.Now;
+}
+@using (Html.BeginForm("ReportInvCP", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.Date @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label for="Customer">@Resource.Currency</label>
+                    @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+                <div class="col-md-2">
+                    <label for="Customer">@Resource.Provider</label>
+                    @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Received", 0, new { id = "Received_0", @checked = "checked" })
+                            <label for="Received_0">@Resource.Full</label>
+                            @Html.RadioButton("Received", 1, new { id = "Received_1" })
+                            <label for="Received_1">Sin @Resource.Complement</label>
+                            @Html.RadioButton("Received", 2, new { id = "Received_2" })
+                            <label for="Received_2">Con @Resource.Complement</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th colspan="5">
+                                        @Resource.Concilation
+                                    </th>
+                                    <th colspan="7">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th colspan="3">
+                                        @Resource.Complement
+                                    </th> 
+                                </tr>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Day <br />
+                                        Sin @Resource.Complement
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Import2
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CustomAgent
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeInvoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        UUID
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.WayToPay
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PaymentMethod
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Complement
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Complement <br />
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Complement <br />
+                                        UUID
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        foreach (var cxp in item.Invoice.Where(w => w.PaymentMethod == "PPD"))
+                                        {
+                                <tr class="@(item.BlackList?"alert-danger ":"")">
+                                    <td>
+                                        @if (!cxp.Complement)
+                                        {
+                                            if (item.PaymentDays >= 10)
+                                            {
+                                                <label class="badge badge-warning text-white"><i class="fa fa-exclamation-triangle"></i></label>
+                                            }
+                                            @item.PaymentDays
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.Folio
+                                    </td>
+                                    <td>
+                                        @item.Currency
+                                    </td>
+                                    <td>
+                                        @item.DateBank.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:c2}", item.Withdraw)
+                                    </td>
+                                    <td>
+                                        @item.Provider
+                                    </td>
+                                    <td>
+                                        @cxp.Provider
+                                    </td>
+                                    <td>
+                                        @if (cxp.Third_Parties)
+                                        {
+                                            <label class="badge badge-dark">@Resource.Third_Parties</label>
+                                        }
+                                    </td>
+                                    <td>
+                                        @cxp.FolioInvoice <br />
+                                    </td>
+                                    <td>
+                                        <div style="width:300px !important;">
+                                            @cxp.UUID <br />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @cxp.WayToPay <br />
+                                    </td>
+                                    <td>
+                                        @cxp.PaymentMethod <br />
+                                    </td>
+                                    <td>
+                                        @if (cxp.Complement)
+                                        {
+                                            <label>@Resource.Yes</label>
+                                        }
+                                        else
+                                        {
+                                            <label>@Resource.No</label>
+                                        }
+                                    </td>
+                                    <td>
+                                        @cxp.ComplementFolio
+                                    </td>
+                                    <td>
+                                        <div style="width:300px !important;">
+                                            @cxp.ComplementUUID
+                                        </div>
+                                    </td>
+                                </tr>
+                                        }
+
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+             $('#CXPForm').submit();
+        });
+    </script>
+}

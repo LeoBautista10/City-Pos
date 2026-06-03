@@ -1,0 +1,269 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.Comisiones.InvoiceVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@{
+    ViewBag.Title = Resource.TransactionReviewAndBilling;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.btnGenericUrl = Url.Action("InvoicePending", "Comisiones", new { Area = "Credit" });
+    ViewBag.btnBasic = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+
+}
+
+@using (Html.BeginForm("Invoice", "Comisiones", FormMethod.Post, new { id = "FormComisionesInvoice", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <input type="hidden" id="Date" name="Date" />
+                    <input type="hidden" id="PartnerId" name="PartnerId" />
+                    <input type="hidden" id="AgreementId" name="AgreementId" />
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    @*<div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Partner</label>
+                            @Html.DropDownList("SocioId", (IEnumerable<SelectListItem>)ViewBag.Socio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>*@
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCreComisionesInvoice"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreComisionesInvoices"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true" class="text-center">@Resource.Status @Resource.Invoices</th>
+
+                                    <th data-sortable="true" class="text-center">@Resource.CreatedDate</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Agreement</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Partner</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Review</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Date @Resource.Review</th>
+                                    <th data-sortable="true" class="text-center">@Resource.User @Resource.Authorized1 @Resource.Review</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="widget-toolbar d-flex" role="menu">
+                                                    @if (!item.Revisado)
+                                                    {
+                                                        <button class="btnReviewTransactions btn btn-sm btn btn-warning btn-xs me-10 "
+                                                                type="button"
+                                                                title="@Resource.Check2"
+                                                                data-url="@Url.Action("ReviewTransactions", "Comisiones", new { Area = "Credit" })"
+                                                                data-date="@item.FechaCreacion"
+                                                                data-socioid="@item.SocioId"
+                                                                data-convenioid="@item.ConvenioId"
+                                                                data-target="_blank">
+                                                            @Resource.Check2
+                                                            <i class="fa fa-check"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+
+                                                        <button class="btnReviewTransactions btn btn-outline-primary btn-sm btn-xs me-10"
+                                                                type="button"
+                                                                title="@(Resource.Detail + " " +Resource.Review)"
+                                                                data-url="@Url.Action("ReviewTransactions", "Comisiones", new { Area = "Credit" })"
+                                                                data-date="@item.FechaCreacion"
+                                                                data-socioid="@item.SocioId"
+                                                                data-convenioid="@item.ConvenioId"
+                                                                data-target="_blank">
+                                                            <i class="fa fa-eye"></i>
+                                                        </button>
+                                                    }
+                                                    @if (item.Revisado && item.EstatusFacturacion != ITNS.ERP.Model.CreEstatusFacturacion.Facturadas)
+                                                    {
+
+                                                        <button class="btnInvoiceTransactions btn btn-outline-success btn-sm btn-xs me-10"
+                                                                type="button"
+                                                                title="@Resource.Invoices"
+                                                                data-url="@Url.Action("InvoiceTransactions", "Comisiones", new { Area = "Credit" })"
+                                                                data-date="@item.FechaCreacion"
+                                                                data-socioid="@item.SocioId"
+                                                                data-convenioid="@item.ConvenioId"
+                                                                data-target="_blank">
+                                                            <i class="fa fa-file-invoice-dollar"></i>
+                                                        </button>
+                                                    }
+                                                    @if (item.Revisado && item.EstatusFacturacion == ITNS.ERP.Model.CreEstatusFacturacion.Facturadas)
+                                                    {
+
+                                                        <button class="btnInvoiceTransactions btn btn-outline-primary btn-sm btn-xs me-10"
+                                                                type="button"
+                                                                title="@(Resource.Detail + " " +Resource.Invoices)"
+                                                                data-url="@Url.Action("InvoiceTransactions", "Comisiones", new { Area = "Credit" })"
+                                                                data-date="@item.FechaCreacion"
+                                                                data-socioid="@item.SocioId"
+                                                                data-convenioid="@item.ConvenioId"
+                                                                data-target="_blank">
+                                                            <i class="fa fa-file-alt"></i>
+                                                        </button>
+
+
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    string badgeClass = "";
+                                                    string badgeText = Utilities.GetDisplayName(item.EstatusFacturacion);
+
+                                                    switch (item.EstatusFacturacion)
+                                                    {
+                                                        case ITNS.ERP.Model.CreEstatusFacturacion.Pendientes:
+                                                            badgeClass = "badge badge-warning";   // amarillo
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreEstatusFacturacion.Facturadas:
+                                                            badgeClass = "badge badge-success";   // amarillo
+                                                            break;
+
+                                                        default:
+                                                            badgeClass = "badge badge-secondary"; // gris
+                                                            break;
+                                                    }
+                                                }
+                                                <span class="@badgeClass">@badgeText</span>
+                                            </td>
+
+                                            <td class="text-center">@item.FechaCreacion</td>
+                                            <td>@item.Convenio</td>
+                                            <td>@item.Socio</td>
+                                            <td class="text-center">@Html.Raw(item.Revisado ? "<i class='fa fa-check text-success'></i>" : "<i class='fa fa-times text-danger'></i>")</td>
+                                            <td>@item.FechaRevision</td>
+                                            <td>@item.UserAutorizaRevision</td>
+
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/js/Areas/Credit/Comisiones/Invoice.js?=28"></script>
+
+        <script>
+
+            var CannotBeEmpty = "@Html.Raw(Resource.CannotBeEmpty)";
+            var ConfirmReceiptOfPayment = "@Html.Raw(Resource.ConfirmReceiptOfPayment)";
+            var ConfirmPaymentMade = "@Html.Raw(Resource.ConfirmPaymentMade)";
+            var ViewBagSocioId = @Html.Raw(Json.Encode(ViewBag.SocioId));
+            var ViewBagConvenioId    = @Html.Raw(Json.Encode(ViewBag.ConvenioId));
+            var Pending = "@Html.Raw(Resource.Pending)";
+            var Processing = "@Html.Raw(Resource.Processing+"...")";
+            var InvoiceRequestSuccess = "@Html.Raw(Resource.InvoiceRequestSuccess)";
+            var CommissionsReconcile = "@Html.Raw(Resource.Commissions + " " + Resource.Reconcile)";
+            var Accept = "@Html.Raw(Resource.Accept)";
+            var PendingToInvoice = "@Html.Raw(Resource.Pending)" + "@Html.Raw(Resource.ToInvoice)";
+            var PendingReview = "@Html.Raw(Resource.Pending)" + "a @Html.Raw(Resource.Review)";
+            var Refresh = "@Html.Raw(Resource.Refresh)";
+
+
+            $(function () {
+                $("#btnModalReconcile").on("click", function () {
+
+                    @Html.SwalConfirm("Confirmar conciliación ¿Estás seguro de continuar?",
+                        "FReconcileTransactions();", "Swal.close();", Resource.Commissions + " " + Resource.Reconcile)
+
+
+                });
+            });
+
+            var urls = {
+                InvoiceTransactions: "@Url.Action("InvoiceTransactions", "Comisiones", new { Area = "Credit" })",
+
+            };
+
+
+            function SwalError() {
+                @Html.SwalError(Resource.AnUnexpectedError, Resource.Commissions + " " + Resource.Reconcile);
+            }
+
+
+        </script>
+    }
+}

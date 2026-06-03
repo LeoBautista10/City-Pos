@@ -1,0 +1,277 @@
+﻿@model ITNS.ERP.Web.ViewModels.RequestQuotations.RequestQuotationVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.NewRequest + "-" + Resource.Production;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Icon = "fa fa-plus-square";
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "RequestQuotation", new { Area = "RequestQuotations" });
+    ViewBag.btnReturn = true;
+    bool? DeleteButton = ViewBag.DeleteButton;
+}
+@Html.Partial("pvRequestHeader", Model)
+
+<br />
+@using (Html.BeginForm("Production", "RequestQuotation", FormMethod.Post, new { id = "frmRequestQuotation", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Folio)
+    @Html.HiddenFor(m => m.Id)
+    @Html.Partial("pvHeaderHelper")
+
+    <div class="card">
+        <div class="card-body">
+            <div role="tabpanel" class="tabpanel-font">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item"><a class="nav-link" href="#general" role="tab" data-toggle="tab">@Resource.MaterialDatatoQuote</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#Purchases" role="tab" data-toggle="tab">@Resource.Purchases</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#Engineer" role="tab" data-toggle="tab">@Resource.Engineer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#Process" role="tab" data-toggle="tab">@Resource.Process</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#Production" role="tab" data-toggle="tab">@Resource.Production</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#Files" role="tab" data-toggle="tab">@Resource.Files</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#Log" role="tab" data-toggle="tab">@Resource.Log</a></li>
+                </ul>
+            </div>
+            <br />
+
+            <div class="tab-content">
+                <div class="tab-pane" id="general">
+                    <div class="infoReadOnly">
+                        @Html.Partial("pvMaterialData", Model)
+                    </div>
+                </div>
+                <div class="tab-pane" id="Purchases">
+                    <div class="infoReadOnly">
+                        @Html.Partial("pvPurchases", Model)
+                    </div>
+                </div>
+                <div class="tab-pane" id="Engineer">
+                    <div class="infoReadOnly">
+                        @Html.Partial("pvEngineer", Model)
+                    </div>
+                </div>
+                <div class="tab-pane" id="Process">
+                    <div class="infoReadOnly">
+                        @Html.Partial("pvProcess", Model)
+                    </div>
+                </div>
+                <div class="tab-pane active" id="Production">
+                    @Html.Partial("pvProduction")
+                    @Html.Partial("pvUploadFilesDirect")
+                </div>
+                <div class="tab-pane" id="Files">
+                    @Html.Partial("pvFiles", Model)
+                </div>
+                <div class="tab-pane" id="Log">
+                    @Html.Partial("pvLog", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section scripts {
+    <script src="~/js/Areas/RequestQuotation/FilesUpload.js"></script>
+    <script src="~/js/Areas/RequestQuotation/Returns.js?v=11"></script>
+    <script>
+        "use strict";
+
+        var dataFiles = {
+            lDelete: "@Resource.Delete"
+            ,processing: "@Resource.Processing"
+            ,folio: "@ViewBag.Folio"
+            ,status: "@ViewBag.Status"
+            ,urlReturn: "@Url.Action("Index")"
+        }
+
+        $(start);
+
+        function start() {
+            $(".infoReadOnly :input").prop('disabled', true);
+
+            $("#btnSave").click(save);
+
+
+
+            $('.btnAddUploadDirect').change(doReCreateDirect);
+
+            changeAdhesive();
+            updateIndexPost();
+
+            //$("#EstimatedAmountForMonthlyDelivery").change(productionDivision);
+            //$("#PartsHours").change(productionDivision);
+
+            if ("@ViewBag.Files" == "True")
+                addFiles();
+
+            if ("@DeleteButton" !== null) {
+
+              if ("@DeleteButton" === "False")
+                $('.btnAddItemDelete').hide();
+
+              if ("@DeleteButton" === "False")
+                $('.btnAddProcessDelete').hide();
+            }
+        }
+
+        function save() {
+            showLoading("@Resource.Processing");
+            $('.infoReadOnly :input').prop('disabled', false);
+            $('#btnSave').hide();
+            $('#frmRequestQuotation').submit();
+        }
+
+         //************ Direct File
+        function doReCreateDirect(e) {
+            if (!e.target.files)
+                return;
+
+            var files = e.target.files;
+            var fileName = files[0].name;
+
+            var fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+            var extensionIsValid = false;
+            var extensions = ['jpg', 'png', 'pdf','jpeg'];
+
+            extensionIsValid = validateImage(fileExtension, extensions);
+
+           if (!extensionIsValid) {
+              $(this).val(null);
+              var msj ="@Resource.OnlyExtension"
+              $.each(extensions, function (index, itemData) {
+                  msj += ", " + itemData
+              });
+
+              return alertModal(labels.error, msj, 'fa fa-times-circle');
+           }
+
+            var tbody = $('#selectedFiles tbody');
+            var index = tbody.children().length + 1;
+            var html = '<tr><td>' + fileName + '</td>';
+            html = html + "<td><div class='widget-toolbar' role='menu'><a href='#' class='btn btn-outline-danger btn-xs' id='btnUploadDelete[" + index + "]'>";
+            html = html + "<i class='far fa-trash-alt' title=" + dataFiles.lDelete + "></i>" + "</a></div></td></tr>";
+
+            var inputFile = $('#inputsFile');
+            var inputHtml = "<input name='fileUpload' id='fileToUpload[" + index + "]' type='file' class='btnAddUploadDirect'/>";
+
+            $(inputHtml).appendTo(inputFile);
+            $(html).appendTo(tbody);
+
+            $(this).hide();
+            var inputAdd = document.getElementById('fileToUpload[' + index + ']');
+            $(inputAdd).change(doReCreateDirect);
+
+            var buttonDelete = document.getElementById('btnUploadDelete[' + index + ']');
+            $(buttonDelete).click(function (e) {
+                e.preventDefault();
+                var tbody = $('#selectedFiles tbody');
+                var MaxIndex = tbody.children().length;
+
+                var parent = $(this).parent().parent().parent();
+
+                var stringId = $(this)[0].id;
+                var index = stringId.replace(/\D+/g, '');
+
+                var input = document.getElementById('fileToUpload[' + index + ']');
+
+                parent.remove();
+                $(input).remove();
+
+                updateIndexDirect(MaxIndex);
+            });
+        }
+
+        function updateIndexDirect(MaxIndex) {
+            var index = 1;
+            var tbody = $('#selectedFiles tbody tr');
+
+            $.each(tbody, function (a, b) {
+                var c = $(b);
+                c.find('a').each(function (i, element) {
+                    var a = $(element);
+
+                    var id = a.attr('id');
+
+                    if (id !== undefined) {
+                        id = id.replace(/[0-9]/g, index);
+                    }
+
+                    a.attr('id', id);
+                });
+                index++;
+            });
+
+            var index2 = 0;
+            var inputsFile = $('#inputsFile');
+            $.each(inputsFile, function (a, b) {
+                var c = $(b);
+                c.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+
+                    if (id !== undefined) {
+                        id = id.replace(/[0-9]/g, index2);
+                    }
+
+                    input.attr('id', id);
+                    index2++;
+
+                    if (index2 === MaxIndex) {
+                        input.show();
+                    }
+                });
+            });
+        }
+
+        function changeAdhesive() {
+            var Adhesive = $('input[name="MaterialData.Adhesive"]:checked').val();
+
+            if (Adhesive == "True")
+                $("#divInfoAdhesive").show();
+            else
+                $("#divInfoAdhesive").hide();
+        }
+
+        function updateIndexPost() {
+            var index = 0;
+            var tbody = $("#dtItems tbody tr");
+
+            $.each(tbody, function (a, tr) {
+                var tr = $(tr);
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+                    var name = input.attr('name');
+
+                    if (id !== undefined) {
+                        id = id.replace(/Row_ID/g, index);
+                    }
+                    if (name !== undefined) {
+                        name = name.replace(/Row_ID/g, index);
+                    }
+
+                    input.attr('id', id).attr('name', name);
+                });
+                index++;
+            });
+        }
+
+        function addFiles() {
+            $("#btnSave").hide();
+            $("#fileModal").appendTo("body").modal("show");
+            $("#upload_Folio").val("@ViewBag.Folio");
+            $("#upload_Status").val("@ViewBag.Status");
+        }
+
+
+
+        fileUpload(dataFiles);
+    </script>
+}

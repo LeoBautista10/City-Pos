@@ -1,0 +1,372 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.PurchaseDirectVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+
+    bool Hidden = Model.IsThisPurchaseOnConsignment;
+    bool IsBranch = ViewBag.IsBranch;
+
+    bool ManageCases = false;
+    if (ViewBag.ManageCases != null)
+    {
+        ManageCases = ViewBag.ManageCases;
+    }
+}
+
+<div class="card ">
+    <div class="card-header bg-dark text-white">
+        @Resource.Articles
+    </div>
+    <div class="card-body infoReadOnly">
+        <div class="row">
+
+            @if (Action == "CreatePurchase"|| Action == "EditPODraft")
+            {
+                <div id="divOpenModal" class="col-md-4  no-display">
+                    <button type="button" id="btnOpenModalArticles" class="btn btn-outline-success" title="@Resource.Add">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                @Html.ValidationMessageFor(a => a.Items)
+                <div class="table-responsive">
+                    <table id="dtArticle" class="table table-striped table-bordered table-sm">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>@Resource.Code</th>
+                                <th>@Resource.Name</th>
+                                @if (IsBranch)
+                                {
+                                    <th>@Resource.Article @Resource.With @Resource.Description</th>
+                                }
+
+                                <th class="BranddTh no-display">@Resource.Brand </th>
+                                <th class="BranddTh no-display">@Resource.Buyer </th>
+                                <th class="descriptionArticleTb no-display">@Resource.Description</th>
+                                <th>UM</th>
+                                <th>@Resource.Quantity</th>
+                                <th>@Resource.UnitCost</th>
+                                <th>@Resource.ActualAverageCost</th>
+                                <th>@Resource.LastPurchaseCost</th>
+                                <th>@Resource.Subtotal</th>
+
+                                @if (ManageCases)
+                                {
+                                    <th>@Resource.Cases</th>
+                                }
+
+                                <th>@Resource.Remarks</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.Items != null)
+                                {
+                                    if (Model.IsManifiesto&& Model.AnyReception &&( Action == "UpdatePriceconsigned" || Action == "DetailPODirect"))
+                                    {
+
+                                        Model.Items = Model.Items.Where(a => a.Hidden).ToList();
+
+
+                                    }
+
+                                    for (int i = 0; i < Model.Items.Count; i++)
+                                    {
+                                        bool shouldShow = true;
+
+                                        ///CONTAR CUANTOS HAY
+                                        ///
+
+                                        if (Model.IsManifiesto)
+                                        {
+                                            int count = Model.Items.Count(item => item.Hidden == Hidden);
+
+
+                                            if (Action == "DetailPODirect" && count > 0)
+                                            {
+                                                shouldShow = Model.Items[i].Hidden == Hidden;
+                                            }
+                                            else
+                                            {
+
+                                                shouldShow = Model.Items[i].Hidden == false;
+                                            }
+                                        }
+
+                                        string Cls_Color = "";
+                                        switch (Model.Items[i].Color)
+                                        {
+                                            case 1:
+                                                Cls_Color = "success";
+                                                break;
+                                            case 2:
+                                                Cls_Color = "warning";
+                                                break;
+                                            default:
+                                                Cls_Color = "danger";
+                                                break;
+                                        }
+
+
+
+                            <tr>
+                                @Html.HiddenFor(a => a.Items[i].Id)
+                                @Html.HiddenFor(a => a.Items[i].ProductService)
+                                @Html.HiddenFor(a => a.Items[i].ArticleId, new { data_ArticleId = "" })
+                                <td>
+                                    @Html.HiddenFor(a => a.Items[i].Code)
+                                    @Html.DisplayFor(a => a.Items[i].Code)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Items[i].Name)
+                                    @Html.DisplayFor(a => a.Items[i].Name)
+                                </td>
+
+                                @if (IsBranch)
+                                {
+                                    <td>
+                                        @Html.HiddenFor(a => a.Items[i].ItemDescriptionAnalisis)
+                                        @Html.DisplayFor(a => a.Items[i].ItemDescriptionAnalisis)
+                                    </td>
+                                }
+
+
+                                @if (!Model.TypePurchase)
+                                {
+                                    <td>
+                                        @Html.TextAreaFor(a => a.Items[i].Description, 2, 1, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.Items[i].Description)
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td>
+                                        @Html.HiddenFor(a => a.Items[i].BrandId)
+                                        @Html.HiddenFor(a => a.Items[i].Brand)
+                                        @Html.DisplayFor(a => a.Items[i].Brand)
+                                    </td>
+                                    <td>
+                                        @if (Action != "EditPODirectAfterAutorization")
+                                        {
+                                            @Html.HiddenFor(a => a.Items[i].BuyerId)
+                                            @Html.HiddenFor(a => a.Items[i].Buyer)
+                                            @Html.DisplayFor(a => a.Items[i].Buyer) }
+                                        else
+                                        {
+                                            @Html.DropDownListFor(m => m.Items[i].BuyerId, Model.Items[i].Buyers, Resource.Select + "...", new { @class = "form-control comboBox BuyerId" })
+                                            @Html.ValidationMessageFor(a => a.Items[i].BuyerId)}
+                                    </td>
+                                }
+                                <td>
+                                    @Html.HiddenFor(a => a.Items[i].UnitOfMeasureId)
+                                    @Html.HiddenFor(a => a.Items[i].UnitOfMeasure)
+                                    @Html.DisplayFor(a => a.Items[i].UnitOfMeasure)
+                                    @Html.ValidationMessageFor(a => a.Items[i].UnitOfMeasure)
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(a => a.Items[i].Quantity, new
+                                    {
+                                        @class = "form-control text-right numeric ArticleQuantity limit-2dec",
+                                        type = "text",
+                                        inputmode = "decimal",
+                                        oninput = "limit2dec(this)",
+                                        data_quantity = "",
+                                        data_decimal_precision = ViewBag.DecimalPrecision
+                                    })
+                                    @Html.ValidationMessageFor(a => a.Items[i].Quantity)
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(a => a.Items[i].UnitCost, new
+                                    {
+                                        @class = "form-control text-right numeric UnitCostItem UnitCost limit-2dec",
+                                        type = "text",
+                                        inputmode = "decimal",
+                                        oninput = "limit2dec(this)",
+                                        data_unitcost = "",
+                                        data_decimal_precision = ViewBag.DecimalPrecision
+                                    })
+                                    @Html.ValidationMessageFor(a => a.Items[i].UnitCost)
+                                </td>
+
+                                <td>
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-outline-@Cls_Color btn-xs btnTrafficLight">
+                                                <i class="fas fa-circle"></i>
+                                            </button>
+                                        </div>
+                                        @Html.HiddenFor(a => a.Items[i].ActualAverageCost)
+                                        @Html.TextBoxFor(a => a.Items[i].ActualAverageCost, new { @class = "form-control text-right", @readonly = true })
+                                    </div>
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Items[i].LastPurchaseCost)
+                                    @Html.TextBoxFor(a => a.Items[i].LastPurchaseCost, new { @class = "form-control text-right", @readonly = true , data_decimal_precision = ViewBag.DecimalPrecision })
+                                </td>
+                                <td>
+                                    <div class="input-group">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">$</span>
+                                        </div>
+                                        @Html.TextBoxFor(a => a.Items[i].SubTotal, new { @class = "form-control text-right numeric", data_SubTotal = "", @readonly = true, data_decimal_precision = ViewBag.DecimalPrecision })
+                                    </div>
+                                    @Html.ValidationMessageFor(a => a.Items[i].SubTotal)
+                                </td>
+                                @if (ManageCases)
+                        {
+                            <td>
+                                @Html.TextBoxFor(a => a.Items[i].TotalCases, new { @class = "form-control text-right integer cases", @type="number" })
+                                @Html.ValidationMessageFor(a => a.Items[i].TotalCases)
+                            </td>
+                        }
+                                <td>
+                                    @Html.TextAreaFor(a => a.Items[i].Observations, 2, 1, new { @class = "form-control ObservationsItem" })
+                                    @Html.ValidationMessageFor(a => a.Items[i].Observations)
+                                </td>
+                                <td>
+                                    @if (Action == "CreatePurchase" || Action == "EditPODraft")
+                                    {
+                                        <button type="button" class="btn btn-outline-danger btn-xs btnDeleteArticle" title="@Resource.Delete">
+                                            <i class="far fa-trash-alt"></i>
+                                        </button>}
+                                </td>
+                            </tr>
+
+                                    }
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+
+                            @if (ViewBag.InEnglish)
+                            {
+                            <tr class="text-right">
+                                <th colspan="5">
+                                    <h5 class="no-margin no-padding">
+                                        <strong>
+                                            @Resource.Total @Resource.Quantity
+                                        </strong>
+                                    </h5>
+                                </th>
+                                <th>
+                                    <span id="SumQuantityDisplay">
+                                        @string.Format("{0:0.00}", Model.SumQuantity)
+                                    </span>
+
+
+                                </th>
+                                @if (ManageCases)
+                                {
+                                    int TotalCases = 0;
+                                    if (Model != null && Model.Items != null)
+                                    {
+                                        TotalCases = Model.Items.Sum(a => a.TotalCases)??0;
+                                        
+                                    }
+
+                                    <th colspan="4">
+                                        <h5 class="no-margin no-padding">
+                                            <strong>
+                                                @Resource.Total @Resource.Cases
+                                            </strong>
+                                        </h5>
+                                    </th>
+                                    <th>
+                                        <span id="totalCasesDisplay">
+                                            @string.Format("{0:0}", TotalCases)
+                                        </span>
+                                    </th>
+                                    <th colspan="2">
+
+                                    </th>
+                                }
+                            </tr>
+                            }
+
+
+                            <tr class="text-right withIVA">
+                                <th colspan="9">
+                                    <h5 class="no-margin no-padding">
+                                        <strong>
+                                            @Resource.Subtotal
+                                        </strong>
+                                    </h5>
+                                </th>
+                                <th>
+                                    @Html.TextBoxFor(m => m.Subtotal, new { @class = "form-control text-right", @readonly = true, data_decimal_precision = ViewBag.DecimalPrecision })
+
+                                </th>
+                            </tr>
+                            <tr class="text-right withIVA">
+                                <th colspan="9">
+                                    <h5 class="no-margin no-padding">
+                                        <strong>
+                                            @Resource.VAT (<label id="TypeIVA">@string.Format("{0}%", Model.IVA)</label>)
+                                        </strong>
+                                    </h5>
+                                </th>
+                                <th>
+                                    @Html.TextBoxFor(m => m.TotalIVA, new { @class = "form-control text-right", @readonly = true, data_decimal_precision = ViewBag.DecimalPrecision })
+                                </th>
+                            </tr>
+                            @if (Model.Retention && Model.Taxes!=null && Action != "CreatePurchase" && Action!= "EditAfterAuthorization")
+                            {
+                                for (int i = 0; i <  Model.Taxes.Count; i++)
+                                {
+                        <tr class="text-right">
+                            <th colspan="9">
+                                <input type="hidden" name="Taxes[@i].LabelTax" value="@Model.Taxes[i].LabelTax" />
+                                @*<input type="hidden" name="Taxes[@i].Percentage" value="@Model.Taxes[i].Percentage" />*@
+                                <input type="hidden" name="Taxes[@i].ValueTax" value="@Model.Taxes[i].ValueTax" />
+                                <input type="hidden" name="Taxes[@i].ValueTaxesId" value="@Model.Taxes[i].ValueTaxesId" />
+                                @*@Html.HiddenFor(m => m.Taxes[i].LabelTax)
+        @Html.HiddenFor(m => m.Taxes[i].Percentage)
+
+        @Html.HiddenFor(m => m.Taxes[i].ValueTax)
+        @Html.HiddenFor(m => m.Taxes[i].ValueTaxesId)*@
+
+                                <h5 class="no-margin no-padding">
+                                    <strong>
+
+                                        @Model.Taxes[i].LabelTax
+                                    </strong>
+                                </h5>
+                            </th>
+                            <th>
+                                @Html.TextBoxFor(a=> Model.Taxes[i].Total, new { @class = "form-control text-right", data_RetentionAmount = "", data_decimal_precision = ViewBag.DecimalPrecision })
+                             
+                            </th>
+                        </tr>
+                }
+                               
+                            }
+
+
+                            <tr class="text-right" id="trTotal">
+                                <th colspan="9">
+                                    <h5 class="no-margin no-padding">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </h5>
+                                </th>
+                                <th>
+                                    @Html.TextBoxFor(m => m.Total, new { @class = "form-control text-right", @readonly = true, data_decimal_precision = ViewBag.DecimalPrecision })
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("pvArticleModalDP")

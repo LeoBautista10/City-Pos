@@ -1,0 +1,285 @@
+﻿
+
+
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceTaxDirect.InvoiceTaxDirectVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Invoices", new { Area = "Sales" });
+    int? ValueTaxesId = null, Cat_CurrencyId=null, Cat_PaymentTermsId=null, Cat_SAT_WayToPayId=null,
+        Cat_SAT_PaymentMethodId=null, ShiptoId=null;
+    if (Model != null)
+    {
+        ValueTaxesId = Model.ValueTaxesId;
+        Cat_CurrencyId = Model.CurrencyId;
+        Cat_PaymentTermsId = Model.Cat_PaymentTermsId;
+        Cat_SAT_WayToPayId = Model.Cat_SAT_WayToPayId;
+        Cat_SAT_PaymentMethodId = Model.Cat_SAT_PaymentMethodId;
+        ShiptoId = Model.ShiptoId;
+
+    }
+    bool Errors = ViewBag.Errors;
+}
+<style>
+    .table > thead > tr > th {
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+
+    .subtotalPOs {
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+
+    .table th, .table td {
+        padding: 0;
+        padding-top: 0.75rem;
+        padding-right: 0.10rem;
+    }
+    .IconToggle{
+        cursor:pointer;
+        padding-right:1em;
+        vertical-align:middle;
+    }
+    .tr-parent {
+        font-weight: bold !important;
+       
+    }
+    .td-CheckInvoice {
+        text-align: center;
+        
+        vertical-align:central;
+       
+    }
+        .td-CheckInvoice > .form-check-input {
+            position: initial !important;
+            margin-top: 0px !important;
+            margin-left: 0px !important;
+        }
+</style>
+@using (Html.BeginForm(Action, "InvoiceTaxDirect", FormMethod.Post, new { id = "InvoiceDirectForm", Area = "Sales", @class = "form-horizontal", role = "form"}))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a=>a.CustomerForeign)
+    //@Html.HiddenFor(a => a.Action)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.GeneralInformation
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.TypeSaleId, Resource.Origin, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.TypeSaleId, (IEnumerable<SelectListItem>)ViewBag.TypeSales, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.TypeSaleId)
+                    </div>
+
+                </div>
+                <div class="col-md-2 valueTaxes">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ValueTaxesId, Resource.Tax, new { @class = "requiredform" })
+
+                        @if (Action != "Create")
+                        {
+                            @Html.TextBoxFor(m => m.ValueTaxes, new { @class = "form-control", @readonly = "readonly" })
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(m => m.ValueTaxesId, (IEnumerable<SelectListItem>)ViewBag.TransferredVATTax, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ValueTaxesId)
+                        }
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.CustomerId, Resource.Customer, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.CustomerId)
+                    </div>
+                </div>
+
+                <div class="col-md-3 ShiptoDatas">
+                    <div class="form-group">
+
+                        @Html.LabelFor(m => m.ShiptoId, Resource.ShipTo, new { @class = "control-label requiredform" })
+                        @if (ViewBag.Action != "Detail")
+                        {
+                            @Html.DropDownListFor(m => m.ShiptoId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ShiptoId)
+
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(m => m.Shipto, new { @class = "form-control" })
+                        }
+
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.CurrencyId)
+                    </div>
+
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.Cat_PaymentTermsId, Resource.PaymentTerm, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.Cat_PaymentTermsId, (IEnumerable<SelectListItem>)ViewBag.PaymentTerm, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_PaymentTermsId)
+
+                    </div>
+
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.Cat_SAT_WayToPayId, Resource.WayToPay, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.Cat_SAT_WayToPayId, (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_SAT_WayToPayId)
+                    </div>
+
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(a => a.Cat_SAT_PaymentMethodId, Resource.PaymentMethod, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.Cat_SAT_PaymentMethodId, (IEnumerable<SelectListItem>)ViewBag.PaymentMethod, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_SAT_PaymentMethodId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PurchaseOrder, Resource.PurchaseOrder, new { @class = "control-label  " })
+                        @Html.TextBoxFor(a => a.PurchaseOrder, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.PurchaseOrder)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm ">
+                        @Html.LabelFor(m => m.Comments, Resource.Comments, new { @class = "control-label " })
+                        @Html.TextAreaFor(m => m.Comments, 2, 2, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Comments)
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+
+
+                @if (Action == "Create")
+                {
+
+                    <div class="col-md-2 PosDatas">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.POS_DateStart, Resource.DateStart, new { @class = "requiredform " })
+                            <div class="input-group date ">
+                                @Html.TextBoxFor(m => m.POS_DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.POS_DateStart)
+                    </div>
+
+                    <div class="col-md-2 PosDatas">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.POS_DateEnd, Resource.DateEnd, new { @class = "requiredform " })
+                            <div class="input-group date ">
+                                @Html.TextBoxFor(m => m.POS_DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.POS_DateEnd)
+
+                    </div>
+
+                    <div class="col-md-2 PosDatas">
+                        <div class="form-group">
+                            @Html.LabelFor(a => a.POS_TypeSaleId, Resource.TypeSale, new { @class = "" })
+                            @Html.DropDownListFor(a => a.POS_TypeSaleId, (IEnumerable<SelectListItem>)ViewBag.RetailTypeSale, Resource.Select, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.POS_TypeSaleId)
+                        </div>
+
+                    </div>
+                }
+
+                <div class="col-md-3 PosDatas">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Whs_WarehouseId, Resource.Warehouse, new { @class = "control-label " })
+                        @if (ViewBag.Action != "Detail")
+                        {
+
+                            @Html.DropDownListFor(m => m.Whs_WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouses, Resource.Select, new { @class = "form-control comboBox" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(a => a.Whs_WarehouseId, new { @class = "form-control" })
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+  @Html.Partial("pvItemsToInvoice")
+
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Sale/InvoiceTaxDirect/InvoiceTaxDirect.js?v=114"></script>
+    
+    <script>
+
+        var ids = {
+              customerShipTo: "1"
+
+        };
+
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , CustomerNotFound: "@Html.Raw(Resource.CustomerNotFound)"
+
+        };
+
+        var urls = {
+            getCustomerDefaultData: "@Url.Action("GetCustomerDefaultData")"
+            ,GetPickingListToInvoice: "@Url.Action("GetPickingListToInvoice")"
+            ,GetTicketsToInvoice: "@Url.Action("GetTicketsToInvoice")"
+            ,getArticles: "@Url.Action("GetArticles","Sale")"
+
+        };
+
+        var dataValues = {
+                            Action: "@Action",
+                            ValueTaxesId: "@Html.Raw(ValueTaxesId)",
+                            Cat_CurrencyId: "@Html.Raw(Cat_CurrencyId)",
+                            Cat_PaymentTermsId: "@Html.Raw(Cat_PaymentTermsId)",
+                            Cat_SAT_WayToPayId: "@Html.Raw(Cat_SAT_WayToPayId)",
+                            Cat_SAT_PaymentMethodId: "@Html.Raw(Cat_SAT_PaymentMethodId)",
+                            ShiptoId: "@Html.Raw(ShiptoId)",
+                            Errors: "@Html.Raw(Errors)"
+                        };
+    </script>
+}

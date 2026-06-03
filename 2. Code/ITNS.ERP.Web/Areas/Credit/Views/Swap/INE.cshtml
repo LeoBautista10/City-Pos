@@ -1,0 +1,138 @@
+﻿
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Cambio de equipo. Crédito " + ViewBag.CreditoId;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string NombreCliente = string.IsNullOrEmpty(ViewBag.NombreCliente) ? string.Empty : ViewBag.NombreCliente;
+    string Action = "ApprovalRequest";
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "javascript:;";
+
+    ViewBag.EtiquetaAcccion = "cambiar el equipo adquirido con ";
+
+}
+@{
+    bool CreditoActivo = ViewBag.CreditoActivo == null ? false : Convert.ToBoolean(ViewBag.CreditoActivo);
+    int Paso = ViewBag.CreditStep == null ? 1 : (int)ViewBag.CreditStep;
+    List<string> Pasos = new List<string>();
+    Pasos.Add("Identificación de cliente y motivo");
+
+    string MensajeConfirmacion = "Confirmo la presencia del cliente en sucursal";
+
+    if (CreditoActivo)
+    {
+        Action = "IMEI";
+        Pasos.Add("Información del equipo");
+        MensajeConfirmacion += " y equipo en devolución";
+
+    }
+    MensajeConfirmacion += ".";
+
+    ViewBag._Steps = Pasos;
+
+    var imagenes = new List<string>();
+    imagenes.Add("ine_front");
+    imagenes.Add("ine_back");
+    imagenes.Add("selfie");
+
+
+}
+
+@{
+    @Html.Partial("_CssImagenes", imagenes);
+}
+
+
+@Html.Partial("pvSteps")
+
+@using (Html.BeginForm(Action, "Swap", FormMethod.Post, new { Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    @Html.Partial("pvINE")
+
+    @*<div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            Identificación de cliente y motivo
+        </div>
+        <div class="card-body">
+            <div class="row mt-3 pb-3 border-bottom border-black">
+                <div class="col-md-12">
+                    <label class="label-form btn" for="motivo_cancelacion">
+                        Describa el motivo por el cual <strong>@ViewBag.NombreCliente</strong> desea cancelar el crédito *
+                    </label>
+                    <textarea name="motivo_cancelacion" id="motivo_cancelacion" class="form-control required" required></textarea>
+                    <span data-valmsg-for="motivo_cancelacion"></span>
+                </div>
+            </div>
+
+            <div class="row mt-3 pb-3 image_input border-bottom border-black">
+                <div class="col-md-4 mb-3">
+                    <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="ine_front">Tomar fotografía de INE (Frente) *</label>
+                    <input type="file" name="INEFront" class="form-control-file required" id="ine_front" accept="image/jpeg;capture=camera" required />
+                    <span data-valmsg-for="ine_front"></span>
+                    <div id="ine_front_image"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="ine_back">Tomar fotografía de INE (Posterior) *</label>
+                    <input type="file" name="INEBack" class="form-control-file required" id="ine_back" accept="image/jpeg;capture=camera" required />
+                    <span data-valmsg-for="ine_back"></span>
+                    <div id="ine_back_image"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="selfie">Cliente: Tomar selfie *</label>
+                    <input type="file" name="selfie" class="form-control-file required" id="selfie" accept="image/jpeg;capture=camera" required />
+                    <span data-valmsg-for="selfie"></span>
+                    <div id="selfie_image"></div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <h4>@MensajeConfirmacion</h4>
+                    <button class="btn btn-success" type="button" onclick="ValidarDatos(this.form)">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input type="hidden" id="Id" name="CreditoId" value="@ViewBag.CreditoId" />
+    <input type="hidden" id="CURP" name="CURP" value="@ViewBag.CURP" />
+    <input type="hidden" id="ine_frontBase64" name="ine_frontBase64" />
+    <input type="hidden" id="ine_backBase64" name="ine_backBase64" />
+    <input type="hidden" id="selfieBase64" name="selfieBase64" />*@
+
+}
+
+
+
+
+
+@section Scripts {
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+    <script>
+        $(start);
+
+        function start() {
+            $("#btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Salir del proceso de cambio de equipo?", "document.location='/Credit/Swap'")
+            });
+        }
+
+        function ValidarDatos(frm) {
+            if (!CT_CheckRequired()) {
+                @Html.SwalError("Se requieren los campos marcados con <span style='color:red;'>*</span>.")
+                return;
+            }
+            showLoading("Procesando");
+            frm.submit();
+        }
+
+    </script>
+
+    @Html.Partial("_ScriptImagenes", imagenes);
+
+}
+

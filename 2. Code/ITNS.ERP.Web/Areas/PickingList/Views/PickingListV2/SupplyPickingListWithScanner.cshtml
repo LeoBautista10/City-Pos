@@ -1,0 +1,378 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PickingListScannerVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Supply + " " + Resource.PickingList + " " + Resource.WithScanner;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PickingListV2", new { Area = "PickingList" });
+
+    bool WarehoueDoingInventory = ViewBag.WarehoueDoingInventory;
+
+    var Suspended = Model.SuspendedCustomer;
+
+    if (!Suspended)
+    {
+        ViewBag.BtnSave = true;
+    }
+
+
+
+}
+
+@using (Html.BeginForm("SupplyPickingListWithScanner", "PickingListV2", FormMethod.Post, new { id = "FormPickingListScanner", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a=>a.AutomaticInvoice)
+    @Html.HiddenFor(a=>a.RequiredTransferInvoice)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PILFolio, Resource.Folio + " " + Resource.PickingList, new { @class = "" })
+                        @Html.TextBoxFor(m => m.PILFolio, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SaleFolio, Resource.Folio + " " + Resource.Sale, new { @class = "" })
+                        @Html.TextBoxFor(m => m.SaleFolio, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Seller, Resource.Seller, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Seller, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DateOrder, Resource.DateOrder, new { @class = "" })
+                        @Html.TextBoxFor(m => m.DateOrder, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    if (WarehoueDoingInventory)
+    {
+        @Html.Partial("pvErrorWarehouseInventory")
+    }
+
+    <div class="card">
+        <a data-toggle="collapse" href="#CollapseTerms" aria-controls="CollapseTerms">
+            <div class="card-header bg-dark text-white">
+                @Resource.Terms
+            </div>
+        </a>
+
+        <div class="collapse multi-collapse show" id="CollapseTerms">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Customer, Resource.Customer, new { @class = "" })
+                            @Html.TextBoxFor(m => m.Customer, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Warehouse, Resource.Warehouse, new { @class = "" })
+                            @Html.TextBoxFor(m => m.Warehouse, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Incoterm, Resource.Incoterm, new { @class = "" })
+                            @Html.TextBoxFor(m => m.Incoterm, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CustomerShipTo, Resource.ShipTo, new { @class = "" })
+                            @Html.TextBoxFor(m => m.CustomerShipTo, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.DateRequired, Resource.RequiredDate, new { @class = "" })
+                            @Html.TextBoxFor(m => m.DateRequired, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Observations, Resource.InternalObservation, new { @class = "" })
+                            @Html.TextAreaFor(m => m.Observations, 2, 1, new { @class = "form-control", @readonly = "readonly" })
+                            @Html.ValidationMessageFor(m => m.Observations)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ObservationForCostumer, Resource.ObservationCustomer, new { @class = "" })
+                            @Html.TextAreaFor(m => m.ObservationForCostumer, 2, 1, new { @class = "form-control", @readonly = "readonly" })
+                            @Html.ValidationMessageFor(m => m.ObservationForCostumer)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ObservationPIL, Resource.Observations + " " + Resource.PickingList, new { @class = "" })
+                            @Html.TextAreaFor(m => m.ObservationPIL, 2, 1, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#CollapseAdd" aria-expanded="true" aria-controls="CollapseAdd">
+            @Resource.ScanIds
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CollapseAdd">
+            <div class="row">
+                @if (!ViewBag.PICK_automatico)
+                {
+                    <div class="col-md-4 col-lg-3  col-sm-6 col-6 offset-md-2 offset-lg-3 text-center">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.LotItemFolio, "ID", new { @class = "" })
+                            <div class="input-group boxScan">
+                                @Html.TextBoxFor(m => m.LotItemFolio, new { @class = "form-control integer boxScan", @type = "number" })
+                                <div class="input-group-append ">
+                                    <button id="btnLotItemFolio" class="btn btn-outline-info boxScan" type="button" tabindex="-1">
+                                        <i class="far fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.LotItemFolio)
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-sm-6 col-6 text-center">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Quantity, Resource.Quantity, new { @class = "" })
+                            <div class="input-group boxScan">
+                                @Html.TextBoxFor(m => m.Quantity, new { @class = "form-control numeric boxScan", @readonly = "readonly", @type = "number", @step = "0.01" })
+                                <div class="input-group-append ">
+                                    <button id="btnCleanQuantity" class="btn btn-outline-info btn-group-xs boxScan" type="button" tabindex="-1">
+                                        <i class="far fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Quantity)
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-sm-6 col-6 offset-md-2 offset-lg-3 text-center">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.LotItemFolio, "ID", new { @class = "" })
+                            <div class="input-group boxScan">
+                                @Html.TextBoxFor(m => m.LotItemFolio, new { @class = "form-control integer boxScan", @type = "number" })
+                                <div class="input-group-append ">
+                                    <button id="btnLotItemFolio" class="btn btn-outline-info boxScan" type="button" tabindex="-1">
+                                        <i class="far fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.LotItemFolio)
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    if (Model.AutomaticInvoice && Model.RequiredTransferInvoice)
+    {
+        @Html.Partial("_pvCartaPorte")
+    }
+
+    <br />
+
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Articles
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtArticle" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    @if(ViewBag.PICK_automatico)
+                                    { 
+                                    <th>@Resource.Warehouse</th>
+                                    }
+                                    <th>@Resource.Ubication</th>
+                                    <th>@Resource.Article</th>
+                                    <th>UM</th>
+                                    <th>
+                                        <i class="fas fa-calendar-alt"></i>
+                                        @Resource.Required2
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-calendar-alt"></i>
+                                        @Resource.Expiration
+                                    </th>
+                                    <th>ID</th>
+                                    <th>@Resource.Lot</th>
+                                    <th>@Resource.NoSerie</th>
+                                    <th>@Resource.Requested</th>
+                                    <th class="widthNumber">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    if (Model.Item != null)
+                                    {
+                                        for (int i = 0; i < Model.Item.Count; i++)
+                                        {
+                                <tr>
+
+                                    @if (ViewBag.PICK_automatico)
+                                    {
+                                        <td>
+                                            @Html.HiddenFor(a => a.Item[i].Warehouse)
+                                            @Html.DisplayFor(a => a.Item[i].Warehouse)
+                                        </td>
+                                    }
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].Ubication)
+                                        @Html.DisplayFor(a => a.Item[i].Ubication)
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].Id)
+                                        @Html.HiddenFor(a => a.Item[i].Article)
+                                        @Html.DisplayFor(a => a.Item[i].Article)
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].UM)
+                                        @Html.DisplayFor(a => a.Item[i].UM)
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].DateRequired)
+                                        @string.Format("{0:yyyy-MM-dd}", Model.Item[i].DateRequired)
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].Dateexpired)
+                                        @string.Format("{0:yyyy-MM-dd}", Model.Item[i].Dateexpired)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].LotItemFolio, new { data_LotItemFolio = "" })
+                                        @string.Format("{0:n0}", Model.Item[i].LotItemFolio)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Lot)
+                                        @string.Format("{0:n0}", Model.Item[i].Lot)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Serie)
+                                        @string.Format("{0:n0}", Model.Item[i].Serie)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Requested, new { data_Requested = "" })
+                                        @string.Format("{0:N6}", Model.Item[i].Requested)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @Html.TextBoxFor(a => a.Item[i].Quantity, new { @class = "form-control text-right numeric Quantity", @type = "number", @step = "0.01", data_Quantity = "" })
+                                    </td>
+                                    <td class="text-center">
+                                        @if (Model.Item[i].Requested == Model.Item[i].Quantity)
+                                        {
+                                            <button type="button" class="btn btn-outline-success btn-xs btnTrafficLight">
+                                                <i class="fas fa-check-circle"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            if (Model.Item[i].Quantity > Model.Item[i].Requested)
+                                            {
+                                                <button type="button" class="btn btn-outline-danger btn-xs btnTrafficLight">
+                                                    <i class="fas fa-times-circle"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-outline-warning btn-xs btnTrafficLight">
+                                                    <i class="fas fa-exclamation-triangle"></i>
+                                                </button>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        /*.widthNumber {
+            width: 125px;
+            min-width: 100px !important;
+            max-width: 150px !important;
+        }*/
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/PickingList/PickingListWithScanner.js?v=14"></script>
+    <script>
+        var dataValues = {
+            WarehoueDoingInventory: "@Html.Raw(WarehoueDoingInventory)",
+            PICK_automatico:  "@Html.Raw(ViewBag.PICK_automatico)"
+        };
+
+        var urls = {
+            GetLotItem: "@Url.Action("GetLotItem")"
+            , GetAssuranceByVehicleIndentification: "@Url.Action("GetAssuranceByVehicleIndentification")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            ,WarehouseInventory:"@Html.Raw(Resource.WarehouseInventory)"
+        };
+    </script>
+}

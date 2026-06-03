@@ -1,0 +1,117 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CrePublicidadVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Publicidad";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Advertising", new { Area = "Credit" });
+    string Action = ViewBag.Action;
+    string FormAction = ViewBag.FormAction;
+    string FolderImagenesPublicidad = string.Empty;
+    string ImagenPublicidad = string.Empty;
+    if (!string.IsNullOrWhiteSpace(ViewBag.FolderImagenesPublicidad)) {
+        FolderImagenesPublicidad = ViewBag.FolderImagenesPublicidad;
+        ImagenPublicidad = FolderImagenesPublicidad + "/" + Model.FotoPath;
+    }
+
+}
+
+
+
+@using (Html.BeginForm(FormAction, "Advertising", FormMethod.Post, new { id = "frmAdvertising", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+    }
+
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            Publicidad
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.Label(Resource.Name, new { @class = "control-label requiredform" })
+                        @Html.TextBoxFor(a => a.Nombre, new { @class = "form-control", @required = "required" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label(Resource.Description, new { @class = "control-label requiredform" })
+                        @Html.TextBoxFor(a => a.Descripcion, new { @class = "form-control", @required = "required" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label(Resource.Channel, new { @class = "control-label requiredform" })
+                        @Html.EnumDropDownListFor(a => a.Canal, new { @class = "form-control", @required = "required" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label(Resource.Active, new { @class = "control-label " })
+                        @Html.CheckBoxFor(a => a.Activo, new { @class = "form-control", })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label("Imagen", new { @class = "control-label" })
+                        <div class="input-group">
+
+
+                            <input type="text" class="form-control" readonly id="file_name" />
+
+                            <div class="input-group-prepend ">
+                                <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                    <span class=" fa fa-folder"></span>
+                                    @{var accept = "image/gif, image/jpeg, image/png,image/jpg";}
+                                    <input type="file" class="form-control" name="ArchivoImagen" onchange="ArchivoSeleccionado(this)" accept="@accept" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="col-md-6">
+                    @{
+                        if (Action != "Create" && ImagenPublicidad.Length>0)
+                        {
+                            <img src="@ImagenPublicidad" style="width:100%; height: auto;" />
+                        }
+                    }
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+    <button id="btnSubmit_frmAdvertising" type="submit" style="display:none;"></button>
+
+
+}
+@section Scripts{
+    <script>
+
+        $("#btnSave").on("click", function () {
+            $("#btnSubmit_frmAdvertising").click();
+        });
+        function ArchivoSeleccionado(e) {
+            $("#file_name").val(e.value);
+        }
+        @{
+            if (Action == "Detail")
+            { 
+            <text>$(":input").prop('disabled', true);</text>
+            }
+        }
+
+    </script>
+
+}
+

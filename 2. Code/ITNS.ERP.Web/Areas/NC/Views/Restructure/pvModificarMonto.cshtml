@@ -1,0 +1,141 @@
+﻿
+@{
+    Layout = null;
+}
+
+    <button class="btn btn-outline-primary btn-sm btn-reestructura" id="btnAumentarMonto" onclick="AumentarMonto()" disabled>Aumentar</button>
+
+    <button class="btn btn-outline-primary btn-sm btn-reestructura" id="btnReducirMonto" onclick="ReducirMonto()" disabled>Reducir </button>
+
+
+
+<script>
+
+    let _nuevoMonto = 0;
+
+    function AumentarMonto() {
+        const inputValue = MontoPagoActual;
+        const _min = MontoMinimoIncremento;
+        const _max = MontoMaximoIncremento;
+        const { value: monto } = Swal.fire({
+            title: "Aumentar Monto",
+            html: `Monto actual: ` + FormatoMoneda.format(MontoPagoActual),
+            input: "text",
+            inputLabel: "Nuevo monto",
+            inputValue,
+            showCancelButton: true,
+            animation: false,
+            showCancelButton: true,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonColor: 'green',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'SI',
+            cancelButtonText: 'NO',
+            reverseButtons: true,
+            inputAttributes: {
+                min: MontoMinimoIncremento,
+                max: MontoMaximoIncremento
+            },
+            inputValidator: (value) => {
+                if (!value) {
+                    return "El monto a pagar es requerido.";
+                }
+                if (isNaN(value)) {
+                    return "El monto a pagar debe ser un valor numérico.";
+                }
+
+                if (_min > 0 || _max > 0) {
+                    var price = parseFloat(value);
+                    if (price < _min || price > _max) {
+                        return "El nuevo monto debe estar entre  " + FormatoMoneda.format(_min) + " y " + FormatoMoneda.format(_max);
+                    }
+                }
+
+                _nuevoMonto = value;
+                NuevoMonto(_nuevoMonto, "aumento");
+            }
+        });
+    }
+
+    function ReducirMonto() {
+        const inputValue = MontoPagoActual;
+        const _min = MontoMinimoDecremento;
+        const _max = MontoMaximoDecremento;
+        const { value: monto } = Swal.fire({
+            title: "Reducir Monto",
+            input: "text",
+            html: `Monto actual: ` + FormatoMoneda.format(MontoPagoActual),
+            inputLabel: "Nuevo monto",
+            inputValue,
+            showCancelButton: true,
+            animation: false,
+            showCancelButton: true,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonColor: 'green',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'SI',
+            cancelButtonText: 'NO',
+            reverseButtons: true,
+            inputAttributes: {
+                min: MontoMinimoDecremento,
+                max: MontoMaximoDecremento
+            },
+            inputValidator: (value) => {
+                if (!value) {
+                    return "El monto a pagar es requerido.";
+                }
+                if (isNaN(value)) {
+                    return "El monto a pagar debe ser un valor numérico.";
+                }
+
+                if (_min > 0 || _max > 0) {
+                    var price = parseFloat(value);
+                    if (price < _min || price > _max) {
+                        return "El nuevo monto debe estar entre  " + FormatoMoneda.format(_min) + " y " + FormatoMoneda.format(_max);
+                    }
+                }
+                _nuevoMonto = value;
+                NuevoMonto(_nuevoMonto, "decremento");
+            }
+        });
+    }
+
+    async function NuevoMonto(value, aumento_decremento) {
+
+        ocultar_datos_credito();
+        preparar_tabla_pagos();
+
+        parametros_ahorro_costo = {
+            tipo: "",
+            aumento_decremento: "",
+            valor: "",
+            pago_semanal: "",
+            plazos: ""
+        }
+
+        let formData = new FormData();
+        formData.append("NuevoMonto", value);
+        formData.append("Credito", CreditoId_FK);
+        var response = await CRE_Request_Data_POS(formData, "/NC/Restructure/CambioMonto");
+
+        console.log(response);
+        display(response);
+
+        let valor = response["plan_pagos"][response["plan_pagos"].length - 1]["AhorroDelCliente"];
+        valor = FormatoMoneda.format(valor);
+
+        parametros_ahorro_costo = {
+            tipo: "monto",
+            aumento_decremento : aumento_decremento,
+            valor : valor,
+            pago_semanal : value,
+            plazos : response["plan_pagos"].length
+        }
+
+        mostrar_ahorro_costo();
+
+    }
+
+</script>

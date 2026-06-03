@@ -1,0 +1,179 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.Closed.TicketVM
+@using ITNS.ERP.Localization
+
+@{
+    var thank = ViewBag.Thanks;
+}
+
+    @*-*------------------ARQUEO--------------------------------*@ 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" type="image/x-icon" href="~/favicon.ico" />
+    <title>Ticket PDF</title>
+    <style>
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            margin: 0;
+            padding: 0;
+            text-align: center; /* Centrar el texto */
+            font-size: 8px; /* Tamaño de letra 10px */
+        }
+
+        .ticket {
+            border: 1px solid #ccc;
+            padding: 10px;
+            width: 40mm;
+            Ancho específico del papel margin: 0 auto;
+        }
+
+        .ticket-header,
+        .ticket-details,
+        .suc-address {
+            margin: 0;
+            padding: 0;
+        }
+
+            .ticket-header h4,
+            .ticket-details p,
+            .company-details p,
+            .suc-address p,
+            .customer p,
+            .leyend p {
+                margin: 0; /* Eliminar margen */
+                line-height: 1; /* Establecer la altura de línea a 1 para reducir el espacio entre líneas */
+            }
+
+        .leyend p {
+            text-align: justify;
+        }
+
+        .thanks b {
+            text-transform: uppercase;
+        }
+
+        .ticket-header {
+            margin-bottom: 10px;
+        }
+
+        .ticket-details {
+            margin-bottom: 15px;
+        }
+
+        .customer, .products {
+            text-align: left;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="ticket">
+        <div class="company-details">
+
+            <p>
+                @Model.CompanyName
+                <br />
+                @Model.CompanyAddres
+                <br />
+                @Model.CompanyColony
+                <br />
+                @Model.CompanyCity
+                <br />
+                @Model.RFC;
+            </p>
+
+        </div>
+        <br />
+        <div class="suc-address">
+            <p>
+                @Model.BranchOfficeClasificationCode - @Model.BranchOffice
+                <br />
+                CLV. TIENDA: @Model.BranchOfficeCode
+                <br />
+                @Model.BranchOfficeAddres
+                <br />
+                @Model.BranchOfficeColony
+                <br />
+                @Model.BranchOfficeCity
+                <br />
+                Tel: @Model.BranchOfficePhone
+            </p>
+
+
+
+        </div>
+        <br />
+        <div class="customer-address">
+            <p style="font-size: 10px;"> ARQUEO DE CAJA NO.TICKET @Model.FolioS</p>
+        </div>
+        <div class="customer">
+            @*<p>Cte: @Model.Cat_Customer</p>*@
+            <p>Vendedor : @Model.Create_User</p>
+            <p style="font-size: 8px;">Fecha @Model.Create_Date</p>
+        </div>
+        --------------------------------------------
+        <div class="customer-address">
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+            <span style="font-size: 10px; display: inline-block; vertical-align: middle;">@Resource.Total.ToUpper()</span>
+            <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+        </div>
+
+        @if (Model.AI != null && Model.AI.Count > 0)
+        {
+            <p style="margin: 0;">--------------------------------------------</p>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="width: 50%; font-size: 6px; text-align: left;"> @Resource.Bankwithdrawal</td>
+                    <td style="width: 50%; text-align: right; font-size: 8px;"> @string.Format("{0:c2}", Model.Withdrawal)</td>
+                </tr>
+            </table>
+            <p style="margin: 0;">--------------------------------------------</p>
+        }
+        @if (Model.AI != null && Model.AI.Count > 0)
+        {
+            <table style="width: 100%;">
+                @foreach (var A in Model.AI)
+                {
+                    <tr>
+                        <td style="width: 50%; font-size: 6px; text-align: left;">
+                            @A.RetailPaymentMethod
+                            @if (A.ExchangeRate != 1)
+                            {
+                                <br />
+                                <label>(Total: @string.Format("{0:c2}", A.Total))</label>
+                                <br />
+                                <label>(TC: @string.Format("{0:c2}", A.ExchangeRate))</label>
+                            }
+                        </td>
+                        <td style="width: 50%; text-align: right; font-size: 8px;"> @string.Format("{0:c2}", A.Total * A.ExchangeRate)</td>
+                    </tr>
+                }
+            </table>
+        }
+
+
+
+        --------------------------------------------
+
+        <table style="width: 100%;">
+
+
+            <tr>
+                <td style="width: 50%; font-size: 6px; text-align: left;"> @Resource.Total</td>
+                <td style="width: 50%; text-align: right; font-size: 8px;"> @string.Format("{0:c2}", Model.Total)</td>
+            </tr>
+            <tr>
+                <td style="width: 50%; font-size: 6px; text-align: left;">  @Resource.Total  @Resource.System</td>
+                <td style="width: 50%; text-align: right; font-size: 8px;"> @string.Format("{0:c2}", Model.TotalSystem)</td>
+            </tr>
+
+
+        </table>
+    </div>
+</body>
+</html>
+

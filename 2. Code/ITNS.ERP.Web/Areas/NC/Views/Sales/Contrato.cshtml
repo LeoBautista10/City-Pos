@@ -1,0 +1,96 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+@model ITNS.ERP.Web.Areas.NC.Controllers.SalesController.DatosParaContrato
+@{
+    ViewBag.Title = "Contrato";
+
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    string ArchivoContrato = string.Empty;
+    CreDatosCreditoVM DatosCredito = null;
+    if (ViewBag.DatosCredito != null)
+    {
+        DatosCredito = (CreDatosCreditoVM)ViewBag.DatosCredito;
+        var RutaArchivos = ITNS.ERP.Web.Helpers.Credit.CreditFolderPaths.ValorParametro("RutaArchivos", "RutaArchivosCredito");
+        RutaArchivos = RutaArchivos.Replace("[CompanyId]", DatosCredito.CurrentCompanyId.ToString());
+        RutaArchivos = RutaArchivos.Replace("[CreditId]", DatosCredito.CreditoId.ToString());
+        RutaArchivos = RutaArchivos.Replace("~", "");
+        ArchivoContrato = RutaArchivos + "/ContratoEquipo" + DatosCredito.CreditoId.ToString("D8") + ".pdf";
+    }
+
+    string[] DiaSemana = { "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado" };
+
+
+}
+
+<h2>Contrato</h2>
+
+<style>
+    .bold {
+        font-weight: bold;
+    }
+
+    tr.bold td {
+        color: green !important;
+    }
+</style>
+
+@if (DatosCredito != null)
+{
+    <table class="table table-bordered table-condensed small">
+        <tr>
+            <td>
+                <span class="small text-muted"># Crédito</span><br />
+                @DatosCredito.CreditoId.ToString("D8")
+            </td>
+            <td>
+                <span class="small text-muted">Cliente</span><br />
+                @DatosCredito.NombreCliente
+            </td>
+            <td>
+                <span class="small text-muted">Monto Autorizado</span><br />
+                @DatosCredito.MontoPreAutorizado.ToString("C")
+            </td>
+            <td>
+                <span class="small text-muted">Contrato</span><br />
+                <a href="@ArchivoContrato" target="_blank"><i class="fa fa-2x fa-file-pdf"></i></a>
+            </td>
+        </tr>
+    </table>
+
+    <table class="table table-sm " id="tabla-datos-equipo">
+        <thead>
+            <tr>
+                <th>Equipo adquirido</th>
+                <th class="text-right text-end">Valor del equipo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-success bold">@Model.Articulo | @Model.Articulo</td>
+                <td class="text-right text-end">@Model.Precio.ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="table table-sm " id="tabla-plan-pagos">
+        <thead>
+            <tr>
+                <th class="text-center">Plazo (semanas)</th>
+                <th class="text-right text-end">Pago Semanal (<span id="dia-pago">@DiaSemana[Model.DiaPago]</span>)</th>
+                <th class="text-right text-end">Total a Pagar</th>
+            </tr>
+        </thead>
+        <tbody id="plan-seleccionado">
+            <tr>
+                <td class="text-center" id="plan-semanas-seleccionadas">@Model.Semanas.ToString()</td>
+                <td class="text-right text-end text-success bold" id="plan-pago-semanal">@Model.PagoSemanal.ToString("C")</td>
+                <td class="text-right text-end" id="plan-pago-total">@Model.TotalAPagar.ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+}
+
+

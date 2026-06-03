@@ -1,0 +1,211 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Reports.LastPurchaseCostVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.LastPurchaseCost;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    DateTime DateEnd = ViewBag.LastPurchaseDate;
+}
+
+@using (Html.BeginForm("LastPurchaseCost", "Reports", FormMethod.Post, new { id = "LastPurchaseCostFrm", Area = "Purchases" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Warehouse</label>
+                                @Html.DropDownList("WarehouseId", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Group</label>
+                                @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group ">
+                                @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                                <div class="input-group date todayConfig">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.AntiForgeryToken()
+
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtGroupCostSale"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtGroupCostSale"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+
+                            <tr>
+                                <th data-sortable="true">@Resource.Warehouse</th>
+                                <th data-sortable="true">
+                                    @Resource.Code
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Description
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Brand
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Class
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.AverageCost MXN
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PO
+                                </th>
+                                <th data-sortable="true">
+                                    <i class="fas fa-calendar"></i>
+                                    @Resource.LastPurchaseOrder
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.LastPurchaseCost
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.LastPurchaseCost MXN
+                                </th>
+
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.IntegratedCost
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.Difference
+                                </th>
+                                <th data-sortable="true" class="text-right">
+                                    @Resource.Percentage
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.Warehouse</td>
+                                        <td>@item.ItemCode</td>
+                                        <td>@item.Item</td>
+                                        <td>@item.Description</td>
+                                        <td>@item.Brand</td>
+
+                                        <td>@item.Class</td>
+                                        <td>@item.Group</td>
+                                        <td>@item.AverageUnitCost</td>
+                                        <td>
+
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.PoId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.Purchase">
+                                                @item.PoFolio
+                                            </a>
+
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.LastPurchaseOrder)
+                                            
+                                        </td>
+                                        <td>
+                                            @item.PO_CodeCurrency
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.ExchangeRate)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.LastPurchaseCost)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.LastPurchaseCost_MXN)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.LastPurchaseCost_MXN + item.IntegratedCost)
+                                        </td>
+                                        <td> @string.Format("{0:c2}", item.IntegratedCost)</td>
+                                        <td>
+                                            @{
+                                                decimal Percentage = (item.LastPurchaseCost_MXN + item.IntegratedCost)- item.LastPurchaseCost_MXN ;
+                                                if (Percentage != 0)
+                                                {
+                                                    Percentage /= item.LastPurchaseCost_MXN;
+
+                                                }
+
+                                            }
+                                            @string.Format("{0:P2}", Percentage)
+
+                                        </td>
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#LastPurchaseCostFrm').submit();
+        });
+    </script>
+}

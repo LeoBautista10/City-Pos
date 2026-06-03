@@ -1,0 +1,135 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreFoliosAutorizacionVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Autorización de folios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+    //ViewBag.BtnNew = true;
+    //ViewBag.btnNewUrl = Url.Action("AddCustomer", "Bureau", new { Area = "Credit" });
+    //ViewBag.btnExitUrl = Url.Action("Contratos", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm("Index", "Auth", FormMethod.Post, new { id = "frmAuth", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.Partial("pvFiltros")
+
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCustomers"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtFoliosAutorizacion"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        Tipo de autorización
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        # @Resource.Credit
+                                    </th>
+                                    <th>
+                                        Hora solicitud
+                                    </th>
+                                    <th>
+                                        Hora resolución
+                                    </th>
+                                    <th>
+                                        Aprobado por
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @{
+                                                        if (item.FechaAprobacion == null)
+                                                        {
+                                                            <a href="@Url.Action("Kardex", "Auth", new { ID = item.Id, Area = "Credit" }) " class="btn btn-outline-primary btn-xs" role="button" title="@Resource.Edit">
+                                                                <i class="fa fa-edit"></i>
+                                                            </a>
+                                                        }
+                                                    }
+
+                                                    <a href="@Url.Action("Detail", "Auth", new { ID = item.Id, Area = "Credit" }) " class="btn btn-outline-primary btn-xs" role="button" title="@Resource.Information">
+                                                        <i class="fa fa-search"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @item.Id
+                                            </td>
+                                            <td>
+                                                @item.Tipo
+                                            </td>
+                                            <td>
+                                                @item.EstatusAprobacion
+                                            </td>
+                                            <td class="text-center">
+                                                @item.CreditoId_Fk
+                                            </td>
+                                            <td>@item.Created_Date</td>
+                                            <td>@item.FechaAprobacion</td>
+                                            <td>@item.AutorizadPor</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#frmAuth").submit();
+        });
+
+    </script>
+}

@@ -1,0 +1,192 @@
+﻿
+
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.TransformationMaterial.TransformationMaterialVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Conversion de materiales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "TransformationMaterialsV2", new { Area = "Warehouses" });
+
+    ViewBag.btnSearch = true;
+
+    string Action = ViewBag.Action;
+    DateTime DateStart = DateTime.Now.AddMonths(-1);
+    DateTime DateEnd = DateTime.Now;
+    string cmbRawMaterial_selected = "";
+    string cmbFinishedProduct_selected = "";
+
+    List<int> Lst_SelectPT = ViewBag.cmbFinishedProduct_selected;
+    if (Lst_SelectPT != null && Lst_SelectPT.Count > 0)
+    {
+        cmbFinishedProduct_selected = Json.Encode(Lst_SelectPT);
+    }
+
+    List<int> Lst_SelectMP = ViewBag.RawMaterial_selected;
+
+    if (Lst_SelectMP != null && Lst_SelectMP.Count > 0)
+    {
+        cmbRawMaterial_selected = Json.Encode(Lst_SelectMP);
+    }
+}
+
+@using (Html.BeginForm("Index", "TransformationMaterialsV2", FormMethod.Post, new { id = "TransformationMaterialsFrm", Area = "Warehouses", role = "form" }))
+{
+    <div class="card">
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Warehouse, new { @class = "control-label" })
+                        @Html.DropDownList("cmbWarehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouses, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.RawMaterial, new { @class = "control-label" })
+                        @Html.DropDownList("cmbRawMaterial", (IEnumerable<SelectListItem>)ViewBag.Articles, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.FinishedProduct, new { @class = "control-label" })
+                        @Html.DropDownList("cmbFinishedProduct", (IEnumerable<SelectListItem>)ViewBag.Articles, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+
+                    <table id="dtCustomerRequest"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dt_INvoices"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>
+
+                                </th>
+                                <th data-sortable="true">@Resource.Folio</th>
+                                <th data-sortable="true">@Resource.Warehouse </th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+                                <th data-sortable="true">@Resource.User</th>
+                                <th>@Resource.Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.OrderByDescending(a => a.Folio))
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "TransformationMaterialsV2", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @item.FolioWithPrefix
+                                        </td>
+                                        <td>
+                                            @item.Warehouse
+                                        </td>
+                                        <td>
+                                            @item.CreateDate
+                                        </td>
+                                        <td>
+                                            @item.UserCreate
+                                        </td>
+                                        <td>
+                                            @item.Comments
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+    'use stric';
+    $(start);
+    var arrArticle = [];
+    function start() {
+        $('#btnSearch').click(search);
+
+        if ("@Html.Raw(cmbRawMaterial_selected)" != "")
+            $("#cmbRawMaterial").val(JSON.parse("@Html.Raw(cmbRawMaterial_selected)")).change();
+
+        if ("@Html.Raw(cmbFinishedProduct_selected)" != "")
+            $("#cmbFinishedProduct").val(JSON.parse("@Html.Raw(cmbFinishedProduct_selected)")).change();
+    }
+
+    function search() {
+        showLoading("@Html.Raw(Resource.Processing + "...")");
+        $('#btnSearch').hide();
+        $('#TransformationMaterialsFrm').submit();
+    }
+
+
+    </script>
+}

@@ -1,0 +1,234 @@
+﻿
+@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (ViewBag.ActionMenuOperation != "External")
+    {
+        ViewBag.BtnSave = true;
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Index", "ManualInv", new { Area = "Finance" });
+    }
+
+    string Action = ViewBag.Action;
+    bool ModelWithItems = false, ModelCPWithItemss = false, FromClone = false;
+    int? CustomerId = null,
+         Cat_CurrencyId = null,
+         Cat_SAT_PaymentMethodId = null,
+         Cat_SAT_WayToPayId = null,
+         ShipToId = null,
+         TaxeId = null,
+         Cat_SAT_UseCFDIId = null, Cat_PaymentTermsId = null,
+         OV_ReferenceId = null, RegimenAduaneroId = null;
+
+
+    if (Model != null)
+    {
+        Model.AddCfDI_Transfer = false;
+        CustomerId = Model.CustomerId;
+        Cat_CurrencyId = Model.Cat_CurrencyId;
+        Cat_SAT_PaymentMethodId = Model.Cat_SAT_PaymentMethodId;
+        Cat_SAT_WayToPayId = Model.Cat_SAT_WayToPayId;
+        ShipToId = Model.ShipTo;
+        TaxeId = Model.TaxeId;
+        Cat_SAT_UseCFDIId = Model.Cat_SAT_UseCFDIId;
+        OV_ReferenceId = Model.ReferenceId;
+        Cat_PaymentTermsId = Model.Cat_PaymentTermsId;
+
+        if (Model.Lst_items != null && Model.Lst_items.Count >= 1)
+        {
+            ModelWithItems = true;
+
+
+        }
+
+        if (Model.InvoiceTransferInformationVM != null)
+        {
+            RegimenAduaneroId = Model.InvoiceTransferInformationVM.RegimenAduaneroId;
+            if (Model.InvoiceTransferInformationVM.Lst_GoodsVM != null)
+            {
+                ModelCPWithItemss = Model.InvoiceTransferInformationVM.Lst_GoodsVM.Any();
+            }
+        }
+
+
+    }
+
+    if (ViewBag.FromClone != null)
+    {
+        FromClone = ViewBag.FromClone;
+    }
+}
+@using (Html.BeginForm(Action, "ManualInv", FormMethod.Post, new { id = "FormInvoice", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.Foreign)
+    @Html.HiddenFor(a => a.TaxValueRetention)
+    @Html.HiddenFor(a => a.TypeSale)//<----manual invoice required value=1
+    @Html.HiddenFor(a => a.AddCfDI_Transfer)//<---Cfdi_T no required
+    if (Model.InvoiceR || Action == "ReplacementXML")
+    {
+        @Html.HiddenFor(a => a.IdInvoiceR)
+    }
+
+    if (Model.InvoiceR || Action == "ReplacementXML")
+    {
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.RelatedDocs |  @Resource.Invoice
+            </div>
+            <div class="card-body">
+                <div class="row padding-bottom-lg">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.UUIDInvoiceR, "UUID", new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.UUIDInvoiceR, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.FolioInvoiceR, Resource.Folio + " " + Resource.Invoice, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.FolioInvoiceR, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.User, Resource.User, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.User, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.Created_Date, Resource.BillingDate, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Created_Date, "{0:yyyy-MM-dd hh:mm tt}", new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.InvoiceRStatus, Resource.Status, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.InvoiceRStatus, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+
+                    @if (!Model.CancelInvoiceR && Action != "ReplacementXML")
+                    {
+                        <div class="col-md-2">
+                            <br />
+                            <button type="button" class="btn btn-danger btn-xs" onclick="SendCancel()">@Resource.Cancel</button>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    }
+    <br />
+    @Html.ValidationSummary(true)
+    <div class="infoReadOnly">
+
+        <nav>
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <button class="nav-link active btnTabs" id="nav-gral-data-tab" data-toggle="tab" data-target="#nav-gral-data" type="button" role="tab" aria-controls="nav-home" aria-selected="true">@Resource.GeneralInvoiceInformation</button>
+                <button class="nav-link btnTabs" id="nav-carta-porte-tab" data-toggle="tab" data-target="#nav-carta-porte" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">@Resource.BillOfLading</button>
+            </div>
+        </nav>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-gral-data" role="tabpanel" aria-labelledby="nav-home-tab">
+
+                @Html.Partial("pvGralDataInvoice")
+            </div>
+            <div class="tab-pane fade" id="nav-carta-porte" role="tabpanel" aria-labelledby="nav-profile-tab">
+                @Html.Partial("pvBillOfLadingData")
+
+            </div>
+
+        </div>
+
+
+
+
+    </div>
+
+
+}
+
+@Html.Partial("pvModalAddArticle")
+@Html.Partial("pvModalAddLocations")
+@Html.Partial("pvModalAddGoods")
+@Html.Partial("_pvModalInvoicesToLink")
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/ManualInv.js?v=132"></script>
+    <script src="~/js/Areas/Catalog/CountryStateCity.js"></script>
+    <script src="~/js/Areas/Sale/invoice/InvoicesLink.js?v=107"></script>
+    <script>
+        var labels = {
+            Error: "@Html.Raw(Resource.Error)",
+            AnUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)",
+            Processing: "@Html.Raw(Resource.Processing)",
+            FailConnectServer: "@Html.Raw(Resource.FailConnectServer)",
+            FieldsMarkedWithAnAsteriskAreRequired: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)",
+            select: "@Html.Raw(Resource.Select)",
+            AmountInvalid: "@Html.Raw(Resource.ErrorCurrentAmount)",
+            AmountInvalid2: "@Html.Raw(Resource.Invalid)",
+            CustomerId: "@Html.Raw(CustomerId)",
+            Action: "@Html.Raw(Action)",
+            CompayId: "@Html.Raw(Resource.Company)",
+            Customer: "@Html.Raw(Resource.Customer)",
+            Currency: "@Html.Raw(Resource.Currency)",
+            Required: "@Html.Raw(Resource.Required)",
+            customerRequestWarning: "@Html.Raw(Resource.CustomerRequestWarning)",
+            SelectACurrency: "@Html.Raw(Resource.SelectACurrency)",
+            Subtotal: "@Html.Raw(Resource.Subtotal)",
+            Total: "@Html.Raw(Resource.Total)",
+            RequiredTax: "@Html.Raw(Resource.Required+": "+ Resource.Tax)",
+            MSJ_SuspendedBilling: "@Html.Raw(Resource.MSJ_SuspendedBilling)",
+            Origin: "@Html.Raw(Resource.Origin)",
+            Destiny: "@Html.Raw(Resource.Destiny)",
+            Yes: "@Html.Raw(Resource.Yes)",
+            No: "@Html.Raw(Resource.No)",
+            Add: "@Html.Raw(Resource.Add)",
+            Update: "@Html.Raw(Resource.Update)",
+
+
+        };
+        var urls = {
+            GetDefaulValuesForCustomer: "@Url.Action("GetDefaulValuesForCustomer")"
+            , GetValueTax: "@Url.Action("GetValueTax")"
+            , GetPriceArticle: "@Url.Action("GetPriceArticle")"
+            , GetStatesForCountry: "@Url.Action("GetStatesForCountry","City", new { Area = "Catalog" })"
+            , getCitysForState: "@Url.Action("GetCityForState", "City", new { Area = "Catalog" })"
+            , GetAssuranceByVehicleIndentification: "@Url.Action("GetAssuranceByVehicleIndentification", "PickingListV2", new { Area = "PickingList" })"
+            , GetCporteRegimenAduanero: "@Url.Action("GetCporteRegimenAduanero")"
+            , SendCancel: "@Url.Action("SendCancelRe")"
+            , Get_ShipTo_TypeOperationId: "@Url.Action("Get_ShipTo_TypeOperationId")"
+             , GetInvoicesToLink: "@Url.Action("GetInvoicesToLink")"
+        };
+        var ids =
+            {
+            IVA: "@Html.Raw(ViewBag.TaxIVA)",
+            stateId: "",
+            CityId:""
+
+            };
+
+        var dataValues = {
+            Action: "@Html.Raw(ViewBag.Action)"
+            , TaxeId: "@Html.Raw(TaxeId)"
+            , currencyId: "@Html.Raw(Cat_CurrencyId)"
+            , wayToPay: "@Html.Raw(Cat_SAT_WayToPayId)"
+            , paymentMethodId: "@Html.Raw(Cat_SAT_PaymentMethodId)"
+            , UseCFDI: "@Html.Raw(Cat_SAT_UseCFDIId)"
+            , ShipToId: "@Html.Raw(ShipToId)"
+            , OV_ReferenceId: "@Html.Raw(OV_ReferenceId)"
+            , ModelWithItems: "@Html.Raw(ModelWithItems)"
+            , ModelCPWithItemss: "@Html.Raw(ModelCPWithItemss)"
+            , PaymentTermsId: "@Html.Raw(Cat_PaymentTermsId)"
+            , RegimenAduaneroId: "@Html.Raw(RegimenAduaneroId)"
+            , FromClone: "@Html.Raw(FromClone)"
+        }
+    </script>
+}

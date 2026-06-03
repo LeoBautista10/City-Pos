@@ -1,0 +1,233 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.TravExp.PolGroupVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.MonthlyClosing + " | " + Resource.Card;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnBasic = true;
+    ViewBag.btnBasicName = Resource.New + " " + Resource.MonthlyClosing;
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+}
+
+@using (Html.BeginForm("PolControl", "TravExpense", FormMethod.Post, new { id = "PolControlForm", Area = "TravExp" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+ 
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date month">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Card", Resource.Card, new { @class = "control-label" })
+                        @Html.DropDownList("Card", (IEnumerable<SelectListItem>)ViewBag.Card, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPolControl"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtPolControl"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Account
+                                    </th>
+                                    <th>
+                                        @Resource.Name
+                                    </th>
+                                    <th>
+                                        @Resource.Year
+                                    </th>
+                                    <th>
+                                        @Resource.Month
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Count
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Amount
+                                    </th>
+
+                                    <th class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.NoAccount
+                                            </td>
+                                            <td>
+                                                @item.Name
+                                            </td>
+                                            <td>
+                                                @item.Year
+                                            </td>
+                                            <td>
+                                                @item.Month
+                                            </td>
+                                            <td>
+                                                @item.countM
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.Amount)
+                                            </td>
+                                            <td>
+
+                                                @if (!string.IsNullOrEmpty(item.PolFolio))
+                                                {
+                                                    <a target="_blank" href="@Url.Action("Detail", "Accounting", new { Area = "Sync", id = item.PolId })" class="btn btn-outline-info btn-xs">@item.PolFolio</a>
+                                                }
+                                                else
+                                                {
+                                                <div class="widget-toolbar" role="menu">
+                                                    <a href="@Url.Action("Policy", "TravExpense", new { Id = item.Id, Area = "TravExp" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Generate @Resource.Policy" target="_blank">
+                                                        @Resource.Generate @Resource.Policy
+                                                    </a>
+                                                </div>}
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="Msearch" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Save @Resource.Month</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.Date</label>
+                            <div class="input-group date month">
+                                @Html.TextBox("DateStartSave", DateStart, "{0:yyyy-MM}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnSaveModal" type="button" class="btn btn-success btn-sm left">@Resource.Save</button>
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        var urls = {
+            LoadLayout: "@Url.Action("LoadLayout")",
+            SaveClosed: "@Url.Action("SaveClosed")"
+        };
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            , RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+        $('#btnSearch').click(function () {
+            $('#PolControlForm').submit();
+        });
+
+
+        $("#btnBasic").click(function () {
+            $('#Msearch').appendTo("body").modal("show");
+        })
+
+        $("#btnSaveModal").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                DateStartSave: $("#DateStartSave").val()
+            };
+
+            var request = $.ajax({
+                url: urls.SaveClosed
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+                    $("#btnSearch").click();
+                } else {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+    </script>
+}

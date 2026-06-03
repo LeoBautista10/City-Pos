@@ -1,0 +1,140 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.InventoryVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.General + " " + Resource.Cyclic;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CyclicGeneral", "Report", FormMethod.Post, new { id = "CyclicForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters_Cyclic")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCyclic"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCyclic"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitOf
+                                        <br />
+                                        @Resource.Measure
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Balance
+                                    </th>
+                                    <th data-sortable="true" data-field="Reserved">
+                                        @Resource.Reserved
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                        <br />
+                                        @Resource.Quantity
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td>
+                                                @item.UM
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Quantity)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.Reserved)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.TotalQuantity)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="text-right" colspan="3">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.Quantity))
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.Reserved))
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.TotalQuantity))
+                                        </strong>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#CyclicForm").submit();
+        });
+
+         var urls = {
+
+                 DownLoadReportIndex: "@Url.Action("CyclicGeneralReportToExcel")"
+
+            };
+
+
+    </script>
+}

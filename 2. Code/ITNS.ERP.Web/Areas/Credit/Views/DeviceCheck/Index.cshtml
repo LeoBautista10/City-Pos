@@ -1,0 +1,112 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Device check";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    #imei {
+        font-size: 250%;
+        font-weight: bold;
+        text-transform: uppercase;
+        padding: 30px 15px;
+        letter-spacing: .2rem;
+    }
+    #endpoints-container label {
+        display: block;
+        padding: 10px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    #endpoints-container label:hover {
+        background-color: #efefef;
+    }
+
+    #endpoints-container label span {
+        float: left;
+        display: inline;
+        margin-top: -15px;
+        margin-left: 20px;
+    }
+</style>
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        Device check
+    </div>
+    <div class="card-body" id="endpoints-container">
+        <div class="form-group row">
+            <label for="imei" class="col-sm-2 col-form-label">IMEI / Número de celular (SMS) *</label>
+            <div class="col-sm-6">
+                <input type="text" class="form-control" id="imei" name="imei">
+            </div>
+            <label for="CreditoId" class="col-sm-2 col-form-label">Número de crédito</label>
+            <div class="col-sm-2">
+                <input type="text" class="form-control" id="CreditoId" name="CreditoId" value="0">
+            </div>
+        </div>
+        @Html.Partial("pvEndpoints")
+    </div>
+    <div class="card-footer">
+        <button class="btn btn-outline-primary" id="btnDo">Ejecutar</button>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        var _action = '';
+        $(".form-check").on("click", function () {
+            _action = $(this).val();
+        });
+        $("#btnDo").on("click", function () {
+            if ($("#imei").val() == '') {
+                show_message('El IMEI es requerido.', 'warning');
+                return;
+            }
+            if (_action == '') {
+                show_message('Seleccione una acción.', 'warning');
+                return;
+            }
+            if (_action == 'push') {
+                if ($("#message").val().trim() == '') {
+                    show_message('El mensaje es requerido.', 'warning');
+                    return;
+                }
+            }
+            ExecuteAction();
+        });
+        function ExecuteAction() {
+            showLoading("Procesando...");
+            const formData = new FormData();
+            formData.append("imei", $("#imei").val());
+            formData.append("action", _action);
+            formData.append("message", $("#message").val());
+            CRE_POS_RequestData(formData, "/Credit/DeviceCheck/Endpoints", function (result) {
+                hideLoading();
+                show_message(result);
+            });
+
+        }
+        function show_message(message, icon) {
+            Swal.fire({
+                icon: icon == undefined ? "info" : icon,
+                title: "Device check.",
+                html: message,
+                allowOutsideClick: true,
+            });
+        }
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+    </script>
+}

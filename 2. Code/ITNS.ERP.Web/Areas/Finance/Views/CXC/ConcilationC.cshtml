@@ -1,0 +1,208 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXCFilterVM
+@using ITNS.ERP.Localization
+
+@{
+        ViewBag.Title = Resource.CustomerReconciliation ;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+}
+
+@using (Html.BeginForm("ConcilationC", "CXC", FormMethod.Post, new { id = "CXCForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m=> m.InvoiceList) 
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCustomerId", Resource.Customer, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        @Html.ValidationMessageFor(m=> m.cmbCustomerId) 
+                    </div>
+                </div> 
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        @Html.ValidationMessageFor(m => m.cmbCurrencyId)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-9">
+                    <h3><b>@Resource.Total:  <label id="totalProgram">$0.00</label></b></h3>
+                </div> 
+                <div class="col-md-3">
+                    <button id="btnSelect" class="btn btn-outline-success btn-xs right" type="button" style="margin-top:25px;">@Resource.Conciliate</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceCXC"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true" 
+                               data-show-footer="true"
+                               data-checkbox-header ="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="InvoiceId" data-visible="false"></th>
+                                    <th data-checkbox="true"></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Invoice  
+                                    </th>
+                                    <th data-sortable="true">
+                                       UUID
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Remarks
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th data-sortable="true" data-footer-Formatter="totalTextFormatter">
+                                        @Resource.CollectionDate
+                                    </th>
+                                    <th data-align="right" data-field="Amount">
+                                        @Resource.Pending2
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-field="AmountER" data-footer-Formatter="sumFormatter">
+                                        @Resource.Amount  
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.CXCVM)
+                                    {
+                                <tr>
+                                    <td>@item.InvoiceId</td>
+                                    <td>
+                                    </td>
+                                    <td>
+                                        @switch (item.StatusID)
+                                        {
+                                            case 1:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 2:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-info";
+                                                break;
+                                            case 5:
+                                                Color = "badge-success";
+                                                break;
+                                            case 6:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 7:
+                                                Color = "badge-info";
+                                                break;
+                                        }
+                                        <h6 class="no-margin no-padding">
+                                            <span class="badge @Color">@item.Status</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("DetailEXT", "Invoices", new { Id=item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @item.FolioInvoice
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @item.UUID
+                                    </td>
+                                    <td>
+                                        @item.Observation
+                                    </td>
+                                    <td>
+                                        @item.Customer
+                                    </td>
+                                    <td>
+                                        @item.PaymentDate
+                                    </td>
+                                    <td>
+                                        @item.LimitPaymentDate.ToShortDateString()
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Amount)
+                                    </td>
+                                    <td>
+                                        @item.Currency
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                    </td>
+                                    <td class="text-right">@string.Format("{0:c2}", item.AmountER)</td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.Partial("PvModals")
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/ConcilationC.js?v=100"></script>
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+        };
+        var urls =
+            {
+                GetBanks: "@Url.Action("GetBanks")",
+                ConcilationInvoiceClient: "@Url.Action("ConcilationInvoiceClient")",
+                GetExchangeRateClient: "@Url.Action("GetExchangeRateClient")",
+            PayInvoice: "@Url.Action("PayInvoice")",
+            GetCustomerDefaults: "@Url.Action("GetCustomerDefaults", "Customer", new { Area= "Catalog" })",
+            };
+    </script>
+}

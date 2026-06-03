@@ -1,0 +1,73 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Credit.CreCanalPagoBancoVM
+@{
+    ViewBag.Title = "Banco por canal de recepción de pago";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    var EnumValues = from ITNS.ERP.Model.CanalPago e in Enum.GetValues(typeof(ITNS.ERP.Model.CanalPago))
+                     select new
+                     {
+                         ID = (int)e,
+                         Name = e.ToString()
+                     };
+
+    var EnumSelectList = new SelectList(EnumValues, "ID", "Name");
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/Invoice/Bank";
+
+    ViewBag.btnSave = true;
+}
+
+
+@using (Html.BeginForm("AssignBank", "Invoice", FormMethod.Post, new { id = "frmEnum", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.EnumId_FK)
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            Banco por canal de pago
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3  mb-3">
+                    <div class="form-group">
+                        <label>Canal de pago</label>
+                        <input type="text" disabled class="form-control" value="@Model.EnumDisplayName" />
+                    </div>
+                </div>
+                <div class="col-md-3  mb-3">
+                    <div class="form-group">
+                        @Html.Label("BankId_FK", "Banco predeterminado", new { @class = "requiredform" })
+                        @Html.DropDownList("BankId_FK", (IEnumerable<SelectListItem>)ViewBag.Banks, Resource.SelectAnOption, new { @class = "form-control comboBox" })
+
+                        @if (Model.BankId_FK != 0)
+                        {
+                            <p class="mt-3">Para quitar la relación entre el canal de pago y el banco, deje la lista desplegable con el valor <strong> @Resource.SelectAnOption </strong></p>
+                        }
+
+                        @Html.ValidationMessageFor(m => m.BankId_FK)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input type="submit" id="btnSubmit" value="Aceptar" style="opacity:0;" />
+}
+
+
+
+
+@section Scripts{
+    <script>
+        $(function () {
+            $("#btnSave").on("click", function () {
+                $("#btnSubmit").click();
+            });
+        });
+    </script>
+}

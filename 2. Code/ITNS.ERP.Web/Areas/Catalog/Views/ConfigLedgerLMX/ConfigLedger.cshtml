@@ -1,0 +1,130 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Catalog.ConfigurationLedgerLMXVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Devices", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+}
+
+@using (Html.BeginForm(Action, "ConfigLedgerLMX", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    <div class="card">
+        <div class="card-body">
+
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true)
+
+
+            @Html.HiddenFor(m => m.Id)
+
+
+            <div class="row">
+                <div class="col-md-2 ">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.EnableDistributionCost, Resource.Distribution, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.EnableDistributionCost, true, new { id = "EnableDistributionCostT", @class = "EnableDistributionCost" })
+                                <label for="EnableDistributionCostT">@Resource.Yes</label>
+                                @Html.RadioButtonFor(m => m.EnableDistributionCost, false, new { id = "EnableDistributionCostF", @class = "EnableDistributionCost" })
+                                <label for="EnableDistributionCostF">@Resource.No</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.EnableDistributionCost)
+                    </div>
+                </div>
+                <div class="col-md-2 DistributionCost">
+                    @Html.LabelFor(m => m.DistributionCost, Resource.Distribution+ "(MXN/KG)", new { @class = "requiredform" })
+                    <div class="input-group">
+                        <div class="input-group-append">
+                            <span class="input-group-text">$</span>
+                        </div>
+                        @Html.TextBoxFor(m => m.DistributionCost, new { @class = "form-control text-right numeric" })
+
+                    </div>
+                    @Html.ValidationMessageFor(m => m.DistributionCost)
+                </div>
+
+                <div class="col-md-2 ">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.EnableFinanceCost, Resource.Finance, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.EnableFinanceCost, true, new { id = "EnableFinanceCostT", @class = "EnableFinanceCost" })
+                                <label for="EnableFinanceCostT">@Resource.Yes</label>
+                                @Html.RadioButtonFor(m => m.EnableFinanceCost, false, new { id = "EnableFinanceCostF", @class = "EnableFinanceCost" })
+                                <label for="EnableFinanceCostF">@Resource.No</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.EnableFinanceCost)
+                    </div>
+                </div>
+                <div class="col-md-2 FinanceCost">
+                    @Html.LabelFor(m => m.FinanceCostIn, Resource.Finance + " IN", new { @class = "requiredform" })
+                    <div class="input-group">
+                        @Html.TextBoxFor(m => m.FinanceCostIn, new { @class = "form-control text-right numeric" })
+                        <div class="input-group-append">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.FinanceCostIn)
+                </div>
+                <div class="col-md-2 FinanceCost">
+                    @Html.LabelFor(m => m.FinanceCostOut, Resource.Finance + " Out", new { @class = "requiredform" })
+                    <div class="input-group">
+                        @Html.TextBoxFor(m => m.FinanceCostOut, new { @class = "form-control text-right numeric" })
+                        <div class="input-group-append">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.FinanceCostOut)
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+}
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+
+        function start() {
+            $('.EnableDistributionCost').change(distributionChange);
+            distributionChange();
+            $('.EnableFinanceCost').change(financeCostChange);
+            financeCostChange();
+            $('#btnSave').click(save);
+        }
+
+
+        function save () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#catalogForm').submit();
+        }
+
+        function distributionChange() {
+            var data = $('input[name="EnableDistributionCost"]:checked').val();
+            if (data === "True")
+                $('.DistributionCost').show('slow');
+            else
+                $('.DistributionCost').hide('slow');
+        }
+
+        function financeCostChange() {
+            var data = $('input[name="EnableFinanceCost"]:checked').val();
+            if (data === "True")
+                $('.FinanceCost').show('slow');
+            else
+                $('.FinanceCost').hide('slow');
+        }
+    </script>
+}

@@ -1,0 +1,437 @@
+﻿@using ITNS.ERP.Web.Helpers
+
+
+    <script src="~/Content/Plugins/isotope/isotope.pkgd.js"></script>
+
+    <script>
+
+        var $grid = null;
+        var isotope_isActive = false;
+
+        function PorMarca() {
+
+            if (isotope_isActive) {
+                $grid.isotope('destroy');
+            }
+
+            $grid = $("#lista_articulos").isotope({
+                itemSelector: ".item",
+                layoutMode: "fitRows",
+            });
+
+            isotope_isActive = true;
+
+            $(".filter .btn").click(function () {
+                var data = $(this).attr("data-filter");
+                $grid.isotope({
+                    filter: data,
+                });
+                $(".filter .btn").removeClass("btn-primary text-white").addClass("btn-outline-primary text-success");
+                $(this).removeClass("btn-outline-primary text-success").addClass("btn-primary text-white");
+
+                data = data.replace(".", "");
+                data = data == "*" ? "Todas" : data;
+                $("#NombreMarca").text(data);
+                $("#CantidadArticulos").text($(this).attr("data-count") + " artículos");
+                $(".btn-close").click();
+                $("#marca_actual").text(data);
+                $("#equipos_marca").text($(this).attr("data-count"));
+                $("#equipos_marca").text("");
+
+            });
+
+        }
+
+    </script>
+
+    <script>
+
+        function MostrarMarcas(data, total) {
+            $("#equipos_marca").text(total);
+            $("#marcas").html('');
+            $("#marcas").append('<h5 class="mb-3">Marca</h5>');
+            var todos = `<button data-count="` + total + `" data-filter="*" style="margin-right:5px; margin-bottom:5px;" class="btn btn-primary btn-brand current" type="button" value="" id="AllBrands">Todas</button><br/>`;
+            $("#marcas").append(todos);
+            for (var item in data) {
+                //var s = `<button data-count="` + data[item].length + `" data-filter=".` + item + `" style="margin-right:5px; margin-bottom:5px;" class="btn btn-outline-primary btn-brand text-primary" type="button" value="" id="` + item + `">` + item + ` (` + data[item].length + `)</button>`;
+                var s = `<button data-count="` + data[item].length + `" data-filter=".` + item + `" style="margin-right:5px; margin-bottom:5px;" class="btn btn-outline-primary btn-brand text-primary" type="button" value="" id="` + item + `">` + item + `</button>`;
+                $("#marcas").append(s);
+            }
+
+        }
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function Buscar(inicio, fin, precio) {
+            const formData = new FormData();
+            formData.append("PrecioInicial", inicio);
+            formData.append("PrecioFinal", fin);
+            if (precio != undefined) {
+                formData.append("precio", precio);
+            }
+            CRE_POS_RequestData(formData, "/NC/Sales/BuscarArticulos", function (result) {
+                ParepararDatos(result);
+            });
+        }
+
+        function MostrarArticulos(data) {
+
+            // contenedor para modales con el detalle de cada artículo
+            const divModalesDetalle = document.querySelector("#modales_detalle_articulo"); modales_detalle_articulo.innerHTML = '';
+            // contenedor para 'cards' con información de cada artículo
+            const tbody = document.querySelector("#lista_articulos"); tbody.innerHTML = '';
+            // template para cada artículo
+            const template = document.querySelector("#template_articulo");
+            // template para el detalle de cada artículo
+            const template_detalle = document.querySelector("#template_detalle_articulo");
+
+            for (var i = 0; i < data.length; i++) {
+                const clone = template.content.cloneNode(true);
+
+                let td = clone.querySelector(".item");
+                if (td != undefined) {
+                    td.classList.add(data[i].Marca);
+                }
+
+                MostrarDato(data[i].Codigo + " - " + data[i].Descripcion, clone, "div > div > div > h2 > a");
+                MostrarDato(data[i].Marca, clone, "div > div > div > div.text-small.mb-1 > a > small");
+                //MostrarDato(formato_moneda(data[i].Precio), clone, "div:nth-child(1) > div > div > div.d-flex.justify-content-between.align-items-center.mt-3 > div:nth-child(1) > span.text-dark");
+                //MostrarDato(formato_moneda(data[i].Precio), clone, "div:nth-child(1) > div > div > div.d-flex.justify-content-between.align-items-center.mt-3 > div:nth-child(1) > span.text-dark");
+                MostrarDato(formato_moneda(data[i].Precio), clone, "div > div > div > div.text-center.text-dark.device-price");
+
+                //SetAttribute(data[i].Codigo, clone, "div > div > div > h2 > a", "data-ref-code");
+                SetAttribute(data[i].Codigo, clone, ".link-list-item", "data-ref-code");
+                SetAttribute(data[i].Codigo, clone, ".btn-list-item", "data-ref-code");
+                SetAttribute(data[i].Precio, clone, ".btn-list-item", "data-ref-price");
+                SetAttribute(data[i].Minimo, clone, ".btn-list-item", "data-ref-min");
+                SetAttribute(data[i].Maximo, clone, ".btn-list-item", "data-ref-max");
+                SetAttribute(data[i].CandadoId_FK, clone, ".btn-list-item", "data-ref-lock");
+                SetAttribute(data[i].Id, clone, ".btn-list-item", "data-ref-id");
+                //$("#lista_articulos > div:nth-child(2) > div > div > h2 > a").attr("data-ref-code", data[i].Codigo);
+                //$("#lista_articulos > div:nth-child(3) > div > div > div.d-flex.justify-content-between.align-items-center.mt-3 > div:nth-child(2) > a").attr("data-ref-code", data[i].Codigo);
+
+                SetAttribute(data[i].Codigo, clone, ".card-product", "data-ref-code");
+                SetAttribute(data[i].Precio, clone, ".card-product", "data-ref-price");
+                SetAttribute(data[i].Minimo, clone, ".card-product", "data-ref-min");
+                SetAttribute(data[i].Maximo, clone, ".card-product", "data-ref-max");
+                SetAttribute(data[i].CandadoId_FK, clone, ".card-product", "data-ref-lock");
+
+
+                //let modal_ref = clone.querySelector("div:nth-child(1) > div > div > div.text-center.position-relative > div.card-product-action > a:nth-child(1)");
+                let modal_ref = clone.querySelector("div:nth-child(1) > div > div > div.text-center.position-relative > a");
+                if (modal_ref != undefined) {
+
+                    modal_ref.setAttribute("data-bs-target", "#quickViewModal_" + data[i].ItemId);
+                    modal_ref.setAttribute("style", "cursor:zoom-in;");
+
+                    const clone_template_detalle = template_detalle.content.cloneNode(true);
+
+                    let modal_target = clone_template_detalle.querySelector("#quickViewModal");
+                    if (modal_target != undefined) {
+                        modal_target.setAttribute("id", "quickViewModal_" + data[i].ItemId);
+
+                        MostrarDato(data[i].Codigo + " - " + data[i].Descripcion, modal_target, "div > div > div > div.row > div:nth-child(2) > div > h2");
+
+
+                        divModalesDetalle.appendChild(clone_template_detalle);
+                    }
+
+                }
+
+
+
+                tbody.appendChild(clone);
+            }
+
+        }
+
+        function ParepararDatos(result) {
+            var data = result;
+            var grouped = data.reduce(function (result, current) {
+                result[current.Marca] = result[current.Marca] || [];
+                result[current.Marca].push(current);
+                return result;
+            }, {});
+            $(".articulos_encontrados").text(data.length);
+            MostrarMarcas(grouped, data.length);
+            MostrarArticulos(data);
+            PorMarca();
+
+        }
+
+        Buscar(0, MontoCredito, 0);
+
+    </script>
+
+    <script>
+        function MostrarDato(dato, template, path) {
+            var obj = template.querySelector(path);
+            if (obj != undefined) {
+                obj.innerHTML = dato;
+            }
+        }
+
+        function SetAttribute(dato, template, path, attr) {
+            var obj = template.querySelector(path);
+            if (obj != undefined) {
+                obj.setAttribute(attr, dato);
+            }
+        }
+
+        function formato_moneda(amount) {
+            return new Intl.NumberFormat("es-MX", {
+                style: "currency",
+                currency: "MXN",
+            }).format(amount);
+        }
+
+    </script>
+
+    <script>
+
+        function Precio() {
+            const inputValue = _item.getAttribute("data-ref-price");
+            _itemId = _item.getAttribute("data-ref-id");
+            _precio = _item.getAttribute("data-ref-price");
+            _candado = _item.getAttribute("data-ref-lock");
+            const { value: precio } = Swal.fire({
+                title: "Crédito Total",
+                input: "text",
+                inputLabel: "Precio de venta",
+                inputValue,
+                showCancelButton: true,
+                inputAttributes: {
+                    min: _item.getAttribute("data-ref-min"),
+                    max: _item.getAttribute("data-ref-max")
+                },
+                inputValidator: (value) => {
+                    if (!value) {
+                        return "El Precio es requerido.";
+                    }
+                    if (isNaN(value)) {
+                        return "El IMEI debe ser un valor numérico.";
+                    }
+
+                    const _min = _item.getAttribute("data-ref-min");
+                    const _max = _item.getAttribute("data-ref-max");
+
+
+                    var price = parseFloat(value);
+                    if (price < _min || price  > _max) {
+                        return "El precio de venta debe estar entre  " + FormatoMoneda.format(_min) + " y " + FormatoMoneda.format(_max);
+                    }
+
+                    _precio = price;
+
+
+                    Item();
+
+                }
+            });
+        }
+
+        function Item() {
+            const inputValue = _imei;
+            const { value: imei } = Swal.fire({
+                title: "Crédito Total",
+                input: "text",
+                inputLabel: "IMEI del nuevo equipo",
+                inputValue,
+                showCancelButton: true,
+                inputAttributes: {
+                    minlength: 15,
+                    maxlength: 15
+                },
+                inputValidator: (value) => {
+                    if (!value) {
+                        return "El IMEI es requerido.";
+                    }
+                    if (isNaN(value)) {
+                        return "El IMEI debe ser un valor numérico.";
+                    }
+                    if (value.length < 15 || value.length > 15) {
+                        return "La longitud del IMEI debe ser de 15 dígitos.";
+                    }
+
+
+                    const formData = new FormData();
+                    formData.append("IMEI", value);
+                    CRE_POS_RequestData(formData, urls.ValidarIMEI, function (response) {
+                        if (response) {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                html: "El IMEI " + value + " ya está asignado a un crédito activo.",
+                                allowOutsideClick: false,
+                            });
+                            return;
+                        } else {
+                            $("#NuevoIMEI").val(value);
+                            $("#IdEquipo").val(_itemId);
+                            $("#PrecioVenta").val(_precio);
+                            $("#btnFrmSolicitud").text("Enviar Solicitud");
+                            $("#btnFrmSolicitud").on("click", function () {
+                                $("#frmSolicitud").attr("action", "/NC/Swap/Folio").submit();
+                            });
+                    });
+                }
+            });
+        }
+
+        function SeleccionarItem(e) {
+            _item = e; Precio();
+        }
+
+    </script>
+
+
+    <script>
+
+        function SearchDevice() {
+            const formData = new FormData();
+            formData.append("imei", _imei);
+            formData.append("CurrentUserWarehouseId", CurrentUserWarehouseId);
+            showLoading("Verificando registro de celular...");
+            CRE_POS_RequestData(formData, urls.SearchDevice, function (response) {
+                hideLoading();
+                if (response.Error != undefined) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        html: "Se presentó un problema en la comunicación con el servidor.",
+                        allowOutsideClick: false,
+                    });
+                }
+                else {
+                    if (response.Found == true) {
+                        if (response.DeviceType != null) {
+                            if (response.DeviceType.toLowerCase().indexOf("ios") > -1) {
+                                if (response.PeriodoIncubacionCompleto) {
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Validación de registro exitoso.",
+                                        html: "El número IMEI " + _IMEI + " se encuentra correctamente registrado.",
+                                        allowOutsideClick: false,
+                                    }).then((result) => {
+                                        if (response.PeriodoIncubacionCompleto) {
+                                            PlazosCredito();
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: "error",
+                                        title: "Perído de incubacion.",
+                                        html: "No se ha completado el perído de incubacion para este teléfono.",
+                                        allowOutsideClick: false,
+                                    });
+                                }
+                            } else {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Validación de registro exitoso.",
+                                    html: "El número IMEI " + _IMEI + " se encuentra correctamente registrado.",
+                                    allowOutsideClick: false,
+                                }).then((result) => {
+                                    Swal.fire({
+                                        icon: "question",
+                                        title: "Swap",
+                                        html: "¿Siguiente paso?.",
+                                        allowOutsideClick: false,
+                                    });
+                                });
+                            }
+
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error.",
+                                html: "No pudo determinarse el tipo de dispositivo.",
+                                allowOutsideClick: false,
+                            })
+                        }
+                    } else {
+                        // response.Message trae información cuando se presentó un error en la API del proveedor
+                        if (response.Message.trim().length > 0) {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error.",
+                                html: response.Message,
+                                allowOutsideClick: false,
+                            })
+                        }
+                        else {
+                            Swal.fire({
+                                icon: "info",
+                                title: "Validación.",
+                                html: "IMEI " + _IMEI + " no registrado. Proceder a registrarlo.",
+                                allowOutsideClick: false,
+                            }).then((result) => {
+                                if (response.DeviceType != null) {
+                                    if (response.DeviceType.toLowerCase().trim().length > 0) {
+                                        if (response.DeviceType.toLowerCase().indexOf("android") != -1) {
+                                            RegistrarDispositivo();
+                                        } else {
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Error.",
+                                                html: "El dispositivo es de tipo iOS y no pudo determinarse su período de incubación.",
+                                                allowOutsideClick: false,
+                                            })
+                                        }
+                                    }
+                                } else {
+                                    Swal.fire({
+                                        icon: "error",
+                                        title: "Error.",
+                                        html: "No pudo determinarse el tipo de dispositivo.",
+                                        allowOutsideClick: false,
+                                    })
+                                }
+                            });
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        function RegistrarDispositivo() {
+
+            showLoading("Obteniendo QR para registro...");
+            const formData = new FormData();
+            CRE_POS_RequestData(formData, urls.QRCode, function (result) {
+                hideLoading();
+                var _qr = result.QR;
+                if (_qr != '') {
+                    $("#codigo-qr").attr("src", _qr);
+                    $(modalCreditoQR).appendTo('body').modal('show');
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        html: "Error obteniendo código QR.",
+                        allowOutsideClick: false,
+                    }).then((result) => {
+                        document.location.reload();
+                    });
+                }
+            });
+
+
+        }
+
+
+    </script>
+
+
+

@@ -1,0 +1,84 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+    var ModalName = "pvModalCreditoTotalRazonCancelacionVenta";
+    var ModalTitle = "Motivo de cancelación";
+    var IsScrollable = false;
+    var AcceptBtnId = "btnGuardarMotivoCancelacion";
+    var CloseBtnId = "btnCerrarCancelarVenta";
+    var ModalScrollable = IsScrollable ? "modal-dialog-scrollable" : string.Empty;
+}
+
+
+
+
+
+<div class="modal fade" id="@ModalName" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog @ModalScrollable modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@ModalTitle</h4>
+            </div>
+            <div class="modal-body">
+
+                <input type="hidden" name="Id" id="VentaCanceladaId" value="" />
+                <div class="form-group">
+                    <label for="CatCausaCancelacion" class="mt-3 control-label requiredform">Seleccione el motivo de cancelación</label>
+                    <select class="form-control" name="CreCatMotivoVentaCanceladaId_FK" id="CatCausaCancelacion" required>
+                        <option value="">Seleccione el motivo de cancelación</option>
+                    </select>
+                    <label for="CausaCancelacion" class="mt-3 control-label requiredform">Explique el motivo seleccionado:</label>
+                    <textarea id="CausaCancelacion" name="CausaCancelacion" class="form-control mt-2" maxlength="500" rows="4" required="required"></textarea>
+                    <p id="char-count" class="mt-2 small" style="float:right;"></p>
+                </div>
+
+            </div>
+            <div class="card-footer text-right">
+                <button type="submit" id="@AcceptBtnId" class="btn btn-outline-success btn-sm left">
+                    <i class="far fa-save"></i>
+                    @Resource.Cancel @Resource.Sale
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        CRE_POS_RequestData(null, urls.CatalogoMotivoCancelacion, function (response) {
+
+            response.forEach(element => {
+                $("#CatCausaCancelacion").append(`<option value="${element['Id']}">${element['CausaCancelacion']}</option>`);
+            });
+            $("#CatCausaCancelacion").select2();
+        });
+
+
+        const textarea = document.querySelector('#CausaCancelacion');
+        const charCountElement = document.querySelector('#char-count');
+        const maxChars = 500;
+
+        charCountElement.innerHTML = `Caracteres: 0 / ${maxChars}`;
+
+        textarea.addEventListener('input', () => {
+            const charCount = textarea.value.length;
+            charCountElement.innerHTML = `Caracteres: ${charCount} / ${maxChars}`;
+
+            if (charCount > maxChars) {
+                textarea.value = textarea.value.substring(0, maxChars);
+            }
+        });
+
+
+
+    });
+
+
+
+
+</script>

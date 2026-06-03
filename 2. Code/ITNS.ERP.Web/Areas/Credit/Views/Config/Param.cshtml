@@ -1,0 +1,248 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Parameter;
+    string Action = ViewBag.Action;
+    string Categoria = ViewBag.Categoria;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //ViewBag.BtnSave = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action(Categoria, "Config", new { Area = "Credit" });
+    var _checked = string.Empty;
+    if (Model.Tipo == "boolean") {
+        _checked = Convert.ToBoolean(Model.Valor) ? "checked" : string.Empty;
+    }
+
+    var _integer = string.Empty;
+    if (Model.Tipo == "numeric" && Model.CantidadDecimales == 0)
+    {
+        _integer = "integer";
+    }
+    var _minimo = string.Empty;
+    if (Model.ValorMinimo != null)
+    {
+        _minimo = Model.ValorMinimo;
+    }
+    var _maximo = string.Empty;
+    if (Model.ValorMaximo != null)
+    {
+        _maximo = Model.ValorMaximo;
+    }
+
+    var mensaje = string.Empty;
+    if(!string.IsNullOrWhiteSpace(_minimo) && !string.IsNullOrWhiteSpace(_maximo))
+    {
+        mensaje = "El valor debe ser >= " + _minimo + " y <= " + _maximo;
+    }
+    if (!string.IsNullOrWhiteSpace(_minimo) && string.IsNullOrWhiteSpace(_maximo))
+    {
+        mensaje = "El valor debe ser mayor o igual a " + _minimo;
+    }
+
+}
+
+
+
+@using (@Html.BeginForm("Param", "Config", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Editar")
+    {
+        @Html.HiddenFor(a => a.Id)
+        @Html.HiddenFor(a => a.Created_User)
+        @Html.HiddenFor(a => a.Created_Date)
+        @Html.HiddenFor(a => a.Categoria)
+        @Html.HiddenFor(a => a.Tipo)
+        @Html.HiddenFor(a => a.CantidadDecimales)
+        @Html.HiddenFor(a => a.Nombre)
+        @Html.HiddenFor(a => a.Descripcion)
+        @Html.HiddenFor(a => a.Activo)
+    }
+
+    <input type="submit" id="btnfrmParameterSubmit" style="display:none;"/>
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            @Resource.Parameter
+        </div>
+        <div class="card-body">
+            <div class="row">
+                @*<div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Categoria, Resource.Category, new { @class = "requiredform" })
+                    @Html.TextBoxFor(m => m.Categoria, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Categoria)
+                </div>
+            </div>*@
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Nombre, Resource.Name, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", @disabled = "disabled" })
+                        @Html.ValidationMessageFor(m => m.Nombre)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Descripcion, Resource.Description, new { @class = "requiredform" })
+                        @Html.TextAreaFor(m => m.Descripcion, new { @class = "form-control", @disabled = "disabled" })
+                        @Html.ValidationMessageFor(m => m.Descripcion)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+
+                        @{
+                            switch (Model.Tipo)
+                            {
+                                case "string":
+                                    @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                                    @Html.TextBoxFor(m => m.Valor, new { @class = "form-control" })
+                                    break;
+                                case "datetime":
+
+                                    @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                                    <div class="input-group date todayConfig">
+                                        @Html.TextBox("Valor", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                        <div class="input-group-append add-on">
+                                            <span class="input-group-text">
+                                                <i class="far fa-calendar-alt"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    break;
+                                case "numeric":
+                                    @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                                    @Html.TextBoxFor(m => m.Valor, new { @class = "form-control text-right required " + @_integer, @type = "number", @required = "required", @min = @_minimo, @max =  @_maximo })
+                                    <span class="text-muted">@mensaje</span>
+                                    break;
+                                case "boolean":
+                                    @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                                    @Html.CheckBox("Valor", _checked)
+
+                                    break;
+                            }
+                        }
+
+
+                        @Html.ValidationMessageFor(m => m.Valor)
+                    </div>
+                </div>
+
+                @*<div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Tipo, Resource.Type, new { @class = "requiredform" })
+                    @Html.TextBoxFor(m => m.Tipo, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Tipo)
+                </div>
+            </div>*@
+                @*<div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CantidadDecimales, "Cantidad de decimales", new { @class = "requiredform" })
+                    @Html.TextBoxFor(m => m.CantidadDecimales, new { @class = "form-control integer text-right", @type = "number" })
+                    @Html.ValidationMessageFor(m => m.CantidadDecimales)
+                </div>
+            </div>*@
+
+                @*<div class="col-md-3 text-center">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Activo, Resource.Active, new { @class = "requiredform" })
+                    @{ string IsChecked = Model.Activo ? "checked" : string.Empty; }
+                    <br />
+                    @Html.CheckBoxFor(m => m.Activo)
+                    @Html.ValidationMessageFor(m => m.Activo)
+                </div>
+            </div>*@
+
+
+
+            </div>
+            @if (Model.Tipo == "html")
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        @Html.TextAreaFor(m => m.Valor, new { @class = "form-control" })
+                    </div>
+                </div>
+            }
+            @{
+                if (!string.IsNullOrEmpty(ViewBag.CustomError))
+                {
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <div class="alert alert-danger">@ViewBag.CustomError</div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            $("#btnGeneric").html("@Html.Raw(Resource.Save)").removeClass("btn-outline-info").addClass("btn-outline-success").click(function () {
+                if ($("#Valor").attr("type") == "number") {
+                    var _minimo = $("#Valor").attr("min");
+                    var _maximo = $("#Valor").attr("max");
+                    var _valor = $("#Valor").val();
+                    _valor = parseFloat(_valor);
+
+                    if (_minimo != null && _maximo != null) {
+                        _valor = parseFloat(_valor);
+                        _minimo = parseFloat(_minimo);
+                        _maximo = parseFloat(_maximo);
+                        if (_valor < _minimo && _valor > _maximo) {
+                            alert('Valor fuera de rango');
+                            return;
+                        }
+                    }
+                    if (_minimo != null && _maximo == null) {
+                        _minimo = parseFloat(_minimo);
+                        if (_valor < _minimo) {
+                            alert('El valor debe ser >= ' + _valor);
+                            return;
+                        }
+                    }
+                }
+
+                $("#btnfrmParameterSubmit").click();
+            });
+        });
+
+        @*$("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $('.infoReadOnly').prop('disabled', false);
+            $("#frmParameter").submit();
+        });*@
+
+        if ('@Action' === 'Edit')
+            $('.infoReadOnly').prop('disabled', true);
+    </script>
+    @if (Model.Tipo == "html") { 
+        <script src="~/Content/Plugins/tinymce/tinymce.min.js"></script>
+        <script>
+            var readOnly = false;
+            if ("@ViewBag.Action" == "Detail")
+                readOnly = true;
+
+            tinymce.init({
+                selector: "#Valor"
+                ,plugins: [
+                    "lists link  preview searchreplace fullscreen table paste textcolor autoresize",
+                    "pagebreak searchreplace visualblocks code fullscreen"
+                ]
+                , toolbar: "undo redo | styleselect | bold italic | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | pagebreak link  preview"
+                ,autoresize_max_height: 450
+                ,autoresize_min_height: 260
+                ,readonly: readOnly
+            });
+        </script>
+    }
+}

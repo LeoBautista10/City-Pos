@@ -1,0 +1,123 @@
+﻿@model ITNS.ERP.Web.ViewModels.Admin.LoginViewModel
+@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/x-icon" href="~/favicon.ico">
+    <link href="~/Content/libs/bootstrap/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/Content/css/Login.css" rel="stylesheet" />
+    <title>ERP | Login</title>
+
+    @{
+        if (ViewBag.Back != null && ViewBag.Back != "")
+        {
+            <style>
+                body {
+                    background-image: url('@ViewBag.Back');
+                    background-position: center;
+                    background-repeat: no-repeat;
+                    background-size: cover;
+                }
+            </style>
+        }
+    }
+
+
+</head> 
+<body>
+    <div class="container">
+        <div class="card card-container">
+            <img id="profile-img" class="img-fluid" src="@ViewBag.Logo" />
+            @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-signin", id = "loginForm", role = "form", autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true) 
+                @Html.HiddenFor(m=> m.navigator_userAgent)
+                <br /> 
+                <div class="row">
+                    <div class="col-lg-12">
+                        @*@Html.LabelFor(m => m.UserName, Resource.UserName, new { @class = "col-md-12 control-label" })*@
+                        @Html.TextBoxFor(m => m.UserName, new { @class = "form-control margin-bottom", @placeholder = Resource.UserName, @autofocus = "autofocus" })
+                        @Html.ValidationMessageFor(m => m.UserName)
+                    </div>
+                </div>
+                <div class="row top">
+                    <div class="col-lg-12">
+                        @*@Html.LabelFor(m => m.Password, Resource.Password, new { @class = "col-md-12 control-label" })*@
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = Resource.Password })
+                        @Html.ValidationMessageFor(m => m.Password)
+                    </div>
+                </div>
+                <button id="btnSignin" class="btn btn-lg btn-primary btn-block btn-signin">@Resource.SignIn</button>
+            }
+            <hr />
+
+            <div class="row">
+                <div class="col-md-12 text-right">
+                    <p id="pForgotPassword" style="display: none;" class="small text-muted text-center">
+                        @Resource.ForgotPassword @Resource.MakeClick
+                        <a id="aForgotPassword" href="#">@Resource.Here</a>
+                    </p>
+                </div>
+            </div>
+
+           @*<div class="row">
+               <div class="col-md-2">
+                   <a class="btn btn-secondary" href="#" role="button" title="@Resource.Help">
+                       <i class="fas fa-question-circle"></i>
+                   </a>
+               </div>
+           </div>*@
+
+            <div class="row">
+                <div class="col-md-12 text-right">
+                    <small style="font-size: 11px;" class="no-margin no-padding">
+6.2.2 | 2026-06-01
+                        <br />
+                        Developed by ITNS
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Content/libs/JQuery/jquery-3.1.1.js"></script>
+    <script>
+        $(changeUserName);
+
+        $("#UserName").change(function () {
+            changeUserName();
+        });
+
+        function changeUserName() {
+            var userName = $("#UserName").val();
+            if (userName === null || userName === '')
+                $("#pForgotPassword").hide();
+            else
+                $("#pForgotPassword").show();
+        }
+
+        $("#aForgotPassword").click(function (e) {
+            e.preventDefault();
+            var userName = $("#UserName").val();
+
+            var newHref = '/Account/ForgotPassword?UserName=' + userName;
+            window.location.href = newHref;
+        });
+
+        $("#btnSignin").click(function (e) {
+            $("#navigator_userAgent").val(navigator.userAgent);
+            e.preventDefault();
+            $("#btnSignin").prop('disabled', true);
+            $('#loginForm').submit();
+        });
+    </script>
+</body>
+</html>

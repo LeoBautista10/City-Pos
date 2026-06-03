@@ -1,0 +1,208 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreClienteCreditosVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Devolución de crédito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Return", new { Area = "Credit" });
+
+}
+
+
+@if (Model == null)
+{
+    <script>
+        window.onload = function () {
+            Swal.fire({
+                icon: "error",
+                title: "Búsqueda",
+                html: "No se encontraron registros.",
+                allowOutsideClick: false,
+                animation: false,
+            }).then((result) => {
+                document.location = "/Credit/Return";
+            });
+        }
+    </script>
+    return;
+}
+
+@if (Model.Error != null)
+{
+    <script>
+        window.onload = function () {
+            Swal.fire({
+                icon: "error",
+                title: "Búsqueda",
+                html: `@Model.Error`,
+                allowOutsideClick: false,
+                animation: false,
+            }).then((result) => {
+                document.location = "/Credit/Return";
+            });
+        }
+    </script>
+    return;
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        Devolución de crédito
+    </div>
+    <div class="card-body">
+        <label for="CURP" class="form-label">CURP del cliente *</label>
+        @Html.TextBoxFor(a => a.CURP, new { @class = "form-control col-md-4", @disabled = "disabled" })
+
+        <br />
+
+        <input type="submit" style="display:none;" value="Aceptar" id="btnBuscarCliente" />
+
+        @if (Model != null)
+        {
+
+            if (Model.Cliente != null)
+            {
+                <h4>Cliente</h4>
+                <table class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">@Model.Cliente.Id</td>
+                            <td>@Model.Cliente.NombreCompleto</td>
+                            <td>@Model.Cliente.DireccionCompleta</td>
+                        </tr>
+                    </tbody>
+                </table>
+            }
+            <br />
+            <h4>Créditos</h4>
+            <table class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th># Crédito</th>
+                        <th>Estatus del crédito</th>
+                        <th>Fecha asignación</th>
+                        <th>Vigencia</th>
+                        <th>Fecha activación</th>
+                        <th>Fecha límite devolución</th>
+                        <th>&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Creditos != null)
+                    {
+                        foreach (var credito in Model.Creditos)
+                        {
+                            string cssFechaMaxima = string.Empty;
+                            if (DateTime.Now > credito.Created_Date.AddDays(credito.DiasDevolucion))
+                            {
+                                cssFechaMaxima = "text-danger";
+                            }
+
+
+                            <tr>
+                                <td class="text-center">@credito.Id</td>
+                                <td class="text-center">@credito.EstatusCredito.ToString()</td>
+                                <td class="text-center">@credito.Created_Date.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">@credito.FechaVigenciaPre.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+                                    @{
+                                        string FechaActivacion = "Sin activar";
+                                        if (credito.FechaActivacion != null)
+                                        {
+                                            FechaActivacion = Convert.ToDateTime(credito.FechaActivacion).ToString("dd/MM/yyyy");
+                                        }
+                                        <span>@FechaActivacion</span>
+                                    }
+                                </td>
+                                <td class="text-center @cssFechaMaxima">@credito.Created_Date.AddDays(credito.DiasDevolucion).ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+
+                                    @Html.Partial("pvReturnStatus", credito)
+
+
+                                    @*@switch (credito.FolioAutorizacionEstatus)
+                                        {
+                                            case ITNS.ERP.Model.EstatusFolioAutorizacion.Pendiente:
+
+                                                <span class="text-info">FOLIO CANCELACIÓN @FolioAutorizacion.Id <br />EN REVISIÓN. </span>
+
+                                                break;
+
+                                            case ITNS.ERP.Model.EstatusFolioAutorizacion.Aprobado:
+
+
+                                                <span class="text-success">
+                                                    FOLIO CANCELACIÓN @FolioAutorizacion.Id <br /> APROBADO
+                                                    <br />
+                                                    Revisó:
+                                                    <br />
+                                                    @FolioAutorizacion.AutorizadPor
+                                                    Comentarios:
+                                                    <br />
+                                                    @FolioAutorizacion.ComentariosAprobador
+                                                </span>
+
+                                                break;
+                                            case ITNS.ERP.Model.EstatusFolioAutorizacion.NoAprobado:
+
+                                                <span class="text-danger">
+                                                    FOLIO CANCELACIÓN @FolioAutorizacion.Id <br /> NO APROBADO
+                                                    <br />
+                                                    Revisó:
+                                                    <br />
+                                                    @FolioAutorizacion.AutorizadPor
+                                                    Comentarios:
+                                                    <br />
+                                                    @FolioAutorizacion.ComentariosAprobador
+                                                </span>
+
+                                                break;
+
+                                            case ITNS.ERP.Model.EstatusFolioAutorizacion.Terminado:
+
+                                                <span class="text-success">
+                                                    FOLIO CANCELACIÓN @FolioAutorizacion.Id <br /> TERMINADO
+                                                </span>
+
+
+                                                break;
+                                            default:
+                                                <a href="@Url.Action("Credit", "Cancel", new { ID = credito.Id, Area = "Credit" }) " class="btn btn-outline-info btn-xs" role="button" title="@Resource.Cancel">
+                                                    Ver detalle
+                                                </a>
+                                                break;
+
+                                        }*@
+
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                $("#btnBuscarCliente").click();
+            });
+        });
+    </script>
+}

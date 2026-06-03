@@ -1,0 +1,144 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.CustomerVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Catalog + " " + Resource.Customers + " " + Resource.ShipTo;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Customer", new { Area = "Catalog" });
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CustomerWithShipto", "Customer", FormMethod.Post, new { Id = "CustomerFrm", Area = "Catalog" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("pvFiltersCustomerShipTo")
+
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCustomersWithShipto"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCustomersWithShipto"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    @*<th rowspan="2"></th>*@
+                                    <th data-sortable="true" rowspan="2">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true" rowspan="2">
+                                        @Resource.ShipTo
+                                    </th>
+                                    <th data-sortable="true" colspan="8">
+                                        @Resource.FullAddres
+                                    </th>
+                                    <th data-sortable="true" rowspan="2">
+                                        @Resource.TypeOperation
+                                    </th>
+                                    <th data-sortable="true" rowspan="2">
+                                        @Resource.Legend
+                                    </th>
+                                    <th data-sortable="true" rowspan="2">
+                                        @Resource.Active
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Country
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.State
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.City
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Street
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.InteriorNumber
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.OutdoorNumber
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Colony
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PostalCode
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        foreach (var shipto in item.CustomerShipTo)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @item.Name
+                                                </td>
+                                                <td>
+                                                    @shipto.Name
+                                                </td>
+                                                <td>@item.Country</td>
+                                                <td>@item.State</td>
+                                                <td>@item.City</td>
+                                                <td>@item.Street</td>
+                                                <td>@item.InteriorNumber</td>
+                                                <td>@item.OutdoorNumber</td>
+                                                <td>@item.Colony</td>
+                                                <td>@item.PostalCode</td>
+                                                <td>
+                                                    @shipto.TypeOperation
+                                                </td>
+                                                <td>
+                                                    @shipto.LegendInvoice
+                                                </td>
+                                                <td class="text-center">
+                                                    @Html.DisplayFor(m => item.Active)
+
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#CustomerFrm").submit();
+        });
+    </script>
+}

@@ -1,0 +1,133 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.ConektaTarjeta.CKCard_PaymentsReceivedVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.Conekta + ": " + Resource.PaymentsReceived + " " + Resource.Card;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+@using (Html.BeginForm("CardPayments", "Conekta", FormMethod.Post, new { id = "FormConektaCardPayments", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtConekta"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtConektaCardPayments"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">@Resource.CreatedDate</th>
+                                    <th data-sortable="true">@Resource.ExpirationDate1</th>
+                                    <th data-sortable="true">#@Resource.Credit</th>
+                                    <th data-sortable="true">#@Resource.Payment</th>
+                                    <th data-sortable="true">@Resource.Number @Resource.Order</th>
+
+                                    <th data-sortable="true">@Resource.Name @Resource.Client</th>
+                                    <th data-sortable="true">@Resource.Amount @Resource.Pay2</th>
+                                    <th data-sortable="true">@Resource.Status</th>
+
+                                    <th data-sortable="true">@Resource.DatetoPay @Resource.Applied</th>
+                                    <th data-sortable="true">@Resource.Name @Resource.Card</th>
+                                    <th data-sortable="true" class="text-center">@Resource.ExpirationDateCard</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Last4DigitsCard</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.FechaCreacion</td>
+                                        <td>@item.FechaVencim</td>
+                                        <td>@item.CreditoId</td>
+                                        <td>@item.CheckoutId</td>
+                                        <td>@item.NumeroOrden</td>
+                                        <td>@item.NombreCliente</td>
+                                        <td>@item.Monto.ToString("C2")</td>
+                                        <td>@item.Estatus</td>
+
+                                        <td>@item.FechaAplicacion</td>
+                                        <td>@item.NombreTarjeta</td>
+                                        <td>@item.FechaExpiracionTarjeta</td>
+                                        <td>@item.UltimosDigitosTarjeta</td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormConektaCardPayments").submit();
+        });
+    </script>
+}

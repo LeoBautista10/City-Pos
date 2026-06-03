@@ -1,0 +1,168 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ReceptionWithIntegratedCost;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CloseReception", "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvHistoricalFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtReceipt"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RequiredDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reception @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Pediment
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @if (!item.Closed)
+                                                    {
+                                                        <button onclick="closeModal('@item.ReceptionId', '@item.ReceptionFolio');" type="button" class="btn btn-outline-success btn-xs" title="@Resource.Close">
+                                                            <i class="fas fa-user-check"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.Closed)
+                                                    {
+                                                        case false:
+                                                            <span class="badge badge-primary">@Resource.Open</span>
+                                                            break;
+                                                        case true:
+                                                            <span class="badge badge-success">@Resource.Closed</span>
+                                                            break;
+                                                    }
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "Receptions", new { Id = item.ReceptionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Reception">
+                                                    <i class="fas fa-parachute-box fa-lg"></i>
+                                                    @item.ReceptionFolio
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.PurchaseOrder" target="_blank">
+                                                    <i class="fas fa-coins"></i>
+                                                    @item.PurchaseOrderFolio
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.DatePurchaseOrder)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.PurchaseOrderRequiredDate)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.ReceptionDate)
+                                            </td>
+                                            <td>
+                                                @item.Provider
+                                            </td>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                            <td>
+                                                @item.Pedimento
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvCloseModal")
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/ReceptionIndex.js"></script>
+    <script>
+        var dataValues = {
+            Reception: ""
+        };
+
+        var urls = {
+            SaveCloseReception: "@Url.Action("SaveCloseReception")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Close: "@Html.Raw(Resource.Close)"
+            ,Reception: "@Html.Raw(Resource.Reception)"
+            ,Folio: "@Html.Raw(Resource.Folio)"
+        };
+    </script>
+}

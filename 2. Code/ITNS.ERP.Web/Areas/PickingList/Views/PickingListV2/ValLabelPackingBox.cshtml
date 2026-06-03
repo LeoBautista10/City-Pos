@@ -1,0 +1,173 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PakingBoxVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Validate + " " + Resource.Label;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PickingListV2", new { Area = "PickingList" });
+}
+ 
+
+    <div class="card"> 
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 col-lg-3  col-sm-6  offset-md-2 offset-lg-3 text-center">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.NoTracking, Resource.TrackingNumber, new { @class = "" })
+                        <div class="input-group boxScan">
+                            @Html.TextBoxFor(m => m.NoTracking, new { @class = "form-control  boxScan" })
+
+                        </div>
+                        @Html.ValidationMessageFor(m => m.NoTracking)
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3 col-sm-6  text-center">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Folio, Resource.Folio  , new { @class = "" })
+                        <div class="input-group boxScan">
+                            @Html.TextBoxFor(m => m.Folio, new { @class = "form-control   boxScan", @readonly = "readonly"  }) 
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Folio)
+                    </div>
+                </div> 
+            </div>
+        </div>
+    </div> 
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+
+        var urls = {
+            ValLabelPB: "@Url.Action("ValLabelPB")" ,
+            ValNoTrackingExist: "@Url.Action("ValNoTrackingExist")" ,
+        };
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , DontExist: "No existe esa combinación de etiquetas"
+            , DontExistLabel: "No existe esa etiquetas"
+        };
+        $(start);
+
+        function start() {
+            $('#NoTracking').focus();
+            $('#NoTracking').val('');
+            $('#Folio').val('');
+            $('#Folio').prop('readonly', true);
+        }
+
+        $('#NoTracking').change(function () {
+            var NoTracking = $('#NoTracking').val();
+
+            if (NoTracking === '' || NoTracking === null) {
+                $('#NoTracking').val('');
+                return;
+            }
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ValNoTrackingExist
+                , method: 'POST'
+                , data: {
+                    NoTracking: $('#NoTracking').val()
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0 || data === false) {
+                    Alert(labels.DontExistLabel, "error");
+                    $('#NoTracking').val('');
+                    $('#Folio').val('');
+                    $('#Folio').prop('readonly', true);
+                    setTimeout(function () {
+                        $('#NoTracking').focus();
+                    }, 300);
+
+                } else {
+                    $('#Folio').prop('readonly', false);
+                    $('#Folio').focus();
+                }
+                hideLoading();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+
+        });
+
+
+        $('#Folio').change(function () {
+            var Folio = $('#Folio').val();
+
+            if (Folio === '' || Folio === null) {
+                $('#Folio').val('');
+                return;
+            }
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ValLabelPB
+                , method: 'POST'
+                , data: {
+                    NoTracking: $('#NoTracking').val(),
+                    Folio: $('#Folio').val(),
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0 || data === false) {
+                    Alert(labels.DontExist, "error");
+                    $('#NoTracking').val('');
+                    $('#Folio').val('');
+                    $('#Folio').prop('readonly', true);
+                    setTimeout(function () {
+                        $('#NoTracking').focus();
+                    }, 300);
+
+                } else {
+                    Alert(labels.successfullyProcessed, "success");
+                    $('#NoTracking').val('');
+                    $('#Folio').val('');
+                    $('#Folio').prop('readonly', true);
+                    setTimeout(function () {
+                        $('#NoTracking').focus();
+                    }, 300);
+                }
+                hideLoading();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+        });
+    </script>
+}

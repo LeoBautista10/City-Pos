@@ -1,0 +1,241 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Reports.POunitCostVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Costo Compra por TCs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    List<decimal> Cog = new List<decimal>();
+} 
+@using (Html.BeginForm("POunitCost", "Reports", FormMethod.Post, new { id = "ReportsForm", Area = "Purchases" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart">@Resource.DateStart</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                          
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dt_pounitcost"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>Purchase Order </th>
+                                    <th>
+                                        Logistic Route
+                                    </th>
+                                    <th>
+                                        LBS
+                                    </th>
+                                    <th>
+                                        KGS
+                                    </th>
+                                    <th class="text-right">
+                                        USD/LBS
+                                    </th>
+                                    <th class="text-right">
+                                        USD/KGS
+                                    </th>
+                                    <th class="text-right">
+                                        COG in USD
+                                    </th>
+                                    <th>
+                                        PO Date
+                                    </th>
+                                    <th class="text-right">
+                                        FX-Rate <br />day of PO
+                                    </th>
+                                    <th>
+                                        Forward<br /> Points
+                                    </th>
+                                    <th class="text-right">
+                                        Proyected <br />FX-Rate <br />(PFX)
+                                    </th>
+                                    <th>
+                                        COG Invoice <br />date
+                                    </th>
+                                    <th class="text-right">
+                                        FX-Rate day<br />of COG  invoice<br /> date (IFX)
+                                    </th>
+                                    <th>
+                                        COG invoice<br /> pay date
+                                    </th>
+                                    <th class="text-right">
+                                        FX-Rate day <br />of COG  invoice<br /> payment day<br /> (IPFX)
+                                    </th>
+                                    <th class="text-right">
+                                        COG PFX
+                                    </th>
+                                    <th class="text-right">
+                                        COG IFX
+                                    </th>
+                                    <th class="text-right">
+                                        COG IPFX
+                                    </th>
+                                    <th class="text-right">
+                                        COG MAX
+                                    </th>
+                                </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr>
+                                <td>
+
+                                    <a href="@Url.Action("DetailPODirect", "PurchaseOrders", new { id = item.Id, Area = "Purchases" })" target="_blank" title="@Resource.Detail">
+
+                                        @item.Folio
+                                    </a>
+                                </td>
+                                <td>
+                                    @item.LogisticType
+                                </td>
+                                <td>
+                                    @if (item.QuantityOR != item.Quantity)
+                                    {
+                                        @:@string.Format("{0:n2}", item.QuantityOR)
+                                    }
+                                </td>
+                                <td>
+                                    @string.Format("{0:n2}", item.Quantity)
+                                </td>
+                                <td>
+                                    @if (item.QuantityOR != item.Quantity)
+                                    {
+                                        @:@string.Format("{0:c2}", item.Total / item.QuantityOR)
+                                    }
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.Total / item.Quantity)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.Total)
+                                </td>
+                                <td>
+                                    @item.PoCreateDate.ToShortDateString()
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", item.POExchangeRate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:n4}", (item.POExchangeRate / 10000) * (item.LogisticTypeId == 1 ? 60 : 90))
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.POExchangeRate + ((item.POExchangeRate / 10000) * (item.LogisticTypeId == 1 ? 60 : 90)))
+                                </td>
+                                <td>
+                                    @if (item.INVEchangeRate != 0)
+                                    {
+                                        @item.INVCreateDate.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", item.INVEchangeRate)
+                                </td>
+                                <td>
+                                    @if (item.PAYEchangeRate != 0)
+                                    {
+                                        @item.PAYCreateDate.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", item.PAYEchangeRate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", (item.Total / item.Quantity) * (item.POExchangeRate + ((item.POExchangeRate / 10000) * (item.LogisticTypeId == 1 ? 60 : 90))))
+                                    @{ 
+                                        Cog = new List<decimal>();
+                                        Cog.Add((item.Total / item.Quantity) * (item.POExchangeRate + ((item.POExchangeRate / 10000) * (item.LogisticTypeId == 1 ? 60 : 90))));
+                                    }
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", (item.Total / item.Quantity) * item.INVEchangeRate)
+                                    @{Cog.Add((item.Total / item.Quantity) * item.INVEchangeRate);}
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", (item.Total / item.Quantity) * item.PAYEchangeRate)
+                                    @{Cog.Add((item.Total / item.Quantity) * item.PAYEchangeRate);}
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", Cog.OrderByDescending(o=> o).FirstOrDefault()) 
+                                </td>
+                            </tr>
+ 
+                                }
+                            }
+                        </tbody> 
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReportsForm').submit();
+        });
+    </script>
+}

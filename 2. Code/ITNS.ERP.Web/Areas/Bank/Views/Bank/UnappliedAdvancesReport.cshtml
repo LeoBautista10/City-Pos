@@ -1,0 +1,338 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Bank", new { Area = "Bank" });
+
+    string Action = ViewBag.Action;
+    //string Balance = string.Format("{0:c2}", ViewBag.BankBalance);
+    DateTime DateStart = DateTime.Now.AddMonths(-3);
+    DateTime DateEnd = DateTime.Now;
+}
+
+@using (Html.BeginForm(Action, "Bank", FormMethod.Post, new { id = "bankTransactionForm", Area = "Bank" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @*@Html.Hidden("BankId", (int)ViewBag.BankId)*@
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.TypeOperation</label>
+                        @Html.DropDownList("TypeTransactionId", (IEnumerable<SelectListItem>)ViewBag.TypeTransaction, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("StartDate", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("EndDate", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("BankId", Resource.Bank, new { @class = "control-label" })
+                        @Html.DropDownList("BankId", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="BankIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("ProvaiderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("ProvaiderId", (IEnumerable<SelectListItem>)ViewBag.Provaider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="BankIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <!--<div class="col-md-3">
+    <div class="form-group form-group-sm">
+        <label for="DateStart">@Resource.Balance</label>-->
+                @*@Html.TextBox("Balance", Balance, "{0:c2}", new { @class = "form-control", @readonly = true, @value = ViewBag.BankBalance })*@
+                <!--</div>
+    </div>-->
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtTransacDetail"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtTransacDetail"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-field="Id" data-visible="false"></th>
+                                    <th data-field="Concilation" data-visible="false"></th>
+                                    <th data-field="Ch_Cancel" data-visible="false"></th>
+                                    @*<th data-checkbox="true" data-formatter="ConcilationFormatter"></th>*@
+                                    <th data-sortable="true" data-field="Folio">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true" data-field="TypeTransactionName">
+                                        @Resource.TypeOf2 <br /> @Resource.Operation
+                                    </th>
+                                    <th data-sortable="true" data-field="BankReferent">
+                                        @Resource.Reference
+                                    </th>
+                                    <th data-sortable="true" data-field="DateBank">
+                                        @Resource.Date <br /> @Resource.Bank
+                                    </th>
+                                    <th data-sortable="true" data-field="Bank">
+                                        @Resource.Bank
+                                    </th>
+                                    <th data-sortable="true" data-field="DateTransaction">
+                                        @Resource.DateOf <br /> @Resource.Capture
+                                    </th>
+                                    <th data-sortable="true" data-field="Provaider">
+                                        @Resource.Provider
+                                    </th>
+
+                                    <th data-sortable="true" data-field="Concept">
+                                        @Resource.Concept
+                                    </th>
+                                    <th data-sortable="true" data-field="Currency" data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true" data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true" data-field="Deposit" data-align="right">
+                                        @Resource.BankDeposit
+                                    </th>
+                                    <th data-sortable="true" data-field="Withdraw" data-align="right">
+                                        @Resource.Bankwithdrawal
+                                    </th>
+                                    <th data-sortable="true" data-field="UserConcilation">
+                                        @Resource.User <br /> @Resource.Council
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateOf <br /> @Resource.Council
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateOf <br /> @Resource.Cancellation
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("CPDetail", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+                                                    @if (!item.Concilation && item.TypeTransactionId == 6 && !item.Ch_Cancel)
+                                                    {
+                                                        <a href="@Url.Action("EditTrans", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                    @if (item.Edit)
+                                                    {
+                                                        <a href="@Url.Action("EditTrans", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                    @if (item.CXP)
+                                                    {
+                                                        <button type="button" onclick="SendEmail(@item.Id)" class="btn btn-outline-primary btn-xs" title="@Resource.Email">
+                                                            <i class="fas fa-mail-bulk"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>@item.Id</td>
+                                            <td>@item.Concilation</td>
+                                            <td>@item.Ch_Cancel</td>
+                                            @*<td></td>*@
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.TypeTransactionName
+                                            </td>
+                                            <td>
+                                                @item.BankReferent
+                                            </td>
+                                            <td>
+                                                @item.DateBank.ToShortDateString()
+                                            </td>
+                                            <td>
+                                                @item.Bank
+                                            </td>
+                                            <td>
+                                                @item.CreateDate.ToString()
+                                            </td>
+                                            <td>
+                                                @item.Provaider
+                                            </td>
+                                            <td>
+                                                @item.Concept
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.Currency)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @if (item.Deposit != 0)
+                                                {
+                                                    var Deposit = string.Format("{0:c2}", item.Deposit);
+                                                    @Deposit
+                                                }
+                                            </td>
+                                            <td class="text-right">
+                                                @if (item.Withdraw != 0)
+                                                {
+                                                    var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                    @Withdraw
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.Concilation)
+                                                {
+                                                    @item.UserConcilation
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.Concilation)
+                                                {
+                                                    @item.DateConcilation.ToString()
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.Ch_Cancel)
+                                                {
+                                                    @item.DateConcilation.ToString()
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            @*<tfoot>
+                                    <tr>
+                                        <th id="tfootTotalText" Colspan="10" class="text-right articleTotaliva">
+                                            @Resource.Subtotal
+                                        </th>
+                                        <th class="text-right">
+                                            @if (Model != null)
+                                            {
+                                                var Deposit = string.Format("{0:c2}", Model.Sum(s => s.Deposit));
+                                                @Deposit
+                                            }
+                                        </th>
+                                        <th class="text-right">
+                                            @if (Model != null)
+                                            {
+                                                var Withdraw = string.Format("{0:c2}", Model.Sum(s => s.Withdraw));
+                                                @Withdraw
+                                            }
+                                        </th>
+                                        <th  Colspan="3"></th>
+                                    </tr>
+                                    <tr>
+                                        <th id="tfootTotalText" Colspan="9" class="text-right articleTotaliva">
+                                            @Resource.Total
+                                        </th>
+                                        <th class="text-center text-success" Colspan="3">
+                                            @if (Model != null)
+                                            {
+                                                var Deposit = Model.Sum(s => s.Deposit);
+                                                var Withdraw = Model.Sum(s => s.Withdraw);
+                                                var total = string.Format("{0:c2}", Deposit - Withdraw);
+                                                <h3>@total</h3>
+                                            }
+                                        </th>
+                                        <th Colspan="4"></th>
+                                    </tr>
+                                </tfoot>*@
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Bank/TransactionDetail.js?v=2"></script>
+    <script>
+        var dataValues = {
+             Action: "@Action"
+        };
+
+        var urls = {
+            UpdateConcilation:"@Html.Raw(Url.Action("UpdateConcilation"))",
+            SendEmail: "@Html.Raw(Url.Action("SendEmail"))",
+            DownLoadReportIndex: "@Url.Action("GetExcelTransactionDetail")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#bankTransactionForm').submit();
+         });
+
+
+    </script>
+}
+

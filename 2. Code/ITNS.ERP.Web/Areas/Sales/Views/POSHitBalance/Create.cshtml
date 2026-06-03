@@ -1,0 +1,128 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.HitBalance.HitBalanceVM
+@using ITNS.ERP.Localization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "POSHitBalance", new { Area = "Sales" });
+    if (Action != "Create")
+    {
+        ViewBag.btnSearch = true;
+    }
+}
+<style>
+    .form-check-input {
+        position: static !important;
+        margin-top: 0px !important;
+        margin-left: 0px !important;
+    }
+</style>
+
+@using (Html.BeginForm(Action, "POSHitBalance", FormMethod.Post, new { id = "POSHitBalanceForm", Area = "Sales", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.Action)
+
+
+
+    if (Action != "Create")
+    {
+        @Html.Partial("PvHeader")
+        <br />
+        @*@Html.Partial("pvFilters")*@
+        <br />
+    }
+
+    if (Action == "Create")
+    {
+        @Html.Partial("pvUploadFile")
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dtMesaControl"
+                                   data-pagination="true"
+                                   data-page-size="50"
+                                   data-page-list="[10, 25, 50, 100, 200]"
+                                   data-show-export="true"
+                                   data-show-columns="true"
+                                   class="table  table-striped table-bordered table-sm ">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true">@Resource.Status</th>
+                                        <th data-sortable="true">@Resource.Ticket</th>
+                                        <th>@string.Format("{0}", Resource.TransactionDate)</th>
+                                        <th>
+                                            Número/Referencia
+                                        </th>
+                                        <th>
+                                            Código de Autorización
+                                        </th>
+                                        <th>
+                                            @Resource.Amount
+                                        </th>
+                                        <th>
+                                            @Resource.SKU
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    @Html.Partial("pvBalanceTbody")
+
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    }
+
+
+}
+
+@section Scripts {
+
+    <script src="~/js/Areas/Sale/POS/Hit/POS_HitBalance.js?v=3"></script>
+
+    <script>
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+        };
+
+        var urls = {
+            Search: "@Url.Action("Search")"
+        };
+
+        var dataValues = {
+            action: "@Html.Raw(Action)"
+        };
+
+
+    </script>
+}

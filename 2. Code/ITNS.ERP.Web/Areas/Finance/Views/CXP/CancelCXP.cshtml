@@ -1,0 +1,251 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.Title = Resource.Cancel+ " "+ Resource.BankTran;
+    string Action = ViewBag.Action;
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1); 
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm(Action, "CXP", FormMethod.Post, new { id = "bankTransactionForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Hidden("CanBankId")
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row"> 
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("BankId", Resource.Bank, new { @class = "control-label" })
+                        @Html.DropDownList("BankId", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="BankIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("StartDate", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("EndDate", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtTransacDetail"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtTransacDetail"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-field="Id" data-visible="false"></th> 
+                                    <th data-sortable="true" data-align="right">
+                                       @Resource.Origin
+                                    </th>  
+                                    <th data-sortable="true" data-field="Name">
+                                        @Resource.Bank
+                                    </th>
+                                    <th data-sortable="true" data-field="CurrencyBankName">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true" data-field="Folio">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true" data-field="TypeTransactionName">
+                                        @Resource.TypeOperation
+                                    </th>
+                                    <th data-sortable="true" data-field="BankReferent">
+                                        @Resource.Reference
+                                    </th>
+                                    <th data-sortable="true" data-field="DateBank">
+                                        @Resource.Date <br /> @Resource.Bank
+                                    </th>
+                                    <th data-sortable="true" data-field="DateTransaction">
+                                        @Resource.DateOf <br /> @Resource.Capture
+                                    </th>
+                                    <th data-sortable="true" data-field="Concept">
+                                        @Resource.Concept
+                                    </th> 
+                                    <th data-sortable="true" data-field="Withdraw" data-align="right">
+                                        @Resource.Bankwithdrawal
+                                    </th>  
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <button  type="button" onclick="CancelCXP('@item.Id','@item.Concept','@string.Format("{0:c2}", item.Withdraw + item.Deposit)')" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            </td>
+                                            <td>@item.Id</td> 
+                                            <td>
+                                                @if (item.CXP)
+                                                {
+                                                    <span class="badge badge-dark">CXP</span>
+                                                    if (item.Tax)
+                                                    {
+                                                        <span class="badge badge-dark">@Resource.Taxes</span>
+                                                    }
+                                                }
+                                                @if (item.CXC)
+                                                {
+                                                    <span class="badge badge-dark">CXC</span> 
+                                                }
+                                            </td>
+                                            <td>@item.Name</td>
+                                            <td>@item.CurrencyName</td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.TypeTransactionName
+                                            </td>
+                                            <td>
+                                                @item.BankReferent
+                                            </td>
+                                            <td>
+                                                @item.DateBank.ToShortDateString()
+                                            </td>
+                                            <td>
+                                                @item.CreateDate.ToString()
+                                            </td>
+                                            <td>
+                                                @item.Concept
+                                            </td> 
+                                            <td class="text-right">
+                                                @if (item.Withdraw != 0)
+                                                {
+                                                    var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                    @Withdraw
+                                                }
+                                                else
+                                                {
+                                                    var Withdraw = string.Format("{0:c2}", item.Deposit);
+                                                    @Withdraw
+                                                }
+                                            </td> 
+                                        </tr>
+                                    }
+                                }
+                            </tbody> 
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteLog" style="z-index:10000">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title w3-text-black">@Resource.DeleteBillPayments</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        @Resource.CancelCXPMessage: <b id="Concept"></b> @Resource.CancelCXPMessage2 <b id="Amount"></b>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Close</button>
+                    <button class="btn btn-outline-success btn-xs" id="btnOK" data-dismiss="modal">@Resource.Accept</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Bank/TransactionDetail.js"></script>
+    <script>
+
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#bankTransactionForm').submit();
+        });
+
+         function CancelCXP(Id, Concept, Amount)
+         {
+             $("#CanBankId").val(Id);
+             $("#Concept").text(Concept);
+             $("#Amount").text(Amount);
+
+             $("#deleteLog").appendTo("body").modal("show");
+        }
+
+         $('#btnOK').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+
+             var model = {
+                 Id: $("#CanBankId").val()
+             };
+
+             var request = $.ajax({
+                 url: "@Url.Action("CancelCXP_BK")"
+                 , method: "POST"
+                 , data: model
+                 , cache: false
+             });
+
+             request.done(function (data) {
+                 hideLoading();
+                 if (data) {
+                     $('#btnSearch').click();
+
+                 } else {
+                     alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.PolicyNotFound)!!", "fa fa-check-circle");
+                 }
+             });
+             request.fail(function (jqXHR, textStatus) {
+             });
+
+        });
+    </script>
+}

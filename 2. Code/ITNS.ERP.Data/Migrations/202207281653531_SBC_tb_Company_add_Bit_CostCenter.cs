@@ -1,0 +1,18 @@
+namespace ITNS.ERP.Data.Migrations
+{
+    using System;
+    using System.Data.Entity.Migrations;
+    
+    public partial class SBC_tb_Company_add_Bit_CostCenter : DbMigration
+    {
+        public override void Up()
+        {
+            AddColumn("dbo.Tb_Cat_CompanySystemAlteration", "CostCenter", c => c.Boolean(nullable: false,defaultValue:false));
+        }
+        
+        public override void Down()
+        {
+            DropColumn("dbo.Tb_Cat_CompanySystemAlteration", "CostCenter");
+        }
+    }
+}

@@ -1,0 +1,550 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoicePDF
+@using ITNS.ERP.Localization
+@{
+      decimal IVA = ViewBag.IVA;
+    Layout = null;
+    decimal Impuestos = 0,Importes=0;
+    var img = ViewBag.IMG;
+        string Test = ViewBag.Test;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+
+    <title>PDF-@Model.Folio </title>
+    <style>
+        body {
+            font-size: 10px !important;
+        }
+
+        footer {
+            background-color: black;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            color: white;
+        }
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 10px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+            padding-top: 20px;
+        }
+
+            .datagrid table td, .datagrid table th {
+                padding: 3px 10px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 10px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 20px;
+            }
+
+            .datagrid table tfoot th {
+                /*background-color: #669db9;*/
+                color: black;
+                font-size: 12px;
+                font-style: normal;
+                /*border-left:1px solid #0070A8;*/
+                height: 15px;
+            }
+
+            .datagrid table thead th:first-child {
+                border: none;
+            }
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 10px;
+                font-weight: normal;
+                height: 20px;
+            }
+
+
+            .datagrid table tfoot td {
+                color: #00496B;
+                font-weight: bold;
+                font-size: 12px;
+                font-weight: normal;
+                height: 15px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #E1EEF4;
+                color: #00496B;
+            }
+
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+
+        div.dhtmlx_window_active, div.dhx_modal_cover_dv {
+            position: fixed !important;
+        }
+
+        table{
+            font-size: 10px;
+            padding-left: 5px;
+            padding-top: 5px;
+        }
+        .tbBorder td {
+            border: 1px solid black;
+            font-size: 11px;
+            padding-left: 5px;
+            padding-top: 5px;
+        }
+
+        .ColorBg {
+            background-color: #005C8B;
+            color: #ffffff !important;
+            font-size: 12px;
+            border-color: none;
+        }
+
+        .tBorderRight {
+            border-right: 0px;
+        }
+
+        .tBorderTop {
+            border-top: 0px !important;
+            border-bottom: 0px !important;
+        }
+          .td_p >p{
+
+        margin-bottom:0px !important;
+
+    }
+    </style>
+
+</head>
+<body>
+    <table style=" width:100%;">
+        <tbody>
+            <tr>
+                <td>
+                    <img src="@Server.MapPath(ViewBag.CompanyLogo)" width="150" height="80" />
+                </td>
+                <td width="80%">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td align="center">
+                                    <b style="font-size:12px">@Model._Company.LegalName</b>
+                                    <br />
+                                    <small>RFC: @Model._Company.RFC</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p style="font-size:11px;">
+                                        <b>
+                                            @Resource.TypeOf @Resource.Voucher:I-Ingreso<br />
+                                            @Resource.ExpeditionPlace: @Model._Company.PostalCode<br />
+                                            @Resource.TaxRegime: @Model.TaxRegime
+                                        </b>
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+                </td>
+
+            </tr>
+
+        </tbody>
+    </table>
+    <br />
+    <table class="tbBorder" width="100%" cellspacing="0">
+        <tbody>
+            <tr>
+                <td width="15%">
+                    <b>
+                        @Resource.WayToPay
+                    </b>
+                </td>
+                <td width="35%" class="tBorderRight">
+                    @Model.WayToPay
+                </td>
+                <td width="5%" class="tBorderRight"></td>
+                <td width="10%" class="tBorderRight">
+                    <b>@Resource.Folio</b>
+                </td>
+                <td width="35%">
+                    @Model.Folio
+                </td>
+            </tr>
+            <tr>
+                <td class="tBorderRight tBorderTop"><b>@Resource.PaymentMethod</b></td>
+                <td class="tBorderRight tBorderTop">@Model.PaymentMethod</td>
+                <td class="tBorderRight tBorderTop"></td>
+                <td class="tBorderRight tBorderTop"><b>@Resource.Date</b></td>
+                <td class="tBorderTop">@Model.DateOfIssue</td>
+            </tr>
+            <tr>
+                <td class="tBorderRight ">
+                    <b>
+                        @Resource.AccountForPayment
+                    </b>
+                </td>
+                <td class="tBorderRight"></td>
+                <td class="tBorderRight"></td>
+                <td class="tBorderRight">
+                    <b>
+                        @Resource.Currency
+                    </b>
+                </td>
+                <td>@Model.Currency</td>
+            </tr>
+        </tbody>
+    </table>
+    <br />
+    <div class="datagrid">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="4" style="padding:1px;">
+                        @Resource.CustomerData
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <b>
+                            @Resource.Customer
+                        </b>
+                    </td>
+                    <td colspan="3">
+                        @Model._Customer.Name
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <b>
+                            @Resource.RFC
+                        </b>
+
+                    </td>
+                    <td>
+                        @Model._Customer.RFC
+                    </td>
+                    <td>
+                        <b>
+                            @Resource.UseOfCFDI
+                        </b>
+
+                    </td>
+                    <td>@Model._Customer.SAT_UseCDI</td>
+                </tr>
+                <tr>
+                    <td>
+                        <b>
+                            @Resource.Home2
+                        </b>
+
+                    </td>
+                    <td>
+                        @Model._Customer.FullAddres
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="datagrid">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        @Resource.Quantity
+                    </th>
+                    <th>
+                        UM
+                    </th>
+                    <th>
+                        @Resource.Key <br />
+                        @Resource.Unity <br />
+                        SAT
+                    </th>
+                    <th>
+                        @Resource.Key @Resource.Product/@Resource.Service
+                    </th>
+                    <th>
+                        @Resource.Concept / @Resource.Description
+                    </th>
+                    <th>
+                        @Resource.UnitValue
+                    </th>
+                    <th>
+                        @Resource.Taxes
+                    </th>
+                    <th>
+                        @Resource.Import2
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    if (Model.LstInvoice != null)
+                    {
+                        foreach (var item in Model.LstInvoice)
+                        {
+                            if (item.Lst_item_items != null)
+                            {
+                                foreach (var item2 in item.Lst_item_items)
+                                {
+                                    Impuestos += item2.Impuesto?? item2.Impuesto.Value;
+                                    Importes += item2.Importe ?? item2.Importe.Value;
+
+                                    <tr>
+                                        <td width="4%">
+
+                                            @string.Format("{0:0.00}", item2.QuantityToBeSupplied)
+                                        </td>
+                                        <td width="7%">
+                                            @item.UnitOfMeasure
+                                        </td>
+                                        <td width="10%">
+                                            @item.UMSAT
+                                        </td>
+                                        <td width="20%">
+                                            @item2.Code_SAT
+                                        </td>
+                                        <td class="td_p" width="35%">
+                                                @Html.Raw(item.Article)
+                                            
+                                        </td>
+                                        <td width="8%">
+                                            @string.Format("{0:c2}", item2.UnitPrice)
+                                        </td>
+                                        <td width="8%">
+                                            @string.Format("{0:c2}",item2.Impuesto)
+                                        </td>
+                                        <td style="border-right:1px solid #E1EEF4;" width="8%">
+                                            @string.Format("{0:c2}",item2.Importe)
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+                    }
+                }
+
+     
+
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4" style="border-top:1px solid #E1EEF4; border-left:1px solid #E1EEF4;">
+
+                        @Resource.AmountWithLetter
+                    </th>
+                    <th colspan="2" style="padding-top:20px; border-top:1px solid #E1EEF4;">
+                        Subtotal
+                    </th>
+                    <th colspan="2" style="text-align:right; padding-top:20px; border-top:1px solid #E1EEF4; border-right:1px solid #E1EEF4; ">
+                        @string.Format("{0:c2}", Importes)
+                    </th>
+                </tr>
+                <tr>
+                    <th colspan="4" rowspan="2" style="border-bottom:1px solid #E1EEF4; border-left:1px solid #E1EEF4; ">
+                        @ViewBag.Numbertxt
+                    </th>
+                    <th colspan="2">
+                        @Resource.TaxesTransferred @IVA%
+                    </th>
+                    <th colspan="2" style="text-align:right; border-right:1px solid #E1EEF4;">
+                        @string.Format("{0:c2}", Impuestos)
+                    </th>
+                </tr>
+                @if (Model.Retention)
+                {
+                    <tr>
+                        <th colspan="2" style="border-bottom:1px solid #E1EEF4;">
+                            @Resource.Subtotal
+                        </th>
+                        <th colspan="2" style="text-align:right; border-bottom:1px solid #E1EEF4; border-right:1px solid #E1EEF4;">
+                            @string.Format("{0:c2}", Importes + Impuestos)
+                        </th>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+
+                        </td>
+                        <th colspan="2" style="border-bottom:1px solid #E1EEF4;">
+                            @Resource.Retention IVA(@Model.RetentionRate)
+                        </th>
+                        <th colspan="2" style="text-align:right; border-bottom:1px solid #E1EEF4; border-right:1px solid #E1EEF4;">
+                            @string.Format("{0:c2}", Model.RetentionAmount)
+                        </th>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                        </td>
+                        <th colspan="2" style="border-bottom:1px solid #E1EEF4;">
+                            @Resource.Total
+                        </th>
+                        <th colspan="2" style="text-align:right; border-bottom:1px solid #E1EEF4; border-right:1px solid #E1EEF4;">
+                            @string.Format("{0:c2}", (Importes + Impuestos)-Model.RetentionAmount)
+                        </th>
+                    </tr>
+                }
+                else
+                {
+                    <tr>
+
+                        <th colspan="2" style="border-bottom:1px solid #E1EEF4;">
+                            Total
+                        </th>
+                        <th colspan="2" style="text-align:right; border-bottom:1px solid #E1EEF4; border-right:1px solid #E1EEF4;">
+                            @string.Format("{0:c2}", Importes + Impuestos)
+                        </th>
+                    </tr>
+                }
+
+            </tfoot>
+        </table>
+    </div>
+    <br />
+    <br />
+    
+        <table style="width:100%;">
+            <tbody>
+                <tr>
+                    <td rowspan="5" width="30%">
+                        <img src="@img" border="0" width="150" height="150" />
+                    </td>
+                    <td width="20%">
+                        <b>
+                            @Resource.IssuerCertificate
+                        </b>  
+                    </td>
+                    <td width="50%">
+                        @Model.IssuerCertificate
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <b>
+                            @Resource.FiscalFolio
+                        </b>   
+                    </td>
+                    <td> @Model.UUID</td>
+                </tr>
+                <tr>
+                    <td>
+                        <b>
+                            @Resource.Certificate SAT
+                        </b>
+                        
+                    </td>
+                    <td>
+                        
+                        @Model.IssuerCertificate
+                    </td>
+                </tr>
+                <tr>
+                    <td valign="top">
+                        <b>
+                            @Resource.CertificationDate
+                        </b>
+                        
+                    </td>
+                    <td valign="top">
+                        <span>
+                            @string.Format("{0: dd-MM-yyyy hh:mm.ss tt}", DateTime.Parse(Model.CertificationDate))
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        @Resource.DocomentInvoicePDF
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="datagrid">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="height:10px;">
+                            @Resource.DigitalStamp CFDI
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            @Model.TimbreFiscalDigital
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="height:10px;">
+                            @Resource.DigitalStamp @Resource.Of SAT
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            @Model.SelloSAT
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="height:10px;">
+                            @Resource.OriginalStringCFDIComp
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            @Test
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    
+</body>
+</html>

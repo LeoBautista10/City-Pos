@@ -1,0 +1,365 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.ComInvoice.ComInvoiceVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = "Assigned";
+    if (ViewBag.Confirmet)
+    {
+        Action = "SaveAssigned";
+        ViewBag.btnSave = true;
+        ViewBag.Title = Resource.Confirm_Complement;
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Assigned", "ComInvoice", new { Area = "Purchases" });
+    }
+    else
+    {
+        ViewBag.Title = Resource.Assigned_Complement;
+        ViewBag.btnNext = true;
+    }
+
+    string PrefixReception = ViewBag.PrefixReception;
+    string PrefixPurchaseOrder = ViewBag.PrefixPurchaseOrder;
+    string Color = "";
+}
+
+@using (Html.BeginForm(Action, "ComInvoice", FormMethod.Post, new { id = "ComInvoiceForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m=> m.PPInvoce)
+    @Html.HiddenFor(m=> m.Reception)
+      
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Invoice
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="dtPPInvoice"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header ="false"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="InvoiceId" data-visible="false"></th> 
+                                @if (!ViewBag.Confirmet)
+                                {
+                                    <th data-checkbox="true" data-field="Select"></th>
+                                }
+                                <th data-sortable="true">
+                                    @Resource.Status <br /> @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">@Resource.TypeOf2 <br /> @Resource.Invoice</th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Transmitter
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RFC <br /> @Resource.Transmitter
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RFC <br /> @Resource.Receiver
+                                </th> 
+                                <th data-sortable="true">
+                                    UUID
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date<br />  @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date <br /> @Resource.Programmed
+                                </th>
+                                <th data-sortable="true">
+                                   @Resource.Reception
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Files <br /> @Resource.Invoice
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.PPInvoiceVM)
+                                {
+                                    <tr>
+                                        <td>@item.ID</td>
+                                        @if (!ViewBag.Confirmet)
+                                        {
+                                        <td></td>  
+                                        }
+                                        <td>
+                                            @switch (item.StatusID)
+                                            {
+                                                case 1:
+                                                    Color = "badge-warning";
+                                                    break;
+                                                case 2:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 3:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 4:
+                                                    Color = "badge-info";
+                                                    break;
+                                                case 5:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 6:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 7:
+                                                    Color = "badge-info";
+                                                    break;
+                                            }
+                                            <h6 class="no-margin no-padding">
+                                                <span class="badge @Color">@item.Status</span>
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            @if (item.Complement)
+                                            {
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge badge-dark">@Resource.Expenses</span>
+                                                </h6>
+                                            }
+                                        </td>
+                                        <td>
+                                            @item.Invoice
+                                        </td>
+                                        <td>
+                                            @item.ProviderName
+                                        </td>
+                                        <td>
+                                            @item.ProviderRFC
+                                        </td>
+                                        <td>
+                                            @item.ClientRFC
+                                        </td> 
+                                        <td>
+                                            @item.UUID
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", item.Amount)
+                                        </td>
+                                        <td>
+                                            @item.TypeCoin
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.Rate)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.InvoiceDate)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.PrograminDate)
+                                        </td>
+                                        <td>
+                                            @item.Reception
+                                        </td>
+                                        <td>
+                                            <div style="width:100px;">
+                                                @foreach (var file in item.InvoiceFileName)
+                                                {
+                                                    if (file.Text.Contains(".pdf"))
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                            <i class="fa fa-file-pdf"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                        if (file.Text.Contains(".xml"))
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                            <i class="fa fa-file-code"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                            <i class="fa fa-file"></i>
+                                                        </button>
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Reception
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header ="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="ReceptionId" data-visible="false"></th>
+                                    @if (!ViewBag.Confirmet)
+                                    {
+                                        <th data-checkbox="true" data-field="Select"></th>
+                                    }
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RequiredDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reception @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Pediment
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.ReceptionVM)
+                                    {
+                                        <tr>
+                                            <td>@item.ReceptionId</td>
+                                            @if (!ViewBag.Confirmet)
+                                            {
+                                                <td></td>
+                                            }
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.Received)
+                                                    {
+                                                        case null:
+                                                            <span class="badge badge-info">@Resource.WithoutReception</span>
+                                                            break;
+                                                        case false:
+                                                            <span class="badge badge-primary">@Resource.PartialReception</span>
+                                                            break;
+                                                        case true:
+                                                            <span class="badge badge-success">@Resource.Received</span>
+                                                            break;
+                                                    }
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @PrefixReception@item.Reception
+                                            </td>
+                                            <td>
+                                                @PrefixPurchaseOrder@item.PurchaseOrder
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.DatePurchaseOrder)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.PurchaseOrderRequiredDate)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.ReceptionDate)
+                                            </td>
+                                            <td>
+                                                @item.Provider
+                                            </td>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                            <td>
+                                                @item.Pedimento
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     
+}
+
+@section Scripts {
+    <script>
+        $('#btnNext').click(function () {
+            var Invoice = [];
+            var Reception = [];
+            $.each($('#dtPPInvoice').bootstrapTable('getSelections'), function (key, value) {
+                Invoice.push(parseInt(value.InvoiceId));
+            });
+            $.each($('#dtReceipt').bootstrapTable('getSelections'), function (key, value) {
+                Reception.push(parseInt(value.ReceptionId));
+            });
+            $('#PPInvoce').val(Invoice);
+            $('#Reception').val(Reception);
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnNext').hide();
+            $('#ComInvoiceForm').submit();
+        });
+
+        $('#btnSave').click(function () {
+            var Invoice = [];
+            var Reception = [];
+            $.each($('#dtPPInvoice').bootstrapTable('getData'), function (key, value) {
+                Invoice.push(parseInt(  value.InvoiceId));
+            });
+            $.each($('#dtReceipt').bootstrapTable('getData'), function (key, value) {
+                Reception.push(parseInt( value.ReceptionId));
+            });
+            $('#PPInvoce').val(Invoice);
+            $('#Reception').val(Reception);
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#ComInvoiceForm').submit();
+        });
+    </script>
+}

@@ -1,0 +1,179 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.ReportsCredits.RMorosidadByTypeVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Morosidad" + " "+ViewBag.NombreTipo;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Index", "Morosidad", FormMethod.Post, new { id = "FormMorosidad", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Type Morosidad</label>
+                            @Html.DropDownList("TypeMorosidadId", (IEnumerable<SelectListItem>)ViewBag.TypeMorosidad, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label><strong>@Resource.Amount5 @Resource.Total @ViewBag.NombreTipo:</strong></label>
+                                    <span>@ViewBag.TotalTipo</span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label><strong>@Resource.Amount5 @Resource.Total @Resource.Credits:</strong></label>
+                                    <span>@ViewBag.TotalCreditos</span>
+                                </div>
+                            </div>
+                        </div>
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtMorosidad"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center th-expand-all">
+                                        <i class="fa fa-expand"></i></th>
+                                    <th class="text-center">@Resource.Zone</th>
+                                    <th class="text-center">@Resource.State</th>
+                                    <th class="text-center">@Resource.City</th>
+                                    <th class="text-center">@Resource.Plaza</th>
+                                    <th class="text-center">@Resource.BranchOffice</th>
+                                    <th class="text-center">@Resource.Seller</th>
+                                    <th class="text-center">@Resource.Credit @Resource.Id</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var morosidad in Model)
+                                {
+                                    var idGrupo = "grupo_" + @morosidad.Nombre.GetHashCode();
+
+                                    <tr class="table-active grupo-row" data-id="@idGrupo">
+                                        <td colspan="8" class="font-weight-bold">
+                                            <i class="fa fa-plus-circle toggle-icon"></i> @morosidad.Nombre - @Resource.Total @Resource.Credits: @morosidad.Cantidad
+                                        </td>
+                                    </tr>
+
+                                    foreach (var detalle in morosidad.MorosidadDetail)
+                                    {
+                                        <tr class="detalle-row @idGrupo" style="display: none;">
+                                            <td colspan="1"></td>
+                                            <td>@detalle.Zona</td>
+                                            <td>@detalle.Estado</td>
+                                            <td>@detalle.Ciudad</td>
+                                            <td>@detalle.Plaza</td>
+                                            <td>@detalle.Sucursal</td>
+                                            <td>@detalle.Vendedor</td>
+                                            <td>@detalle.CreditoId</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @section Scripts {
+        <script>
+        $(document).ready(function () {
+            var expandedRows = new Set();
+
+            $(".detalle-row").hide();
+
+            $(document).on("click", ".grupo-row", function () {
+                var id = $(this).data("id");
+
+                $("." + id).toggle();
+                var icon = $(this).find(".toggle-icon");
+                icon.toggleClass("fa-plus-circle fa-minus-circle");
+
+                if ($("." + id).is(":visible")) {
+                    expandedRows.add(id);
+                } else {
+                    expandedRows.delete(id);
+                }
+            });
+
+            $('#dtBC').on('page-change.bs.table', function () {
+                $(".grupo-row").each(function () {
+                    var id = $(this).data("id");
+                    var icon = $(this).find(".toggle-icon");
+
+                    if (expandedRows.has(id)) {
+                        $("." + id).show();
+                        icon.removeClass("fa-plus-circle").addClass("fa-minus-circle");
+                    } else {
+                        $("." + id).hide();
+                        icon.removeClass("fa-minus-circle").addClass("fa-plus-circle");
+                    }
+                });
+            });
+
+            $(".th-expand-all").click(function () {
+                var allExpanded = $(".detalle-row:visible").length > 0;
+
+                if (allExpanded) {
+                    $(".detalle-row").hide();
+                    $(".toggle-icon").removeClass("fa-minus-circle").addClass("fa-plus-circle");
+                    expandedRows.clear();
+
+                    $(this).find("i").removeClass("fa-compress").addClass("fa-expand");
+
+                } else {
+                    $(".detalle-row").show();
+                    $(".toggle-icon").removeClass("fa-plus-circle").addClass("fa-minus-circle");
+
+                    $(".grupo-row").each(function () {
+                        expandedRows.add($(this).data("id"));
+                    });
+
+                    $(this).find("i").removeClass("fa-expand").addClass("fa-compress");
+                }
+            });
+
+            $("#btnSearch").click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#btnSearch").hide();
+                $("#FormMorosidad").submit();
+            });
+        });
+        </script>
+    }
+
+}

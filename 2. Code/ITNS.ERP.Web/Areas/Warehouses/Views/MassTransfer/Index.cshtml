@@ -1,0 +1,578 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.MassTransfers.MassTransferVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.MassTransfer;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (!ViewBag.POS_Auditor)
+    {
+        ViewBag.BtnNew = true;
+        ViewBag.BtnNewButton = true;
+    }
+    else if (ViewBag.POS_Mermas)
+    {
+        ViewBag.BtnNew = true;
+        ViewBag.BtnNewButton = true;
+    }
+    ViewBag.btnSearch = true;
+    bool GetLabels = false;
+    if (ViewBag.GetLabels != null)
+    {
+        GetLabels = ViewBag.GetLabels;
+    }
+    bool Admin = User.IsInRole("Admin");
+    bool POS_Almacen = User.IsInRole("POS_Almacen");
+    DateTime DateStart = DateTime.Now.AddDays(-2);
+    DateTime DateEnd = DateTime.Now;
+
+    IEnumerable<SelectListItem> Status = new List<SelectListItem>();
+
+    if (ViewBag.Status != null)
+    {
+        Status = ViewBag.Status;
+    }
+}
+
+@using (Html.BeginForm("Index", "MassTransfer", FormMethod.Post, new { id = "WarehousesForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+
+
+<div class="card">
+    <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+        @Resource.Filters
+    </div>
+    <div class="card-body collapse" id="CoollapseFilter">
+        <div class="row">
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="DateStart">@Resource.Date  @Resource.Start</label>
+                    <div class="input-group date">
+                        @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                    <div class="input-group date">
+                        @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="Status">@Resource.Warehouse @Resource.Origin</label>
+                    @Html.DropDownList("Warehouse_Start", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="Status">@Resource.Warehouse @Resource.Destiny</label>
+                    @Html.DropDownList("Warehouse_End", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="Status">@Resource.Status</label>
+                    @*@Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                    <select id="Status" name="Status" class="form-control comboBox" multiple>
+                        <option value="">@Resource.Select</option>
+                        @foreach(var item in Status)
+                {
+                            <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                }
+                    </select>
+                    @*@Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select, new { @class = "form-control comboBox", @multiple = "multiple" })*@
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="Status">@Resource.Type</label>
+                    @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-1 col-sm-6 col-6">
+                <div class="form-group">
+                    <label for="ID">@Resource.Folio</label>
+                    @Html.TextBox("Folio", "", new { @class = "form-control integer text-right", @type = "number" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtMassTransfer"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtMassTransfer"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Complete
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Type
+                                </th>
+                                <th data-sortable="true" data-sorter="FolioPrefix">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse @Resource.Origin
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse @Resource.Destiny
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Created @Resource.User
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Created @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Sending @Resource.User
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Sending @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Carrier
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.TrackingNumber
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Received @Resource.User
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Received @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Reconcile @Resource.User
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Reconcile @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    <div style="width:300px">@Resource.Expenses</div>  
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.TransferInvoice
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+
+
+                                    <tr class="@(item.MaxDay?"alert-danger ":"")">
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                @if (!item.DoingInventory)
+                                                {
+                                                    //if (GetLabels && item.ItemSol.Any(x => !x.Serialized) && item.TypeMassTransferId == 1)
+                                                    if (GetLabels && item.AnyItemNoSerialized_Solicitud && item.TypeMassTransferId == 1)
+                                                    {
+                                                        <a href="@Url.Action("GetLabelList", new { Id = item.Id, area = "Warehouses", controller = "Labels" })" target="_blank" class="btn btn-outline-info btn-xs">
+                                                            <i class="fas fa-tag"></i>
+                                                        </a>
+                                                    }
+                                                    if (item.TypeMassTransferId != 1 && (Admin || POS_Almacen))
+                                                    {
+                                                        // if (item.Item.Any(x => !x.Serialized))
+                                                        if (item.AnyItemNoSerialized)
+                                                        {
+                                                            <a href="@Url.Action("GetLabelListByTransfer", new { Id = item.Id, area = "Warehouses", controller = "Labels" })" target="_blank" class="btn btn-outline-info btn-xs">
+                                                                <i class="fas fa-tag"></i>
+                                                            </a>
+                                                        }
+                                                    }
+
+
+                                                    switch (item.StatusId)
+                                                    {
+                                                        case 1:
+                                                            if (item.Send && !ViewBag.POS_Admin && !ViewBag.POS_Auditor)
+                                                            {
+                                                                <button type="button" onclick="SendTrans(@item.Id)" class="btn btn-outline-warning btn-xs" title="@Resource.Send">
+                                                                    <i class="fas fa-paper-plane"></i>
+                                                                </button>
+                                                                <button type="button" onclick="DeleteTrans(@item.Id)" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </button>
+                                                            }
+                                                            else if (ViewBag.POS_Admin)
+                                                            {
+                                                                <button type="button" onclick="SendTrans(@item.Id)" class="btn btn-outline-warning btn-xs" title="@Resource.Send">
+                                                                    <i class="fas fa-paper-plane"></i>
+                                                                </button>
+                                                                <button type="button" onclick="DeleteTrans(@item.Id)" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </button>
+                                                            }
+                                                            break;
+                                                        case 3:
+                                                            if (ViewBag.POS_Auditor)
+                                                            {
+                                                                <a href="@Url.Action("Reconcile", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" title="@Resource.Reconcile">
+                                                                    <i class="fas fa-check-double"></i>
+                                                                </a>
+                                                            }
+                                                            break;
+                                                        case 4:
+                                                            break;
+                                                        case 5:
+                                                            if (item.Reception && !ViewBag.POS_Admin && !ViewBag.POS_Auditor)
+                                                            {
+                                                                <a href="@Url.Action("Reception", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box"></i>
+                                                                </a>
+                                                            }
+                                                            else if (ViewBag.POS_Admin)
+                                                            {
+                                                                <a href="@Url.Action("Reception", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box"></i>
+                                                                </a>
+                                                                if (item.IsInReception)
+                                                                {
+                                                                    <button type="button" onclick="ReleaseReservedMsj(@item.Id)" class="btn btn-outline-dark btn-xs" title="@Resource.Release">
+                                                                        <i class="fas fa-cloud"></i>
+                                                                    </button>
+                                                                }
+                                                            }
+                                                            if (ViewBag.MassTransferSend)
+                                                            {
+
+                                                                <button type="button" onclick="DeleteTrans(@item.Id)" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </button>
+                                                            }
+                                                            break;
+                                                        case 7:
+                                                            if (item.Send && !ViewBag.POS_Admin && !ViewBag.POS_Auditor)
+                                                            {
+                                                                <a href="@Url.Action("Supply", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supplied">
+                                                                    <i class="fas fa-box-open"></i>
+                                                                </a>
+                                                                <button type="button" onclick="DeleteTrans(@item.Id)" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </button>
+                                                            }
+                                                            else if (ViewBag.POS_Admin)
+                                                            {
+                                                                <a href="@Url.Action("Supply", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supplied">
+                                                                    <i class="fas fa-box-open"></i>
+                                                                </a>
+                                                                <button type="button" onclick="DeleteTrans(@item.Id)" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </button>
+                                                            }
+                                                            break;
+                                                    }
+                                                    <a href="@Url.Action("Detail", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+
+                                                    <a href="@Url.Action("Pdf", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+
+
+                                                    if (item.StatusId == 5 && item.IsCarrier && item.InterCarrier && item.RequireInvoiceTraslate && item.Cfdi_InvoiceTransferId == null)
+                                                    {
+                                                        <a href="@Url.Action("Create", "InvoiceTraslate", new { Area = "Sales", TransferId = item.Id })" class="btn btn-outline-warning btn-xs" title="@Resource.Add @Resource.TransferInvoice">
+                                                            <i class="fas fa-file-alt"></i>
+                                                        </a>
+                                                    }
+                                                }
+                                                else
+                                                {
+
+                                                    <a href="@Url.Action("Detail", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+
+                                                    <a href="@Url.Action("Pdf", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                }
+
+                                                @if (item.StatusId == 1 && item.TypeMassTransferId==5)//solo deberia aplica a garantias
+                                                {
+                                            <a href="@Url.Action("Edit", "MassTransfer", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                <i class="fa fa-edit"></i>
+                                            </a>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <h6 class="no-margin no-padding">
+                                                @switch (item.StatusId)
+                                                {
+                                                    case 1:
+                                                        <span class="badge badge-info">@Resource.Created</span>
+                                                        break;
+                                                    case 2:
+                                                        <span class="badge badge-success">@Resource.MassTransferStatus2</span>
+                                                        break;
+                                                    case 3:
+                                                        <span class="badge badge-danger">@Resource.MassTransferStatus3</span>
+
+                                                        break;
+                                                    case 4:
+                                                        <span class="badge badge-success">@Resource.MassTransferStatus4</span>
+                                                        break;
+                                                    case 5:
+                                                        <span class="badge badge-primary">@Resource.Sending</span>
+                                                        if (item.IsInReception)
+                                                        {
+                                                            <span class="badge badge-danger">@Resource.Reserved</span>
+                                                        }
+                                                        break;
+                                                    case 6:
+                                                        <span class="badge badge-danger">@item.StatusName</span>
+                                                        break;
+                                                    case 7:
+                                                        <span class="badge badge-info">@item.StatusName</span>
+                                                        break;
+                                                }
+                                            </h6>
+                                            @if (item.DoingInventory && item.StatusId != 2 && item.StatusId != 6)
+                                            {
+                                                <span class="badge badge-danger">@Resource.Audit</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @string.Format("{0:p0}", item.Complete)
+                                        </td>
+                                        <td>
+                                            @item.TypeMassTransferName
+                                        </td>
+                                        <td>
+                                            @item.Folio
+                                        </td>
+                                        <td>
+                                            @item.Warehouse_Start
+                                        </td>
+                                        <td>
+                                            @item.Warehouse_End
+                                        </td>
+                                        <td>
+                                            @item.Created_User
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Created_Date)
+                                        </td>
+                                        <td>
+                                            @item.Send_User
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Send_Date)
+                                        </td>
+                                        <td>
+                                            @item.Carrier
+                                        </td>
+                                        <td>
+                                            @item.TrackingNumber
+                                        </td>
+                                        <td>
+                                            @item.Received_User
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Received_Date)
+                                        </td>
+                                        <td>
+                                            @item.Adjust_User
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Adjust_Date)
+                                        </td>
+                                        <td>
+                                            @item.TypeExpense
+                                        </td>
+                                        <td>
+                                            @if (item.RequireInvoiceTraslate && item.Cfdi_InvoiceTransferId != null)
+                                            {
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Detail", "InvoiceTraslate", new { Id =item.Cfdi_InvoiceTransferId, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+
+                                                    <br />
+                                                    <a href="@Url.Action("GetPdfInvoice", "InvoiceTraslate", new { Id = item.Cfdi_InvoiceTransferId, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload PDF @Resource.Transfert" target="_blank">
+                                                        <i class="fas fa-file-invoice"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("DowloadXML", "Invoices", new { Id = item.Cfdi_InvoiceTransferId, InvoiceTranslate = true, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML @Resource.Transfert" target="_blank">
+                                                        <i class="fas fa-file-code"></i>
+                                                    </a>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalNew" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="padding:8px;">
+                <h4 class="modal-title">@Resource.New @Resource.Transfer</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class=" col-12">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Type @Resource.Transfer</label>
+                            @Html.DropDownList("TypeMassTransfer", (IEnumerable<SelectListItem>)ViewBag.TypeMassTransfer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+
+                <button type="button" id="modalBtnNew" class="btn btn-success btn-sm float-right">
+                    <i class="far fa-save"></i>
+                    @Resource.New
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="ModalSend" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="padding:8px;">
+                <h4 class="modal-title">@Resource.New @Resource.TrackingNumber</h4>
+                <input type="hidden" id="TransferId" />
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class=" col-12">
+                        <div class="form-group">
+                            <label for="Status" class="requiredform">@Resource.Carrier </label>
+                            @Html.DropDownList("ProviderTransitId", (IEnumerable<SelectListItem>)ViewBag.ProviderTransit, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class=" col-12">
+                        <div class="form-group">
+                            <label for="Status" class="requiredform">@Resource.TrackingNumber</label>
+                            @Html.TextBox("TrackingNumber", "", new { @class = "form-control " })
+                        </div>
+                    </div>
+
+                    <div class=" col-12 ColTransferInvoice">
+                        <div class="form-group">
+                            <label for="Status" class="requiredform">@Resource.TransferInvoice</label>
+
+
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButton("TransferInvoice", true, new { @class = "TransferInvoice", id = "TransferInvoiceY" })
+                                    <label for="TransferInvoiceY">@Resource.Yes</label>
+                                    @Html.RadioButton("TransferInvoice", false, new { @class = "TransferInvoice", id = "TransferInvoiceN", @checked = "checked" })
+                                    <label for="TransferInvoiceN">@Resource.No</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="modalBtnSend" class="btn btn-success btn-sm float-right">
+                    <i class="far fa-save"></i>
+                    @Resource.Save
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">@Resource.Cancel</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Warehouses/MassTransfer/MassTransferIndex.js?v=117"></script>
+    <script>
+
+        var urls = {
+            Create: "@Url.Action("Create")",
+            //Create: "Url.Action("Create", "MassTransferV2", new { Area= "Warehouses" })",
+            SetTrackingNumber: "@Url.Action("SetTrackingNumber")",
+            DeleteTrans: "@Url.Action("DeleteTrans")",
+            GetValidateInterCarrier: "@Url.Action("GetValidateInterCarrier")",
+            InvoiceTraslate: "@Url.Action("Create", "InvoiceTraslate",new { Area= "Sales" })",
+            DownLoadReportIndex: "@Url.Action("GetExcelMassTransfer")",
+            ReleaseReserved: "@Url.Action("ReleaseReserved")",
+            
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,MassTransferError2: "@Html.Raw(Resource.MassTransferError2)"
+            ,MassTransferError3: "@Html.Raw(Resource.MassTransferError3)"
+            ,MassTransferError4: "@Html.Raw(Resource.MassTransferError4)"
+            ,MassTransferError7: "@Html.Raw(Resource.MassTransferError7)"
+            ,MassTransferError8: "@Html.Raw(Resource.MassTransferError8)"
+            ,MassTransferError9: "@Html.Raw(Resource.MassTransferError9)"
+            , ErrorConsolidated: "@Html.Raw(Resource.ErrorPickingConsolidated)"
+            , ExceedsTheAmountRequested: "@Html.Raw(Resource.ExceedsTheAmountRequested)"
+            , CancelCXPMessage: "@Html.Raw(Resource.CancelCXPMessage)"
+            , FieldsMarkedWithAnAsteriskAreRequired: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+        };
+
+
+    </script>
+}

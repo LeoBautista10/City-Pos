@@ -1,0 +1,185 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+ 
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtTransacDetail"
+                            data-pagination="true"
+                            data-page-size="100"
+                            data-page-list="[5, 10, 25, 50, 100, 200]"
+                            data-show-export="true"
+                            data-show-columns="true"
+                            data-cookie="true"
+                            data-cookie-id-table="dtTransacDetail"
+                            data-row-style="rowStyle"
+                            data-toggle="table"
+                            data-search="true"
+                            data-checkbox-header="false"
+                            class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th> 
+                                <th data-sortable="true" data-field="Folio">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true" data-field="TypeTransactionName">
+                                    @Resource.TypeOf2 <br /> @Resource.Operation
+                                </th>
+                                <th data-sortable="true" data-field="BankReferent">
+                                    @Resource.Reference
+                                </th>
+                                <th data-sortable="true" data-field="DateBank">
+                                    @Resource.Date <br /> @Resource.Bank
+                                </th> 
+                                <th data-sortable="true" data-field="Concept">
+                                    @Resource.Concept
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-sortable="true" data-field="Deposit" data-align="right">
+                                    @Resource.BankDeposit
+                                </th>
+                                <th data-sortable="true" data-field="Withdraw" data-align="right">
+                                    @Resource.Bankwithdrawal
+                                </th>  
+                                <th data-sortable="true" data-field="DepositoMXN" data-align="right" ">
+                                    @Resource.BankDeposit MXN
+                                </th>
+                                <th data-sortable="true" data-field="RetiroMXN" data-align="right">
+                                    @Resource.Bankwithdrawal MXN
+                                </th> 
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="@Url.Action("CPDetail", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        </td> 
+                                        <td>
+                                            @item.Folio
+                                        </td>
+                                        <td>
+                                            @item.TypeTransactionName
+                                        </td>
+                                        <td>
+                                            @item.BankReferent
+                                        </td>
+                                        <td>
+                                            @item.DateBank.ToShortDateString()
+                                        </td> 
+                                        <td>
+                                            @item.Concept
+                                        </td>
+                                        <td>@string.Format("{0:c2}", item.ExchangeRate)</td>
+                                        <td class="text-right">
+                                            @if (item.Deposit != 0)
+                                            {
+                                                var Deposit = string.Format("{0:c2}", item.Deposit);
+                                                @Deposit
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.Withdraw != 0)
+                                            {
+                                                var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                @Withdraw
+                                            }
+                                        </td> 
+                                        <td class="text-right font-weight-bold text-dark">
+                                            @if (item.DepositMXN != 0)
+                                            {
+                                                var Deposit = string.Format("{0:c2}", item.DepositMXN);
+                                                @Deposit
+                                            }
+                                        </td>
+                                        <td class="text-right font-weight-bold text-dark">
+                                            @if (item.WithdrawMXN != 0)
+                                            {
+                                                var Withdraw = string.Format("{0:c2}", item.WithdrawMXN);
+                                                @Withdraw
+                                            }
+                                        </td> 
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th id="tfootTotalText" Colspan="7" class="text-right articleTotaliva">
+                                    @Resource.Subtotal
+                                </th>
+                                <th class="text-right">
+                                    @if (Model != null)
+                                    {
+                                        var Deposit = string.Format("{0:c2}", Model.Sum(s => s.Deposit));
+                                        @Deposit
+                                    }
+                                </th>
+                                <th class="text-right">
+                                    @if (Model != null)
+                                    {
+                                        var Withdraw = string.Format("{0:c2}", Model.Sum(s => s.Withdraw));
+                                        @Withdraw
+                                    }
+                                </th>
+                                <th class="text-right">
+                                    @if (Model != null)
+                                    {
+                                        var Deposit = string.Format("{0:c2}", Model.Sum(s => s.DepositMXN));
+                                        @Deposit
+                                    }
+                                </th>
+                                <th class="text-right">
+                                    @if (Model != null)
+                                    {
+                                        var Withdraw = string.Format("{0:c2}", Model.Sum(s => s.WithdrawMXN));
+                                        @Withdraw
+                                    }
+                                </th>
+                            </tr>
+                            <tr>
+                                <th id="tfootTotalText" Colspan="7" class="text-right articleTotaliva">
+                                    @Resource.Total
+                                </th>
+                                <th class="text-center text-success" Colspan="2">
+                                    @if (Model != null)
+                                    {
+                                        var Deposit = Model.Sum(s => s.Deposit);
+                                        var Withdraw = Model.Sum(s => s.Withdraw);
+                                        var total = string.Format("{0:c2}", Deposit - Withdraw);
+                                        <h3>@total</h3>
+                                    }
+                                </th>
+                                <th class="text-center text-success" Colspan="2">
+                                    @if (Model != null)
+                                    {
+                                        var Deposit = Model.Sum(s => s.DepositMXN);
+                                        var Withdraw = Model.Sum(s => s.WithdrawMXN);
+                                        var total = string.Format("{0:c2}", Deposit - Withdraw);
+                                        <h3>@total</h3>
+                                    }
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+  
+

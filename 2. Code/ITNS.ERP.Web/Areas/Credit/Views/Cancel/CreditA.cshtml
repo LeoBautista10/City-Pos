@@ -1,0 +1,179 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Detalle de crédito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+
+    string Action = ViewBag.Action;
+
+    ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM Credito = ViewBag.Credito;
+    ITNS.ERP.Web.Helpers.Credit.CreEstadoCuentaVM CreEstadoCuentaVM = ViewBag.EstadoCuenta;
+    ITNS.ERP.Model.CreFoliosAutorizacion FolioAutorizacion = (ITNS.ERP.Model.CreFoliosAutorizacion)ViewBag.FolioAutorizacion;
+
+
+    if (Credito.EstatusCredito == ITNS.ERP.Model.EstatusCredito.Cancelado)
+    {
+        ViewBag.btnGeneric = false;
+    }
+    if (ViewBag.FolioAutorizacion.Id != 0)
+    {
+        ViewBag.btnGeneric = false;
+    }
+
+    string CURP = Credito.ClienteCURP;
+
+    ViewBag.btnExitUrl = Url.Action("CURP", "Cancel", new { Area = "Credit", Id = CURP });
+
+}
+
+
+@{
+
+    if (Credito.TextoStatus.Contains("máximo"))
+    {
+        ViewBag.btnGeneric = false;
+        <div class="alert alert-warning mt-3 text-center"><h3>@Credito.TextoStatus</h3></div>
+    }
+
+    if (Credito.TextoStatus.Contains("denegada"))
+    {
+        <div class="alert alert-info mt-3 text-center"><h3>@Html.Raw(Credito.TextoStatus.Replace(",", "<br/>"))</h3></div>
+    }
+
+    if (Credito.EstatusCredito.ToString().ToUpper().Contains("CANCELADO"))
+    {
+
+        if (Credito.EstatusCredito == ITNS.ERP.Model.EstatusCredito.TerminadoCancelado)
+        {
+            if (Credito.SA_POS_Id != 0)
+            {
+                <div class="alert alert-info mt-3 text-center">
+                    <h3>Cancelación de crédito aprobada.</h3>
+                    <p>@Html.Raw(Credito.TextoStatus.Replace(",", "<br/>"))</p>
+                    <p>
+                        <a href="@Url.Action("Return", "POS", new { ID = Credito.SA_POS_Id, Area = "Sales" }) " class="btn btn-primary btn-sm" role="button" title="completar proceso">
+                            Haga clic aquí para completar el proceso regresando el equipo al inventario
+                        </a>
+                    </p>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-danger mt-3 text-center">
+                <h3>Crédito Cancelado</h3>
+                <p>@Html.Raw(Credito.TextoStatus.Replace(",", "<br/>"))</p>
+                <p>
+                    <a target="_CreditCancelTicket" href="@Url.Action("TicketPDF", "Cancel", new { ID = Credito.Id, Area = "Credit" }) " class="btn btn-outline-primary btn-xs" role="button" title="imprimir ticket">
+                        <i class="fa fa-print"></i>
+                    </a>
+                </p>
+            </div>
+        }
+
+    }
+
+
+    if (FolioAutorizacion.Id != 0 && FolioAutorizacion.EstatusAprobacion == ITNS.ERP.Model.EstatusFolioAutorizacion.Pendiente)
+    {
+        <div class="alert alert-info mt-3 text-center"><h3>Este crédito está en revisión. Folio: @ViewBag.FolioAutorizacion.Id.ToString()</h3></div>
+    }
+
+    if (FolioAutorizacion.Id != 0 && FolioAutorizacion.EstatusAprobacion == ITNS.ERP.Model.EstatusFolioAutorizacion.Aprobado)
+    {
+        if (Credito.SA_POS_Id != 0)
+        {
+            <div class="alert alert-info mt-3 text-center">
+                <h3>Cancelación de crédito aprobada.</h3>
+                <p>@Html.Raw(Credito.TextoStatus.Replace(",", "<br/>"))</p>
+                <p>
+                    <a href="@Url.Action("Return", "POS", new { ID = Credito.SA_POS_Id, Area = "Sales" }) " class="btn btn-primary btn-sm" role="button" title="completar proceso">
+                        Haga clic aquí para completar el proceso regresando el equipo al inventario
+                    </a>
+                </p>
+            </div>
+        }
+    }
+
+}
+
+
+
+@using (Html.BeginForm("ApprovalRequest", "Cancel", FormMethod.Post, new { id = "ApprovalRequestForm", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    <input type="hidden" name="CreditoId" value="@Credito.Id" />
+    <input type="hidden" name="ClienteId" value="@Credito.ClienteId_FK" />
+
+
+    <div class="step">
+        @Html.Partial("pvCustomer")
+        @Html.Partial("pvProducto")
+        @Html.Partial("pvCredit")
+        @Html.Partial("pvJustCreditAccountStatus", CreEstadoCuentaVM)
+    </div>
+
+    <div id="mensaje-cancelacion" style="display:none;" class="alert alert-success text-center mt-3">Para que el crédito sea cancelado, debe ser en presencia de la persona a quien se le autorizó.</div>
+
+    <div id="pvCancelacionIdentificacion" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionIdentificacion")
+    </div>
+
+    <div id="pvCancelacionFotosCelular" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionFotosCelular")
+    </div>
+
+    <div id="pvCancelacionEnviarSolicitud" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionEnviarSolicitud")
+    </div>
+
+    <div id="pvCancelacionSolicitudEnviada" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionSolicitudEnviada")
+    </div>
+
+    <div id="pvCancelacionResultado" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionResultado")
+    </div>
+
+    <div id="pvCancelacionCapturaRecibo" style="display:none;" class="step mt-3">
+        @Html.Partial("pvCancelacionCapturaRecibo")
+    </div>
+
+
+}
+
+@Html.Partial("pvResourceLabels")
+
+
+@section Scripts {
+
+    <script>
+    var CreditoId = '@Credito.Id';
+    var EstatusCredito = '@Credito.EstatusCredito.ToString()';
+    var URL = {
+        "ApprovalRequest":  "@Url.Action("ApprovalRequest", "Cancel", new { Area = "Credit" })",
+        "CheckRequest": "@Url.Action("CheckRequest", "Cancel", new { Area = "Credit" })",
+        "CheckIMEI": "@Url.Action("IMEICredito", "Cancel", new { Area = "Credit" })"
+    }
+    </script>
+
+    <script src="~/js/Areas/Credit/CancelCredit.js?v=015"></script>
+    @{
+        var imagenes = new List<string>();
+        imagenes.Add("ine_front");
+        imagenes.Add("ine_back");
+        imagenes.Add("selfie");
+        imagenes.Add("f1");
+        imagenes.Add("f2");
+        imagenes.Add("f3");
+        imagenes.Add("f4");
+        imagenes.Add("f5");
+        imagenes.Add("f6");
+    }
+
+    @Html.Partial("_ScriptImagenes", imagenes);
+
+}

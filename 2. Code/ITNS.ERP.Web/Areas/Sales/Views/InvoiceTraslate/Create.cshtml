@@ -1,0 +1,741 @@
+﻿@model ITNS.ERP.Web.ViewModels.Invoice.Traslate.InvoiceTraslateVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+
+    if (Model.FromTransfer == true)
+    {
+        ViewBag.btnExitUrl = Url.Action("index", "MassTransfer", new { Area = "Warehouses" });
+    }
+    else
+    {
+        ViewBag.btnExitUrl = Url.Action("index", "InvoiceTraslate", new { Area = "Sales" });
+    }
+
+    string Action = ViewBag.Action;
+
+    IEnumerable<SelectListItem> UnitOfMeasure = new List<SelectListItem>();
+    IEnumerable<SelectListItem> MaterialPeligroso = new List<SelectListItem>();
+    IEnumerable<SelectListItem> PackagingType = new List<SelectListItem>();
+
+    if (ViewBag.UnitOfMeasure != null) { UnitOfMeasure = ViewBag.UnitOfMeasure; }
+    if (ViewBag.MaterialPeligroso != null) { MaterialPeligroso = ViewBag.MaterialPeligroso; }
+    if (ViewBag.PackagingType != null) { PackagingType = ViewBag.PackagingType; }
+
+    int? InvoiceId = null;
+    bool ModelCPWithItemss = false;
+    if (Model != null)
+    {
+        InvoiceId = Model.InvoiceId;
+        if (Model.InvoiceTransferInformationVM != null && Model.InvoiceTransferInformationVM.Lst_GoodsVM != null)
+        {
+            ModelCPWithItemss = Model.InvoiceTransferInformationVM.Lst_GoodsVM.Any();
+        }
+
+    }
+
+
+}
+@using (Html.BeginForm(Action, "InvoiceTraslate", FormMethod.Post, new { id = "FormInvoiceTraslate", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.TransferId)
+    @Html.HiddenFor(m => m.FromTransfer)
+    if (Action == "Detail")
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="row padding-bottom-sm">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.UUID, "UUID", new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.UUID, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.FolioNomenclature, Resource.Folio + " " + Resource.Invoice, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.FolioNomenclature, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.UserCreated, Resource.User, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.UserCreated, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.CreatedDate, Resource.BillingDate, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.CreatedDate, "{0:yyyy-MM-dd hh:mm tt}", new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+        <br />
+    }
+
+    <div class="card">
+        <div class="row">
+
+            <div class="col-md-12">
+                @Html.ValidationSummary(true)
+
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.FromInvoice, Resource.Origin, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.FromInvoice, true, new { id = "ProductInvoice", name = "FromInvoice", @class = "FromInvoice" })
+                            <label for="ProductInvoice">@Resource.ProductInvoice</label>
+                            @Html.RadioButtonFor(m => m.FromInvoice, false, new { id = "TransfersBetweenWarehouses", name = "FromInvoice", @class = "FromInvoice" })
+                            <label for="TransfersBetweenWarehouses">@Resource.TransfersBetweenWarehouses</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.FromInvoice)
+                </div>
+
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.WithCartaPorte, Resource.BillOfLading, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.WithCartaPorte, true, new { @class = "WithCartaPorter", id = "WithCartaPorteYes" })
+                            <label for="WithCartaPorteYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.WithCartaPorte, false, new { @class = "WithCartaPorter", id = "WithCartaPorteNo" })
+                            <label for="WithCartaPorteNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.WithCartaPorte)
+                </div>
+
+                <div class="col-md-2 cPorteInput">
+                    @Html.LabelFor(m => m.InvoiceTransferInformationVM.TranspInternac, Resource.InternationalTransport, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.InvoiceTransferInformationVM.TranspInternac, true, new { @class = "TranspInternac", id = "TranspInternacYes" })
+                            <label for="TranspInternacYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.InvoiceTransferInformationVM.TranspInternac, false, new { @class = "TranspInternac", id = "TranspInternacNo" })
+                            <label for="TranspInternacNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.InvoiceTransferInformationVM.TranspInternac)
+                </div>
+
+                <div class="col-md-3 divInternationalDatas">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.PaisOrigenDestinoId, "País Origen/Destino", new { @class = "control-label " })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.PaisOrigenDestinoId, (IEnumerable<SelectListItem>)ViewBag.Countries, Resource.Select + "...", new { @class = "form-control comboBox", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.PaisOrigenDestinoId)
+                    </div>
+                </div>
+
+                <div class="col-md-2 divInternationalDatas">
+                    @Html.LabelFor(m => m.InvoiceTransferInformationVM.EntradaSalidaMerc, string.Format("{0}/{1}", Resource.Entrance, Resource.Output), new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.InvoiceTransferInformationVM.EntradaSalidaMerc, true, new { @class = "EntradaSalidaMerc", id = "EntradaSalidaMercYes" })
+                            <label for="EntradaSalidaMercYes">@Resource.Entrance</label>
+                            @Html.RadioButtonFor(m => m.InvoiceTransferInformationVM.EntradaSalidaMerc, false, new { @class = "EntradaSalidaMerc", id = "EntradaSalidaMercNo" })
+                            <label for="EntradaSalidaMercNo">@Resource.Output </label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.InvoiceTransferInformationVM.EntradaSalidaMerc)
+                </div>
+                <div class="col-md-3 divInternationalDatas">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.ViaEntradaSalidaId, Resource.TransportationRoute, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.ViaEntradaSalidaId, (IEnumerable<SelectListItem>)ViewBag.CveTransporte, Resource.Select + "...", new { @class = "form-control comboBox", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.ViaEntradaSalidaId)
+                    </div>
+                </div>
+
+                @*<div class="col-md-2 cPorteInput">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.InvoiceTransferInformationVM.TotalDistanciaRec, Resource.DistanceTraveled + " (KM)", new { @class = "control-label requiredform" })
+                            @Html.TextBoxFor(m => m.InvoiceTransferInformationVM.TotalDistanciaRec, new { @class = "form-control numeric" })
+                            @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.TotalDistanciaRec)
+
+                        </div>
+                    </div>*@
+
+                <div class="col-md-2 cPorteInput">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.AutoTransporteId, "Auto Transporte", new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.AutoTransporteId, (IEnumerable<SelectListItem>)ViewBag.AutoTransporte, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.AutoTransporteId)
+
+                    </div>
+                </div>
+                <div class="col-md-2 cPorteInput">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.IdentificacionVehicularId, "Identificación vehicular ", new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.IdentificacionVehicularId, (IEnumerable<SelectListItem>)ViewBag.IdentificacionVehicular, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.IdentificacionVehicularId)
+
+                    </div>
+                </div>
+
+                <div class="col-md-2 cPorteInput">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.SeguroId, "Seguro", new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.SeguroId, (IEnumerable<SelectListItem>)ViewBag.Seguro, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.SeguroId)
+
+
+                    </div>
+                </div>
+                <div class="col-md-2 cPorteInput">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.TiposFiguraTransporteId, "Transportista", new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.TiposFiguraTransporteId, (IEnumerable<SelectListItem>)ViewBag.TiposFiguraTransporte, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.TiposFiguraTransporteId)
+
+                    </div>
+                </div>
+                <div class="col-md-2 cPorteInput">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.InvoiceTransferInformationVM.RemolqueId, "Remolque", new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.RemolqueId, (IEnumerable<SelectListItem>)ViewBag.Remolque, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.RemolqueId)
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+    <br />
+
+
+    <div class="card" id="cardTransfersBetweenWarehouses">
+        <div class="card-body">
+            <div class="card cardProductInvoice">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group ">
+                                @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "control-label requiredform" })
+                                @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.CustomerId)
+                                <span id="CustomerIdVal" class="field-validation-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.InvoiceId, Resource.Invoice, new { @class = "col-md-4 control-label" })
+                                @Html.DropDownListFor(m => m.InvoiceId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.InvoiceId)
+                            </div>
+                        </div>
+
+
+
+
+
+                    </div>
+                </div>
+
+            </div>
+
+            <br />
+            <div class="card cardTransfersBetweenWarehouses">
+                <div class="card-header bg-dark text-white">
+                    @Resource.Locations
+                </div>
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            @if (Action == "Create")
+                            {
+                                <a id="btnAddLocation" class="btn btn-outline-success">
+                                    <i class="fa fa-plus fa-lg"></i>
+                                </a>
+                            }
+                            <div class="table-responsive">
+                                <table id="dtLocations" class="table table-sm">
+                                    <caption style="caption-side:top;">@Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.Lst_LocationsVM)</caption>
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>ID-@Resource.Location</th>
+                                            <th>@Resource.Type @Resource.Location</th>
+
+                                            <th>RFC<br />  @Resource.Transmitter/@Resource.Receiver</th>
+                                            <th>@Resource.Name<br /> @Resource.Transmitter/@Resource.Receiver</th>
+                                            <th>NumRegidTrib</th>
+                                            <th>@Resource.TaxResidence</th>
+                                            @*<th># estacion</th>
+                                                <th>Nombre estacion</th>
+                                                <th>Navegacion trafico</th>*@
+                                            <th>@Resource.Date<br /> @Resource.Output/@Resource.Entrance</th>
+                                            <th>@Resource.Hour<br /> @Resource.Output/@Resource.Entrance</th>
+                                            <th>@Resource.DistanceTraveled</th>
+                                            <th>Domicilio</th>
+                                            @if (Action == "Create")
+                                            {
+                                                <th></th>
+                                            }
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null && Model.InvoiceTransferInformationVM != null)
+                                        {
+                                            if (Model.InvoiceTransferInformationVM.Lst_LocationsVM != null)
+                                            {
+                                                for (int i = 0; i < Model.InvoiceTransferInformationVM.Lst_LocationsVM.Count(); i++)
+                                                {
+
+
+                                                    <tr>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].WarehouseId, new { data_warehouseid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].WarehouseName, new { data_WarehouseName = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Index, new { data_index = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ID_Ubicacion, new { data_idlocation = "" })
+                                                            @if (Model.FromTransfer == true)
+                                                            {
+                                                                <span>@string.Format("{0} ({1})", Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ID_Ubicacion, Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].WarehouseName))</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ID_Ubicacion)
+                                                            }
+
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].TipoUbicacion, new { @class = "", data_typelocation = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].TipoUbicacionText)
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].TipoUbicacionText)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].TipoUbicacion)
+                                                        </td>
+
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].RFC_RemitenteDestinatario, new { @class = "", data_rfc = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].RFC_RemitenteDestinatario)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].RFC_RemitenteDestinatario)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].NombreRemitenteDestinatario, new { @class = "", data_name = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].NombreRemitenteDestinatario)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].NombreRemitenteDestinatario)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].NumRegIdTrib, new { @class = "", data_numregidtrib = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].NumRegIdTrib)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].NumRegIdTrib)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ResidenciaFiscalId, new { @class = "", data_residenciafiscalid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ResidenciaFiscal)
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].ResidenciaFiscal)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].ResidenciaFiscalId)
+                                                        </td>
+                                                        <td>
+                                                            @*@Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].FechaHora_SalidaLlegada, new { @class = "", data_fechahorasalidallegada = "" })
+                                                                @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].FechaHora_SalidaLlegada)*@
+                                                            <div class="input-group date today ">
+                                                                @Html.TextBoxFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].FechaHora_SalidaLlegada, "{0:yyyy-MM-dd}", new { @class = "form-control", data_fechahorasalidallegada = "", @readonly = "readonly" })
+                                                                <div class="input-group-append add-on">
+                                                                    <span class="input-group-text">
+                                                                        <i class="far fa-calendar-alt"></i>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].FechaHora_SalidaLlegada)
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].HoraSalidaLlegada, new { @class = "form-control timepicker text-center", data_horasalidallegada = "" })
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].HoraSalidaLlegada)
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @if (Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].TipoUbicacion == ITNS.ERP.Model.System.enums.CartaPorteTipoUbicacion.Origen)
+                                                            {
+                                                                @Html.TextBoxFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].DistanciaRecorrida, new { @class = "form-control numeric text-right", @type = "number", @disabled = "disabled", data_distanciarecorrida = "" })
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.TextBoxFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].DistanciaRecorrida, new { @class = "form-control numeric text-right", @type = "number", data_distanciarecorrida = "" })
+                                                            }
+
+                                                            @*@Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].DistanciaRecorrida)*@
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].DistanciaRecorrida)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Domicilio)
+
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].Domicilio)
+
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Street, new { @class = "", data_street = "" })
+
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].OutdoorNumber, new { @class = "", data_outdoornumber = "" })
+
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].InteriorNumber, new { @class = "", data_interiornumber = "" })
+
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Colony, new { @class = "", data_colony = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].CountryId, new { @class = "", data_countryid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Country, new { @class = "", data_Country = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].StateId, new { @class = "", data_stateid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].State, new { @class = "", data_State = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].CityId, new { @class = "", data_cityid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].City, new { @class = "", data_city = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].PostalCode, new { @class = "", data_postalcode = "" })
+
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_LocationsVM[i].Domicilio)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].Street)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].OutdoorNumber)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].InteriorNumber)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].Colony)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].CountryId)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].StateId)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].CityId)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_LocationsVM[i].PostalCode)
+                                                        </td>
+                                                        @if (Action == "Create")
+                                                        {
+                                                            <td>
+                                                                <button type="button" class="btn btn-outline-info btn-xs btnEditLocation"> <i class="fas fa-edit"></i></button>
+                                                                @if (Model.FromInvoice == false)
+                                                                {
+                                                                    <button type="button" class="btn btn-outline-danger btn-xs btnDeleteLocation"><i class="far fa-trash-alt"></i></button>
+                                                                }
+
+
+                                                            </td>
+                                                        }
+
+                                                    </tr>
+
+                                                }
+                                            }
+
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="card cardTransfersBetweenWarehouses">
+                <div class="card-header bg-dark text-white">
+                    @Resource.Goods
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @if (Action == "Create")
+                        {
+
+                            <div class="col-md-1">
+                                <a id="btnAddGoods" class="btn btn-outline-success" title="@Resource.Add @Resource.Goods">
+                                    <i class="fa fa-plus fa-lg"></i>
+                                </a>
+                                <a id="btnSearhMovements" class="btn btn-outline-info" title="@Resource.Search @Resource.MovementHistory">
+                                    <i class="fa fa-search fa-lg"></i>
+                                </a>
+
+                            </div>
+
+                        }
+
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-12">
+
+                            <div class="table-responsive">
+                                <table id="dtGoods" class="table table-sm">
+                                    <caption style="caption-side:top;">@Html.ValidationMessageFor(m => m.InvoiceTransferInformationVM.Lst_GoodsVM)</caption>
+                                    <thead class="thead-dark">
+                                        <tr>
+
+                                            <th width="5%">Bienes<br /> Transportados</th>
+                                            @*<th>Clave STCC</th>*@
+                                            <th width="13%">@Resource.Description</th>
+                                            <th width="3%" align="left">@Resource.Quantity</th>
+                                            <th width="5%">UM</th>
+                                            <th width="5%">@Resource.Dimensions</th>
+                                            <th width="5%">@Resource.HazardousMaterial</th>
+                                            <th width="7%">@Resource.Key<br /> @Resource.HazardousMaterial</th>
+                                            <th width="5%">@Resource.Type @Resource.PackagingID</th>
+                                            <th width="10%">@Resource.Description<br /> Embalaje</th>
+                                            <th width="5%">@Resource.Weight KG</th>
+                                            <th width="5%">@Resource.Value<br /> @Resource.Goods</th>
+                                            <th width="5%">@Resource.Currency</th>
+                                            <th width="7%">@Resource.TariffFraction</th>
+                                            <th width="10%">UUID Comercio<br /> Exterior</th>
+                                            <th width="5%">Pedimentos</th>
+                                            @if (Action == "Create")
+                                            {
+                                                <th></th>
+                                            }
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null && Model.InvoiceTransferInformationVM != null)
+                                        {
+                                            if (Model.InvoiceTransferInformationVM.Lst_GoodsVM != null)
+                                            {
+                                                for (int i = 0; i < Model.InvoiceTransferInformationVM.Lst_GoodsVM.Count(); i++)
+                                                {
+                                                    <tr>
+
+                                                        <td>
+
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Cat_ArticleId, new { @class = "", data_articleid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].InputExtra, new { @class = "", data_inputextra = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].BienesTransp, new { @class = "", data_bienestransp = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].BienesTransp)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].BienesTransp)
+                                                        </td>
+                                                        @*<td>
+                                                                @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].ClaveSTCC)
+                                                                @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].ClaveSTCC)
+                                                            </td>*@
+                                                        <td>
+                                                            @*@Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Descripcion, new { @class = "", data_description = "" })*@
+
+                                                            @Html.TextAreaFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Descripcion, 2, 2, new { @class = "form-control description", data_description = "" })
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].Descripcion)
+
+                                                        </td>
+                                                        <td align="right">
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Cantidad, new { @class = "", data_cantidad = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Cantidad)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].Cantidad)
+
+                                                            @if (Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM != null)
+                                                            {
+
+                                                                <table class="" hidden data-tbgoodsquantity="">
+                                                                    <tbody>
+                                                                        @for (int x = 0; x < Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM.Count(); x++)
+                                                                        {
+
+                                                                            <tr>
+                                                                                <td>
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].CFDI_InvoiceTransferInformation_GoodsId, new { @class = "", data_goodsid = "" })
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].Id, new { data_id = "" })
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].IDOrigen, new { data_idorigen = "" })
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].IDDestino, new { data_iddestino = "" })
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].Quantity, new { data_quantity = "" })
+                                                                                    @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Lst_QuantityTransportedVM[x].CvesTransporteId, new { data_cvestransporteid = "" })
+                                                                                </td>
+                                                                            </tr>
+
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+
+                                                            }
+
+
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].UnitOfMeasureId, new { @class = "", data_unitofmeasureid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].UnitOfMeasure)
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].UnitOfMeasure)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].UnitOfMeasureId)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Dimensiones, new { @class = "", data_dimensiones = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Dimensiones)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].Dimensiones)
+                                                        </td>
+                                                        <td align="center">
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].MaterialPeligroso, new { @class = "", data_materialpeligroso = "" })
+                                                            @if (Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].MaterialPeligroso == true)
+                                                            {
+                                                                <span>
+                                                                    @Resource.Yes
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>
+                                                                    @Resource.No
+                                                                </span>
+                                                            }
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].MaterialPeligroso)
+                                                        </td>
+
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].MaterialPeligrosoId, new { @class = "", data_materiappeligrosoid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].CveMaterialPeligroso)
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].CveMaterialPeligroso)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].MaterialPeligrosoId)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].TipoEmbalajeId, new { @class = "", data_tipoembalajeid = "" })
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].TipoEmbalaje)
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].TipoEmbalaje)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].TipoEmbalajeId)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].DescripEmbalaje, new { @class = "", data_descripembalaje = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].DescripEmbalaje)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].DescripEmbalaje)
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Peso_Kg, new { @class = "form-control pesokg numeric text-right", @type = "number", data_gpesokg = "" })
+                                                            @*@Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Peso_Kg)*@
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].Peso_Kg)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].ValorMercancia, new { @class = "", data_valornercancia = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].ValorMercancia)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].ValorMercancia)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Currency)
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].CurrencyId, new { @class = "", data_currencyid = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Currency)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].CurrencyId)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].FraccionArancelaria, new { @class = "", data_fraccionarancelaria = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].FraccionArancelaria)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].FraccionArancelaria)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].UUIDComercioExt, new { @class = "", data_uuidcomercioext = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].UUIDComercioExt)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].UUIDComercioExt)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Pedimentos, new { @class = "", data_uuidcomercioext = "" })
+                                                            @Html.DisplayTextFor(m => Model.InvoiceTransferInformationVM.Lst_GoodsVM[i].Pedimentos)
+                                                            @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.Lst_GoodsVM[i].Pedimentos)
+                                                        </td>
+                                                        @if (Action == "Create")
+                                                        {
+
+
+                                                            <td>
+                                                                <button type="button" class="btn btn-outline-info btn-xs btnEditGoods"><i class="fas fa-edit"></i></button>
+                                                                @if (Model.FromInvoice == false)
+                                                                {
+                                                                    <button type="button" class="btn btn-outline-danger btn-xs btnDeleteGoods"><i class="far fa-trash-alt"></i></button>
+                                                                }
+
+                                                            </td>
+                                                        }
+                                                    </tr>
+                                                }
+                                            }
+
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+
+                                            <td colspan="8"></td>
+                                            <td><b>@Resource.GrossWeight @Resource.Total:</b></td>
+                                            <td colspan="2">
+                                                <div class="form-group">
+                                                    @Html.TextBoxFor(m => m.InvoiceTransferInformationVM.PesoBrutoTotal, new { @class = "form-control numeric text-right" })
+                                                    @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.PesoBrutoTotal)
+                                                </div>
+
+                                            </td>
+                                            <td colspan="2">
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.InvoiceTransferInformationVM.UnitOfMeasureId, (IEnumerable<SelectListItem>)ViewBag.UMPreselected, Resource.Select, new { @class = "form-control comboBox", @readonly = "readonly" })
+                                                    @Html.ValidationMessageFor(v => v.InvoiceTransferInformationVM.UnitOfMeasureId)
+                                                </div>
+
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@Html.Partial("pvModalAddLocations")
+@Html.Partial("pvModalAddGoods")
+@Html.Partial("pvModalHistoricMovements")
+
+@section Scripts {
+    <script src="~/js/Areas/Sale/invoice/InvoiceTraslate.js?v=143"></script>
+    <script src="~/js/Areas/sharedJs/CartaPorte.js?v=133"></script>
+    <script src="~/js/Areas/Catalog/CountryStateCity.js?v=101"></script>
+    <script>
+         var ids =
+            {
+            stateId: "",
+             CityId: "",
+             InvoiceId: "@Html.Raw(InvoiceId)"
+
+        };
+
+        var DataValues = {
+            UnitOfMeasure: JSON.parse('@Html.Raw(Json.Encode(UnitOfMeasure))')
+            ,Action: "@Html.Raw(Action)"
+            , ModelCPWithItemss: "@Html.Raw(ModelCPWithItemss)"
+        };
+
+        var urls = {
+              GetDataInvoice: "@Url.Action("GetDataInvoice")"
+            , GetInvoicesByCustomer: "@Url.Action("GetInvoicesByCustomer")"
+            , SendPacTraslateWitOutUUID: "@Url.Action("SendPacTraslateWitOutUUID","Invoices")"
+            , GetDataByWarehouse: "@Url.Action("GetDataByWarehouse")"
+            , GetStatesForCountry: "@Url.Action("GetStatesForCountry","City", new { Area = "Catalog" })"
+            , getCitysForState: "@Url.Action("GetCityForState", "City", new { Area = "Catalog" })"
+            , GetHistoricTransferByWarehouses: "@Url.Action("GetHistoricTransferByWarehouses")"
+            , GetAssuranceByVehicleIndentification: "@Url.Action("GetAssuranceByVehicleIndentification", "PickingListV2", new { Area = "PickingList" })"
+            , GetInvoiceData: "@Url.Action("GetInvoiceData")"
+            , GetDataItem: "@Url.Action("GetDataItem")"
+        }
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , cancel: "@Html.Raw(Resource.Cancel)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , Required2: "@Html.Raw(Resource.Required2)"
+            , Comments: "@Html.Raw(Resource.Comments)"
+            , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Yes: "@Html.Raw(Resource.Yes)"
+            , No: "@Html.Raw(Resource.No)"
+            , Invoice:"@Html.Raw(Resource.Invoice)"
+            , Transfert: "@Html.Raw(Resource.Transfert)"
+            ,Origin: "@Html.Raw(Resource.Origin)"
+            ,Destiny: "@Html.Raw(Resource.Destiny)"
+            ,Yes: "@Html.Raw(Resource.Yes)"
+            ,No: "@Html.Raw(Resource.No)"
+            ,Add: "@Html.Raw(Resource.Add)"
+            , Update: "@Html.Raw(Resource.Update)"
+            , NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+        }
+
+    </script>
+}

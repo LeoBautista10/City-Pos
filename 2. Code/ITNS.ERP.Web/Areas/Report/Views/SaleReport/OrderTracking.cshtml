@@ -1,0 +1,222 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Production.Report.OrderTrackingVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.OrderTracking;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("OrderTracking", "SaleReport", FormMethod.Post, new { Id = "OrderTrackingFrm", Area = "Report" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Partial("pvFilters_OrderTracking")
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtOrderTracking"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtOrders"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Customer
+                                    </th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Order2
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.Order2 <br /> @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Order2<br />@Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Planning
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.Planned <br /> @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Planned<br />@Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PickingList
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.PickingList <br /> @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.PickingList<br />@Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.Invoiced <br /> @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Invoice<br />@Resource.Date
+                                    </th>
+                                    <th>
+                                        @Resource.Invoice <br /> @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.Invoice <br /> @Resource.Amount3
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" class="text-right">
+                                        @Resource.Invoice <br /> @Resource.Total
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "Sale", new { Id = item.SaleId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.SaleFolio
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:n2}", item.SaleQuantity)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.CreatedDate_Sale)
+                                            </td>
+                                            @if (item.PlanningId != null)
+                                            {
+                                                <td>
+                                                    <a href="@Url.Action("Detail", "Planning", new { Id = item.PlanningId, Area = "Production" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        @item.PlanningFolio
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:n2}", item.PlanningQuantity)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", item.CreatedDate_Planning)
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            }
+                                            @if (item.PickingId != null)
+                                            {
+                                                <td>
+                                                    <a href="@Url.Action("Detail", "PickingListV2", new { Id = item.PickingId, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        @item.PickingListFolio
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:n2}", item.PickingQuantity)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", item.CreatedDate_Picking)
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            }
+                                            @if (item.InvoiceId != null)
+                                            {
+                                                <td>
+                                                    <a href="@Url.Action("Detail", "Invoices", new { Id = item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        @item.InvoiceFolio
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:n2}", item.InvoiceQuantity)
+                                                </td>
+                                                <td>
+                                                    @string.Format("{0:yyyy-MM-dd}", item.CreatedDate_Invoice)
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            }
+                                            <td>
+                                                @item.Currency
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.InvoiceAmount)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.InvoiceTotal)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="15" class="text-right">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </th>
+                                    <th>
+                                        <strong>
+                                            @string.Format("{0:c2}", Model.Sum(a => a.InvoiceAmount))
+                                        </strong>
+                                    </th>
+                                    <th>
+                                        <strong>
+                                            @string.Format("{0:c2}", Model.Sum(a => a.InvoiceTotal))
+                                        </strong>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#OrderTrackingFrm").submit();
+        });
+    </script>
+}

@@ -1,0 +1,496 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    int ajusteColspan = ViewBag.RFC == "RIGR880531N59" ? 1 : 0;
+}
+
+@if (Model != null)
+{
+
+
+
+    if (Model.LstInventoryArticleVM != null)
+    {
+
+        ///si el tipo de invetariuo es auditoria pinta esta tabla
+        if (Model.TypeInventoryId == 4)
+        {
+            string groupId;
+            string subgroupId;
+            foreach (var GroupId in Model.LstInventoryArticleVM.GroupBy(a => a.GroupId))
+            {
+
+
+                var AuditoriaGrupo = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit == false).ToList();
+
+
+
+                if (AuditoriaGrupo != null && AuditoriaGrupo.Count > 0)
+                {
+                    var AgrupadorGrupo = AuditoriaGrupo.First();
+
+                    {
+                        if (AgrupadorGrupo.SubGroupAudit == false)
+                        {
+                            subgroupId = null;
+                        }
+                        else
+                        {
+                            subgroupId = AgrupadorGrupo.SubgroupId.ToString();
+                        }
+                    }
+
+                    <tr class="table-secondary parent_@AgrupadorGrupo.GroupId" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@subgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id">
+                        <td colspan="@(15 + ajusteColspan)" class="text-left">
+                            <span>
+                                @AgrupadorGrupo.LineProduct
+                            </span>
+                        </td>
+                    </tr>
+                    foreach (var Item in AuditoriaGrupo.OrderBy(x => x.ArticleName).ThenBy(x => x.LineProduct2))
+                    {
+                        <tr class=" child_@AgrupadorGrupo.GroupId" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@subgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id" data-articleid="@Item.ArticleId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id" data-semaforoid="@Item.TrafficLightCount" data-WhsItem="@Item.WarehouseItemId" data-whslotitem="@Item.Warehouse_LotItem_Id">
+                            <td>
+                                @Item.LineProduct
+                            </td>
+                            <td>
+                                @Item.LineProduct2
+                            </td>
+                            <td>
+                                @Item.LineProduct3
+                            </td>
+                            <td>
+                                @Item.Code
+                            </td>
+                            <td>
+                                @Item.Article
+                                <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+                            </td>
+                            <td>
+                                @Item.ArticleDescription
+                            </td>
+                            <td class="text-right td_UltimatePrice td_price">
+                                @string.Format("{0:c2}", Item.UltimatePrice)
+                            </td>
+                            <td>
+                                @Item.Serie
+                            </td>
+                            <td class="text-right td_CurrentQuantity">
+                                @string.Format("{0:n0}", Item.CurrentQuantity)
+                            </td>
+                            <td class="text-right td_Count-@Item.ArticleId td_count">
+                                @string.Format("{0:n0}", @Item.Count)
+                            </td>
+
+                            @if (ViewBag.RFC == "RIGR880531N59")
+                            {
+                                <td class="text-right td_Missing">
+                                    @string.Format("{0:n0}", Item.MissingCKT)
+                                </td>
+                                <td class="text-right td_Missing">
+                                    @string.Format("{0:n0}", Item.Merma)
+                                </td>
+
+                            }
+                            else
+                            {
+                                <td class="text-right td_Missing">
+                                    @string.Format("{0:n0}", Item.Missing)
+                                </td>
+                            }
+                            <td class="text-right td_Spare">
+                                @string.Format("{0:n0}", Item.Spare)
+                            </td>
+                            <td class="text-right td_MissingMoney tdMIssingMoney">
+                                @string.Format("{0:c2}", Item.MissingMoney)
+                            </td>
+                            <td class="text-right td_SpareMoney tdSpareMoney">
+                                @string.Format("{0:c2}", Item.SpareMoney)
+                            </td>
+                            <td class="text-center badge" data-semaforoid="@Item.TrafficLightCount">
+                                @if (Item.CurrentQuantity == Item.Count)
+                                {
+                                    <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                }
+                                else
+                                {
+                                    switch (Item.TrafficLightCount)
+                                    {
+
+                                        case 0:
+                                            <span class="badge badge-warning"><i class="fa fa-exclamation-triangle"> A</i></span>
+                                            break;
+                                        case 1:
+                                            <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                            break;
+                                        case 2:
+                                            <span class="badge badge-danger"><i class="fa fa-close"></i> X</span>
+                                            break;
+                                    }
+
+
+                                }
+
+
+                            </td>
+                        </tr>
+
+
+
+
+
+                    }
+
+                    <tr class="total-row-sobrantefaltanteGurpo-@AgrupadorGrupo.GroupId total-row-sobrantefaltante" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@subgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id">
+                        <td colspan="@(12 + ajusteColspan)" >Total:</td>
+                        <td class="text-right tdFaltantes">
+                            @string.Format("-{0:c2}", AuditoriaGrupo.Sum(item => item.MissingMoney))
+
+                        </td>
+                        <td class="text-right td_sobrantes">
+                            @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney))
+                        </td>
+
+                        <td>
+                            <input type="hidden" name="Grupo1" value="@AgrupadorGrupo.GroupId" />
+                            <input type="hidden" name="Grupo2" value="@subgroupId" />
+                        </td>
+                    </tr>
+
+                    <tr class="total-row-total-pagoGrupo-@AgrupadorGrupo.GroupId total-row-total-pago" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@subgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id">
+                        <td colspan="@(12 + ajusteColspan)" >Diferencia a pagar:</td>
+                        <td colspan="@(1 + ajusteColspan)"  class="text-right tdTotal">
+                            @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney) - AuditoriaGrupo.Sum(item => item.MissingMoney))
+                        </td>
+                        <td></td>
+                    </tr>
+
+
+                }
+
+
+                var SubGrupos = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit).ToList();
+                if (SubGrupos != null && SubGrupos.Count > 0)
+                {
+                    foreach (var SubgroupId in SubGrupos.Select(a => a.SubgroupId).Distinct())
+                    {
+                        var SUbGroupDataAuditoria = SubGrupos.Where(a => a.SubgroupId == SubgroupId);
+
+                        var AgrupadorSubGrupo = SUbGroupDataAuditoria.First();
+                        ////se esta agreupndo por subgrupo no se necesitya el gupo
+                        {
+                            if (AgrupadorSubGrupo.SubGroupAudit == true)
+                            {
+                                groupId = null;
+                            }
+                            else
+                            {
+                                groupId = AgrupadorSubGrupo.GroupId.ToString();
+                            }
+
+
+                        }
+
+
+                        <tr class="table-secondary parent_@AgrupadorSubGrupo.SubgroupId" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@groupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                            <td colspan="@(15 + ajusteColspan)"  class="text-left">
+                                <span>
+                                    @AgrupadorSubGrupo.LineProduct2
+                                </span>
+                            </td>
+                        </tr>
+                        /// si el ID ES
+                        foreach (var Item in SUbGroupDataAuditoria.OrderBy(x => x.SubgroupId == 19 ? x.Brand : x.ArticleName).ThenBy(x => x.SubgroupId == 19 ? x.Model : x.LineProduct))
+                        {
+                            <tr class=" child_@AgrupadorSubGrupo.SubgroupId" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@groupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id" data-articleid="@Item.ArticleId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id" data-semaforoid="@Item.TrafficLightCount" data-WhsItem="@Item.WarehouseItemId" data-whslotitem="@Item.Warehouse_LotItem_Id">
+                                <td>
+                                    @Item.LineProduct
+                                </td>
+                                <td>
+                                    @Item.LineProduct2
+                                </td>
+                                <td>
+                                    @Item.LineProduct3
+                                </td>
+                                <td>
+                                    @Item.Code
+                                </td>
+                                <td>
+                                    @Item.Article
+                                    <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                    <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                    <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+
+                                </td>
+                                <td>
+                                    @Item.ArticleDescription
+                                </td>
+                                <td class="text-right td_UltimatePrice td_price">
+                                    @string.Format("{0:c2}", Item.UltimatePrice)
+                                </td>
+                                <td>
+                                    @Item.Serie
+                                </td>
+                                <td class="text-right td_CurrentQuantity">
+                                    @string.Format("{0:n0}", Item.CurrentQuantity)
+                                </td>
+                                <td class="text-right td_Count- td_count">
+                                    @string.Format("{0:n0}", @Item.Count)
+                                </td>
+
+                                @if (ViewBag.RFC == "RIGR880531N59")
+                                {
+                                    <td class="text-right td_Missing">
+                                        @string.Format("{0:n0}", Item.MissingCKT)
+                                    </td>
+                                    <td class="text-right td_Missing">
+                                        @string.Format("{0:n0}", Item.Merma)
+                                    </td>
+
+                                }
+                                else
+                                {
+                                    <td class="text-right td_Missing">
+                                        @string.Format("{0:n0}", Item.Missing)
+                                    </td>
+                                }
+                                <td class="text-right td_Spare">
+                                    @string.Format("{0:n0}", Item.Spare)
+                                </td>
+                                <td class="text-right td_MissingMoney tdMIssingMoney">
+                                    @string.Format("{0:c2}", Item.MissingMoney)
+                                </td>
+                                <td class="text-right td_SpareMoney tdSpareMoney">
+                                    @string.Format("{0:c2}", Item.SpareMoney)
+                                </td>
+                                <td class="text-center badge">
+                                    @if (Item.CurrentQuantity == Item.Count)
+                                    {
+                                        <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                    }
+                                    else
+                                    {
+                                        switch (Item.TrafficLightCount)
+                                        {
+
+                                            case 0:
+                                                <span class="badge badge-warning"><i class="fa fa-exclamation-triangle"> A</i></span>
+                                                break;
+                                            case 1:
+                                                <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                                break;
+                                            case 2:
+                                                <span class="badge badge-danger"><i class="fa fa-close"></i> X</span>
+                                                break;
+                                        }
+
+
+                                    }
+
+                                </td>
+                            </tr>
+
+
+
+                        }
+
+
+
+                        <tr class="total-row-sobrantefaltanteSubgrupo-@AgrupadorSubGrupo.SubgroupId total-row-sobrantefaltante" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@groupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                            <td colspan="@(12 + ajusteColspan)" >Total:</td>
+                            <td class="text-right tdFaltantes">
+                                @string.Format("-{0:c2}", SUbGroupDataAuditoria.Sum(item => item.MissingMoney))
+
+                            </td>
+                            <td class="text-right td_sobrantes">
+                                @string.Format("{0:c2}", SUbGroupDataAuditoria.Sum(item => item.SpareMoney))
+                            </td>
+
+                            <td>
+                                <input type="hidden" name="Grupo1" value="@groupId" />
+                                <input type="hidden" name="Grupo2" value="@AgrupadorSubGrupo.SubgroupId" />
+                            </td>
+                        </tr>
+
+                        <tr class="total-row-total-pagoSubgrupo-@AgrupadorSubGrupo.SubgroupId total-row-total-pago" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@groupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                            <td colspan="@(12 + ajusteColspan)">Diferencia a pagar:</td>
+                            <td colspan="@(1 + ajusteColspan)" class="text-right tdTotal">
+                                @string.Format("{0:c2}", SUbGroupDataAuditoria.Sum(item => item.SpareMoney) - SUbGroupDataAuditoria.Sum(item => item.MissingMoney))
+                            </td>
+                            <td></td>
+                        </tr>
+
+                    }
+
+
+
+                }
+
+
+            }
+        }
+        else  ///preinventario
+        {
+
+            //foreach (var DayGroupId in Model.LstInventoryArticleVM
+            //.GroupBy(a => a.DayGroupId)
+            //.OrderBy(group => group.Key)
+            //)
+
+
+            foreach (var DayGroupId in Model.LstInventoryArticleVM
+             .OrderBy(item => item.DayGroupId)
+             .GroupBy(a => a.DayGroupId)
+            )
+
+            {
+                var GroupDay = Model.LstInventoryArticleVM.Where(a =>
+                a.DayGroupId == DayGroupId.Key &&
+                a.SubGroupPreInventory == false
+                ).ToList();
+                if (GroupDay != null && GroupDay.Count > 0)
+                {
+                    var AgrupadorDay = GroupDay.First();
+                    <tr class="table-secondary parent_@AgrupadorDay.GroupId" data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId">
+                        <td colspan="15" class="text-left">
+                            <span>
+                                @AgrupadorDay.LineProduct @AgrupadorDay.DayNameGroup @AgrupadorDay.DayGroupId
+                            </span>
+                        </td>
+                    </tr>
+                    foreach (var Item in GroupDay)
+                    {
+                        <tr class=" child_@AgrupadorDay.GroupId" data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-articleid="@Item.ArticleId" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id">
+                            <td>
+                                @Item.LineProduct
+                            </td>
+                            <td>
+                                @Item.LineProduct2
+                            </td>
+                            <td>
+                                @Item.LineProduct3
+                            </td>
+                            <td>
+                                @Item.Article
+                                <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+                            </td>
+                            <td>
+                                @Item.ArticleDescription
+                            </td>
+                            <td>
+                                @string.Format("{0}", Item.Serie)
+                            </td>
+                            <td class="text-right td_Count-@Item.ArticleId td_count">
+                                @string.Format("{0:n0}", @Item.Count)
+                            </td>
+                        </tr>
+
+                    }
+
+                    <tr class="total-count-@AgrupadorDay.GroupId-@AgrupadorDay.SubgroupId total-row-count " data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId">
+
+                        <td colspan="6">
+                            Total Contado:
+                            <input type="hidden" name="Grupo1" value="@AgrupadorDay.GroupId" />
+                            <input type="hidden" name="Grupo2" value="@AgrupadorDay.SubgroupId" />
+                        </td>
+
+                        <td colspan="1" class="text-right tdTotalCount">
+
+
+                            @string.Format("{0:n0}", GroupDay.Sum(item => item.Count))
+                        </td>
+
+                    </tr>
+                }
+                var SubGroupDay = Model.LstInventoryArticleVM.Where(a =>
+                a.DayGroupId == DayGroupId.Key &&
+                a.SubGroupPreInventory
+                ).OrderBy(x => x.DaySubGroupId).ToList();
+
+
+
+
+                var SubGroupId = SubGroupDay.GroupBy(x => x.SubgroupId).ToList();
+
+                if (SubGroupDay != null && SubGroupDay.Count > 0)
+                {
+
+                    foreach (var SubGroupDayGroup in SubGroupDay.GroupBy(a => a.SubgroupId))
+                    {
+                        var SubGroupDays = SubGroupDayGroup.ToList();
+                        var AgrupadorSubDay = SubGroupDays.First();
+
+                        <tr class="table-secondary parent_@AgrupadorSubDay.SubgroupId" data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId">
+                            <td colspan="14" class="text-left">
+                                <span>
+                                    @AgrupadorSubDay.LineProduct2 @AgrupadorSubDay.DayNameSubGroup @AgrupadorSubDay.DayGroupId @AgrupadorSubDay.DaySubGroupId
+                                </span>
+                            </td>
+                        </tr>
+                        foreach (var Item in SubGroupDays)
+                        {
+                            <tr class=" child_@AgrupadorSubDay.SubgroupId" data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-articleid="@Item.ArticleId" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id">
+                                <td>
+                                    @Item.LineProduct
+                                </td>
+                                <td>
+                                    @Item.LineProduct2
+                                </td>
+                                <td>
+                                    @Item.LineProduct3
+                                </td>
+                                <td>
+                                    @Item.Article
+                                    <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                    <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                    <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+                                </td>
+                                <td>
+                                    @Item.ArticleDescription
+                                </td>
+                                <td>
+                                    @string.Format("{0}", Item.Serie)
+                                </td>
+                                <td class="text-right td_Count-@Item.ArticleId td_count">
+                                    @string.Format("{0:n0}", @Item.Count)
+                                </td>
+                            </tr>
+
+                        }
+
+                        <tr class="total-count-@AgrupadorSubDay.GroupId-@AgrupadorSubDay.SubgroupId total-row-count " data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId">
+                            <td colspan="@(6 + ajusteColspan)">
+                                Total Contado:
+                                <input type="hidden" name="Grupo1" value="@AgrupadorSubDay.GroupId" />
+                                <input type="hidden" name="Grupo2" value="@AgrupadorSubDay.SubgroupId" />
+                            </td>
+
+                            <td colspan="@(1 + ajusteColspan)" class="text-right tdTotalCount">
+                                @string.Format("{0:n0}", SubGroupDays.Sum(item => item.Count))
+                            </td>
+                        </tr>
+                    }
+
+
+
+
+
+
+
+                }
+            }
+        }
+
+
+    }
+}

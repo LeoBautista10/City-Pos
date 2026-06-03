@@ -1,0 +1,106 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.Title = "Parámetros Generales";
+
+    string Action = ViewBag.Action;
+    string Categoria = ViewBag.Categoria;
+
+    var itemSelected = Model.Valor;
+
+    var Tipo = from ITNS.ERP.Model.ModoOperacion e in Enum.GetValues(typeof(ITNS.ERP.Model.ModoOperacion))
+               select new
+               {
+                   ID = (int)e,
+                   Name = e.ToString(),
+                   Selected = false
+               };
+
+
+
+    var ModoOperacion = new SelectList(Tipo, "ID", "Name");
+
+
+
+
+}
+
+@using (Html.BeginForm("Param", "Config", FormMethod.Post, new { id = "ModoOperacionForm", Area = "Credit", @autocomplete = "off" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Editar")
+    {
+        @Html.HiddenFor(a => a.Id)
+        @Html.HiddenFor(a => a.Created_User)
+        @Html.HiddenFor(a => a.Created_Date)
+        @Html.HiddenFor(a => a.Categoria)
+        @Html.HiddenFor(a => a.Tipo)
+        @Html.HiddenFor(a => a.CantidadDecimales)
+        @Html.HiddenFor(a => a.Nombre)
+        @Html.HiddenFor(a => a.Descripcion)
+        @Html.HiddenFor(a => a.Activo)
+    }
+
+
+    <div class="card mt-3">
+        <div class="card-header bg-dark text-white">
+            Modo Operación
+        </div>
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="form-group col-md-3">
+                    <label class="control-label" for="Email">Modo Operación</label>
+                    <select id="ModoOperacion" name="Valor" class="form-control comboBox requiredform">
+                        @foreach (var item in ModoOperacion)
+                        {
+                            if (item.Value == itemSelected)
+                            {
+                                <option value="@item.Value" selected>@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+}
+
+@section Scripts {
+
+    <script>
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#btnSave').click(save);
+        }
+
+        function save() {
+            showLoading("Procesando");
+            $('#btnSave').hide();
+            $('#ModoOperacionForm').submit();
+        }
+
+
+    </script>
+
+}

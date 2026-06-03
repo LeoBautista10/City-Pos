@@ -1,0 +1,333 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.Reports.SalesByCustomerVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+    ViewBag.Title = "Liquidaciones-Cliente";
+    //ViewBag.btnNewUrl = Url.Action("Create", "AssetsManagers", new { Area = "Catalog" });
+    IEnumerable<IGrouping<string, ITNS.ERP.Web.ViewModels.Sales.Reports.ValesVM>> AgrupadorVales = null;
+
+    if (Model != null)
+    {
+        AgrupadorVales = Model.SelectMany(a => a.Vales).GroupBy(a => a.Agrupador);
+    }
+
+}
+<style>
+    .trSubHead > td {
+        font-size: 12px;
+        font-weight: bold;
+    }
+</style>
+
+@using (Html.BeginForm("SalesByCustomer", "Reports", FormMethod.Post, new { id = "SalesByCustomerFrm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("CustomerId", Resource.Customer, new { @class = "control-label" })
+                        @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select, new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Sale</label>
+                        @Html.DropDownList("SaleOrderId", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <br />
+}
+
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtSalesByCustomer"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtSalesByCustomer"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th data-sortable="true">
+                                    @Resource.Sale
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+
+                                    <i class="fa fa-calendar"></i>
+                                    @Resource.Operation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Product
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ShippingAddress
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Invoices
+                                </th>
+                                <th data-sortable="true">
+                                    OC Cliente
+                                </th>
+
+                                <th data-sortable="true">
+                                    Fill Rate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.UM
+                                </th>
+                                <th data-sortable="true">
+                                    Cantidad <br />
+                                    solicitadas
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Quantity<br />
+                                    @Resource.Operation
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.UnitPrice
+                                </th>
+                                <th data-sortable="true">
+                                    Facturado total
+                                </th>
+                                <th data-sortable="true">
+                                    Descuentos
+                                </th>
+                                <th data-sortable="true">
+                                    Total a pagar
+                                </th>
+                                <th data-sortable="true">
+                                    Flete
+                                </th>
+
+                                <th data-sortable="true">Flete <br /> @Resource.Invoice</th>
+                                <th data-sortable="true">
+                                    Flete proveedor
+                                </th>
+
+                                @if (AgrupadorVales != null)
+                                {
+
+
+                                    foreach (var agrupador in AgrupadorVales)
+                                    {
+                                        <th data-sortable="true">@agrupador.Key </th>
+                                        <th data-sortable="true"># Vale</th>
+                                        <th data-sortable="true">@Resource.Authorization</th>
+
+                                    }
+
+                                }
+                                <th data-sortable="true">
+                                    Total a pagar
+                                </th>
+
+                                <th data-sortable="true">
+                                    Cajas Entregadas ***
+                                </th>
+                                <th data-sortable="true">
+                                    $ Compra
+                                </th>
+                                <th data-sortable="true">Total Compra</th>
+                                <th data-sortable="true">Utilidad</th>
+                                <th data-sortable="true">Utilidad por caja</th>
+                                <th data-sortable="true">Kg Promedio caja </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var po in Model)
+                                {
+                                    decimal TotalPo = po.TotalCases * po.Case_AVG_UnitCost;
+                            <tr>
+
+                                <td>
+                                    <a href="@Url.Action("Detail","Sale",new {Id=po.SaleId, Area="Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                        @po.Sale
+                                    </a>
+                                </td>
+                                <td>@po.Customer</td>
+                                <td>@po.PickingDate</td>
+                                <td>@po.Item</td>
+                                <td>@po.ShipTo</td>
+
+                                <td>
+                                    @if (po.Invoices != null)
+                                    {
+                                        foreach (var invoice in po.Invoices)
+                                        {
+                                            <a href="@Url.Action("Detail","Invoices",new {Id=invoice.Key, Area="Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                @invoice.Value
+                                            </a>
+                                        }
+                                    }
+                                </td>
+
+
+                                <td>@po.Customer_OC</td>
+                                <td class="text-right">@po.FillRate.ToString("P0")</td>
+                                <td class="text-center">@po.UOM</td>
+                                <td class="text-right">@po.QuantityRequest.ToString("0.00")</td>
+                                <td class="text-right">@po.QuantityDelivered.ToString("0.00")</td>
+                                <td class="text-right">@po.UnitPrice.ToString("C2")</td>
+                                <td class="text-right">@po.TotalInvoiced.ToString("C2")</td>
+                                <td class="text-right">@po.TotalDiscounts.ToString("C2")</td>
+                                <td class="text-right">@po.TotalToPay.ToString("C2")</td>
+                                <td class="text-right">@po.Flete_Total.ToString("C2")</td>
+                                <td>@string.Join(",", po.Fletes.Select(a => a.Key))</td>
+                                <td>@string.Join(",", po.Fletes.Select(a => a.Value))</td>
+
+                                @if (AgrupadorVales != null)
+                                {
+                                    foreach (var agrupador in AgrupadorVales)
+                                    {
+                                        var Vales = po.Vales.Where(a => a.Agrupador == agrupador.Key);
+
+                                        if (Vales != null && Vales.Count() > 0)
+                                        {
+
+                                            <td class="text-right">@Vales.Sum(a => a.Amount).ToString("C2") </td>
+                                            <td>
+                                                @foreach (var vale in Vales)
+                                                {
+                                                    <a href="@Url.Action("Detail","Vales",new {Id=vale.ValeId, Area="Bank" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                        @vale.Folio
+                                                    </a>
+                                                }
+                                            </td>
+                                            <td>@Vales.OrderBy(a => a.AuthorizationDate).Select(a => a.AuthorizationDate).FirstOrDefault()</td>
+                                        }
+                                        else
+                                        {
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        }
+
+
+                                    }
+                                }
+
+                                <td class="text-right">@po.TotalToPayWithVales.ToString("C2")</td>
+                                <td class="text-right">@po.TotalCases.ToString("0.00")</td>
+                                <td class="text-right">@po.Case_AVG_UnitCost.ToString("C2")</td>
+                                <td class="text-right">@string.Format("{0:C2}", TotalPo)</td>
+
+                                <td class="text-right">@string.Format("{0:C2}", po.TotalToPayWithVales - (TotalPo==0?1:TotalPo))</td>
+                                <td class="text-right">@string.Format("{0:C2}", (po.TotalToPayWithVales / (po.TotalCases==0?1:po.TotalCases)) - po.Case_AVG_UnitCost)</td>
+                                <td class="text-right">@string.Format("{0:C2}", po.BoxAverangeWeight)</td>
+
+                            </tr>
+
+                                }
+
+                            }
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#SalesByCustomerFrm').submit();
+        });
+
+        $('#SaleOrderId').select2({
+            minimumInputLength: 3,
+            ajax: {
+                url: "@Url.Action("GetSaleOrder", "Sale", new {Area= "Sales" })",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        FolioToSearch: params.term,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+            }
+        });
+    </script>
+}

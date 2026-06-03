@@ -1,0 +1,125 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@using ITNS.ERP.Localization
+@{
+    string Action = ViewBag.Action;
+}
+<div class="card cardlayaway">
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.ProspectPhone, Resource.PhoneNumber, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.ProspectPhone, new { @class = "form-control  integer", @maxlength = "10", @required = "" })
+                    @Html.ValidationMessageFor(m => m.ProspectPhone)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.ProspectEmail, Resource.Email, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.ProspectEmail, new { @class = "form-control ", @type = "email", @maxlength = "250", @required = "" })
+                    @Html.ValidationMessageFor(m => m.ProspectEmail)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.ProspectName, Resource.Contact_Name, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.ProspectName, new { @class = "form-control text-uppercase", @maxlength = "250", @required = "" })
+                    @Html.ValidationMessageFor(m => m.ProspectName)
+                </div>
+            </div>
+        </div>
+        @if (Action != "LayawayAddProspectData")
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPYaments" class="table table-striped table-bordered table-sm ">
+                            <caption style="caption-side: top;">
+
+                                <h5>
+                                    @Resource.Historical @Resource.Payments.ToLower()
+
+                                </h5>
+
+                            </caption>
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @Resource.Amount3 @Resource.Debt
+                                    </th>
+                                    <th>
+                                        @Resource.Payment1
+                                    </th>
+                                    <th>
+                                        @Resource.Debt @Resource.Pending2
+                                    </th>
+                                    <th>
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.POS_Children != null)
+                                {
+                                    decimal Totaldeuda = Model.PosItems.Sum(a=>a.Total)??0;
+
+                                    for (int i = 0; i < Model.POS_Children.Count; i++)
+                                    {
+                                        decimal TotaldeudaTemp = Totaldeuda;
+
+                                        Totaldeuda -= Model.POS_Children[i].Total.Value; ;
+                                        <tr>
+                                            <td>
+                                                <span>
+                                                    @Model.POS_Children[i].Folio
+                                                </span>
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", TotaldeudaTemp)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", Model.POS_Children[i].Total)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", Totaldeuda)
+                                            </td>
+                                            <td>
+                                                <span>
+                                                    @Model.POS_Children[i].CreatedDate
+                                                </span>
+
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">
+                                        @if (Model.POS_Children != null)
+                                        {
+                                            <b>
+                                                @string.Format("{0:c2}", Model.POS_Children.Sum(a => a.Total))
+                                            </b>
+                                        }
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

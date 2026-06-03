@@ -1,0 +1,175 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreCustomerIndexVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Credit + " / " + Resource.Catalog + " " + Resource.Customers;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    if (ViewBag.PICK_automatico == true)
+    {
+        ViewBag.btnSync = true;
+    }
+
+    bool NoEsBusqueda = string.IsNullOrEmpty(ViewBag.Nombre) && string.IsNullOrEmpty(ViewBag.CURP) && string.IsNullOrEmpty(ViewBag.Telefono);
+
+    string vw = "pvIndexAsesor";
+    if (Convert.ToBoolean(ViewBag.CRE_Admin))
+    {
+        vw = "pvIndex";
+    }
+}
+
+
+@Html.Partial("_ScriptCard")
+
+@using (Html.BeginForm("Index", "Customer", FormMethod.Post, new { Id = "CustomerFrm", Area = "Credit" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("pvFilters")
+
+
+    if (NoEsBusqueda)
+    {
+        <p class="text-center mt-3">Utilice los filtros para buscar un cliente.</p>
+    }
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        @Html.Partial(vw)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script>
+
+        @*var CityId = @ViewBag.CityId;
+        var StateId = @ViewBag.StateId;
+        var Vendedor = @ViewBag.Vendedor;*@
+
+
+        var urls = {
+            SyncDataNetSuit: "@Url.Action("SyncDataNetSuit")"
+        };
+
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#CustomerFrm").submit();
+        });
+
+        $("#btnSync").click(function () {
+
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSync').hide();
+
+            var request = $.ajax({
+                url: urls.SyncDataNetSuit
+                , method: 'POST'
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.AnUnexpectedError)", 'fa fa-times-circle');
+                    hideLoading();
+                    $('#btnSync').show();
+                    return;
+                }
+                $('#btnSearch').hide();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                $('#btnSync').show();
+                alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.FailConnectServer)", 'fa fa-times-circle');
+            });
+        });
+
+
+        $("#StateId").on("change", function () {
+            CitiesForState();
+        });
+
+        function CitiesForState() {
+            $('#CityId').html('');
+
+            var state = $('#StateId').val();
+            if (state !== null) {
+                showLoading('Cargando ciudades...');
+
+                var request = $.ajax({
+                    url: '/Credit/Customer/GetCitysForState'
+                    , method: 'POST'
+                    , data: { state: state }
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    $('#CityId').append($('<option>', { value: '', text: '@Html.Raw(Resource.Select)' + '...' }));
+                    $.each(data, function (i, item) {
+                        $('#CityId').append($('<option>', {
+                            value: item.Value
+                            , text: item.Text
+                        }));
+                    });
+
+                    if (CityId != 0) {
+                        $("#CityId").val(CityId);
+                    }
+
+                    hideLoading();
+
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, '@Html.Raw(Resource.FailConnectServer)', 'fa fa-times-circle');
+                });
+            }
+        }
+
+        //if (StateId != 0) {
+        //    $('#StateId').val(StateId).change();
+        //}
+
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var context = document.querySelector(".bootstrapTable");
+            if (context != null) {
+                let search_input = null;
+                var instance = new Mark(context);
+                let _nombre = document.getElementById('nombre');
+                let _curp = document.getElementById('curp');
+                let _telefono = document.getElementById('telefono');
+                if (_nombre.value.trim() != '') {
+                    instance.mark(_nombre.value);
+                }
+                if (_curp.value.trim() != '') {
+                    instance.mark(_curp.value);
+                }
+                if (_telefono.value.trim() != '') {
+                    instance.mark(_telefono.value);
+                }
+            }
+        });
+    </script>
+
+
+}
+
+

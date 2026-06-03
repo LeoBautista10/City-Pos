@@ -1,0 +1,129 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Asignación de Templates a Sucursales";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    var TemplateId_FK = ViewBag.TemplateId_FK;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/TemplateCredito/Edit/" + TemplateId_FK;
+    ViewBag.btnExitUrl = "/NC/TemplateCredito/";
+
+    ViewBag.btnSearch = true;
+    ViewBag.btnSave = true;
+}
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+}
+
+<form action="/NC/TemplateCredito/Sucursales" method="get" id="frmFiltroSucursal">
+    @Html.Partial("pvFiltrosSucursal")
+</form>
+
+<br/>
+
+@Html.Partial("pvSucursalesTemplate")
+
+
+<form action="/NC/TemplateCredito/AsignarSucursales" method="post" id="frmAsignarSucursales">
+</form>
+
+
+<script src="~/js/Areas/Credit/CreRequest.js"></script>
+<script>
+
+    let documentDefaultUrl = "/NC/TemplateCredito/Sucursales";
+
+    function reloadDefaultPage() {
+        document.location = documentDefaultUrl;
+    }
+
+    function resetFilter() {
+        let filter_params = document.querySelectorAll(".warehouse-filter");
+        filter_params.forEach(element => {
+            element.value = "";
+            $("#" + element.getAttribute("id")).trigger('change');
+        });
+
+        reloadDefaultPage();
+    }
+
+    function getWarehouses() {
+        document.getElementById("frmFiltroSucursal").submit();
+    }
+
+    function save() {
+
+        showLoading("Procesando...");
+
+        setTimeout(async function () {
+
+            getData();
+
+            const url = "/NC/TemplateCredito/AsignarSucursales";
+            const formData = new FormData(document.getElementById("frmAsignarSucursales"));
+
+            let response = await CRE_Request_Data_POS(formData, url);
+
+            hideLoading();
+
+            if (response == null) {
+                @Html.SwalError("Ocurrió un error en el servidor.")
+                return;
+            }
+
+            if (!response.success) {
+                @Html.SwalError("La asignación de templates falló.")
+                return;
+            }
+
+            @Html.SwalSuccess("La asignación de templates se realizó con éxito.", "Datos actualizados", "reloadDefaultPage()")
+
+
+
+        },500);
+
+    }
+
+    function getData() {
+        let i = -1;
+        let frm = document.getElementById("frmAsignarSucursales");
+        let sucursales = document.querySelectorAll(`.sucursal-id`);
+        frm.innerHTML = "";
+        sucursales.forEach(element => {
+            i++;
+            let sucursal = `<input type='hidden' name='Sucursal[${i}].Id' value='${element.getAttribute("data-ref")}'/>`;
+            let template = `<input type='hidden' name='Sucursal[${i}].Cre_TemplateCredito_FK' value='${element.value}'/>`;
+            frm.innerHTML += sucursal;
+            frm.innerHTML += template;
+        })
+    }
+
+    function setTemplates() {
+
+        let source = document.querySelector(`[data-ref='0']`);
+        let targets = document.querySelectorAll(`.sucursal-id`);
+        targets.forEach(element => {
+            element.value = source.value;
+        });
+
+
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        let btnSave = document.getElementById("btnSave");
+        if (btnSave != undefined) {
+            btnSave.addEventListener("click", function () {
+                save();
+            });
+        }
+        let btnAsignarTemplates = document.getElementById("btnAsignarTemplates");
+        if (btnAsignarTemplates != undefined) {
+            btnAsignarTemplates.addEventListener("click", function () {
+                setTemplates();
+            });
+        }
+    });
+
+</script>

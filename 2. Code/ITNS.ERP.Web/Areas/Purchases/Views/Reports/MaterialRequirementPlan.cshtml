@@ -1,0 +1,339 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Reports.MaterialRequirementPlanVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.MRP;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    string Warehouses = "";
+
+    if (ViewBag.Warehouses != null)
+    {
+        Warehouses = Json.Encode(ViewBag.Warehouses);
+
+    }
+}
+
+<style>
+    .headtr > td {
+        background-color: #85929e !important;
+        color: #ffff;
+        font-weight: bold;
+    }
+
+    .totalestr > td {
+        background-color: #ECECEC !important;
+    }
+
+    .totalGraltr > td {
+        background-color: #354a5e;
+    }
+
+    h5, h4 {
+        margin: 0px !important;
+    }
+</style>
+
+@using (Html.BeginForm("MaterialRequirementPlan", "Reports", FormMethod.Post, new { id = "ReportsForm", Area = "Purchases" }))
+{
+    @Html.Hidden("Req")
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart" class="requiredform control-label">@Resource.DateStart</label>
+                                <div class="input-group date ">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd" class="requiredform control-label">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="TypeArticle" class="requiredform control-label">@Resource.Type @Resource.Article</label>
+                                @Html.DropDownList("TypeArticle", (IEnumerable<SelectListItem>)ViewBag.TypeArticle, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                <span id="TypeArticleError" class="field-validation-error">@Resource.Required</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@Resource.Type</label>
+                                @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@Resource.Class</label>
+                                @Html.DropDownList("Class", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Warehouse</label>
+                                @*@Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouses, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                                @Html.DropDownList("Warehouse", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox ", @multiple = "multiple" })
+                                <span id="warehouseError" class="field-validation-error">@Resource.Required</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="GroupArticle " class="requiredform">@Resource.Group</label>
+                                @Html.DropDownList("GroupArticle", (IEnumerable<SelectListItem>)ViewBag.GroupArticle, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                <span id="GroupArticleError" class="field-validation-error">@Resource.Required</span>
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Article">@Resource.Article</label>
+                                @*@Html.DropDownList("Article", (Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })*@
+                                @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Brand">@Resource.Brand</label>
+                                @Html.DropDownList("Brand", (IEnumerable<SelectListItem>)ViewBag.Brands, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+}
+
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <button id="btnSaveCom" class="btn btn-outline-success btn-xs float-right" type="button"><i class="fa fa-save"></i> @Resource.Create @Resource.Requisition </button>
+            </div>
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtReceipt"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtReceipt"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-checkbox="true" data-formatter="checkboxFormatter"></th>
+                                <th data-field="ArticleId" data-visible="false"></th>
+                                <th data-field="PurchaseSuggestion" data-visible="false"></th>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Inventory <br /> @Resource.Available2
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Inventory<br /> @Resource.Reserved
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PurchaseOrder
+                                </th>
+
+                                @if (!ViewBag.InEnglish)
+                                {
+                                    <th data-sortable="true">
+                                        @Resource.SafetyStock
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Scheduling<br />
+                                        @Resource.Production
+                                    </th>
+                                }
+
+                                <th data-sortable="true">
+                                    @Resource.Orders<br />
+                                    @Resource.Sale
+                                </th>
+
+
+                                <th data-sortable="true">
+                                    @Resource.Suggestion<br />@Resource.Purchase/@Resource.Production
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.Where(a => a.Stock != 0 || a.Scheduled != 0 || a.QuantityPurchase != 0 || a.Requested != 0 || a.SafetyStock!=0))
+                                {
+                            <tr>
+                                <td></td>
+                                <td>@item.ArticleId  </td>
+                                <td>@item.PurchaseSuggestion  </td>
+                                <td>
+                                    @item.Warehouse
+                                </td>
+                                <td>
+                                    @item.Group
+                                </td>
+                                <td>@item.Article  </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:n6}", item.StockSRes)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:n6}", item.StockRes)
+                                </td>
+                                <td class="text-right"> @string.Format("{0:n6}", item.QuantityPurchase)</td>
+
+                                @if (!ViewBag.InEnglish)
+                                {
+                                    <td class="text-right"> @string.Format("{0:n6}", item.SafetyStock)</td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n6}", item.Scheduled)
+                                    </td>
+                                }
+
+
+
+                                <td class="text-right"> @string.Format("{0:n6}", item.Requested)</td>
+
+
+                                <td class="text-right">
+                                    @if (item.PurchaseSuggestion < 0)
+                                    {
+                                        <span class="text-danger">
+                                            @string.Format("{0:n6}", (item.PurchaseSuggestion * -1))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        if (item.PurchaseSuggestion == 0)
+                                        {
+                                            <span>
+                                                @string.Format("{0:n6}", item.PurchaseSuggestion)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                @string.Format("- {0:n6}", item.PurchaseSuggestion)
+                                            </span>
+                                        }
+
+                                    }
+
+                                </td>
+
+                            </tr>
+
+                                }
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/MaterialRequirementPlan.js?v=101"></script>
+    <script>
+          var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+        var urls = {
+            GetWarehouseForTypeArticle: "@Url.Action("GetWarehouseForTypeArticle")"
+            , GetArticlesForWarehouse: "@Url.Action("GetArticlesForWarehouse")"
+            , CreateRequisition: "@Url.Action("CreateR", "Requisitions")"
+
+        };
+        var dataValues = {
+            JsonWarehouses:"@Html.Raw(Warehouses)"
+        }
+
+        $("#btnSaveCom").click(function () {
+            if ($("#dtReceipt").bootstrapTable('getSelections').length != 0) {
+
+                $('#ReportsForm').attr('action', urls.CreateRequisition);
+                var Req = [];
+                $.each($('#dtReceipt').bootstrapTable('getSelections'), function (key, value) {
+                    Req.push({ ArticleId: value.ArticleId, PurchaseSuggestion: value.PurchaseSuggestion });
+                });
+                $('#Req').val(JSON.stringify(Req));
+
+                $('#btnSaveCom').hide();
+                $('#ReportsForm').submit();
+            }
+            else {
+                alertModal(labels.information, labels.SelectFacture, "fa fa-check-circle");
+            }
+        });
+
+        function checkboxFormatter(value, row, index) {
+            if (parseFloat(row.PurchaseSuggestion) >= 0) {
+                return {
+                    disabled: true
+                };
+            }
+            return value;
+        }
+    </script>
+}

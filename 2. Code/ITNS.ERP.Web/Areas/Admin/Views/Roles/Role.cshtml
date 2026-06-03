@@ -1,0 +1,121 @@
+﻿@model ITNS.ERP.Web.ViewModels.Admin.RolesVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Roles", "Admin", new { Area = "" });
+    string Action = ViewBag.Action;
+    bool ThisUserIsAnAdmin = false;
+    if (ViewBag.ThisUserisAnAdmin != null)
+    {
+        ThisUserIsAnAdmin = ViewBag.ThisUserisAnAdmin;
+    }
+}
+
+@using (Html.BeginForm(Action, "Roles", FormMethod.Post, new { id = "RoleForm", Area = "Admin", role = "form", @class = "form-horizontal" }))
+{
+
+
+    <br />
+    <div class="row justify-content-md-center">
+        <div class="col-md-4 col-12 ">
+
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+
+                </div>
+                <div class="card-body">
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true)
+                    @Html.HiddenFor(m => m.Id)
+
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Name, Resource.Name, new { @class = "col-md-4 control-label" })
+                        <div class="col-md-12">
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Name)
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Observation, Resource.Observations, new { @class = "col-md-4 control-label" })
+                        <div class="col-md-12">
+                            @Html.TextAreaFor(m => m.Observation, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Observation)
+                        </div>
+                    </div>
+
+
+                    <div class="form-group form-group-sm">
+                        @if (ThisUserIsAnAdmin)
+                        {
+                            @Html.LabelFor(m => m.System, Resource.IsThisRoleASystemRole, new { @class = "col-md-4 control-label" })
+                            <div class="col-md-12">
+                                <div class="RadioCheckboxStyle">
+                                    <div class="radio">
+                                        @Html.RadioButtonFor(m => m.System, true, new { id = "Si", name = "Si", @class = "rSystem" })
+                                        <label for="Si">@Resource.Yes</label>
+                                        @Html.RadioButtonFor(m => m.System, false, new { id = "No", name = "No", @class = "rSystem" })
+                                        <label for="No">@Resource.No</label>
+
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.System)
+                            </div>
+                            <div class="form-group form-group-sm " id="colCompany">
+                                @Html.LabelFor(m => m.CompanyId, Resource.Companies, new { @class = "col-md-4 control-label" })
+                                <div class="col-md-12">
+                                    @Html.DropDownList("CompanyId", (IEnumerable<SelectListItem>)ViewBag.Company, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                    @Html.ValidationMessageFor(m => m.CompanyId)
+                                </div>
+                            </div>
+
+
+
+
+
+                        }
+                        else
+                        {
+
+                            @Html.HiddenFor(a => a.System)}
+
+
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        'use strict';
+
+        $(start);
+
+        function start() {
+            $('.rSystem').change(rbtSystemChange);
+            rbtSystemChange();
+        }
+
+        function rbtSystemChange () {
+
+            var SystemData = $('input[name="System"]:checked').val();
+            if (SystemData == true || SystemData == 'True' || SystemData == 'true') {
+                $('#colCompany').hide('slow');
+            } else {
+                $('#colCompany').show('slow');
+            }
+        };
+        $("#btnSave").click(function () {
+               showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#RoleForm").submit();
+        });
+    </script>
+}

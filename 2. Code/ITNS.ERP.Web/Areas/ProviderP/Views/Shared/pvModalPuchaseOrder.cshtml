@@ -1,0 +1,478 @@
+﻿@using ITNS.ERP.Localization
+@{
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateStartM = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(-3);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@* Hisotial de factura. *@
+<div class="modal fade" id="MPOLog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Tracing</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <table id="dtProcessPO"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" data-field="User">
+                                        @Resource.User
+                                    </th>
+                                    <th data-sortable="true" data-field="Status">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true" data-field="Comment">
+                                        @Resource.Information
+                                    </th>
+                                    <th data-sortable="true" data-field="CreateDate">
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Detalle Servicios. *@
+<div class="modal fade" id="MPOArticle" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Detail @Resource.Article</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <table id="dtArticlesPP"
+                               class="bootstrapTable">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th width="40%" data-field="Article">
+                                        @Resource.Article
+                                    </th>
+                                    <th width="10%" data-field="Quantity" data-align="right">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th width="10%" data-field="UnitCost" data-align="right" data-formatter="CurrencyFormatter">
+                                        @Resource.UnitCost
+                                    </th>
+                                    <th width="10%" data-field="SubTotal" data-align="right" data-formatter="CurrencyFormatter">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th width="30%" data-field="ObservationsProvider">
+                                        @Resource.ObservationsProvider
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Agregar Factura *@
+<div class="modal fade" id="MAddFile" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.Invoice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="Amount" />
+                <input type="hidden" id="POID" />
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">XML </label>
+                            <div class=" input-group">
+                                <input id="FileNameXML" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="fileXML" type="file" accept=".xml" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <button id="btnValidMAddFile" type="button" class="btn btn-outline-primary btn-xs " style="margin-top:25px">@Resource.Validate</button>
+                    </div>
+                </div>
+                <div class="row" id="pnlValid">
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">PDF </label>
+                            <div class=" input-group">
+                                <input id="FileNamePDF" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="filePDF" type="file" accept=".pdf" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label ">@Resource.Other</label>
+                            <div class=" input-group">
+                                <input id="FileNameNother" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="fileNother" type="file" accept=".pdf,.doc,.docx,.xls, .xlsx" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnSaveMAddFile" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="MAddInvoice" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.Invoice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">TOTAL </label>
+                            <div class=" input-group">
+                                <input id="AmountExt" class="form-control" type="number" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <button id="btnValidExt" type="button" class="btn btn-outline-primary btn-xs " style="margin-top:25px">@Resource.Validate</button>
+                    </div>
+                </div>
+                <div class="row" id="pnlValidEXT">
+
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">PDF </label>
+                            <div class=" input-group">
+                                <input id="FileNamePDFEx" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="filePDFEx" type="file" accept=".pdf" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label ">@Resource.Other</label>
+                            <div class=" input-group">
+                                <input id="FileNameOther" type="text" class="form-control">
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> <input id="fileOther" type="file" accept=".pdf,.doc,.docx,.xls, .xlsx" style="width: 210px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label requiredform ">@Resource.Date @Resource.Invoice </label>
+                            <div class="input-group date">
+                                @Html.TextBox("InvoiceDateExt", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnSaveMAddInvoice" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Mensaje de error*@
+
+<div class="modal fade" id="alertModalMD" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white no-margin">
+                <h5 id="AlertTitleMD" class="modal-title no-margin no-padding"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul id="alertMessageMD"></ul>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-primary btn-xs" data-dismiss="modal">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Mensajes de confirmación *@
+
+<div class="modal fade" id="MAuthorize" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input id="InvoiceID" type="hidden" />
+                <input id="StatusID" type="hidden" />
+                <h5 id="MAuthorizeTitle" class="modal-title no-margin no-padding"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <label id="MAuthorizeMessage"> </label>
+                <br />
+                <div class="col-md-12">
+                    <div class="form-group">
+                        @Html.Label("Commentlabel", Resource.Comments)
+                        @Html.TextBox("CommentInvoice", "", new { @class = "form-control" })
+                        <span id="spanErrorCommentInvoice" class="field-validation-valid">@Resource.Required</span>
+                    </div>
+                </div>
+                <div class="col-md-12 CKSendEmail">
+                    <div class="form-group">
+                        @Html.Label("SendEmail", Resource.SendNotification)
+                        @Html.CheckBox("SendEmail", new { @class = "form-control", @checked = "checked" })
+                    </div>
+                </div>
+                <div class="col-md-12 CKOutbound">
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Outbound", 0, new { id = "Outbound_0", @checked = "checked" })
+                            <label for="Outbound_0">Inbound </label>
+                            @Html.RadioButton("Outbound", 1, new { id = "Outbound_1" })
+                            <label for="Outbound_1">Outbound</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnAuthorize" type="button" class="btn btn-outline-success btn-xs">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="MChange" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin"> 
+                <h5 id="MChangeTitle" class="modal-title no-margin no-padding"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row"> 
+                <div class="col-md-12 CKOutbound">
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("OutboundChange", 0, new { id = "OutboundChange_0", @checked = "checked" })
+                            <label for="OutboundChange_0">Inbound </label>
+                            @Html.RadioButton("OutboundChange", 1, new { id = "OutboundChange_1" })
+                            <label for="OutboundChange_1">Outbound</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnAuthorizeBound" type="button" class="btn btn-outline-success btn-xs">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="MPOsearch" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.PurchaseOrder</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <input id="Complement" type="hidden" />
+            </div>
+            <div class="modal-body">
+
+                <div  class="row">
+                    <div id="pnloption" class="col-md-3 PnlChangeCom">
+                        <button id="btnChangeCom" class="btn btn-outline-primary btn-xs" type="button"><i class="fa fa-redo-alt"></i> @Resource.ChangeToComplement</button>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("PO_DateStart", DateStartM, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 ">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("PO_DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <br />
+                        <button id="btnSearchCom" class="btn btn-outline-primary btn-xs" type="button"><i class="fa fa-redo-alt"></i> @Resource.Search</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <button id="btnSaveCom" class="btn btn-outline-success btn-xs" type="button"><i class="fa fa-save"></i> @Resource.Save</button>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dtPoLoad"
+                                   data-row-style="rowStyle"
+                                   data-toggle="table"
+                                   data-click-to-select="true"
+                                   data-select-item-name="state"
+                                   data-search="true"
+                                   data-checkbox-header="false"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-checkbox="true"></th>
+                                        <th data-formatter="ButtonSelect"> </th>
+                                        <th data-sortable="true" data-field="Folio">
+                                            @Resource.Folio
+                                        </th>
+                                        <th data-sortable="true" data-field="Text_Date">
+                                            @Resource.Date
+                                        </th>
+                                        <th data-sortable="true" data-field="Provider">
+                                            @Resource.Provider
+                                        </th>
+                                        <th data-sortable="true" data-field="Group">
+                                            @Resource.Group
+                                        </th>
+                                        <th data-sortable="true" data-halign="center" data-align="right" data-field="Text_Total">
+                                            @Resource.Total
+                                        </th>
+                                        <th data-sortable="true" data-field="Currency">
+                                            @Resource.Currency
+                                        </th>
+                                        <th data-sortable="true" data-field="Text_RequiredDate">
+                                            @Resource.RequiredDate
+                                        </th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*Tipo de Poliza*@
+
+<div class="modal fade" id="MTypePolicy" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input id="TPInvoiceID" type="hidden" />
+                <h5 id="" class="modal-title no-margin no-padding">@Resource.Type @Resource.Policy</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row"> 
+                <div class="col-md-12">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("TypeThird_Parties", Resource.TypeInvoice, new { @class = "control-label" })
+                        @Html.DropDownList("TypeThird_Parties", (IEnumerable<SelectListItem>)ViewBag.TypeinvoiceProvider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnTypePolicyBranch" type="button" class="btn btn-outline-success btn-xs">Ok</button>
+                <button id="btnTypePolicy" type="button" class="btn btn-outline-success btn-xs">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="MAuthorizePolicy" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <input id="PPInvoiceID" type="hidden" />
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Authorization</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <label> @Resource.AuthorizationPolicyP</label>
+                <br />
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnAuthorizePolicy" type="button" class="btn btn-outline-success btn-xs">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>

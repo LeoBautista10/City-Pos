@@ -1,0 +1,500 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM
+
+@{
+    string Action = ViewBag.Action;
+    bool DefaltLanguaje_English = ViewBag.InEnglish;
+}
+
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.GeneralInvoiceInformation
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2 typeSale">
+                <div class="form-group">
+                    @Html.HiddenFor(m => m.SaleProject)
+                    @Html.LabelFor(m => m.TypeSale, Resource.TypeSale, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.TypeSale, (IEnumerable<SelectListItem>)ViewBag.TypeSales, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                    @Html.ValidationMessageFor(a => a.TypeSale)
+                </div>
+            </div>
+
+            <div class="col-md-2 no-display valueTaxesTrasladado">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ImpuestoTrasladadoId, Resource.Tax + " Trasladado", new { @class = "requiredform" })
+
+                    @*@if (Action != "InvoiceWitPickingList")
+                    {
+                        @Html.TextBoxFor(m => m.ImpuestoTrasladadoId, new { @class = "form-control", @readonly = "readonly" })
+                    }
+                    else
+                    {*@
+                    @Html.DropDownListFor(m => m.ImpuestoTrasladadoId, (IEnumerable<SelectListItem>)ViewBag.TaxesIVAT, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    @Html.HiddenFor(m => m.ImpuestoTrasladadoRate)
+                    @*}*@
+                    @Html.ValidationMessageFor(m => m.ImpuestoTrasladadoId)
+
+                </div>
+            </div>
+
+            <div class="col-md-2 no-display retention">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Retention, Resource.Retention, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.Retention, true, new { id = "Retention_Y" })
+                            <label for="Retention_Y">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.Retention, false, new { id = "Retention_N" })
+                            <label for="Retention_N">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.Retention)
+                </div>
+            </div>
+            <div class="col-md-2 no-display valueTaxes">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ValueTaxesId, Resource.Tax, new { @class = "requiredform" })
+
+                    @if (Action != "InvoiceWitPickingList")
+                    {
+                        @Html.TextBoxFor(m => m.ValueTaxes, new { @class = "form-control", @readonly = "readonly" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.ValueTaxesId, (IEnumerable<SelectListItem>)ViewBag.Taxes, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.HiddenFor(m => m.RetentionRate)
+                        <span class="field-validation-error" id="span_ValTaxe">@Resource.Required</span>
+                    }
+                    @Html.ValidationMessageFor(m => m.ValueTaxesId)
+
+                </div>
+            </div>
+            @if (ViewBag.InvRetencionLocal)
+            {
+                <div class="col-md-2   RetentionLocal">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.RetentionLocal, Resource.Retention + " Local", new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.RetentionLocal, true, new { id = "RetentionLocal_Y" })
+                                <label for="RetentionLocal_Y">@Resource.Yes</label>
+                                @Html.RadioButtonFor(m => m.RetentionLocal, false, new { id = "RetentionLocal_N" })
+                                <label for="RetentionLocal_N">@Resource.No</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.RetentionLocal)
+                    </div>
+                </div>
+                <div class="col-md-2  no-display  valueTaxesLocal">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ValueTaxesId, Resource.Tax, new { @class = "requiredform" })
+
+                        @Html.DropDownListFor(m => m.ValueTaxes_RL_Id, (IEnumerable<SelectListItem>)ViewBag.RetentionLocal, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.HiddenFor(m => m.Retention_local_Rate)
+                        @Html.ValidationMessageFor(m => m.ValueTaxes_RL_Id)
+                    </div>
+                </div>
+            }
+
+            @{
+                string ClassNodisplay = ViewBag.ZeroRateCompany == false ? "no-display" : "";
+            }
+            <div class="col-md-2 ZeroRateCol @ClassNodisplay">
+
+                @Html.LabelFor(m => m.ZeroRate, Resource.ZeroRate, new { @class = "requiredform" })
+                <div class="RadioCheckboxStyle">
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.ZeroRate, true, new { @class = "ZeroRate", id = "ZeroRateYes" })
+                        <label for="ZeroRateYes">@Resource.Yes</label>
+                        @Html.RadioButtonFor(m => m.ZeroRate, false, new { @class = "ZeroRate", id = "ZeroRateNO" })
+                        <label for="ZeroRateNO">@Resource.No</label>
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(a => a.ZeroRate)
+            </div>
+
+            @if (ViewBag.DoesInvoicingHandleDiscount == true)
+            {
+                <div class="col-md-2">
+                    @Html.LabelFor(m => m.Discount, Resource.Discount, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.Discount, true, new { @class = "Discount", id = "DiscountYes" })
+                            <label for="DiscountYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.Discount, false, new { @class = "Discount", id = "DiscountNo" })
+                            <label for="DiscountNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.Discount)
+                </div>
+            }
+            else
+            {
+                @Html.HiddenFor(a => a.Discount)
+            }
+
+            <div class="col-md-2 DiscountValue_col">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.DiscountRate, Resource.Value + " " + Resource.Discount.ToLower(), new { @class = "control-label requiredform" })
+                    <div class="input-group">
+                        @Html.TextBoxFor(a => a.DiscountRate, new { @class = "form-control text-right" })
+
+                        <div class="input-group-prepend ">
+                            <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.DiscountRate)
+                </div>
+            </div>
+            @if (ViewBag.SummaryInvoice_ItemizedInvoice == true)
+            {
+                <div class="col-md-2">
+                    @Html.LabelFor(m => m.PDFInvoiceTaxDetail, Resource.Invoice + " " + Resource.Resume, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.PDFInvoiceTaxDetail, true, new { @class = "PDFInvoiceTaxDetail", id = "PDFInvoiceTaxDetailY" })
+                            <label for="PDFInvoiceTaxDetailY">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.PDFInvoiceTaxDetail, false, new { @class = "PDFInvoiceTaxDetail", id = "PDFInvoiceTaxDetailN" })
+                            <label for="PDFInvoiceTaxDetailN">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.PDFInvoiceTaxDetail)
+                </div>
+            }
+            else
+            {
+                @Html.HiddenFor(a => a.PDFInvoiceTaxDetail)
+            }
+
+
+
+        </div>
+
+        <div class="row">
+
+            @if (DefaltLanguaje_English && Action == "InvoiceWitPickingList")
+            {
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.SaleOrder</label>
+                        @Html.DropDownList("SaleFolioId", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select, new { @class = "form-control comboBox" })
+
+                    </div>
+                </div>
+            }
+
+
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "control-label requiredform" })
+
+                    @if (Action == "InvoiceWitPickingList")
+                    {
+                        @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    }
+                    else
+                    {
+                        @Html.HiddenFor(a => a.CustomerId)
+                        @Html.TextBoxFor(m => m.Customer, new { @class = "form-control" })
+                    }
+                    @Html.HiddenFor(m => m.Foreign)
+                    @Html.ValidationMessageFor(m => m.CustomerId)
+                </div>
+            </div>
+            <div class="col-md-3 ShiptoDatas">
+                <div class="form-group">
+
+                    @Html.LabelFor(m => m.ShipTo, Resource.ShipTo, new { @class = "control-label requiredform" })
+                    @if (ViewBag.Action != "Detail" && ViewBag.Action != "Edit")
+                    {
+                        @Html.DropDownListFor(m => m.ShipTo, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.ShipTo)
+
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(m => m.ShipTos, new { @class = "form-control" })
+                        @Html.HiddenFor(m => m.ShipTo)
+                    }
+
+
+                </div>
+            </div>
+            <div class="col-md-3 PosDatas">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.WarehouseId, Resource.Warehouse, new { @class = "control-label requiredform" })
+                    @if (ViewBag.Action != "Detail")
+                    {
+
+                        @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouses, Resource.Select, new { @class = "form-control comboBox" })
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(a => a.Warehouse, new { @class = "form-control" })
+                    }
+                </div>
+            </div>
+
+            @if (Action == "InvoiceWitPickingList")
+            {
+
+                <div class="col-md-2 PosDatas">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.DateStart, Resource.DateStart, new { @class = "requiredform " })
+                        <div class="input-group date ">
+                            @Html.TextBoxFor(m => m.DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.DateStart)
+                </div>
+
+                <div class="col-md-2 PosDatas">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.DateEnd, Resource.DateEnd, new { @class = "requiredform " })
+                        <div class="input-group date ">
+                            @Html.TextBoxFor(m => m.DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.DateEnd)
+
+                </div>
+            }
+
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Cat_CurrencyId, Resource.Currency, new { @class = "control-label requiredform" })
+                    @Html.DropDownListFor(m => m.Cat_CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(m => m.Cat_CurrencyId)
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Cat_PaymentTermsId, Resource.PaymentTerm, new { @class = "control-label requiredform" })
+                    @Html.DropDownListFor(m => m.Cat_PaymentTermsId, (IEnumerable<SelectListItem>)ViewBag.PaymentTerm, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(m => m.Cat_PaymentTermsId)
+                </div>
+            </div>
+            @if (!ViewBag.InEnglish)
+            {
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Cat_SAT_WayToPayId, Resource.WayToPay, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.Cat_SAT_WayToPayId, (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_SAT_WayToPayId)
+                    </div>
+                </div>
+            }
+            else
+            {
+
+                @Html.HiddenFor(a => a.Cat_SAT_WayToPayId)
+
+            }
+
+            @if (!ViewBag.InEnglish)
+            {
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Cat_SAT_PaymentMethodId, Resource.PaymentMethod, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.Cat_SAT_PaymentMethodId, (IEnumerable<SelectListItem>)ViewBag.PaymentMethod, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_SAT_PaymentMethodId)
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Cat_SAT_UseCFDIId, Resource.UseOfCFDI, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.Cat_SAT_UseCFDIId, (IEnumerable<SelectListItem>)ViewBag.SatUsoCFDI, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.Cat_SAT_UseCFDIId)
+                    </div>
+                </div>
+            }
+            else
+            {
+
+                @Html.HiddenFor(a => a.Cat_SAT_PaymentMethodId)
+                @Html.HiddenFor(a => a.Cat_SAT_UseCFDIId)
+            }
+
+            <div class="col-md-3 POFolio">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.PurchaseOrder, Resource.PurchaseOrder, new { @class = "control-label " })
+                    @Html.TextBoxFor(a => a.PurchaseOrder, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.PurchaseOrder)
+                </div>
+            </div>
+            @if (ViewBag.InEnglish)
+            {
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm ">
+                        @Html.LabelFor(m => m.Reference, Resource.Reference, new { @class = "control-label" })
+                        @Html.TextBoxFor(a => a.Reference, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Reference)
+                    </div>
+                </div>
+            }
+
+
+            <div class="col-md-3">
+                <div class="form-group form-group-sm CommentPO">
+                    @Html.LabelFor(m => m.Observations, Resource.Remarks, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.Observations, 2, 2, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Observations)
+                </div>
+            </div>
+
+
+            @Html.HiddenFor(a => a.StartDateCanBeModifiedForCreditDays)
+            @if (Model.StartDateCanBeModifiedForCreditDays)
+            {
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.StartDateForCreditDays, Resource.StartDateForCreditDays, new { @class = "requiredform " })
+                        <div class="input-group date ">
+                            @Html.TextBoxFor(m => m.StartDateForCreditDays, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.StartDateForCreditDays)
+                </div>
+            }
+            else
+            {
+                @Html.HiddenFor(a => a.StartDateForCreditDays)
+            }
+
+            @if (!ViewBag.InEnglish)
+            {
+
+                <div class="col-md-2 AddCfDI_TransferRow">
+
+                    @Html.LabelFor(m => m.AddCfDI_Transfer, "Agregar Factura de traslado", new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.AddCfDI_Transfer, true, new { @class = "AddCfDI_Transfer", id = "AddCfDI_TransferYes" })
+                            <label for="AddCfDI_TransferYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.AddCfDI_Transfer, false, new { @class = "AddCfDI_Transfer", id = "AddCfDI_TransferNo" })
+                            <label for="AddCfDI_TransferNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.AddCfDI_Transfer)
+                </div>
+                <div class="col-md-2 WithCartaPorterbtn">
+
+                    @Html.LabelFor(m => m.WithCartaPorte, "Agregar Carta Porte a la factura de traslado", new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.WithCartaPorte, true, new { @class = "WithCartaPorte", id = "WithCartaPorteYes" })
+                            <label for="WithCartaPorteYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.WithCartaPorte, false, new { @class = "WithCartaPorte", id = "WithCartaPorteNo" })
+                            <label for="WithCartaPorteNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.WithCartaPorte)
+                </div>
+
+                if (Model.ErrorInvoiceTraslate)
+                {
+
+                    <div class="col-md-12">
+                        <div class="alert alert-danger" role="alert">
+                            La factura de traslado no se timbro, favor de revisar el apartado de facturas de traslado para intentar timbrar nuevamente.
+                        </div>
+                    </div>
+
+                }
+            }
+
+            <div class="col-md-2 ">
+
+                @Html.LabelFor(m => m.AddInvoicesToLink, string.Format("{0}-{1}", Resource.Add, Resource.RelatedDocs.ToLower()), new { @class = "requiredform" })
+                <div class="RadioCheckboxStyle">
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.AddInvoicesToLink, true, new { id = "AddInvoicesToLinkY", @class = "AddInvoicesToLink" })
+                        <label for="AddInvoicesToLinkY">@Resource.Yes</label>
+                        @Html.RadioButtonFor(m => m.AddInvoicesToLink, false, new { id = "AddInvoicesToLinkN", @class = "AddInvoicesToLink" })
+                        <label for="AddInvoicesToLinkN">@Resource.No</label>
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(a => a.AddInvoicesToLink)
+            </div>
+            <div class="col-md-4 col_InvoicesToLink">
+                <div class="table-responsive">
+
+                    <table class="table table-sm" id="dtInvoicesRelated">
+                        <caption style="caption-side:top !important;">
+                            @if (Action == "InvoiceWitPickingList")
+                            {
+                                <button type="button" id="btnAddInvoicesToLink" class="btn btn-outline-success btn-sm">
+                                    <i class="fa fa-plus fa-sm"></i>
+                                </button>
+                            }
+
+                        </caption>
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>@Resource.Invoice</th>
+                                <th>@Resource.TypeRelationship</th>
+                                @if (Action == "InvoiceWitPickingList")
+                                {
+                                    <th></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Lst_InvoicesRelated != null)
+                            {
+                                for (int i = 0; i < Model.Lst_InvoicesRelated.Count(); i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            @Html.HiddenFor(a => a.Lst_InvoicesRelated[i].InvoiceRelatedId)
+                                            @Html.HiddenFor(a => a.Lst_InvoicesRelated[i].InvoiceReltedUUID)
+                                            @Html.HiddenFor(a => a.Lst_InvoicesRelated[i].InvoiceRelatedFolio)
+                                            @Html.DisplayFor(a => a.Lst_InvoicesRelated[i].InvoiceReltedUUID)
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(a => a.Lst_InvoicesRelated[i].TypeRelation)
+                                            @Html.HiddenFor(a => a.Lst_InvoicesRelated[i].SAT_TypeRelationId)
+                                            @Html.DisplayFor(a => a.Lst_InvoicesRelated[i].TypeRelation)
+                                        </td>
+                                        @if (Action == "InvoiceWitPickingList")
+                                        {
+                                            <td>
+                                                <button type="button" class="btn btn-outline-danger btn-xs InvoiceLinkDeleteRow" onclick="removeInvoicesLink(this)"><i class="far fa-trash-alt"></i></button>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+       
+    </div>
+
+        </div>

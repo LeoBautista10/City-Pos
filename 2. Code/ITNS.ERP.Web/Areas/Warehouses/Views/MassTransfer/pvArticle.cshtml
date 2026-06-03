@@ -1,0 +1,367 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.MassTransfers.MassTransferVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+}
+
+@if (Model != null)
+{
+    <br />
+    if (Model.ItemSol != null && Model.ItemSol.Count() != 0)
+    {
+        <div class="card">
+            <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.DOrder
+            </div>
+            <div class="card-body collapse show" id="CoollapseFilter">
+                <div class="row">
+                    <div class="col-md-12" style="padding-right:0px; padding-left:0px;">
+                        <div class="table-responsive ">
+                            <table id="dtSolicite" class="table table-striped table-bordered table-sm ">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>@Resource.TypeProduct</th>
+                                        <th>@Resource.Article</th>
+                                        <th class="widthNumber">
+                                            @Resource.Quantity
+                                        </th>
+                                        @if (Action == "Supply")
+                                        {
+                                            <th class="widthNumber">
+                                                @Resource.Existence
+                                            </th>
+                                        }
+                                        else
+                                        {
+                                            <th class="widthNumber">
+                                                @Resource.Supplied
+                                            </th>
+
+                                            <th class="widthNumber">
+                                                @Resource.Pending2
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.ItemSol != null)
+                                        {
+                                            for (int i = 0; i < Model.ItemSol.Count; i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.ItemSol[i].TypeProductMassTransferId)
+                                                        @Html.HiddenFor(a => a.ItemSol[i].Id)
+                                                        @Html.HiddenFor(a => a.ItemSol[i].Cat_ArticleId_FK)
+                                                        @Html.HiddenFor(a => a.ItemSol[i].TypeProductMassTransfer)
+
+                                                        @Html.DisplayFor(a => a.ItemSol[i].TypeProductMassTransfer)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.ItemSol[i].ArticleFullName)
+                                                        @Html.DisplayFor(a => a.ItemSol[i].ArticleFullName)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.ItemSol[i].Quantity)
+                                                        @string.Format("{0:n0}", Model.ItemSol[i].Quantity)
+                                                    </td>
+                                                    @if (Action == "Supply")
+                                                    {
+                                                        <td class="text-right">
+                                                            <span class="badge @(Model.ItemSol[i].Stock == 0 ? "badge-danger" : "badge-info")  badge-pill" style="font-size:100% !important;">
+                                                                @string.Format("{0:n0}", Model.ItemSol[i].Stock)
+                                                            </span>
+                                                            @Html.HiddenFor(a => a.ItemSol[i].Stock)
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td class="text-right">
+                                                            @Html.HiddenFor(a => a.ItemSol[i].Supplied)
+                                                            @string.Format("{0:n0}", Model.ItemSol[i].Supplied)
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @Html.HiddenFor(a => a.ItemSol[i].Pending)
+                                                            @string.Format("{0:n0}", Model.ItemSol[i].Pending)
+                                                        </td>
+
+                                                    }
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+
+                                @if (Action == "Create" || Action=="Edit")
+                                {
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="5" class="text-right font-weight-bold">Total @Resource.Quantity:</td>
+                                            <td>
+                                                <input type="text" class="form-control text-right" id="totalToReceive" readonly />
+                                            </td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                }
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <br />
+    }
+}
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.Articles
+    </div>
+    <div class="card-body">
+        @Html.ValidationMessageFor(a => a.Item)
+
+        @if (Action == "Create" || Action == "Supply" || Action=="Edit")
+        {
+            <div class="row SearchTab">
+                <div class="col-sx-12 col-sm-12  col-md-12 col-lg-12 col-xl-8">
+                    <div class="search-input-box dropdown">
+                        <input type="text" id="inputSearch" placeholder="Teclee 3 o mas letras para buscar" class="" autocomplete="off" />
+
+                        <ul class="list-group container-suggestions" id="container-suggestions">
+                            <li>sugerencia 1</li>
+                            <li>sugerencia 2</li>
+                            <li>sugerencia 3</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+            <br />
+            <br />
+        }
+
+        <div class="row">
+            <div class="col-md-12" style="padding-right:0px; padding-left:0px;">
+                <div class="table-responsive ">
+                    <table id="dtArticle" class="table table-striped table-bordered table-sm ">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>@Resource.Article</th>
+                                <th>ID</th>
+                                <th>@Resource.Lot</th>
+                                <th>@Resource.NoSerie</th>
+
+                                @if (Action == "Create" || Action == "Supply" || Action=="Edit")
+                                {
+                                    <th>@Resource.CurrentQuantity</th>
+                                }
+                                <th class="widthNumber">
+                                    @Resource.Quantity
+                                </th>
+                                @if (Action == "Reception")
+                                {
+                                    <th class="widthNumber">
+                                        @Resource.ToReceive
+                                        @if (Model != null && Model.Item != null)
+                                        {
+                                            if (Model.Item.Count >= 50)
+                                            {
+                                                <br />
+                                                <div class="form-check form-check-inline pl-1">
+                                                    <input type="checkbox" id="CbxAllItems" class="form-check-input allCbx " />
+                                                    <label class="form-check-label" for="CbxAllItems">
+                                                        @Resource.YesToEverything
+                                                    </label>
+                                                </div>
+                                            }
+                                        }
+
+                                    </th>
+                                }
+
+                                @if (Action == "Detail")
+                                {
+                                    <th class="widthNumber">
+                                        @Resource.Received
+                                    </th>
+                                }
+
+                                <th></th>
+                                @if (Action == "Reception" || Action == "Detail")
+                                {
+                                    <th class="widthNumber">
+                                        @Resource.Shelf
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.Item != null)
+                                {
+                                    for (int i = 0; i < Model.Item.Count; i++)
+                                    {
+                                        <tr>
+
+
+                                            <td>
+                                                @Html.HiddenFor(a => a.Item[i].Ids_OP)
+                                                @Html.HiddenFor(a => a.Item[i].Id)
+                                                @Html.HiddenFor(a => a.Item[i].StatusId)
+
+                                                @Html.HiddenFor(a => a.Item[i].ArticleId)
+                                                @Html.HiddenFor(a => a.Item[i].ArticleFullName)
+                                                @Html.DisplayFor(a => a.Item[i].ArticleFullName)
+                                                @Html.ValidationMessageFor(a => a.Item[i].Article)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.Item[i].LotItemId, new { data_LotItemId = "" })
+                                                @Html.HiddenFor(a => a.Item[i].LotItemFolio, new { data_LotItemFolio = "" })
+                                                @string.Format("{0:n0}", Model.Item[i].LotItemFolio)
+                                                @Html.ValidationMessageFor(a => a.Item[i].LotItemFolio)
+                                                @Html.ValidationMessageFor(a => a.Item[i].LotItemId)
+
+                                                @if (Model.Item[i].lst_LotItemId != null)
+                                                {
+                                                    for (int l = 0; l < Model.Item[i].lst_LotItemId.Count(); l++)
+                                                    {
+                                                    @Html.HiddenFor(a => a.Item[i].lst_LotItemId[l])
+                                                    }
+                                                }
+
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.Item[i].Lot)
+                                                @string.Format("{0:n0}", Model.Item[i].Lot)
+                                                @Html.ValidationMessageFor(a => a.Item[i].Lot)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.Item[i].Series)
+                                                @Html.DisplayFor(a => a.Item[i].Series)
+                                                @Html.ValidationMessageFor(a => a.Item[i].Series)
+                                            </td>
+                                            @if (Action == "Create" || Action == "Supply" || Action=="Edit")
+                                            {
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].CurrentQuantity, new { data_CurrentQuantity = "", data_existence = "" })
+                                                    @Html.HiddenFor(a => a.Item[i].SCurrentQuantity)
+
+                                                    @string.Format("{0:n0}", Model.Item[i].SCurrentQuantity)
+                                                </td>
+                                            }
+
+                                            <td class="text-right">
+                                                @if (Action == "Create" || Action == "Supply" || Action=="Edit")
+                                                {
+                                                    @Html.TextBoxFor(a => a.Item[i].Quantity, new { @class = "form-control text-right integer Quantity", @type = "number", data_Quantity = "" })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].Quantity)
+                                                }
+                                                else
+                                                {
+                                                    @Html.HiddenFor(a => a.Item[i].Quantity, new { data_Quantity = "" })
+                                                    <span>
+                                                        @string.Format("{0:n0}", Model.Item[i].Quantity)
+                                                    </span>
+                                                }
+
+                                            </td>
+                                            @if (Action == "Reception")
+                                            {
+                                                string _IsSerie = Model.Item[i].Serialized ? "ToReceiveIsSerie" : "";
+                                                <td class="text-right">
+                                                    @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right integer ToReceive " + _IsSerie, @type = "number", data_ToReceive = "", data_isserie = Model.Item[i].Serialized })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].ToReceive)
+                                                </td>
+                                            }
+
+                                            @if (Action == "Detail")
+                                            {
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Received)
+                                                    @string.Format("{0:n0}", Model.Item[i].Received)
+                                                </td>
+                                            }
+
+                                            <td class="text-center">
+
+                                                
+
+                                                @if (Action == "Create" || Action == "Supply")
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger btn-xs PosItemDeleteRow" title="@Resource.Delete">
+                                                        <i class="far fa-trash-alt"></i>
+                                                    </button>
+                                                }
+                                                else if (Action == "Reception")
+                                                {
+                                                    if (Model.Item[i].ToReceive == Model.Item[i].Quantity)
+                                                    {
+                                                        <button type="button" class="btn btn-outline-success btn-xs btnTrafficLight" tabindex="-1">
+                                                            <i class="fas fa-check-circle"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (Model.Item[i].Quantity > Model.Item[i].ToReceive)
+                                                        {
+                                                            <button type="button" class="btn btn-outline-danger btn-xs btnTrafficLight" tabindex="-1">
+                                                                <i class="fas fa-times-circle"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="button" class="btn btn-outline-warning btn-xs btnTrafficLight" tabindex="-1">
+                                                                <i class="fas fa-exclamation-triangle"></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                }
+                                            </td>
+
+                                            @if (Action == "Reception")
+                                            {
+                                                <td class="text-right">
+                                                    @Html.TextBoxFor(a => a.Item[i].Shelf, new { @class = "form-control ", @type = "text" })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].Shelf)
+                                                </td>
+                                            }
+
+                                            @if (Action == "Detail")
+                                            {
+                                                <td class="text-right">
+                                                    @Html.DisplayFor(a => a.Item[i].Shelf)
+                                                    @Html.ValidationMessageFor(a => a.Item[i].Shelf)
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+
+
+                        @if (Action == "Create" || Action == "Edit")
+                        {
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" class="text-right font-weight-bold">Total @Resource.Quantity:</td>
+                                    <td>
+                                        <input type="text" class="form-control text-right" id="totalToReceive" readonly />
+                                    </td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

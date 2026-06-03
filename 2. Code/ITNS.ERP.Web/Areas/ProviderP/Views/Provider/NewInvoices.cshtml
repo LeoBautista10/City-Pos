@@ -1,0 +1,391 @@
+﻿@model ITNS.ERP.Web.ViewModels.ProviderP.NewPPInvoicesVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Create + " " + Resource.Invoice;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Invoice", "Provider", new { Area = "ProviderP" });
+
+    string Action = ViewBag.Action;
+
+}
+
+<div id="Invoices" ng-controller="PPInvoices">
+    @using (Html.BeginForm("NewInvoices", "Provider", FormMethod.Post, new { id = "NewComplementInvForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+        <div class="card ">
+            <div class="card-header bg-dark text-white">
+                @Resource.Information
+            </div>
+            <div class="collapse multi-collapse show" id="CollapseInformation">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                                @Html.LabelFor(m => m.ProviderId, Resource.CustomAgent, new { @class = "Third" })
+                                @Html.DropDownListFor(m => m.ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.ProviderId)
+                            </div>
+                        </div>
+                        <div class="col-md-3 Third">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.poId, Resource.PurchaseOrder, new { @class = "" })
+                                @Html.DropDownListFor(m => m.poId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox poId" })
+                                @Html.ValidationMessageFor(m => m.poId)
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label requiredform ">@Resource.Select XML's</label>
+                                <div class=" input-group">
+                                    <input id="FileNameXML" type="text" class="form-control" readonly>
+                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                        <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.xml, new { @type = "file", @accept = ".xml", @style = "width: 210px;", @class = "", @multiple = "multiple" })
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.xml)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = "requiredform" })
+                                @Html.TextAreaFor(m => m.Comment, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Comment)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <br />
+        <div add-div-directive></div>
+        <div id="InvoceFiles">
+            @if (Model != null)
+            {
+                for( var i =0; i< Model.Invoices.Count(); i++)
+                {
+                <div id="InvoceFiles@(i)" class="card informationType" style="margin-top:20px;">
+                    <div class="card-header bg-dark text-white">
+                        @Resource.Invoice <label id="Invoicei">@(i+1)</label>
+                    </div>
+                    <div class="collapse multi-collapse show" id="CollapseInformation">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group form-group-sm">
+                                        <br />
+                                        <div class="RadioCheckboxStyle">
+                                            <div class="radio">
+                                                @Html.RadioButtonFor(m => m.Invoices[i].National, true, new { id = "Invoices_" + i + "__National_true", @class = "National", @checked = "@checked" })
+                                                <label for="Invoices_@(i)__National_true">Con CFDI</label>
+                                                @Html.RadioButtonFor(m => m.Invoices[i].National, false, new { id = "Invoices_" + i + "__National_false", @class = "National" })
+                                                <label for="Invoices_@(i)__National_false">Sin CFDI</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[i].Provider, Resource.Provider + " /" + Resource.Third_Parties, new { @class = "requiredform" })
+                                        @Html.TextBoxFor(m => m.Invoices[i].Provider, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].Provider)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 ComplementT">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[i].TypeInvoiceId, Resource.TypeInvoice, new { @class = "requiredform" })
+                                        @Html.DropDownListFor(m => m.Invoices[i].TypeInvoiceId, (IEnumerable<SelectListItem>)ViewBag.TypeinvoiceProvider, new { @class = "form-control comboBox" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].TypeInvoiceId)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[i].CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                                        @Html.DropDownListFor(m => m.Invoices[i].CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].CurrencyId)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[i].FolioInvoice, Resource.Folio)
+                                        @Html.TextBoxFor(m => m.Invoices[i].FolioInvoice, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].FolioInvoice)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[i].Amount_T, Resource.Total, new { @class = "requiredform" })
+                                        @Html.TextBoxFor(m => m.Invoices[i].Amount_T, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].Amount_T)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        <label for="DateStart" class="requiredform">@Resource.Date @Resource.Invoice</label>
+                                        <div class="input-group date">
+                                            @Html.TextBoxFor(m => m.Invoices[i].InvoiceDateTime_T, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                            <div class="input-group-append add-on">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-alt"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].InvoiceDateTime_T)
+                                    </div>
+                                </div>
+                                @*<div id="PanelNationalVs" class="col-md-3">
+                                    <div class="form-group form-group-sm">
+                                        @Html.LabelFor(m => m.Invoices[i].Vsr, Resource.version + " CFDI", new { @class = "" })
+                                        <br />
+                                        <div class="RadioCheckboxStyle">
+                                            <div class="radio">
+                                                @Html.RadioButtonFor(m => m.Invoices[i].Vsr, true, new { id = "Invoices_" + i + "__Vsr_true" })
+                                                <label for="Invoices_@(i)__Vsr_true">  3.3 </label>
+                                                @Html.RadioButtonFor(m => m.Invoices[i].Vsr, false, new { id = "Invoices_" + i + "__Vsr_false" })
+                                                <label for="Invoices_@(i)__Vsr_false"> 4.0 </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>*@
+                                <div id="PanelNational" class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label requiredform ">XML</label>
+                                        <div class=" input-group">
+                                            <input id="FileNameXML@(i)" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[i].xml, new { @type = "file", @accept = ".xml", @style = "width: 210px;", @class = "xml" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].xml)
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="PanelFiles0" class="row">
+                                <div class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label requiredform ">PDF</label>
+                                        <div class=" input-group">
+                                            <input id="FileNamePDF@(i)" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[i].pdf, new { @type = "file", @style = "width: 210px;", @class = "pdf" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].pdf)
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label">@Resource.Other</label>
+                                        <div class=" input-group">
+                                            <input id="FileNameOTHER@(i)" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[i].Other, new { @type = "file", @accept = ".pdf", @style = "width: 210px;", @class = "Other" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[i].Other)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            }
+            else
+            {
+                <div id="InvoceFiles0" class="card informationType" style="margin-top:20px;">
+                    <div class="card-header bg-dark text-white">
+                        @Resource.Invoice <label id="Invoice0">1</label>
+                        <button id="Delete_0" class="btn btn-danger btn-xs float-right DeleteInvoice" type="button"><i class="fa fa-trash"></i></button>
+                    </div>
+                    <div class="collapse multi-collapse show" id="CollapseInformation">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group form-group-sm">
+                                        <br />
+                                        <div class="RadioCheckboxStyle">
+                                            <div class="radio">
+                                                @Html.RadioButtonFor(m => m.Invoices[0].National, true, new { id = "Invoices_0__National_true", @class = "National", @checked = "@checked" })
+                                                <label for="Invoices_0__National_true">Con CFDI</label>
+                                                @Html.RadioButtonFor(m => m.Invoices[0].National, false, new { id = "Invoices_0__National_false", @class = "National" })
+                                                <label for="Invoices_0__National_false">Sin CFDI</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[0].Provider, Resource.Provider + " /" + Resource.Third_Parties, new { @class = "requiredform" })
+                                        @Html.TextBoxFor(m => m.Invoices[0].Provider, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].Provider)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 ComplementT">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[0].TypeInvoiceId, Resource.TypeInvoice, new { @class = "requiredform" })
+                                        @Html.DropDownListFor(m => m.Invoices[0].TypeInvoiceId, (IEnumerable<SelectListItem>)ViewBag.TypeinvoiceProvider, new { @class = "form-control comboBox" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].TypeInvoiceId)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[0].CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                                        @Html.DropDownListFor(m => m.Invoices[0].CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].CurrencyId)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[0].FolioInvoice, Resource.Folio)
+                                        @Html.TextBoxFor(m => m.Invoices[0].FolioInvoice, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].FolioInvoice)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Invoices[0].Amount_T, Resource.Total, new { @class = "requiredform" })
+                                        @Html.TextBoxFor(m => m.Invoices[0].Amount_T, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].Amount_T)
+                                    </div>
+                                </div>
+                                <div class="col-md-3 CFDI">
+                                    <div class="form-group">
+                                        <label for="DateStart" class="requiredform">@Resource.Date @Resource.Invoice</label>
+                                        <div class="input-group date">
+                                            @Html.TextBoxFor(m => m.Invoices[0].InvoiceDateTime_T, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                            <div class="input-group-append add-on">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-alt"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].InvoiceDateTime_T)
+                                    </div>
+                                </div>
+                                @*<div id="PanelNationalVs" class="col-md-3">
+                                    <div class="form-group form-group-sm">
+                                        @Html.LabelFor(m => m.Invoices[0].Vsr, Resource.version + " CFDI", new { @class = "" })
+                                        <br />
+                                        <div class="RadioCheckboxStyle">
+                                            <div class="radio">
+                                                @Html.RadioButtonFor(m => m.Invoices[0].Vsr, true, new { id = "Invoices_0__Vsr_true", @checked = "@checked" })
+                                                <label for="Invoices_0__Vsr_true">  3.3 </label>
+                                                @Html.RadioButtonFor(m => m.Invoices[0].Vsr, false, new { id = "Invoices_0__Vsr_false" })
+                                                <label for="Invoices_0__Vsr_false"> 4.0 </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>*@
+                                <div id="PanelNational" class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label requiredform ">XML</label>
+                                        <div class=" input-group">
+                                            <input id="FileNameXML0" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[0].xml, new { @type = "file", @accept = ".xml", @style = "width: 210px;", @class = "xml" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].xml)
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="PanelFiles0" class="row">
+                                <div class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label requiredform ">PDF</label>
+                                        <div class=" input-group">
+                                            <input id="FileNamePDF0" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[0].pdf, new { @type = "file", @style = "width: 210px;", @class = "pdf" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].pdf)
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form-group form-group-sm">
+                                        <label class="control-label">@Resource.Other</label>
+                                        <div class=" input-group">
+                                            <input id="FileNameOTHER0" type="text" class="form-control" readonly>
+                                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[0].Other, new { @type = "file", @accept = ".pdf", @style = "width: 210px;", @class = "Other" })
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Invoices[0].Other)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        @*Mensaje de error*@ 
+        <div class="modal fade" id="alertModalMD" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning text-white no-margin">
+                        <h5 id="AlertTitleMD" class="modal-title no-margin no-padding"></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="alertMessageMD"></ul>
+                    </div>
+                    <div class="modal-footer" id="Alertfooter">
+                        <button type="button" class="btn btn-outline-primary btn-xs" data-dismiss="modal">Ok</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+    @section Scripts {
+        <!--Para generación de póliza-->
+        <script src="~/Content/libs/angular/angular.min.js"></script>
+        <script src="~/Content/libs/angular/ng.js"></script>
+        <script src="~/js/Areas/ProviderP/Angular/NewInvoice.js?v=3"></script> 
+            <script>
+               var urls = {
+                      ValidCFDI: "@Url.Action("ValidCFDI")"
+                    , SaveInvoice: "@Url.Action("SaveInvoice")"
+                    , GetPOExt: "@Url.Action("GetPOExt")"
+                    , SaveInvoiceEXT: "@Url.Action("SaveInvoiceEXT")"
+                    , DownloadFile:"@Url.Action("DownloadFile",new { ID="ID"})"
+                   , getRetention: "@Url.Action("GetRetention")"
+                   , LoadPOinvoice: "@Url.Action("LoadPOinvoice")"
+                };
+
+                var option = {
+                    National: "@ViewBag.National"
+                };
+
+                var labels = {
+                    select: "@Html.Raw(Resource.Select)"
+                    ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+                    ,warning: "@Html.Raw(Resource.Warning)"
+                    ,error: "@Html.Raw(Resource.Error)"
+                    ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+                    ,processing: "@Html.Raw(Resource.Processing)"
+                    ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+                    ,information: "@Html.Raw(Resource.Information)"
+                    ,Cancel: "@Html.Raw(Resource.Cancel)"
+                    ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+                    , Folio: "@Html.Raw(Resource.Folio)"
+                    , Invoice: "@Html.Raw(Resource.Invoice)"
+                    , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+                    , Required: "@Html.Raw(Resource.Required)"
+                    , InvoiceValidAmount:"@Html.Raw(Resource.InvoiceNotValidAmount)"
+                };
+
+            </script>
+    }

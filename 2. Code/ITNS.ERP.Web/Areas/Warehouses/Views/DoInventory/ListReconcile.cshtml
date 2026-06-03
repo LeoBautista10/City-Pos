@@ -1,0 +1,238 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.ControlDeskVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnReconcile = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "DoInventory", new { Area = "Inventory" });
+}
+
+@using (Html.BeginForm("ListReconcile", "DoInventory", FormMethod.Post, new { id = "reconcileForm", Area = "Inventory" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="txtSearchID">@Resource.Search @Resource.Id</label>
+                        <input type="text" onkeyup="searchInTable(this, 3)" class="form-control text-right integer" title="">
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="txtSearchID">@Resource.Search @Resource.Article</label>
+                        <input type="text" onkeyup="searchInTable(this, 1)" class="form-control" title="">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtListReconcile" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>
+                                        @Resource.Shelf
+                                    </th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.Description
+                                    </th>
+                                    <th>
+                                        @Resource.Id
+                                    </th>
+                                    <th>
+                                        @Resource.New
+                                    </th>
+                                    <th>
+                                        @Resource.Concilation
+                                    </th>
+                                    <th>
+                                        @Resource.Initial <br />
+                                        @Resource.Quantity | @Resource.High
+                                    </th>
+                                    <th>
+                                        @Resource.Remaining <br />
+                                        @Resource.Quantity | @Resource.High
+                                    </th>
+                                    <th>
+                                        @Resource.Material
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOf <br /> @Resource.Measure
+                                    </th>
+                                    <th>
+                                        @Resource.Lot
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    string Article = "";
+                                    for (int i = 0; i < Model.Count; i++)
+                                    {
+                                        if (Article == "")
+                                        {
+                                            Article = Model[i].Article;
+                                        }
+                                        else if (Article != Model[i].Article)
+                                        {
+                                            Article = Model[i].Article;
+                                            <tr>
+                                                <td>
+                                                    <hr />
+                                                </td>
+                                                <td>
+                                                    <hr />
+                                                </td>
+                                                <td>
+                                                    <hr />
+                                                </td>
+                                                <td>
+                                                    <hr />
+                                                </td>
+                                                <td colspan="7">
+                                                    <hr />
+                                                </td>
+                                            </tr>
+                                        }
+
+                                        <tr>
+                                            <td class="text-center">
+                                                @Html.HiddenFor(m => Model[i].InventoryId)
+                                                @Html.HiddenFor(m => Model[i].LoteItemId)
+                                                @Html.HiddenFor(m => Model[i].CountId)
+
+                                                @Html.HiddenFor(m => Model[i].Shelf)
+                                                @Html.DisplayFor(m => Model[i].Shelf)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(m => Model[i].Article)
+                                                @Html.HiddenFor(m => Model[i].Article)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(m => Model[i].ArticleDescription)
+                                                @Html.HiddenFor(m => Model[i].ArticleDescription)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => Model[i].LotItemFolio)
+                                                @Html.DisplayFor(m => Model[i].LotItemFolio)
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="@( Model[i].New == true ? "green" : "yellow" )">
+                                                    .....
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(m => Model[i].CountFinal, new { @class = "form-control text-right numeric" })
+                                                @Html.ValidationMessageFor(m => Model[i].CountFinal)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => Model[i].Quantity)
+                                                @Html.HiddenFor(m => Model[i].Height)
+                                                @Html.DisplayFor(m => Model[i].Quantity) | @Html.DisplayFor(m => Model[i].Height)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => Model[i].CurrentQuantity)
+                                                @Html.HiddenFor(m => Model[i].HeightRemaining)
+                                                @Html.DisplayFor(m => Model[i].CurrentQuantity) | @Html.DisplayFor(m => Model[i].HeightRemaining)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(m => Model[i].Material)
+                                                @Html.HiddenFor(m => Model[i].Material)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(m => Model[i].UM)
+                                                @Html.HiddenFor(m => Model[i].UM)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => Model[i].Lot)
+                                                @Html.DisplayFor(m => Model[i].Lot)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        .green {
+            background-color: green;
+            color: green;
+        }
+
+        .yellow {
+            background-color: yellow;
+            color: yellow;
+        }
+
+        hr {
+            padding: 1px;
+            margin: 0px;
+            border-width: 4px;
+            background-color: black !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        var urls = {
+            ListReconcile: '@Url.Action("ListReconcile")'
+            ,ListReconcileSave: '@Url.Action("ListReconcileSave")'
+        };
+
+
+        $('#btnSave').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#reconcileForm').prop('action', urls.ListReconcileSave);
+            $('#reconcileForm').submit();
+        });
+
+        $('#btnReconcile').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnReconcile').hide();
+
+            $('#reconcileForm').prop('action', urls.ListReconcile);
+            $('#reconcileForm').submit();
+        });
+
+        function searchInTable(elem, indexTD) {
+            var filter, table, tr, td, i, txtValue;
+
+            filter = elem.value.toUpperCase();
+
+            table = document.getElementById("dtListReconcile");
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td")[indexTD];
+                if (td) {
+                    txtValue = td.textContent || td.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+}

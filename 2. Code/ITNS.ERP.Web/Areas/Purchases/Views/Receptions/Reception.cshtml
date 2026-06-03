@@ -1,0 +1,138 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = ViewBag.Title;
+    ViewBag.btnExit = true;
+
+    ViewBag.btnExitUrl = Url.Action((Model.ArticleService ? "Index" : "IndexService"), "Receptions", new { Area = "Purchases" });
+
+
+
+    string Action = ViewBag.Action;
+
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+
+        ViewBag.btnBasic = true;
+        ViewBag.btnBasicName = Resource.SaveDraft;
+    }
+
+    bool HandlesScanning = false, RequiredBoxes = false, ShowWarningValidation = false;
+
+    if (ViewBag.ShowWarningValidation != null)
+    {
+        ShowWarningValidation = ViewBag.ShowWarningValidation;
+    }
+
+    if (ViewBag.HandlesScanning != null)
+    {
+        HandlesScanning = ViewBag.HandlesScanning;
+    }
+    if (ViewBag.RequiredBoxes != null)
+    {
+        RequiredBoxes = ViewBag.RequiredBoxes;
+    }
+
+}
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        .scanInfo {
+            font-size: 14px !important;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style>
+
+
+}
+
+
+
+@using (Html.BeginForm(Action, "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(m => m.ReceptionId)
+
+
+
+    @Html.HiddenFor(m => m.PurchaseOrderId)
+    @Html.HiddenFor(m => m.ExchangeRate)
+    @Html.HiddenFor(m => m.DirectPurchase)
+    @Html.HiddenFor(m => m.ArticleService)
+    @Html.HiddenFor(m => m.Inspection)
+    @Html.HiddenFor(m => m.Ubications)
+    @Html.HiddenFor(m => m.QualityCertificate)
+    @Html.HiddenFor(m => m.OriginCertificate)
+    @Html.HiddenFor(m => m.SaveAsDraft)
+
+    <div class="infoReadOnly">
+        @Html.Partial("pvCardInfo")
+        <br />
+
+        @Html.Partial("pvCardArticle")
+    </div>
+}
+@Html.Partial("pvModalDeleteFile")
+@Html.Partial("pvModalItemCodeData")
+@Html.Partial("_pvModalCreateBarcode");
+@section Scripts {
+    <script src="~/js/Areas/Purchases/Reception.js?v=115"></script>
+    <script src="~/js/Areas/Purchases/Reception/ReceptionBarCodeRead.js?v=121"></script>
+    <script src="~/js/InterpretCodes.js?v=162"></script>
+    
+    <script>
+        const dataValues = {
+            Action: "@Action",
+            InEnglish: "@ViewBag.InEnglish",
+            HandlesScanning: "@HandlesScanning",
+            RequiredBoxes: "@RequiredBoxes",
+            ShowWarningValidation: "@Html.Raw(ShowWarningValidation)"
+
+        };
+
+        const urls = {
+            UploadFile: "@Url.Action("UploadFile")"
+            , DeleteFile:"@Url.Action("DeleteFile")"
+        };
+
+        const labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , Inspection: "@Html.Raw(Resource.Inspection)"
+            , Quality: "@Html.Raw(Resource.QualityCertificate)"
+            , Origin: "@Html.Raw(Resource.CertificateOfOrigin)"
+            , ConfirmFileDeletion: "@Html.Raw(Resource.ConfirmFileDeletion)"
+            , NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+            , ThisTagHasAlreadyBeenRead: "@Html.Raw(Resource.ThisTagHasAlreadyBeenRead)"
+            , Cases: "@Html.Raw(Resource.Cases)"
+            , Required: "@Html.Raw(Resource.Required3)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , InvalidBarcode: "@Html.Raw(Resource.InvalidBarcode)"
+            , ThereOneOrMoreErrorsMarckPleaseCheck: "@Html.Raw(Resource.ThereOneOrMoreErrorsMarckPleaseCheck)"
+            , ConversionOfWeightUnits: "@Html.Raw(Resource.ConversionOfWeightUnits)"
+        };
+    </script>
+}

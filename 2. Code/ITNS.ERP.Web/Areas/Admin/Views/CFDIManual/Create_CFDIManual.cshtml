@@ -1,0 +1,110 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.CFDIManualVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title =Resource.Create+" "+ Resource.Invoice2 + " " + Resource.Manual;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "CFDIManual", new { Area = "Admin" });
+
+
+    string Action = ViewBag.Action;
+
+
+}
+
+@using (Html.BeginForm(Action, "CFDIManual", FormMethod.Post, new { id = "Form_CFDIManual", Area = "Sales", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    <div class="row justify-content-md-center">
+        <div class="col-md-6">
+            <div class="card">
+                <h5 class="card-header">@Resource.UploadFiles</h5>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.File, Resource.File + ".xls|| xlsx", new { @class = "control-label" })
+                                <div class="input-group">
+                                    @Html.TextBoxFor(m => m.File, new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-prepend ">
+                                        <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                            <span class=" fa fa-folder"></span>
+                                            <input id="fileToUpload" name="fileToUpload" type="file">
+                                        </div>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.File)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+        </div>
+    </div>
+
+  
+
+
+}
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+
+        function start() {
+            $("#btnSave").click(save);
+            $('#fileToUpload').change(doReCreate);
+        }
+
+        function save () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#Form_CFDIManual").submit();
+        };
+
+
+        function doReCreate(e) {
+            showLoading("@Html.Raw(Resource.Processing)");
+            if (!e.target.files) {
+                $("#fileToUpload").val(null);
+                hideLoading();
+                return;
+            }
+
+            if (e.target.files.length === 0) {
+                $("#fileToUpload").val(null);
+                hideLoading();
+                return;
+            }
+
+            var file = e.target.files;
+            var fileName = file[0].name;
+            var fileExtension = fileName.substr(fileName.length - 4);
+            //var fileExtensionLong = fileName.substr(fileName.length - 5);
+            var extensionIsValid = false;
+
+            if (fileExtension === '.xml')
+                extensionIsValid = true;
+
+            if (!extensionIsValid) {
+                $("#fileToUpload").val(null);
+                $("#File").val("");
+                hideLoading();
+                alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.OnlyFile+" .xml")", 'fa fa-times-circle');
+            } else {
+                $("#File").val(fileName);
+
+            }
+            hideLoading();
+        }
+    </script>
+}
+

@@ -1,0 +1,359 @@
+﻿@model ITNS.ERP.Web.ViewModels.ProviderP.NewPPInvoicesVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Reclassify + " " + Resource.Invoice;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (Model != null)
+    {
+        if (Model.Invoices.Count != 0)
+        {
+            ViewBag.BtnSave = true;
+        }
+    }
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Invoice", "Provider", new { Area = "ProviderP" });
+
+    string Action = ViewBag.Action;
+    string Color = "";
+    int i = 0;
+
+}
+@if (Model == null)
+{
+    using (Html.BeginForm("LoadExcel", "Provider", FormMethod.Post, new { id = "CFDIForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card ">
+            <div class="collapse multi-collapse show" id="CollapseInformation">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label  ">@Resource.Excel</label>
+                                <div class=" input-group">
+                                    <input id="FileNameExcel" type="text" class="form-control" readonly>
+                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                        <span class="fa fa-folder"></span>  @Html.TextBox("ReclassInvoices", "", new { @type = "file", @style = "width: 210px;" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <br />
+                            <button class="btn btn-success btn-xs margin-top" type="button" id="btn-upload" title="@Resource.Upload EXCEL"> <i class="fa fa-upload"></i> </button>
+                        </div>
+                        <div class="col-sm-3">
+                            <br />
+                            <a href="~/Files/Admin/Plantilla/Reclasificacion.xlsx"> <i class="fa fa-file-excel fa-2x text-success"></i> </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <br />
+    }
+
+}
+@if (Model != null)
+{
+    if (Model.Invoices.Count != 0)
+    {
+        using (Html.BeginForm("ReclassInvoices", "Provider", FormMethod.Post, new { id = "NewComplementInvForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+        {
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card ">
+        <div class="card-header bg-dark text-white">
+            @Resource.Information
+        </div>
+        <div class="collapse multi-collapse show" id="CollapseInformation">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                            @Html.LabelFor(m => m.ProviderId, Resource.CustomAgent, new { @class = "Third" })
+                            @Html.DropDownListFor(m => m.ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ProviderId)
+                        </div>
+                    </div>
+                    <div class="col-md-3 Third">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.poId, Resource.PurchaseOrder, new { @class = "" })
+                            @Html.DropDownListFor(m => m.poId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox poId" })
+                            @Html.ValidationMessageFor(m => m.poId)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="true"
+                               data-show-footer="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr> 
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        UUID
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-align="right" data-field="Amount">
+                                        @Resource.OriginalValue
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-field="AmountER">
+                                        @Resource.Value MXN
+                                    </th>
+                                    <th>
+                                        PDF
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.Invoices)
+                                    {
+                                        <tr> 
+                                            <td>
+                                                @Html.HiddenFor(m => m.Invoices[i].InvoiceId, new { @class = "form-control" })
+                                                @Html.HiddenFor(m => m.Invoices[i].StatusID, new { @class = "form-control" })
+                                                @Html.HiddenFor(m => m.Invoices[i].StatusName, new { @class = "form-control" })
+                                                @switch (item.StatusID)
+                                                {
+                                                    case 1:
+                                                        Color = "badge-warning";
+                                                        break;
+                                                    case 2:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 3:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case 4:
+                                                        Color = "badge-info";
+                                                        break;
+                                                    case 5:
+                                                        Color = "badge-success";
+                                                        break;
+                                                    case 6:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 7:
+                                                        Color = "badge-info";
+                                                        break;
+                                                    case 11:
+                                                        Color = "badge-dark";
+                                                        break;
+                                                    case 12:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                }
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge @Color">@item.StatusName</span>
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(m => m.Invoices[i].FolioInvoice, new { @class = "form-control" })
+                                                @item.FolioInvoice
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(m => m.Invoices[i].UUID, new { @class = "form-control" })
+                                                @item.UUID
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(m => m.Invoices[i].Provider, new { @class = "form-control" })
+                                                @item.Provider
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => m.Invoices[i].Amount, new { @class = "form-control" })
+                                                @string.Format("{0:c4}", item.Amount)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(m => m.Invoices[i].Currency, new { @class = "form-control" })
+                                                @item.Currency
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => m.Invoices[i].ExchangeRate, new { @class = "form-control" })
+                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(m => m.Invoices[i].AmountER, new { @class = "form-control" })
+                                                @string.Format("{0:c4}", item.AmountER)
+                                            </td>
+                                            <td>
+                                                <div class="form-group form-group-sm"> 
+                                                    <div class=" input-group">
+                                                        <input id="FileNamePDF@(i)" type="text" class="form-control" readonly >
+                                                        <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                            <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.Invoices[i].pdf, new { @type = "file", @style = "width: 210px;", onchange = "pdf(this)", accept = ".pdf" })
+                                                        </div>
+                                                    </div> 
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {
+                                            i++;
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        }
+    }
+    else
+    {
+        <h3>Las facturas selecionadas ya fueron reclasificadas.</h3>
+    }
+}
+
+@section Scripts {
+    <script>
+               var urls = {
+                      ValidCFDI: "@Url.Action("ValidCFDI")"
+                    , SaveInvoice: "@Url.Action("SaveInvoice")"
+                    , GetPOExt: "@Url.Action("GetPOExt")"
+                    , SaveInvoiceEXT: "@Url.Action("SaveInvoiceEXT")"
+                    , DownloadFile:"@Url.Action("DownloadFile",new { ID="ID"})"
+                   , getRetention: "@Url.Action("GetRetention")"
+                   , LoadPOinvoice: "@Url.Action("LoadPOinvoice")"
+                };
+
+                var option = {
+                    National: "@ViewBag.National"
+                };
+
+                var labels = {
+                    select: "@Html.Raw(Resource.Select)"
+                    ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+                    ,warning: "@Html.Raw(Resource.Warning)"
+                    ,error: "@Html.Raw(Resource.Error)"
+                    ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+                    ,processing: "@Html.Raw(Resource.Processing)"
+                    ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+                    ,information: "@Html.Raw(Resource.Information)"
+                    ,Cancel: "@Html.Raw(Resource.Cancel)"
+                    ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+                    , Folio: "@Html.Raw(Resource.Folio)"
+                    , Invoice: "@Html.Raw(Resource.Invoice)"
+                    , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+                    , Required: "@Html.Raw(Resource.Required)"
+                    , InvoiceValidAmount:"@Html.Raw(Resource.InvoiceNotValidAmount)"
+        };
+
+        function pdf(e) {
+            var string = e.id.split('_');
+            if (string.length > 0) {
+                var file = e.files[0]
+                if (file) {
+                    $("#FileNamePDF" + string[1]).val(file.name);
+                } 
+            }
+        }
+        
+        $('#ReclassInvoices').change(function (e) {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                return false;
+            } else {
+                var file = this.files[0]
+                if (file) {
+                    $("#FileNameExcel").val(file.name);
+                }
+            }
+        });
+
+        $("#btnSave").click(function () {
+            showLoading(labels.processing);
+            $('#btnSave').hide();
+            $('#NewComplementInvForm').submit();
+        });
+
+        $("#btn-upload").click(function () {
+            showLoading(labels.processing);
+            $('#btn-upload').hide();
+            $('#CFDIForm').submit();
+        });
+
+        $('#ProviderId').change(function () {
+            getPO();
+        });
+
+        function getPO() {
+
+            showLoading(labels.processing);
+            $('#poId').html('');
+            var model = {
+                Cat_ProviderId_FK: $('#ProviderId').val(),
+                Cat_CurrencyId_FK: 1,
+                Third_Parties: true
+            };
+
+            var request = $.ajax({
+                url: urls.LoadPOinvoice
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+
+                    $('.poId option').remove();
+                    $('.poId').append($('<option>', {
+                        value: ""
+                        , text: labels.select
+                    }));
+
+                    $.each(data, function (i, item) {
+                        $('.poId').append($('<option>', {
+                            value: item.Value
+                            , text: item.Text
+                        }));
+                    });
+
+                } else {
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        }
+
+    </script>
+}

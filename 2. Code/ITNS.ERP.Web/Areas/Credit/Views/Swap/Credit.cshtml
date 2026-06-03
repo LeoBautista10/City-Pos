@@ -1,0 +1,87 @@
+﻿@model ITNS.ERP.Web.Helpers.Credit.CreditKardexVM
+@using ITNS.ERP.Localization
+
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+
+@{
+    ViewBag.Title = "Detalle de crédito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+
+    ViewBag.btnExitUrl = Url.Action("Index", "Swap", new { Area = "Credit" });
+}
+
+@{
+    if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <script>
+            window.onload = function () {
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "@ViewBag.Error <br><br/>",
+                    allowOutsideClick: false,
+                }).then((result) => {
+                    document.location = "/Credit/Swap/";
+                });
+        }
+        </script>
+        return;
+    }
+
+}
+
+
+@{
+    if (Model == null)
+    {
+        <script>
+        window.onload = function () {
+        @Html.SwalError("Este crédito ya no acepta cambio de equipo.", "Error", "document.location='/Credit/Swap'");
+        }
+        </script>
+        return;
+    }
+}
+
+
+@{
+    CreEstatusCreditoVM CreEstatusCreditoVM = (CreEstatusCreditoVM)ViewBag.CreEstatusCreditoVM;
+
+    if (CreEstatusCreditoVM.PuedeCambiarse)
+    {
+
+        if (CreEstatusCreditoVM.Credito_Estatus == ITNS.ERP.Model.EstatusCredito.ActivoEnTiempo)
+        {
+            ViewBag.btnGeneric = true;
+        }
+    }
+
+}
+
+@{
+    string Tabs = string.Empty;
+    Tabs += "Cliente||Producto de crédito||Crédito otorgado||Equipo adquirido||Estado de cuenta";
+    string Content = string.Empty;
+    Content += @Html.Partial("pvCreditKardexCustomer").ToHtmlString() + "||";
+    Content += @Html.Partial("pvCreditKardexProduct").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexCredit").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexDevice").ToString() + "||";
+    Content += @Html.Partial("pvCreditAccountStatus").ToString();
+}
+
+<div style="float:right; padding-top:10px;">
+    <span class="badge badge-light p-2" style="font-size:10px;">
+        Crédito: @Model.Credito_Id.ToString("D8") / @Model.Credito_Estatus
+    </span>
+</div>
+
+
+
+
+@Html.BootstrapTab(Tabs, Content, 0, "tabKardexCustomer", "mt-3")
+
+@section Scripts {
+    @Html.Partial("pvSwapAction", CreEstatusCreditoVM)
+}

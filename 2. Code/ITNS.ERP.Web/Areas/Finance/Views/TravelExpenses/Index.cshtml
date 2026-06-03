@@ -1,0 +1,314 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.TravelExpenses.TravelExpensesVM>
+@using ITNS.ERP.Localization
+@{
+
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "TravelExpenses", new { Area = "Finance" });
+    ViewBag.btnSearch = true;
+
+    bool AdminTecnicos = ViewBag.AdminTecnicos,
+         AdminAdministracion = ViewBag.AdminAdministracion,
+         GestionReservaciones = ViewBag.GestionReservaciones,
+         GestionViaticos = ViewBag.GestionViaticos,
+         Admin = ViewBag.Admin;
+}
+
+@using (Html.BeginForm("Index", "TravelExpenses", FormMethod.Post, new { id = "FrmTravelExpenses", Area = "Finance" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="table-responsive">
+
+                        <table id="dtPerDiemFormat"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtFoliosIndex"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reason2
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Amount
+                                        <br />
+                                        @Resource.Requested
+                                    </th>
+                                    <th data-sortable="true">
+
+                                        @Resource.VerifiedAmount
+                                    </th>
+                                    <th data-sortable="true">
+
+                                        @Resource.AmountToVerify
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.State @Resource.Origin
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.State @Resource.Destination
+                                    </th>
+                                    <th data-sortable="true">
+                                        <i class="fa fa-calendar"></i>
+                                        @Resource.Departure (@Resource.Date)
+                                    </th>
+                                    <th data-sortable="true">
+                                        <i class="fa fa-calendar"></i>
+                                        @Resource.Return (@Resource.Date)
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CreatedDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CreatedBy
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        string ColorStatus = "primary";
+                                <tr>
+
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("Detail", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                            @switch (item.Status)
+                                            {
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Created:
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Reject:
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Reject:
+
+                                                    //Edit
+                                                    if (Admin || item.IsMime)
+                                                    {
+                                                        <a href="@Url.Action("Edit", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+
+                                                    break;
+
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Requested:
+                                                    //Admin Tecnicos
+                                                    if (AdminTecnicos)
+                                                    {
+                                                        <a href="@Url.Action("AdminTechnicians", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize Admin @Resource.Technicians">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Authorized:
+                                                    if (AdminAdministracion)
+                                                    {
+                                                        <a href="@Url.Action("Administration", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize @Resource.Administration">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Authorized:
+                                                    if (item.AnyReservation == true)
+                                                    {
+                                                        if (GestionReservaciones)
+                                                        {
+                                                            <a href="@Url.Action("Reservations", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Reservations">
+                                                                <i class="fas fa-lock-open"></i>
+                                                            </a>
+                                                        }
+
+                                                    }
+                                                    else
+                                                    {
+                                                        goto case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Reservations_Authorized;
+                                                    }
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Reservations_Authorized:
+                                                    if (GestionViaticos)
+                                                    {
+                                                        <a href="@Url.Action("TravelAllowance", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelAllowance_Authorized:
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.WorkingTravelExpenses:
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesReject:
+                                                    if (item.IsMime || Admin)
+                                                    {
+                                                        <a href="@Url.Action("AddExpenseAccount", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.ExpenseAccount">
+                                                            <i class="fas fa-receipt"></i>
+                                                        </a>
+                                                    }
+
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.SentTravelExpenses:
+                                                    if (AdminAdministracion)
+                                                    {
+                                                        <a href="@Url.Action("ExpenseAccountAutorization", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize @Resource.ExpenseAccount">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesAuthorized:
+                                                    if (item.TravelExpense_ExpenseAccountVM != null && item.TravelExpense_ExpenseAccountVM.PendingAmountAdministration != 0)
+                                                    {
+                                                        <a href="@Url.Action("AdjustTravelExpense", "TravelExpenses", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.Adjust @Resource.Amount3">
+                                                            <i class="fas fa-money-bill-alt"></i>
+                                                        </a>
+                                                    }
+                                                    break;
+
+                                            }
+
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @item.Prefix
+                                    </td>
+                                    <td>
+                                        @switch (item.Status)
+                                        {
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Created:
+                                                ColorStatus = "primary";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Requested:
+                                                ColorStatus = "info";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Authorized:
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Authorized:
+                                                ColorStatus = "success";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Reject:
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Reject:
+
+                                                ColorStatus = "danger";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Reservations_Authorized:
+                                                ColorStatus = "primary";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelAllowance_Authorized:
+                                                ColorStatus = "success";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.WorkingTravelExpenses:
+                                                ColorStatus = "info";
+                                                break;
+
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.SentTravelExpenses:
+                                                ColorStatus = "primary";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesReject:
+                                                ColorStatus = "danger";
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesAuthorized:
+                                                ColorStatus = "success";
+                                                break;
+                                        }
+                                        <span class="badge badge-@ColorStatus">@item.StatusText</span>
+
+                                    </td>
+                                    <td>
+                                        @item.Reason
+                                    </td>
+                                    <td class="text-right">
+                                        $ @string.Format("{0:0.00}", item.TotalExpenditureProject)
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.TravelExpense_ExpenseAccountVM != null)
+                                        {
+                                            <span>
+                                                @string.Format("{0:C2}", item.TravelExpense_ExpenseAccountVM.VerifiedAmount)
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.TravelExpense_ExpenseAccountVM != null)
+                                        {
+                                            <span>
+                                                @string.Format("{0:C2}", item.TravelExpense_ExpenseAccountVM.AmountToVerify)
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.CityOrigin
+                                    </td>
+                                    <td>
+                                        @item.CityDestination
+                                    </td>
+                                    <td>
+                                        @item.DateDepartureString
+                                    </td>
+                                    <td>
+                                        @item.DateReturnString
+                                    </td>
+                                    <td>
+                                        @item.CreatedDateString
+
+                                    </td>
+                                    <td>
+                                        @item.CreatedBy
+
+                                    </td>
+
+                                </tr>
+                                    }
+                                }
+
+
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section Scripts{
+    <script>
+
+        $("#btnSearch").click(function () {
+                                                showLoading("@Html.Raw(Resource.Processing)");
+            $("#BtnNew").hide();
+            $("#FrmTravelExpenses").submit();
+                                            });
+    </script>
+
+}

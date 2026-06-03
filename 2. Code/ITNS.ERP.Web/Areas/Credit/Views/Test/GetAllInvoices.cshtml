@@ -1,0 +1,220 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.CreditInvoice.GetAllInvoicesVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.Invoices;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    ViewBag.btnSearch = true;
+
+}
+
+@using (Html.BeginForm("GetAllInvoices", "Test", FormMethod.Post, new { id = "FormFacturas", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("Company", (IEnumerable<SelectListItem>)ViewBag.Company, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.CreditNumber</label>
+                            @Html.TextBox("CreditoId", null, new
+                            {
+                                @class = "form-control integer q_control",
+                                placeholder = @Resource.CreditNumber,
+                                maxlength = "10",
+                                type = "text"
+                            })
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+
+                        <br />
+                        <table id="dtGetAllInvoice"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtGetAllInvoices"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">@Resource.Id</th>
+                                    <th data-sortable="true">#@Resource.CreditNumber</th>
+                                    <th data-sortable="true">@Resource.Status</th>
+                                    <th data-sortable="true">@Resource.Folio</th>
+                                    <th data-sortable="true">UUID</th>
+                                    <th ddata-sortable="true">@Resource.Name @Resource.Document</th>
+                                    <th ddata-sortable="true">@Resource.Name CFDI</th>
+                                    <th data-sortable="true">#@Resource.Invoice</th>
+                                    <th data-sortable="true">@Resource.Observations</th>
+                                    <th data-sortable="true">@Resource.Total</th>
+                                    <th data-sortable="true">@Resource.Subtotal</th>
+                                    <th data-sortable="true">IVA</th>
+                                    <th data-sortable="true">% IVA</th>
+
+                                    <th>@Resource.Invoice</th>
+
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("GetPaymentComplement", "Test", new { UUID = item.UUID, Area = "Credit" })" class="btn btn-outline-success btn-xs" title="@Resource.PaymentComplements">
+                                                        <i class="fas fa-receipt"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>@item.Id</td>
+                                            <td>@item.CreditoId</td>
+
+                                            <td>
+                                                @{
+                                                    string badgeClass = "";
+                                                    string badgeText = Utilities.GetDisplayName(item.Estatus);
+
+                                                    switch (item.Estatus)
+                                                    {
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.Solicitado:
+                                                            badgeClass = "badge badge-info";      // azul
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.Enproceso:
+                                                            badgeClass = "badge badge-warning";   // amarillo
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.Generado:
+                                                            badgeClass = "badge badge-success";   // verde
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.Error:
+                                                            badgeClass = "badge badge-danger";    // rojo
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.Cancelado:
+                                                            badgeClass = "badge badge-dark";      // negro
+                                                            break;
+
+                                                        case ITNS.ERP.Model.CreFacturacionEstatus.ReferenciaFacturaPendiente:
+                                                            badgeClass = "badge badge-secondary";
+                                                            break;
+
+                                                        default:
+                                                            badgeClass = "badge badge-secondary"; // gris
+                                                            break;
+                                                    }
+                                                }
+                                                <span class="@badgeClass">@badgeText</span>
+                                            </td>
+                                            <td>@item.Folio</td>
+                                            <td>@item.UUID</td>
+                                            <td>@item.NombreDocumento</td>
+                                            <td>@item.NombreCFDI</td>
+                                            <td>@item.IdFactura</td>
+                                            <td>@item.Observaciones</td>
+                                            <td>@item.Total.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                            <td>@item.Subtotal.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                            <td>@item.IVA.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                            <td>@(item.PorcentajeIVA.ToString("P0"))</td>
+                                            <td>
+                                                <a href="@Url.Action("GetPdfInvoice", "ManualInv", new {Id =item.IdFactura, Area = "Finance" })" target="_blank" class="btn btn-outline-primary btn-sm" role="button" title="@("PDF "+ Resource.Invoice)">
+                                                    <i class="fas fa-file-invoice"></i>
+                                                </a>
+                                                <a href="@Url.Action("DowloadXML", "ManualInv", new { Id =item.IdFactura ,Area = "Finance" })" target="_blank" class="btn btn-outline-success btn-sm" role="button" title="@("XML "+Resource.Invoice)">
+                                                    <i class="fas fa-file-code"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    @section Scripts {
+        <script>
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormFacturas").submit();
+        });
+        </script>
+    }
+}
+

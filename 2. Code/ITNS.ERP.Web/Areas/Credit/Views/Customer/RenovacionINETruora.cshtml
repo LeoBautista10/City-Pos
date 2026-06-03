@@ -1,0 +1,193 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreClienteExVM
+@using ITNS.ERP.Localization
+
+
+@{
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+
+
+    string Action = ViewBag.Action;
+    string Controll = ViewBag.Controller;
+    string ExitController = ViewBag.ExitController;
+
+    ViewBag.Vigencia_INE = Model.Vigencia_INE;
+    ViewBag.Vigencia_Comprobante = Model.Vigencia_Comprobante;
+
+    int stateId = 0;
+    int cityId = 0;
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", ExitController, new { Area = "Credit" });
+
+
+    ViewBag.Title = Resource.Credit + " / " + Resource.Catalog + " " + Resource.Customers + " * ";
+    if (ViewBag.Action == "Create") { ViewBag.Title += " - " + Resource.New + " " + Resource.Customer; }
+
+    if (Model != null)
+    {
+        stateId = Model.Cat_StateId == null ? 0 : Model.Cat_StateId.Value;
+        cityId = Model.Cat_CityId == null ? 0 : Model.Cat_CityId.Value;
+    }
+
+
+    var Caller = "Truora";
+
+    var TruoraProcessId = string.IsNullOrEmpty(ViewBag.TruoraProcessId) ? string.Empty : ViewBag.TruoraProcessId;
+
+
+    bool ViewError = ViewBag.Error == null ? false : ViewBag.Error;
+
+}
+
+@{
+    var imagenes = new List<string>();
+    imagenes.Add("ArchivoComprobante");
+    imagenes.Add("INEFront");
+    imagenes.Add("INEBack");
+}
+
+
+@{
+    if (ExitController == "Eval")
+    {
+        @Html.Partial("pvCreditSteps")
+    }
+}
+
+@{
+    if (ViewError)
+    {
+        <div class="alert alert-danger text-center">
+            <h5><strong>Verificar la información de los datos resaltados con <span class="text-danger">rojo</span></strong></h5>
+        </div>
+    }
+}
+
+
+@Html.Partial("_CssImagenes", imagenes)
+
+@if (ViewBag.Errores != null)
+{
+<div class="alert alert-warning">
+    <ul>
+        @foreach (var error in ViewBag.Errores)
+        {
+            <li>@error</li>
+        }
+    </ul>
+</div>
+}
+
+
+@using (Html.BeginForm(Action, "Customer", FormMethod.Post, new { id = "catalogForm", Area = "Catalogs", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    <input type="hidden" name="ExitController" value="@ExitController" />
+    <input type="hidden" name="Caller" value="@Caller" />
+
+    @Html.AntiForgeryToken()
+    @*@Html.ValidationSummary(true)*@
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.CompanyId_FK)
+    @Html.HiddenFor(a => a.DirEstado)
+    @Html.HiddenFor(a => a.DirCiudad)
+    @Html.HiddenFor(a => a.Created_Date)
+    @Html.HiddenFor(a => a.Created_User)
+
+    @Html.HiddenFor(a => a.MetaMap.MetaMapReferencia)
+    @Html.HiddenFor(a => a.MetaMap.MetaMapReferenciaId)
+    @Html.HiddenFor(a => a.TruoraProcessId)
+
+
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneralEx.cshtml", Model)
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvINEEx.cshtml", Model.Comprobantes)
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvAddressEx.cshtml")
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvReferenciasEx.cshtml", Model.Referencias)
+
+
+
+}
+
+
+
+
+@section Scripts {
+
+
+    <script>
+        var _verificationId = "@TruoraProcessId";
+    </script>
+
+
+    <script>
+        var ids = {
+           stateId: "@stateId"
+            ,cityId: "@cityId"
+            ,mStateId: 0
+            , mCity: 0
+            , AteriscosRequeridos: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+            , direccionrequeridaalmenos1: "@Html.Raw(Resource.ErrorAddressRequired)"
+            , ErrorShipTo:"@Html.Raw(Resource.ErrorShipTo)"
+            , action: "@Action"
+
+        };
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+
+        };
+        var urls = {
+              GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getShipTo: "@Url.Action("GetShipTo")"
+            , updateShipTo: "@Url.Action("UpdateShipTo")"
+            , addShipTo: "@Url.Action("AddShipTo")"
+            , deleteShipTo: "@Url.Action("DeleteShipTo")"
+            , GetAllShipTo:"@Url.Action("GetAllShipTo")"
+            , CheckIfExists:"@Url.Action("CheckIfExists")"
+        };
+    </script>
+    <script>
+        var MesesAntiguedadComprobante = @ViewBag.MesesAntiguedadComprobante;
+    </script>
+    @{ var v = DateTime.Now.ToOADate().ToString(); }
+    <script src="~/js/Areas/Credit/CreValidacion.js?v=@v"></script>
+    <script src="~/js/Areas/Credit/CodigoPostal.js?v=@v"></script>
+    <script src="~/js/Areas/Credit/Customer.js?v=@v"></script>
+
+
+    <script>
+
+        function convertImageToBase64(img) {
+            var canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            var dataURL = canvas.toDataURL();
+            return dataURL;
+        }
+    </script>
+
+    @if (ViewBag.ComboColonias != null)
+    {
+        <script>
+            $('#Cat_CountryId').prop("disabled", true);
+            $('#Cat_StateId').prop("disabled", true);
+            $('#Cat_CityId').prop("disabled", true);
+        </script>
+    }
+
+}
+
+@Html.Partial("_ScriptImagenes", imagenes)

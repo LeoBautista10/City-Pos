@@ -1,0 +1,149 @@
+﻿@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = Resource.Home;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{ IEnumerable<ITNS.ERP.Web.ViewModels.Admin.MenuVM> Menu = new List<ITNS.ERP.Web.ViewModels.Admin.MenuVM>();
+
+    if (ViewBag.Menu != null)
+    {
+        Menu = ViewBag.Menu;
+        ViewBag.Title = Menu.FirstOrDefault().Name;
+    }
+
+    ViewBag.FavoritesContainer = "Custom";
+  
+}
+
+
+<link href="~/Content/fonts/fontawesome/v6.7.1/css/fontawesome.min.css" rel="stylesheet" />
+<link href="~/Content/fonts/fontawesome/v6.7.1/css/solid.min.css" rel="stylesheet" />
+
+<style>
+    :root {
+        --company-custom-color: @Html.Raw(ViewBag.HomeIconBackColor);
+    }
+
+    .HomeIconSectionBackGroundColor {
+        background-color: @Html.Raw(ViewBag.HomeIconSectionBackGroundColor);
+    }
+
+    .HomeIconColor {
+        color: @Html.Raw(ViewBag.HomeIconBackColor);
+    }
+
+    .icon-size {
+        font-size: 11px;
+    }
+
+    .custom-back-color {
+        background-color: var(--company-custom-color);
+    }
+
+    .custom-fore-color {
+        color:  @Html.Raw(ViewBag.HomeIconBackColor);
+    }
+
+    .no-underline:hover {
+        text-decoration: none;
+    }
+
+    .uppercase {
+        text-transform: uppercase;
+    }
+    .option-menu-container {
+        width:150px !important;
+        display:inline-block;
+    }
+</style>
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10">
+            @if (Menu != null)
+            {
+                foreach (var item in Menu)
+                {
+                    if (item.Submenu.Any())
+                    {
+                        foreach (var level in item.Submenu)
+                        {
+
+                            if (level.Url == "#")
+                            {
+                                <div class="row mb-1">
+                                    @if (level.Submenu.Any())
+                                    {
+                                        <div class="col-12 HomeIconSectionBackGroundColor">
+                                            <h6><strong>@item.Name /  @level.Name</strong></h6>
+                                        </div>
+                                        foreach (var level2 in level.Submenu)
+                                        {
+                                            if (level2.Url != "#")
+                                            {
+                                                var levelIcon = string.IsNullOrEmpty(level2.Icon) ? "fas fa-wrench" : level2.Icon;
+                                                var target = "_option" + @level2.Id;
+                                                target = "_self";
+                                                <div class="text-center option-menu-container  mt-2 mb-2">
+                                                    <a href="@level2.Url" target="@target" class="no-underline icon-size">
+                                                        <span class="fa-stack fa-2x HomeIconColor">
+                                                            <i class="fa-solid fa-circle fa-stack-2x"></i>
+                                                            <i class="fa-solid @levelIcon fa-stack-1x fa-inverse"></i>
+                                                        </span>
+                                                        <div class="mt-2 uppercase small">
+                                                            @level2.Name
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            }
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                    }
+                }
+            }
+
+        </div>
+        <div class="col-md-2 text-center">
+            <br />
+            <label> <b>@Resource.ExchangeRate </b>:  @DateTime.Now.ToShortDateString()</label>
+            @foreach (var c in ViewBag.Currency)
+            {
+                if (c.ExchangeRate != 1)
+                {
+                    <br />
+                    <label> <b>@c.Code</b>:  @string.Format("{0:c4}", c.ExchangeRate)</label>
+                }
+            }
+        </div>
+    </div>
+
+</div>
+
+@Html.Partial("pvModalChangePassword")
+@section Scripts {
+    <script>
+        $(document).keydown(function (event) {
+            if (event.which == 107) { // numeric +
+                $("#menuButton").click();
+                setTimeout(function () {
+                    $(`input[placeholder="Search"]`).focus();
+                }, 200)
+                return false;
+            }
+        });
+
+        
+    </script>
+}
+
+
+
+
+
+
+
+

@@ -1,0 +1,245 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Credit.CreTemplateCreditoVM
+
+@{
+    ViewBag.Title = "Modelos del Template " + Model.Code;
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    var TemplateId_FK = ViewBag.TemplateId_FK;
+    ViewBag.Breadcrumbs = "<a href='/NC/TemplateCredito'>Templates para Crédito</a>|<a href='/NC/TemplateCredito/Edit/" + TemplateId_FK + "'>Template " + Model.Code + "</a>|Modelos";
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/TemplateCredito/Edit/" + TemplateId_FK;
+}
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+}
+
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        Modelos
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <table class="table table-condensed table-striped">
+                    <thead>
+                        <tr>
+                            <th colspan="4" class="text-center">Modelo</th>
+                            <th colspan="3" class="text-center">Plazos</th>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th>Marca</th>
+                            <th>Código</th>
+                            <th>Modelo</th>
+                            <th class="text-center">Semanas</th>
+                            <th class="text-center">Enganche (%)</th>
+                            <th class="text-center">Interés (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="PlazoArticulo" tabindex="-1" aria-labelledby="plazoArticulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="ModalLabel">Modelo Template</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-center" id="ModeloTemplate"></p>
+                <plazos-component></plazos-component>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="guardar_datos()" data-bs-dismiss="modal">Actualizar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form action="/NC/TemplateCredito/GuardarPlazosArticulosTemplate/" method="post" id="frmUpdate"></form>
+
+@section Scripts{
+
+    <script src="/Credit/UI/GetComponent/Plazos"></script>
+
+    <script>
+
+
+        var plazos = [];
+
+        let modelos = [];
+
+        let ArticuloId_FK = 0;
+
+        let TemplateCreditoId_FK = 0;
+
+        let ArticuloTemplateCreditoId_FK = 0;
+
+        function mostrar_modelos() {
+
+
+            let modelo_td = null;
+            const tbody = document.getElementById("tbody");
+
+            modelos.forEach(modelo => {
+
+                var i = 0;
+
+                modelo.Plazos.forEach(plazo => {
+
+                    i++;
+
+                    let backgroundColor = i == 1 ? '#efefef' : '';
+
+                    let modelo_tr = document.createElement('tr');
+                    //modelo_tr.style.backgroundColor = backgroundColor;
+
+                    if (i == 1) {
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.className = "text-center";
+                        //modelo_td.innerHTML = `<a title='editar' target="_modelo" href="/NC/TemplateCredito/Modelo/${modelo.Id},@TemplateId_FK" class="btn"><i class="fa fa-edit"></i></a>`;
+                        modelo_td.innerHTML = `<a title='editar' href="javascript:;" onclick="mostrar_plazos(${modelo.Id})" class="btn" data-bs-toggle="modal" data-bs-target="#PlazoArticulo"><i class="fa fa-edit"></i></a>`;
+                        //modelo_td.innerHTML = `&nbsp;`;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = modelo.Marca;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = modelo.Codigo;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = modelo.Modelo;
+                        modelo_tr.appendChild(modelo_td);
+                    } else {
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent= ``;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = ``;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = ``;
+                        modelo_tr.appendChild(modelo_td);
+
+                        modelo_td = document.createElement('td');
+                        modelo_td.textContent = ``;
+                        modelo_tr.appendChild(modelo_td);
+
+                    }
+
+                    modelo_td = document.createElement('td');
+                    modelo_td.className = "text-center";
+                    modelo_td.textContent = plazo.Semanas;
+                    modelo_tr.appendChild(modelo_td);
+
+                    modelo_td = document.createElement('td');
+                    modelo_td.className = "text-center";
+                    modelo_td.textContent = plazo.Enganche;
+                    modelo_tr.appendChild(modelo_td);
+
+                    modelo_td = document.createElement('td');
+                    modelo_td.className = "text-center";
+                    modelo_td.textContent = plazo.Interes;
+                    modelo_tr.appendChild(modelo_td);
+
+
+                    tbody.appendChild(modelo_tr);
+
+                });
+
+
+
+
+            });
+
+        }
+
+        function set_data(data) {
+            modelos = data;
+            mostrar_modelos();
+        }
+
+        function solo_lectura() {
+
+            var inputs = document.querySelectorAll("input");
+            if (inputs != undefined) {
+                inputs.forEach(element => {
+                    element.setAttribute("disabled", true);
+                });
+            }
+        }
+
+        function leer_datos() {
+            fetch("/NC/TemplateCredito/ArticulosDisplay/@TemplateId_FK", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => set_data(data))
+                .catch(error => console.log(error))
+        }
+
+        function mostrar_plazos(id) {
+            var info = modelos.filter(articulo => (articulo.Id === id));
+            if (info != undefined) {
+
+                console.log(info[0]);
+
+                ArticuloId_FK = info[0].Id;
+                ArticuloTemplateCreditoId_FK = info[0].ArticuloTemplateCreditoId_FK;
+                TemplateCreditoId_FK = @TemplateId_FK;
+
+                document.getElementById("ModeloTemplate").textContent = `${info[0].Codigo} ${info[0].Modelo}`;
+                document.querySelector("plazos-component").setAttribute("data-ref", JSON.stringify(info[0].Plazos));
+            }
+        }
+
+        function guardar_datos() {
+
+            let i = -1;
+            let frm = document.getElementById("frmUpdate");
+            let data = document.querySelector("plazos-component").get_data();
+
+            frm.innerHTML = "";
+            data.forEach(element => {
+                i++;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].Semanas" value="${element.Semanas}" />`;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].Enganche" value="${element.Enganche}" />`;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].Interes" value="${element.Interes}" />`;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].ArticuloId_FK" value="${ArticuloId_FK}" />`;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].ArticuloTemplateCreditoId_FK" value="${ArticuloTemplateCreditoId_FK}" />`;
+                frm.innerHTML += `<input type="hidden" name="CrePlazosArticuloTemplateCredito[${i}].TemplateCreditoId_FK" value="${TemplateCreditoId_FK}" />`;
+
+            });
+
+            frm.submit();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            leer_datos();
+            //solo_lectura();
+        });
+
+
+    </script>
+
+
+}
+

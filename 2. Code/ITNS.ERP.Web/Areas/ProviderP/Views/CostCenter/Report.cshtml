@@ -1,0 +1,393 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ProviderP.CostCenterVM>
+    @using ITNS.ERP.Localization
+
+    @{
+        ViewBag.Title = Resource.Report + " " + Resource.CostCenter;
+        Layout = "~/Views/Shared/_Layout.cshtml";
+        ViewBag.btnSearch = true;
+
+        DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1); ViewBag.BtnNew = true;
+
+        ViewBag.BtnNew = true;
+        ViewBag.btnNewUrl = Url.Action("NewManualCC", "CostCenter", new { Area = "ProviderP" });
+
+    }
+
+    @using (Html.BeginForm("Report", "CostCenter", FormMethod.Post, new { id = "InvoiceForm", Area = "ProviderP" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card">
+            <div class="card-header text-white bg-dark">
+                @Resource.Filters
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.Label("CostCenter", Resource.Department, new { @class = "control-label" })
+                            @Html.DropDownList("CostCenter", (IEnumerable<SelectListItem>)ViewBag.CostCenter, Resource.Select + "...", new { @class = "form-control comboBox", })
+                            <span id="ProviderVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.Label("User", Resource.User, new { @class = "control-label" })
+                            @Html.DropDownList("User", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox", })
+                            <span id="ProviderVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.Label("Account", Resource.Account, new { @class = "control-label" })
+                            @Html.DropDownList("Account", (IEnumerable<SelectListItem>)ViewBag.Account, Resource.Select + "...", new { @class = "form-control comboBox", })
+                            <span id="ProviderVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label> </label>
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Type", 0, new { id = "Type_0", @checked = "checked" })
+                                <label for="Type_0">@Resource.Full</label>
+                                @Html.RadioButton("Type", 1, new { id = "Type_1" })
+                                <label for="Type_1">@Resource.Manual</label>
+                                @Html.RadioButton("Type", 2, new { id = "Type_2" })
+                                <label for="Type_2">@Resource.Invoice</label>
+                                @Html.RadioButton("Type", 3, new { id = "Type_3" })
+                                <label for="Type_3">@Resource.Bank</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+
+        <div class="card">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dt_PPInvoice"
+                                   data-pagination="true"
+                                   data-page-size="100"
+                                   data-page-list="[5, 10, 25, 50, 100, 200]"
+                                   data-show-export="true"
+                                   data-show-columns="true"
+                                   data-cookie="true"
+                                   data-cookie-id-table="dt_PPInvoice"
+                                   data-row-style="rowStyle"
+                                   data-toggle="table"
+                                   data-click-to-select="true"
+                                   data-select-item-name="state"
+                                   data-search="true"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true">
+                                            @Resource.Origin
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Date  @Resource.Policy
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Policy
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.CostCenter
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Department
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.User
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Account
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Account
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Comments
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.CreatedBy
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.CreatedDate
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Expenses
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Code
+                                            <br />
+                                            @Resource.Department
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Group
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Provider
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Folio
+                                            <br />
+                                            @Resource.Invoice
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        foreach (var item in Model)
+                                        {
+                                    <tr>
+                                        <td>
+                                            @item.Origen
+                                        </td>
+                                        <td>
+                                            @item.Date
+                                        </td>
+                                        <td>
+                                            @item.FolioPol
+                                        </td>
+                                        <td>
+                                            @item.CostCenter
+                                        </td>
+                                        <td>
+                                            @item.Department
+                                        </td>
+                                        <td>
+                                            @item.User
+                                        </td>
+                                        <td>
+                                            @item.Account
+                                        </td>
+                                        <td>
+                                            @item.AccountName
+                                        </td>
+                                        <td>
+                                            @item.Comments
+                                        </td>
+                                        <td>
+                                            @item.UserCreate
+                                        </td>
+                                        <td>
+                                            @item.DateCreate
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.Expenses)
+                                        </td>
+                                        <td>
+                                            @item.DepartmentCode
+                                        </td>
+                                        <td>
+                                            @item.AccountNameFather
+                                        </td>
+                                        <td>
+                                            @item.Provider
+                                        </td>
+                                        <td>
+                                            @item.InvFolio
+                                        </td>
+                                    </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @section Scripts {
+        <script src="~/js/Areas/ProviderP/Invoice.js?v=10"></script>
+        <script>
+        var urls = {
+            ChangeStatusInvoice: "@Url.Action("ChangeStatusInvoice")",
+            DownloadFile:"@Url.Action("DownloadFile",new { ID="ID"})",
+            LoadPO: "@Url.Action("LoadPO")",
+            SelectPO: "@Url.Action("SelectPO")",
+            LoadNC: "@Url.Action("LoadNC")",
+            SelectNC: "@Url.Action("SelectNC")",
+            DeletePO: "@Url.Action("DeletePO")",
+            ChangeComInvoice: "@Url.Action("ChangeComInvoice")",
+            NewPolicy: "@Url.Action("NewPolicy")",
+            DeleteNC: "@Url.Action("DeleteNC")",
+            LogSee: "@Url.Action("LogSee")",
+            ChangeBoundInvoice: "@Url.Action("ChangeBoundInvoice")",
+            ReclaCP: "@Url.Action("ReclaCP")",
+            ChangeTypePolicy: "@Url.Action("ChangeTypePolicy")",
+            AddFile: "@Url.Action("AddFile")"
+        };
+
+        var option = {
+            National: "True",
+            ExpensesPurchaseOrder: "@Html.Raw(ViewBag.ExpensesPurchaseOrder)"
+        }
+
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            , RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+        optionEx();
+
+
+        function AddFile(Id) {
+            $('#InvoiceIdComplement').val(Id);
+            $('#MAddFiles').appendTo("body").modal("show");
+        }
+        $('#SaveFile').click(function () {
+            var file = $('#PDFComplement')[0].files[0];
+
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+                formdata.append("Id", $('#InvoiceIdComplement').val());
+
+                formdata.append("Comment", $('#CommentComplement').val());
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.AddFile);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "") {
+                                alertModalMD(labels.error, error, "fa fa-check-circle");
+                                $("#FileNamePDFComplement").val("");
+                                $("#PDFComplement").val("");
+                            }
+                            else {
+                                $("#btnSearch").click();
+                                alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+        });
+
+        //-------------Archivo
+        $('#PDFComplement').change(function () {
+            var fileExtension = ['pdf'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+
+                return false;
+            } else {
+                var file = $('#PDFComplement')[0].files[0]
+                if (file) {
+                    $("#FileNamePDFComplement").val(file.name);
+                }
+            }
+        });
+
+        function stateFormatter(value, row, index) {
+            if (row.StatusID != "1" ) {
+                return {
+                    disabled: true
+                };
+            }
+            if (row.TipoDeComprobante === "P") {
+                return {
+                    disabled: true
+                };
+            }
+            if (row.TypeInvoiceId === 3 || row.TypeInvoiceId === 10 || row.TypeInvoiceId === 36) {
+                return {
+                    disabled: true
+                };
+            }
+            return value;
+        }
+
+        $('#PurchaseOrderId').select2({
+            minimumInputLength: 4,
+            ajax: {
+                url: "@Url.Action("GetPOs")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+        </script>
+    }
+

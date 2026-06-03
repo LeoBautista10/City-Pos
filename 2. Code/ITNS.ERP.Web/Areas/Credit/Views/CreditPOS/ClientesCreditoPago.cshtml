@@ -1,0 +1,144 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreClienteVM>
+@{
+    Layout = null;
+}
+
+@{
+    if (Model == null || Model.Count() == 0)
+    {
+        <div class="alert alert-info text-center">Este número de crédito no acepta pagos.</div>
+        return;
+    }
+}
+
+@{
+    bool CantidadMaximaPagosExcedida = Convert.ToBoolean(ViewBag.CantidadMaximaPagosExcedida);
+    if (CantidadMaximaPagosExcedida)
+    {
+        <div class="alert alert-danger text-center">
+            Este crédito ha llegado al máximo de pagos permitidos en un día.
+            <br/><br/>
+            Si desea hacer otro pago, debe ser autorizado por el supervisor.
+        </div>
+        return;
+    }
+}
+
+
+
+<style>
+    #tabla-clientes-credito thead tr th {
+        background-color: black;
+        color: white;
+        padding: 7px !important;
+    }
+
+    #tabla-clientes-credito tbody tr td {
+        padding: 7px !important;
+    }
+</style>
+<table id="tabla-clientes-credito" class="table">
+    <thead>
+        <tr>
+            <th data-sortable="false">Nombre</th>
+            <th data-sortable="false">Teléfono</th>
+            <th data-sortable="false" colspan="4">Dirección</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            foreach (var dato in Model)
+            {
+                <tr>
+                    <td>@dato.NombreCompleto</td>
+                    <td>@dato.Telefono</td>
+                    <td colspan="2">@dato.DireccionCompleta</td>
+                </tr>
+                @*<tr style="display:none" class="parent-id-@dato.Id">
+                    <td></td>
+                    <td class="bg-info text-white text-center">Créditos</td>
+                    <td class="bg-info text-white"># Crédito</td>
+                    <td class="bg-info text-white">Producto</td>
+                    <td class="bg-info text-white">Tipo producto</td>
+                    <td class="bg-info text-white">Status</td>
+                    <td class="bg-info text-white">Monto</td>
+                </tr>*@
+                foreach (var detalle in dato.Creditos.Where(a => a.Activo && a.EstatusCredito != ITNS.ERP.Model.EstatusCredito.Cancelado))
+                {
+                    var SaldoPendiente = (detalle.TotalCapital - detalle.CapitalPagado) + (detalle.TotalIntereses - detalle.InteresPagado);
+
+                    <tr class="parent-id-@dato.Id">
+                        @*<td></td>*@
+                        <td>&nbsp;</td>
+                        <td># Crédito: @detalle.Id.ToString("D8")</td>
+                        <td>Tipo Credito: @detalle.TipoCredito</td>
+                        <td>@detalle.EstatusCredito</td>
+                        <td class="text-right">Saldo pendiente:  @SaldoPendiente.ToString("C")</td>
+                    </tr>
+                    if (detalle.Amortizaciones != null)
+                    {
+                        var c = 0;
+                        <!--<tr class="detalle-id-@detalle.Id">-->
+                            @*<td>&nbsp;</td>*@
+                            <!--<td>&nbsp;</td>
+                            <td colspan="5" class="text-center"><strong>PLAN DE PAGOS (@detalle.Amortizaciones.Count() semanas)</strong></td>
+                        </tr>-->
+                        <tr class="detalle-id-@detalle.Id">
+                            @*<td>&nbsp;</td>*@
+                            <td>&nbsp;</td>
+                            <td class="bg-info text-white">&nbsp;</td>
+                            <td class="bg-info text-white text-right">
+                                @if(detalle.VigenciaMontoPagoAutorizado == null)
+                                {
+                                    <span>
+                                    Pago Semanal
+                                    </span>
+                                } else
+                                {
+                                    <span>Pago máximo autorizado</span>
+                                }
+                            </td>
+                            <td class="bg-info text-white" colspan="2">
+                                <div style="float:right;" id="TotalPagoCreditoTotal"></div>
+                                Pagar
+                            </td>
+                        </tr>
+                        var am = detalle.Amortizaciones.FirstOrDefault(a => a.Activo);
+                        if (am != null)
+                        {
+
+                            decimal TotalPagado = am.TotalPagado;
+                            bool CapturaPago = am.TotalPagado < am.MontoTotal;
+                            string onClick = CapturaPago ? "HabilitarPago(this)" : "javascript:;";
+                            string HabilitarCheckbox = CapturaPago ? string.Empty : "disabled";
+                            decimal SaldoPendienteAmortizacion = Convert.ToDecimal(am.SaldoPendienteCapital) + Convert.ToDecimal(am.SaldoPendienteIntereses);
+                            if(detalle.VigenciaMontoPagoAutorizado != null)
+                            {
+                                SaldoPendienteAmortizacion = Convert.ToDecimal(detalle.MontoPagoAutorizado);
+                            }
+
+                            if (CapturaPago)
+                            {
+                                <tr class="detalle-id-@detalle.Id">
+                                    <td>&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td class="text-right">@SaldoPendienteAmortizacion.ToString("C")</td>
+                                    <td colspan="2">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <div class="input-group-text" id="btnGroupAddon"><input type="checkbox" @HabilitarCheckbox name="POS_CreditoTotalVM.Amortizaciones[@(c-1)]" value="@am.Id" onclick="@onClick" /></div>
+                                            </div>
+                                            <input type="number" value="0" onblur="TotalPago()" IMEI="@detalle.IMEI" DownPaymentAmount="@detalle.DownPaymentAmount" WeeklyAmount="@detalle.WeeklyAmount" TotalAmount="@detalle.TotalAmount" WeeksToSettlePayment="@detalle.WeeksToSettlePayment" amortizacion-id="@am.Id" credito-id="@detalle.Id" data-value="@SaldoPendienteAmortizacion.ToString()" name="POS_CreditoTotalVM.PagoAmortizacion[@(c-1)]" id="pago_@am.Id" class="form-control text-right numeric disabled pago-amortizacion" disabled style="padding-top:20px !important;padding-bottom:20px !important;" aria-label="Input group example" aria-describedby="btnGroupAddon">
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+    </tbody>
+</table>

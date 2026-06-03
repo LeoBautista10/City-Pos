@@ -1,0 +1,163 @@
+﻿@using ITNS.ERP.Localization
+@model  List<ITNS.ERP.Web.ViewModels.Credit.CreComprobantesExVM>
+@{
+    int i = 0;
+    Layout = null;
+    string Action = ViewBag.Action;
+    string PersonalProofPath = ViewBag.PersonalProofPath;
+
+    string INEFrontBase64 = string.Empty;
+    if (ViewBag.INEFrontBase64 != null)
+    {
+        INEFrontBase64 = ViewBag.INEFrontBase64;
+    }
+    string INEBackBase64 = string.Empty;
+    if (ViewBag.INEBackBase64 != null)
+    {
+        INEBackBase64 = ViewBag.INEBackBase64;
+    }
+
+    bool SolicitarRenovarDatos = false;
+
+    if (ViewBag.SolicitarRenovarDatos != null)
+    {
+        SolicitarRenovarDatos = Convert.ToBoolean(ViewBag.SolicitarRenovarDatos);
+    }
+
+
+}
+
+<input type="hidden" id="INEFrontBase64" name="INEFrontBase64" value="@INEFrontBase64" />
+<input type="hidden" id="INEBackBase64" name="INEBackBase64" value="@INEBackBase64" />
+
+
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        Identificación
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+
+            @*@{
+                if (SolicitarRenovarDatos)
+                {
+                    <div class="col-md-12 text-center">
+
+                        <div class="card mt-3">
+                            <div class="card-header bg-warning text-center">
+                                <strong>Actualización de INE</strong>
+                            </div>
+                            <div class="card-body text-center">
+                                <h4>Se requiere capturar el INE.</h4>
+                                <input type="button" value="Iniciar Proceso de Captura" class="btn btn-primary" onclick="IniciarProcesoRegistro()"/>
+                                @Html.Partial("~/Areas/Credit/Views/Eval/pvIdentityVerificationProviderRenew.cshtml", string.Empty)
+                            </div>
+                        </div>
+
+                    </div>
+                }
+            }*@
+
+
+            <div class="col-md-6">
+
+
+                <div id="INEFront_image" class="text-center" style="padding:10px;">
+                    @if (!string.IsNullOrEmpty(INEFrontBase64))
+                    {
+                        if (INEFrontBase64.Trim().Length > 0)
+                        {
+                            <img src="@INEFrontBase64" style="width:50%; height:auto;" />
+                        }
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+
+
+                <div id="INEBack_image" class="text-center" style="padding:10px;">
+                    @if (!string.IsNullOrEmpty(INEBackBase64))
+                    {
+                        if (INEBackBase64.Trim().Length > 0)
+                        {
+                            <img src="@INEBackBase64" style="width:50%; height:auto;" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            @foreach (var comprobante in Model.Where(a => a.Tipo == ITNS.ERP.Model.TipoComprobante.INE))
+            {
+                var Id = comprobante.Id;
+                string cssClass = "bg-warning";
+                if (DateTime.Now <= comprobante.Vigencia)
+                {
+                    cssClass = "bg-success text-white";
+                }
+                <input type="hidden" name="@String.Format("{0}{1}{2}{3}.{4}", "Comprobantes", "[", i, "]", "Tipo")" value="@Convert.ToInt32(comprobante.Tipo)" />
+                <div class="col-md-6">
+                    <div class="card mr-3 mb-3">
+                        <div class="card-body text-center">
+
+                            @{
+                                if (comprobante.ImagePath.Contains("https:"))
+                                {
+                                    <img style="width:350px; height:auto;" src="@comprobante.ImagePath" />
+                                }
+                                else
+                                {
+                                    if (comprobante.ImagePath.Contains(PersonalProofPath))
+                                    {
+                                        <img style="width:350px; height:auto;" src="@string.Format("{0}", comprobante.ImagePath)" />
+                                    }
+                                    else
+                                    {
+                                        <img style="width:350px; height:auto;" src="@string.Format("{0}{1}", PersonalProofPath, comprobante.ImagePath)" />
+                                    }
+                                }
+                            }
+
+                        </div>
+                        <div class="card-footer @cssClass">
+                            <p class="mt-2 small text-center">@comprobante.Tipo.ToString()</p>
+                        </div>
+                    </div>
+
+                </div>
+            }
+        </div>
+
+
+    </div>
+</div>
+
+
+
+<script>
+
+    function IniciarProcesoRegistro() {
+
+        let IdentityVerificationProvider = '@ViewBag.IdentityVerificationProvider';
+
+        if (IdentityVerificationProvider.trim().length > 0)
+        {
+            switch (IdentityVerificationProvider)
+            {
+                case 0:
+                    InicioRegistroMetaMap();
+                    break;
+                case 1:
+                    InicioRegistroTruora();
+                    break;
+                default:
+                    InicioRegistroMetaMap();
+                    break;
+            }
+
+        }
+
+    }
+
+</script>

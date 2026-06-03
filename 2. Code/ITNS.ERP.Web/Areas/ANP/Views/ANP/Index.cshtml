@@ -1,0 +1,221 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ANPVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if( ViewBag.Admin || ViewBag.AdminSC ||ViewBag.Ventas)
+    {
+        ViewBag.BtnNew = true;
+        ViewBag.btnNewUrl = Url.Action("Create", "ANP", new { Area = "ANP" });
+    }
+
+
+
+    ViewBag.btnSearch = true;
+}
+@using (Html.BeginForm("Index", "ANP", FormMethod.Post, new { id = "ANPForm", Area = "ANP" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Partial("pvFilters")
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="table-responsive">
+                        <table id="dtFoliosIndex"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtFoliosIndex"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable"
+                               data-sort-name="Id">
+                            <!-- Indicar la columna por la que se ordenará inicialmente -->
+                            <thead>
+                                <tr>
+
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Sample
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PartCustomer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        Fecha Aprobación
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @{
+                                                    string UrlAction = "#";
+
+                                                    switch (item.StatusId)
+                                                    {
+
+                                                        case 2:
+                                                        case 3:
+
+                                                            UrlAction = Url.Action("Planning", new { item.Id });
+                                                            break;
+                                                        case 4:
+                                                        case 5:
+                                                            UrlAction = Url.Action("Quality", new { item.Id });
+                                                            break;
+                                                        case 6:
+                                                        case 7:
+                                                            UrlAction = Url.Action("Engineering", new { item.Id });
+                                                            break;
+                                                        case 8:
+                                                        case 9:
+                                                            UrlAction = Url.Action("Production", new { item.Id });
+                                                            break;
+                                                        case 10:
+                                                        case 11:
+                                                            UrlAction = Url.Action("Process", new { item.Id });
+                                                            break;
+                                                    }
+                                                }
+
+
+
+                                                <div class="btn-group" role="group">
+
+                                                    @if (item.StatusId != 12 && item.StatusId != 14 && item.StatusId != 15)
+                                                    {
+                                                        <a href="@UrlAction" class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+
+
+
+                                                    <a href="@Url.Action("Detail", new { Id = item.Id })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+
+                                                    @if (item.StatusId == 12 && (ViewBag.Admin||ViewBag.AdminSC) )
+                                                    {
+                                                        <button type="button" class="btn btn-outline-success btn-xs" role="button" onclick="clicBtnAutorizar(@item.Id)" title="@Resource.Authorize">
+                                                            <i class="fa fa-lock-open"></i>
+                                                        </button>
+                                                    }
+                                                    <a href="@Url.Action("ANP_PDF", "ANP", new { Id = item.Id, Area = "ANP" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_SC">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.Sample
+                                            </td>
+                                            <td>
+                                                @item.PartNumber
+                                            </td>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @item.DateApproval
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+
+                                                    @if (item.StatusId <= 11)
+                                                    {
+                                                        <span class="badge badge-info">@item.Status</span>
+                                                    }
+                                                    else if (item.StatusId == 14)
+                                                    {
+                                                        <span class="badge badge-success">@Resource.Authorized</span>
+                                                    }
+                                                    else if (item.StatusId == 12)
+                                                    {
+                                                        <span class="badge badge-info">@Resource.Processing @Resource.Authorization</span>
+                                                    }
+                                                    else if (item.StatusId == 15)
+                                                    {
+                                                        <span class="badge badge-danger">@Resource.Rejected</span>
+                                                    }
+                                                </h6>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+@Html.Partial("pvAuthorizationModal")
+@section Scripts{
+    <script src="~/js/Areas/ANP/ANP_Index.js"></script>
+
+    <script>
+           var urls =
+            {
+               GetANP: "@Url.Action("GetANP")",
+               AuthorizeRejected: "@Url.Action("AuthorizeRejected")"
+
+                
+        };
+
+
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , CurrencyRequired: "@Html.Raw(Resource.Currency + " " + Resource.Required2)"
+            , EstimatedProfit: "@Html.Raw(Resource.EstimatedProfit)"
+            , notfound: "@Html.Raw(Resource.NotFound)"
+            , deleteW:"@Html.Raw(Resource.Delete)"
+            , editW: "@Html.Raw(Resource.Edit)"
+            , cancelW: "@Html.Raw(Resource.Cancel)"
+            , RequestAuthorizationMessage: "@Html.Raw(Resource.RequestAuthorizationMessage)"
+        }
+    </script>
+
+
+}

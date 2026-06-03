@@ -1,0 +1,767 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.Reports.CommitionVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report +" " + Resource.Commition;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true; 
+    string Color = "";
+}
+
+@using (Html.BeginForm("Commition", "Reports", FormMethod.Post, new { id = "InvoiceRForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table id="dtSeller"
+                               data-show-export="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtSeller"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Quantity<br />  @Resource.Sale
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Comision <br />  @Resource.Sale
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Quantity  <br />  @Resource.Pay
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Comision <br />  @Resource.Pay
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.Paid.Select(s => s.pusherName).Distinct())
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n4}", Model.Sale.Where(w => w.pusherName == item).Sum(s => s.Qty))
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", Model.Sale.Where(w => w.pusherName == item).Sum(s => s.Commition))
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n4}", Model.Paid.Where(w => w.pusherName == item).Sum(s => s.Qty))
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", Model.Paid.Where(w => w.pusherName == item).Sum(s => s.Commition_CXC))
+                                            </td>
+                                        </tr>
+
+                                    }
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div claas="row">
+        <div class="col-md-6">
+            <ul class="nav nav-tabs">
+                <li class=" nav-item "><a class="nav-link active" data-toggle="tab" href="#Pay">@Resource.Pay</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Pending">@Resource.Pending</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Sale">@Resource.Sale</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="tab-content">
+        <div id="Pay" class="tab-pane fade show active">
+            <br />
+            <br />
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header badge-dark">
+                            @Resource.Pay
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 padding">
+                                    <div class="table-responsive">
+                                        <table id="dtOrders"
+                                               data-pagination="true"
+                                               data-page-size="25"
+                                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-cookie-id-table="dtOrders"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-click-to-select="true"
+                                               data-select-item-name="state"
+                                               data-search="true"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th data-sortable="true">
+                                                        @Resource.Invoice
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.PurchaseOrder
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date<br />  @Resource.Sale
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date <br /> @Resource.Pay
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Status
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Lot
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Code
+                                                    </th>
+                                                    <th data-sortable="true" style="width:200px;">
+                                                        @Resource.Article
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Customer
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Seller
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Currency
+                                                    </th>
+                                                    <th>
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.UnitPrice
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.SpecificCost
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.OtherExpenses
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility %
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision
+                                                    </th>
+
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision <br />  @Resource.Pay
+                                                    </th>
+
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.Paid)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @item.Invoice
+                                                            </td>
+                                                            <td>
+                                                                @item.PurchaseOrder
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.SaleDate)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.BankDate)
+                                                            </td>
+                                                            <td>
+                                                                @switch (item.StatusID)
+                                                                {
+                                                                    case 1:
+                                                                        Color = "badge-warning";
+                                                                        break;
+                                                                    case 2:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 3:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                    case 4:
+                                                                        Color = "badge-info";
+                                                                        break;
+                                                                    case 5:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 6:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 7:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 9:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                }
+                                                                <h6 class="no-margin no-padding">
+                                                                    <span class="badge @Color">@item.Status</span>
+                                                                </h6>
+                                                            </td>
+                                                            <td>
+                                                                @item.Lote
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleCode
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleName
+                                                            </td>
+                                                            <td>
+                                                                @item.CustumerName
+                                                            </td>
+                                                            <td>
+                                                                @item.pusherName
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.Qty)
+                                                            </td>
+                                                            <td>
+                                                                @item.CurrencyCode
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.UnitCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXN)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.SpecificCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Expense)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Utility)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.UtilityPercentage)%
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition_CXC)
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Pending" class="tab-pane fade show  ">
+            <br />
+            <br />
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header badge-dark">
+                            @Resource.Pending
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 padding">
+                                    <div class="table-responsive">
+                                        <table id="dtOrders"
+                                               data-pagination="true"
+                                               data-page-size="25"
+                                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-cookie-id-table="dtOrders"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-click-to-select="true"
+                                               data-select-item-name="state"
+                                               data-search="true"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th data-sortable="true">
+                                                        @Resource.Invoice
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.PurchaseOrder
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date<br />  @Resource.Sale
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date <br /> @Resource.Pay
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Status
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Lot
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Code
+                                                    </th>
+                                                    <th data-sortable="true" style="width:200px;">
+                                                        @Resource.Article
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Customer
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Seller
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Currency
+                                                    </th>
+                                                    <th>
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.UnitPrice
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.SpecificCost
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.OtherExpenses
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility %
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision
+                                                    </th>
+
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision <br />  @Resource.Pay
+                                                    </th>
+
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.Pending)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @item.Invoice
+                                                            </td>
+                                                            <td>
+                                                                @item.PurchaseOrder
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.SaleDate)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.BankDate)
+                                                            </td>
+                                                            <td>
+                                                                @switch (item.StatusID)
+                                                                {
+                                                                    case 1:
+                                                                        Color = "badge-warning";
+                                                                        break;
+                                                                    case 2:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 3:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                    case 4:
+                                                                        Color = "badge-info";
+                                                                        break;
+                                                                    case 5:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 6:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 7:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 9:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                }
+                                                                <h6 class="no-margin no-padding">
+                                                                    <span class="badge @Color">@item.Status</span>
+                                                                </h6>
+                                                            </td>
+                                                            <td>
+                                                                @item.Lote
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleCode
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleName
+                                                            </td>
+                                                            <td>
+                                                                @item.CustumerName
+                                                            </td>
+                                                            <td>
+                                                                @item.pusherName
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.Qty)
+                                                            </td>
+                                                            <td>
+                                                                @item.CurrencyCode
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.UnitCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXN)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.SpecificCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Expense)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Utility)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.UtilityPercentage)%
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition_CXC)
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Sale" class="tab-pane fade show  ">
+            <br />
+            <br />
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header badge-dark">
+                            @Resource.Sale
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 padding">
+                                    <div class="table-responsive">
+                                        <table id="dtOrders"
+                                               data-pagination="true"
+                                               data-page-size="25"
+                                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-cookie-id-table="dtOrders"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-click-to-select="true"
+                                               data-select-item-name="state"
+                                               data-search="true"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th data-sortable="true">
+                                                        @Resource.Invoice
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.PurchaseOrder
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date<br />  @Resource.Sale
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date <br /> @Resource.Pay
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Status
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Lot
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Code
+                                                    </th>
+                                                    <th data-sortable="true" style="width:200px;">
+                                                        @Resource.Article
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Customer
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Seller
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Currency
+                                                    </th>
+                                                    <th>
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.UnitPrice
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Subtotal  @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.SpecificCost
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.OtherExpenses
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        @Resource.Utility %
+                                                    </th>
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision
+                                                    </th>
+
+                                                    <th data-sortable="true" data-sorter="priceSorter">
+                                                        Comision <br />  @Resource.Pay
+                                                    </th>
+
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.Sale)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @item.Invoice
+                                                            </td>
+                                                            <td>
+                                                                @item.PurchaseOrder
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.SaleDate)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:yyyy-MM-dd}", item.BankDate)
+                                                            </td>
+                                                            <td>
+                                                                @switch (item.StatusID)
+                                                                {
+                                                                    case 1:
+                                                                        Color = "badge-warning";
+                                                                        break;
+                                                                    case 2:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 3:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                    case 4:
+                                                                        Color = "badge-info";
+                                                                        break;
+                                                                    case 5:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 6:
+                                                                        Color = "badge-primary";
+                                                                        break;
+                                                                    case 7:
+                                                                        Color = "badge-success";
+                                                                        break;
+                                                                    case 9:
+                                                                        Color = "badge-danger";
+                                                                        break;
+                                                                }
+                                                                <h6 class="no-margin no-padding">
+                                                                    <span class="badge @Color">@item.Status</span>
+                                                                </h6>
+                                                            </td>
+                                                            <td>
+                                                                @item.Lote
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleCode
+                                                            </td>
+                                                            <td>
+                                                                @item.ArticleName
+                                                            </td>
+                                                            <td>
+                                                                @item.CustumerName
+                                                            </td>
+                                                            <td>
+                                                                @item.pusherName
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.Qty)
+                                                            </td>
+                                                            <td>
+                                                                @item.CurrencyCode
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.UnitCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXN)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.SpecificCost)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Expense)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Utility)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:n4}", item.UtilityPercentage)%
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Commition_CXC)
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading(labels.processing);
+            $('#btnSearch').hide();
+            $('#InvoiceRForm').submit();
+        });
+    </script>
+}

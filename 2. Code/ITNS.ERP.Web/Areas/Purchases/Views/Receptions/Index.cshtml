@@ -1,0 +1,340 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    string PrefixPurchaseOrder = ViewBag.PrefixPurchaseOrder;
+    string Action = ViewBag.Action;
+
+}
+
+@section Styles {
+
+    <style>
+        @@media (max-width: 360px) {
+            #btnSearch {
+                font-size: 16px;
+            }
+        }
+    </style>
+}
+
+@using (Html.BeginForm(Action, "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtReceipt"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true" class="text-center d-none d-sm-table-cell">@Resource.ReadyToReceived</th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true" class="text-center d-none d-sm-table-cell">
+                                        @Resource.Type
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="center" class="text-center d-none d-sm-table-cell">
+                                        @Resource.OnTime
+                                    </th>
+                                    <th class="text-center d-none d-sm-table-cell">
+                                        @Resource.Invoice
+                                    </th>
+                                    <th class="text-center d-none d-sm-table-cell">
+                                        @Resource.Invoice <br />
+                                        @Resource.Complement
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true" class="text-center d-none d-sm-table-cell">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RequiredDate
+                                    </th>
+                                    <th class="text-center d-none d-sm-table-cell">
+                                        @Resource.Requisitions
+                                    </th>
+                                    <th class="text-center d-none d-sm-table-cell">
+                                        @Resource.Group
+                                    </th>
+                                    <th class="text-center d-none d-sm-table-cell">
+                                        @Resource.User @Resource.Requisition
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr class="@(item.RecivedLate==true?" alert-danger":"")">
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @if (item.Invoice)
+                                                    {
+                                                        //Article= true|| service=false
+                                                        if (item.ArticleService)
+                                                        {
+                                                            if (ViewBag.Branch)
+                                                            {
+                                                                <a href="@Url.Action("CreateS", "Receptions", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box fa-lg"></i>
+                                                                </a>
+                                                            }
+                                                            else if (item.IsManifiesto)
+                                                            {
+                                                                <a href="@Url.Action("Create", "ReceptionByManifiesto", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box fa-lg"></i>
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="@Url.Action("Create", "Receptions", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box fa-lg"></i>
+                                                                </a>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+
+                                                            if (item.PO_RelatedToAProject)
+                                                            {
+                                                                if (ViewBag.Branch)
+                                                                {
+                                                                    <a href="@Url.Action("CreateS", "Receptions", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                        <i class="fas fa-parachute-box fa-lg"></i>
+                                                                    </a>
+                                                                }
+
+                                                                else if (item.IsManifiesto)
+                                                                {
+                                                                    <a href="@Url.Action("Create", "ReceptionsManifiesto", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                        <i class="fas fa-parachute-box fa-lg"></i>
+                                                                    </a>
+
+
+
+                                                                    if (item.Received != true)
+                                                                    {
+
+                                                                        <button type="button" onclick="ClosedReception('@item.PurchaseOrderId')" class="btn btn-outline-warning btn-xs" title="@Resource.Close">
+                                                                            <i class="fas fa-door-closed"></i>
+                                                                        </button>
+                                                                    }
+
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Url.Action("Create", "Receptions", new { item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                        <i class="fas fa-parachute-box fa-lg"></i>
+                                                                    </a>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="@Url.Action("Reception", "Receptions", new { Id=item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.Receive">
+                                                                    <i class="fas fa-parachute-box fa-lg"></i>
+                                                                </a>
+                                                            }
+
+                                                        }
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="text-center d-none d-sm-table-cell">
+                                                @if (item.Invoice && item.InvoiceC)
+                                                {
+                                                    <i class="fa fa-info-circle fa-lg text-warning"></i>
+                                                }
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.Received)
+                                                    {
+                                                        case null:
+                                                            <span class="badge badge-info">@Resource.WithoutReception</span>
+                                                            break;
+                                                        case false:
+                                                            <span class="badge badge-primary">@Resource.PartialReception</span>
+                                                            break;
+                                                    }
+                                                </h6>
+                                            </td>
+                                            <td class="d-none d-sm-table-cell">
+                                                @if (item.IsEntryNote)
+                                                {
+                                                    <span>
+                                                        @Resource.EntryOrder
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span>
+                                                        @Resource.Purchase
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="text-center d-none d-sm-table-cell">
+                                                @if (item.OnTime)
+                                                {
+                                                    <span class="bg-success text-white padding-trafficLight">
+
+                                                        <i class="fas fa-check"></i>
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="bg-danger text-white padding-trafficLight">
+                                                        <i class="fas fa-times"></i>
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="text-center d-none d-sm-table-cell">
+                                                @if (item.Invoice)
+                                                {
+                                                    @Resource.Yes
+                                                }
+                                                else
+                                                {
+                                                    @Resource.No
+                                                }
+                                            </td>
+                                            <td class="text-center d-none d-sm-table-cell">
+                                                @if (item.InvoiceC)
+                                                {
+                                                    @Resource.Yes
+                                                }
+                                                else
+                                                {
+                                                    @Resource.No
+                                                }
+                                            </td>
+                                            <td>
+                                                @*@PrefixPurchaseOrder@item.PurchaseOrder*@
+                                                @*<a href="@Url.Action("DirectDetail", "Quotations", new { Id = item.QuotationId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.Quotation">
+                                                        <i class="fas fa-search-plus"></i>
+                                                        @Resource.DirectQuotation @item.FolioQuotation
+                                                    </a>*@
+
+                                                @if (item.PurchaseOrderId != 0)
+                                                {
+                                                    <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                        <i class="fas fa-search-plus"></i>
+                                                        @PrefixPurchaseOrder@item.PurchaseOrder
+                                                    </a>
+                                                }
+
+                                            </td>
+                                            <td class="d-none d-sm-table-cell">
+                                                @string.Format("{0:yyyy-MM-dd}", item.DatePurchaseOrder)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.PurchaseOrderRequiredDate)
+                                            </td>
+                                            <td class="d-none d-sm-table-cell">
+                                                @if (item.lst_RequisitionItemVM != null)
+                                                {
+                                                    foreach (var Requisition in item.lst_RequisitionItemVM.Distinct())
+                                                    {
+                                                        if (Requisition.Id != 0)
+                                                        {
+                                                            <a href="@Url.Action("Detail", "Requisitions", new { Id = item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+
+                                                                @Requisition.Code
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+                                            </td>
+                                            <td class="d-none d-sm-table-cell">
+                                                @item.GroupPurchaseOrder
+                                            </td>
+                                            <td class="d-none d-sm-table-cell">
+                                                @item.userRequisitionCreated
+                                            </td>
+                                            <td>
+                                                @item.Provider
+                                            </td>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+
+    <script src="~/js/Areas/Purchases/ReceptionsIndex.js?v=2"></script>
+
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReceptionForm').submit();
+        });
+
+
+         var urls = {
+             Index: "@Url.Action("Index")"
+             , closedReception: "@Url.Action("ClosedReception", "ReceptionsManifiesto", new {area= "Purchases", })"
+             , DownLoadReportIndex: "@Url.Action("GetExcelReceptionsMaterial")"
+        };
+
+            var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , saveSend:"@Html.Raw(Resource.SaveAndSend)"
+        };
+
+    </script>
+}

@@ -1,0 +1,135 @@
+﻿@model ITNS.IRG.ViewModels.ChartDepartmentVM
+@using ITNS.IRG.Localization
+
+@{
+    ViewBag.Title = Resource.Chart + " (" + Resource.Departments + ")";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Icon = "fa fa-line-chart";
+    ViewBag.btnExit = true;
+    ViewBag.btnSearch = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Request", new { Area = "RequestQuotation" });
+}
+
+<link href="~/Scripts/Plugins/jqplot/css/jquery.jqplot.min.css" rel="stylesheet" />
+@*<link href="~/Scripts/Plugins/jqplot/css/syntaxhighlighter/shCoreDefault.min.css" rel="stylesheet" />
+<link href="~/Scripts/Plugins/jqplot/css/syntaxhighlighter/shThemejqPlot.min.css" rel="stylesheet" />*@
+
+@using (Html.BeginForm("ChartDepartments", "Request", FormMethod.Post, new { @class = "form-horizontal", id = "frmChart" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="row">
+        <div class="col-sm-4 col-md-4">
+            <div class="form-group form-group-sm">
+                <label class="control-label" for="DateStart">@Resource.DateStart</label>
+                <div class="input-group date">
+                    @Html.TextBox("DateStart", null, "{0:yyyy/MM/dd}", new { @class = "form-control", @readonly = "true" })
+                    <div class="input-group-addon ">
+                        <span class="fa fa-calendar"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4">
+            <div class="form-group form-group-sm">
+                <label class="control-label" for="DateEnd">@Resource.DateEnd</label>
+                <div class="input-group date">
+                    @Html.TextBox("DateEnd", null, "{0:yyyy/MM/dd}", new { @class = "form-control", @readonly = "true" })
+                    <div class="input-group-addon ">
+                        <span class="fa fa-calendar"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+<div class="row">
+    <div class="col-sm-12 col-md-12 text-center">
+        <h4><strong>@Resource.ChartTitleDepartments</strong></h4>
+    </div>
+</div>
+
+<div class="row">    
+    <div class="col-sm-12 col-md-12">
+        <div id="chart" style="height: 450px;"></div>
+    </div>
+</div>
+
+@section scripts {
+    <!-- scripts for chart -->
+    <script src="~/Scripts/Plugins/jqplot/js/jquery.jqplot.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shCore.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shBrushJScript.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shBrushXml.min.js"></script>
+
+    <!-- plugins extra -->
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.barRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.categoryAxisRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.pointLabels.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.pieRenderer.js"></script>
+   
+    <script>
+        "use strict";
+
+        $(start);
+
+        function start() {
+            $("#btnSearch").click(search);
+            if ("@ViewBag.Paint" == "True")
+                configChart();
+        }
+
+        function search() {
+            showLoading("@Resource.Processing");
+            $("#btnSearch").hide();
+            $("#frmChart").submit();
+        }
+
+        function configChart() {
+            var labels = JSON.parse('@Html.Raw(Json.Encode(Model.Labels))');
+            var s1 = JSON.parse("@Html.Raw(Json.Encode(Model.TimeProcess))");
+            var s2 = JSON.parse("@Html.Raw(Json.Encode(Model.TimeReception))");
+            var ticks = ['Tiempo Recepcion', 'Tiempo Proceso', 'Cotizador'];
+            var plot3 = $.jqplot('chart', [s1, s2], {
+                stackSeries: true,
+                captureRightClick: true,
+                seriesColors: ["#00FF40", "#FF9933", "#FF6600", "#81DAF5", "#5882FA", "#FFFF00", "#FFD700", "#E6E8FA", "#C0C0C0"]
+                ,seriesDefaults: {
+                    renderer: $.jqplot.BarRenderer
+                    //,shadowAngle: 100
+                    ,rendererOptions: {
+                        highlightMouseDown: true
+                    },
+                    pointLabels: { show: true }
+                },
+                legend: {
+                    show: true,
+                    location: 'e',
+                    placement: 'outsideGrid'
+                    , labels:  ticks
+                }
+                ,axes: {
+                xaxis: {
+                        renderer: $.jqplot.CategoryAxisRenderer,
+                        ticks: labels
+                        }
+                }
+
+            });
+
+            $('#chart').bind('jqplotDataRightClick',
+                function (ev, seriesIndex, pointIndex, data) {
+                    $('#info3').html('series: ' + seriesIndex + ', point: ' + pointIndex + ', data: ' + data);
+                }
+            );
+
+        }
+
+
+
+
+    </script>
+}

@@ -1,0 +1,228 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ProviderPVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PurchaseOrder;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+}
+
+@using (Html.BeginForm("PurchaseOrders", "Provider", FormMethod.Post, new { id = "PurchaseOrderForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFiltersPO")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPPPurchaseOrders"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtPPPurchaseOrders"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th colspan="6">@Resource.PurchaseOrder</th>
+                                    <th colspan="3">@Resource.Invoice</th>
+                                </tr>
+                                <tr>
+                                    <th ></th> 
+                                    <th data-sortable="true" data-halign="center" data-align="center">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>  
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RequiredDate
+                                    </th> 
+                                    <th data-sortable="true">
+                                        @Resource.Status <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th> 
+                                    <th data-sortable="true">
+                                        @Resource.Files <br /> @Resource.Invoice
+                                    </th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">  
+                                                    @if (item.InvoiceStatusId == 0)
+                                                    {
+                                                     <button type="button" onclick="AddInvoice(@item.Id,@item.Total)" class="btn btn-outline-success btn-xs" title="@Resource.Add @Resource.Invoice">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" onclick="SeeHistorical(@item.PPinvoiceHistoricalJson)" class="btn btn-outline-warning btn-xs" title="@Resource.Tracing">
+                                                            <i class="fas fa-clock"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </td>
+                                            
+                                            <td> 
+                                                <a href="@Url.Action("DetailExt", "PurchaseOrders", new { Id=item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.Folio
+                                                </a> 
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                            </td>
+
+                                            <td>
+                                                @item.Provider
+                                            </td>  
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total)
+                                            </td>
+                                            <td>
+                                                @item.Currency
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.RequiredDate)
+                                            </td>  
+                                            <td>
+                                                @switch (item.InvoiceStatusId)
+                                                {
+                                                    case 1:
+                                                        Color = "badge-warning";
+                                                        break;
+                                                    case 2:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 3:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case 4:
+                                                        Color = "badge-info";
+                                                        break;
+                                                    case 5:
+                                                        Color = "badge-success";
+                                                        break;
+                                                } 
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge @Color">@item.InvoiceStatusName</span>
+                                                </h6>
+                                            </td>
+                                            <td>
+                                            @if (item.InvoiceStatusId == 3)
+                                            {
+                                                <button type="button" onclick="AddInvoice(@item.Id,@item.Total)" class="btn btn-outline-success btn-xs" title="Actualizar @Resource.Invoice">
+                                                    <i class="fas fa-retweet"></i>
+                                                </button>
+                                            }
+                                            @item.InvoiceFolio
+                                            </td>
+                                            <td>
+                                                <div style="width:100px;">
+                                                    @foreach (var file in item.InvoiceFileName)
+                                                    {
+                                                        if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                                <i class="fa fa-file-pdf"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        if (file.Text.Contains(".xml"))
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                                <i class="fa fa-file-code"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                                <i class="fa fa-file"></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+ @Html.Partial("pvModalPuchaseOrder")
+
+@section Scripts {
+    <script src="~/js/Areas/ProviderP/PurchaseOrder.js"></script>
+    <script>
+        var dataValues = {
+            PurchaseOrder: ""
+        };
+
+        var urls = {
+              Upload: "@Url.Action("Upload")"
+            , SaveInvoice: "@Url.Action("SaveInvoice")"
+            , GetPOExt: "@Url.Action("GetPOExt")"
+            , SaveInvoiceEXT: "@Url.Action("SaveInvoiceEXT")"
+            , DownloadFile:"@Url.Action("DownloadFile",new { ID="ID"})"
+        };
+
+        var option = {
+            National: "@ViewBag.National"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+            , Folio: "@Html.Raw(Resource.Folio)"
+            , Invoice: "@Html.Raw(Resource.Invoice)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , InvoiceValidAmount:"@Html.Raw(Resource.InvoiceNotValidAmount)"
+        };
+    </script>
+}

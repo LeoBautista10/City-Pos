@@ -1,0 +1,717 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoicePDFPOSVM
+@using ITNS.ERP.Localization
+@{
+    Layout = null;
+
+    decimal IVA = ViewBag.IVA;
+    decimal Subtotal = Model.SubTotal; //ViewBag.SubTotal;
+    decimal SubtotalIVA = Model.Impuestos;// ViewBag.Impuestos;
+    decimal Total = Model.Total;//ViewBag.Total;
+    string ImporteLetra = ViewBag.Numbertxt;
+
+
+    var DatXML = ViewBag.DataXML;
+    var img = ViewBag.IMG;
+
+    int dec = Model.InvoiceDecimals ?? 2;
+
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+
+    <title>PDF-@Model.Folio </title>
+    <style>
+
+        footer {
+            background-color: black;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            color: white;
+        }
+
+        .padre {
+            width: 100%;
+            text-align: center;
+        }
+
+        .hijo_center {
+            display: inline-block;
+        }
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 11px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+
+        }
+        .datagrid_none {
+            font: normal 9px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+            margin-top: 1px;
+        }
+
+
+            .datagrid table td, .datagrid table th {
+                padding: 5px 5px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 9px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 16px;
+            }
+
+                .datagrid table thead th:first-child {
+                    border: none;
+                }
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 10px;
+                font-weight: normal;
+                height: 18px;
+            }
+
+            .datagrid table tfoot td {
+                color: #00496B;
+                font-weight: bold;
+                font-size: 10px;
+                font-weight: normal;
+                height: 20px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #E1EEF4;
+                color: #00496B;
+            }
+
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+
+        div.dhtmlx_window_active, div.dhx_modal_cover_dv {
+            position: fixed !important;
+        }
+
+        .tbl_subtotal {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+            .tbl_subtotal td {
+                padding-left: 20px;
+            }
+
+        .div_dts_gral {
+            padding-bottom: 40px;
+            padding-top: 5px;
+        }
+
+        .tbl_gral_dts {
+            width: 100%;
+            font-size: small;
+        }
+
+            .tbl_gral_dts td {
+                width: 50%;
+            }
+
+        .tb_row_subtotal {
+            background: #E1EEF4;
+            color: #00496B
+        }
+
+        .ImportecoLetra {
+            background-color: @ViewBag.CompanyColorPDF;
+            color: #ffffff !important;
+            font-size: 12px;
+            font-style: normal;
+            border-left: 1px solid @ViewBag.CompanyColorPDF;
+            height: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .ColorBg {
+            background-color: #005C8B;
+            color: #ffffff !important;
+            font-size: 12px;
+            border-color: none;
+        }
+    </style>
+</head>
+<body>
+    <table style=" width:100%;">
+        <tbody>
+            <tr>
+                <td>
+                    <img src="@Server.MapPath(ViewBag.CompanyLogo)" width="150" height="80" />
+                </td>
+                <td width="30%">
+                    <p style="font-size:10px;">
+                        <b>@Model._Company.Name</b><br />
+                        <b>@Model._Company.RFC</b><br />
+                        @Model._Company.Street
+                        @Model._Company.OutdoorNumber @Model._Company.InteriorNumber<br />
+                        @Model._Company.Colony,
+                        @Model._Company.City<br />
+                        @Model._Company.State,
+                        @Model._Company.Country<br />
+                        C.P. @Model._Company.PostalCode<br />
+                        @if (Model.FolioIMMEX != "" && Model.FolioIMMEX.Length > 1)
+                        {
+                            <span>
+                                IMMEX: @Model.FolioIMMEX
+                            </span>
+                        }
+                    </p>
+
+                </td>
+                <td style="text-align:left; padding-right:10px;" valign="top">
+                    @if (Model.PurchaseOrder != "" && Model.PurchaseOrder != null)
+                    {
+                        <b>
+                            @Resource.PurchaseOrder @Resource.Customer
+                        </b><br />
+                        @Model.PurchaseOrder
+                    }
+                </td>
+                <td valign="top">
+                    <b> @(Model.TypeInvoice == "NCD" ? Resource.CreditNote : Resource.Invoice2)</b><br />
+                    @Model.Folio<br />
+
+
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <br />
+    <br />
+    <table style="width:100%;">
+        <tbody>
+            <tr>
+                <td style="width:50%;">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <p style="font-size:10px;">
+                                        <b>@Resource.InvoicedTo:</b> <br />
+                                        @if (Model.Sale_InvoiceToVM == null)
+                                        {
+                                            <span>
+                                                @Model._Customer.Name <br />
+                                            </span>
+
+                                            <span>
+                                                @Model._Customer.CustomerBillTo.Street
+                                                @Model._Customer.CustomerBillTo.OutdoorNumber @Model._Customer.CustomerBillTo.InteriorNumber<br />
+                                                @Model._Customer.CustomerBillTo.Colony
+                                                @Model._Customer.CustomerBillTo.City @Model._Customer.CustomerBillTo.State<br />
+
+                                                @Model._Customer.CustomerBillTo.Country<br />
+                                                C.P.@Model._Customer.CustomerBillTo.PostalCode<br />
+                                                Tel.@Model._Customer.PhoneNumber &nbsp; &nbsp;
+                                            </span>
+
+
+                                            if (Model._Customer.Foreign)
+                                            {
+                                                <span>
+                                                    RFC: XEXX010101000 <br />
+                                                    TAX ID: @Model._Customer.RFC
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>
+                                                    RFC: @Model._Customer.RFC
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                @Model.Sale_InvoiceToVM.LegalName <br />
+                                            </span>
+
+
+
+                                            <span>
+                                                @Model.Sale_InvoiceToVM.Street
+                                                @Model.Sale_InvoiceToVM.OutdoorNumber @Model.Sale_InvoiceToVM.InteriorNumber<br />
+                                                @Model.Sale_InvoiceToVM.Colony,
+                                                @Model.Sale_InvoiceToVM.City @Model.Sale_InvoiceToVM.State,<br />
+
+                                                @Model.Sale_InvoiceToVM.Country<br />
+                                                C.P.@Model.Sale_InvoiceToVM.PostalCode<br />
+                                                Tel.@Model.Sale_InvoiceToVM.Phone &nbsp; &nbsp;
+                                            </span>
+
+                                            <span>
+                                                RFC: @Model.Sale_InvoiceToVM.RFC
+                                            </span>
+
+                                        }
+
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+
+                <td style="width:80%">
+                    <table class="datagrid_none">
+                        <tbody>
+                            <tr>
+                                <td style="width:80%;">
+                                    <p style="font-size:10px;">
+                                        <b>@Resource.WayToPay</b><br />
+                                        <b> @Resource.PaymentMethod</b><br />
+                                        <b>@Resource.UseOfCFDI</b><br />
+                                        <b>@Resource.TaxationOfTheIssuer </b><br />
+                                    </p>
+                                </td>
+                                <td style="width:80%;">
+                                    <p style="font-size:9px">
+                                        @Model.WayToPay<br />
+                                        @Model.PaymentMethod<br />
+                                        @Model.UseCFDI<br />
+                                        @Model.TaxRegime<br />
+                                    </p>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </td>
+
+                <td style="width:80%;">
+                    <div class="datagrid">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th colspan="2">
+                                        @Resource.Folio SAT
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="border-bottom-color:black; border-bottom-width:1px;">
+                                        <span>@Model.UUID</span>
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        @Resource.DateOfIssue
+                                    </td>
+                                    <td>
+                                        @string.Format("{0: dd-MM-yyyy hh:mm.ss tt}", Model.DateOfIssue)
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        @Resource.CertificationDate
+                                    </td>
+                                    <td>
+
+                                        <span>
+                                            @string.Format("{0: dd-MM-yyyy hh:mm.ss tt}", DateTime.Parse(Model.CertificationDate))
+                                        </span>
+
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        @Resource.IssuerCertificate
+                                    </td>
+                                    <td>
+                                        <span>@Model.IssuerCertificate</span>
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        @Resource.Certificate SAT
+                                    </td>
+                                    <td>
+                                        <span>@Model.NoCertificadoSAT</span>
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br />
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.DateAndPlaceOfExpedition
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        @string.Format("{0: dd-MM-yyyy}", Model.DateOfIssue)  &nbsp;&nbsp;&nbsp;
+                                        @string.Format("{0} - {1}", Model._Company.PostalCode, Model._Company.City)
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <br />
+
+
+    <div class="datagrid">
+        <table>
+            <thead>
+                <tr>
+                    <th width="10%">
+                        @Resource.Code
+                    </th>
+                    <th width="8%">
+                        @Resource.Amount
+                    </th>
+                    <th width="5%">
+                        UM
+                    </th>
+                    <th width="50%">
+                        @Resource.Description
+                    </th>
+                    <th width="11%">
+                        @Resource.UnitValue
+                    </th>
+                    <th width="11%">
+                        @Resource.Amount2
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model.LstInvoice)
+                    {
+                        <tr class="alt">
+                            <td>
+                                @item.ItemCode
+                            </td>
+                            <td style="text-align:right">
+                                @string.Format("{0:0.00}", item.Quantity)
+                            </td>
+                            <td>
+                                @item.UnitOfMeasure
+                            </td>
+                            <td>
+                                <small>
+                                    @item.Code_SAT/ @item.ArticleName/ @item.Articledescription / Ticket:  @item.Ticket
+                                </small>
+                            </td>
+                            <td style="text-align:right">
+                                @string.Format("{0:c"+dec+"}", item.UnitPrice)
+                            </td>
+                            <td style="text-align:right">
+                                @string.Format("{0:c" + dec + "}", item.Quantity * item.UnitPrice)
+                            </td>
+                        </tr>
+
+                        if (item.LstSerie != null && item.LstSerie.Any())
+                        {
+            <tr>
+                <td colspan="3">
+                </td>
+                <td >
+                    <small>
+                        @string.Join(",", item.LstSerie)
+                    </small>
+                </td>
+                <td colspan="2">
+                </td>
+            </tr>
+                        }
+                    }
+
+
+                }
+
+
+            </tbody>
+
+            <tfoot>
+
+                <tr>
+
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td class="tb_row_subtotal">@Resource.Subtotal:</td>
+                    <td class="tb_row_subtotal" style="text-align:right">@string.Format("{0:c" + dec + "}", Subtotal)</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="ImportecoLetra">@Resource.AmountWithLetter</td>
+                    <td class="tb_row_subtotal">@Resource.VAT <small>@IVA%</small></td>
+                    <td class="tb_row_subtotal" style="text-align:right">@string.Format("{0:c" + dec + "}", SubtotalIVA) </td>
+                </tr>
+                <tr>
+                    <td class="tb_row_subtotal" colspan="4">
+                        @ImporteLetra
+                    </td>
+
+
+                    <td class="tb_row_subtotal"> <b>@Resource.Total <small>(@Model.Currency_Code)</small>:</b></td>
+                    <td class="tb_row_subtotal" style="text-align:right"><b>@string.Format("{0:c" + dec + "}", Total)</b></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div style="padding-top:5px;">
+        <table class="tbl_subtotal" style="width:100%;">
+            <thead>
+                <tr>
+                    <th align="center" class="ImportecoLetra">
+                        <strong>@Resource.Comments:</strong><br />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="tb_row_subtotal">
+                        @Model.CommentsCoustumer
+                    </td>
+                </tr>
+                @*<tr>
+                        <td class="tb_row_subtotal">
+                            <b>  @Resource.ObservationCustomer :</b> @Model.CommentsCoustumer
+                        </td>
+                    </tr>*@
+                <tr>
+                    <td align="center" style="padding-top:5px !important;">
+                        <h5>@Resource.DocomentInvoicePDF</h5>
+                        @if (!string.IsNullOrEmpty(Model.LegendInvoice))
+                        {
+                            <h5>
+                                @Model.LegendInvoice
+                            </h5>
+                        }
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+
+    <div class="datagrid">
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="ImportecoLetra">
+                        @Resource.DigitalStamp CFDI
+                    </th>
+                </tr>
+
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="tb_row_subtotal">
+                        <small>@Model.SelloCFD</small>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="padding-top:2px !important; ">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="ImportecoLetra">
+                            @Resource.DigitalStamp @Resource.Of SAT
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="tb_row_subtotal">
+                            <small>@Model.SelloSAT</small>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div style="padding-top:2px !important; ">
+            <table>
+                <tbody>
+                    <tr>
+                        <td width="20%" rowspan="2">
+                            <img src="@img" border="0" width="150" height="150" />
+                        </td>
+                        <td width="80%">
+                            <table>
+                                <thead>
+                                    <tr>
+
+                                        <th class="ImportecoLetra">
+                                            @Resource.OriginalString
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="tb_row_subtotal">
+                                            <small>@Model.CadenaOriginal</small>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @if (Model != null)
+                            {
+                                if (Model.UUID_Relacionado != null)
+                                {
+                                    foreach (var itemTypeRelation in Model.UUID_Relacionado.Distinct())
+                                    {
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>
+                                                        @Resource.TypeRelationship: @itemTypeRelation.CodeRelation-@itemTypeRelation.TipoRelacion
+                                                    </th>
+                                                </tr>
+
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.UUID_Relacionado.Where(a => a.CodeRelation == itemTypeRelation.CodeRelation))
+                                                {
+                                                    <tr>
+                                                        <td class="tb_row_subtotal">
+                                                            <small>@item.UUIDRelacionado</small>
+                                                        </td>
+                                                    </tr>
+
+                                                }
+                                            </tbody>
+                                        </table>
+
+
+                                    }
+                                }
+                            }
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+
+        </div>
+
+    </div>
+
+
+
+    @*esta harcodeado solo para lamex*@
+    @if (Model._Company.RFC.Trim() == "LAG170918AR9")
+    {
+        <div style="padding-top:5px;">
+            <table class="tbl_subtotal" style="width:100%;">
+                <thead>
+                    <tr>
+                        <th colspan="100" align="center" class="ImportecoLetra">
+                            <strong>PAGARÉ</strong><br />
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="2">
+                            <p style="font-size:8px; margin: 0; padding: 0;">@Resource.PlaceOfPayment @Model._Company.Street @Model._Company.OutdoorNumber @Model._Company.InteriorNumber @Model._Company.Colony, C.P. @Model._Company.PostalCode,@Model._Company.City,@Model._Company.State,@Model._Company.Country</p>
+
+                            <p style="font-size:8px; margin: 0; padding: 0;">@Resource.LabelToPay <strong>@Model._Company.Name</strong></p>
+                            <p style="font-size:8px; margin: 0; padding: 0;">@Resource.AmountToPay <b>@string.Format("{0:c2}", Total) ( @ImporteLetra )</b></p>
+                            <p style="font-size:8px; margin: 0; padding: 0;">@Resource.LabelToPay2 : @Model._Customer.CustomerBillTo.City @Model._Customer.CustomerBillTo.State, @Model._Customer.CustomerBillTo.Country</p>
+                            <p style="font-size:8px; margin: 0; padding: 0;">@Resource.DueDate : @string.Format("{0: dd-MM-yyyy}", Model.DueDate) (@Resource.CreditDays : @Model.CreditDay)</p>
+                            <p style="font-size:8px; margin: 0; padding: 0;">La Mora en el Pago Causará Intereses Moratorios al 6% Mensual</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="90" align="left">
+                            <div style="display: inline-block;">
+                                <hr align="right" style="width:25%;" />
+                                <div align="right" style="margin-top: 10px;">
+
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+
+
+            </table>
+        </div>
+    }
+
+
+</body>
+</html>
+

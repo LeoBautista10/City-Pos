@@ -1,0 +1,1783 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.BoxCutVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.Action == "BoxCut")
+    {
+        if (Model.TotalSystem != 0)
+        {
+            ViewBag.BtnSave = true;
+        }
+        ViewBag.Title = Resource.CreateBoxCut;
+    }
+    else
+    {
+        ViewBag.Title = Resource.DetailBoxCut;
+    }
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBC", "Closed", new { Area = "Sales" });
+
+
+    string Tab1 = "show active";
+    string Tab2 = "";
+    string Tab3 = "";
+    string Tab4 = "";
+
+    decimal BoxCutDepositMax = ViewBag.BoxCutDepositMax;
+
+    switch (Model.TabNumber)
+    {
+        case 1:
+            Tab1 = "show active";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            break;
+        case 2:
+            Tab1 = "";
+            Tab2 = "show active";
+            Tab3 = "";
+            Tab4 = "";
+
+            break;
+        case 3:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "show active";
+            Tab4 = "";
+
+            break;
+        case 4:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "show active";
+
+            break;
+
+        default:
+            Tab1 = "show active";
+
+            break;
+
+    }
+
+
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+    decimal Exchange = 0;
+    if (Model != null)
+    {
+        if (Model.BoxCutItemVM.Any(a => a.CurrencyId != 1))
+        {
+            Exchange = Model.BoxCutItemVM.Where(w => w.CurrencyId != 1).FirstOrDefault().ExchangeRate;
+        }
+    }
+
+    if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto ||
+    Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.SinDeposito ||
+    Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico) && Model.BankTransaction.Count() != 0)
+    {
+        ViewBag.btnBasic = true;
+        ViewBag.btnBasicName = Resource.Send + " " + Resource.Audit;
+    }
+
+    if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo || Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Revisado) && ViewBag.POS_Corte_Regreso == true)
+    {
+        ViewBag.btnBasic = true;
+        ViewBag.btnBasicName = Resource.Return + " " + Resource.Audit;
+    }
+}
+
+@using (Html.BeginForm("BoxCut", "Closed", FormMethod.Post, new { id = "catalogForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.TabNumber)
+    @Html.HiddenFor(m => m.Folio)
+
+
+    if (ViewBag.Action != "BoxCut")
+    {
+        <h1 class="no-margin no-padding">
+            <span class="badge @Model.StatusColor">@Model.Status</span>
+        </h1>
+        <h6>@Model.Create_DDate.ToShortDateString()</h6>
+        @Html.HiddenFor(m => m.Total)
+    }
+    <br />
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link @Tab1" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                @Resource.General
+            </a>
+        </li>
+        @if (Model != null)
+        {
+            if (Model.POSVM != null)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @Tab4" id="Ticket-tab" data-toggle="tab" href="#Ticket" role="tab" aria-controls="Ticket" aria-selected="true">
+                        @Resource.Ticket
+                    </a>
+                </li>
+            }
+        }
+
+        @if (ViewBag.Action != "BoxCut")
+        {
+            if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.PendienteAuditoria ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Revisado))
+            {
+                <li class="nav-item">
+                    <a class="nav-link @Tab3 " id="structure-tab" data-toggle="tab" href="#Audit" role="tab" aria-controls="Files" aria-selected="false">
+                        @Resource.Audit
+                    </a>
+                </li>
+            }
+            else
+            if (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.SinDeposito ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico)
+            {
+
+                <li class="nav-item">
+                    <a class="nav-link @Tab3 " id="structure-tab" data-toggle="tab" href="#Audit" role="tab" aria-controls="Files" aria-selected="false">
+                        @Resource.Banks   @Resource.BankDeposit
+                    </a>
+                </li>
+            }
+            if (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia && ViewBag.Audit == false)
+            {
+
+                <li class="nav-item">
+                    <a class="nav-link @Tab3 " id="structure-tab" data-toggle="tab" href="#Audit" role="tab" aria-controls="Files" aria-selected="false">
+                        @Resource.Audit
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade  @Tab1" id="general" role="tabpanel" aria-labelledby="general-tab">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.WHS_WarehouseId_FK, Resource.BranchOffice, new { @class = " " })
+                                @Html.DropDownListFor(m => m.WHS_WarehouseId_FK, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.WHS_WarehouseId_FK)
+                            </div>
+                        </div>
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.FolioS, Resource.Folio, new { @class = " " })
+                                @Html.TextBoxFor(m => m.FolioS, new { @class = "form-control", @readonly = "readonly" })
+                                @Html.ValidationMessageFor(m => m.FolioS)
+                            </div>
+                        </div>
+                        @if (ViewBag.Action != "BoxCut")
+                        {
+                            <div class="col-md-2  ">
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.Difference, Resource.Difference, new { @class = " " })
+                                    <br />
+                                    @String.Format("{0:c}", Model.Difference)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table id="dtBC"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                @Resource.PaymentMethod
+                                            </th>
+                                            <th>
+                                                @Resource.Total
+                                            </th>
+                                            <th>
+                                                @Resource.Total @Resource.System
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.BoxCutItemVM != null)
+                                        {
+                                            for (int i = 0; i < Model.BoxCutItemVM.Count(); i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.DisplayFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethodId)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].CurrencyId)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].TotalSystem)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].ExchangeRate)
+                                                        @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                        {
+                                                            <label>TC: @String.Format("{0:c}", Model.BoxCutItemVM[i].ExchangeRate) </label>
+                                                        }
+                                                    </td>
+
+                                                    @if (ViewBag.Action != "BoxCut")
+                                                    {
+
+                                                        <td class="text-right">
+
+                                                            @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                            {
+                                                                <div class="row">
+                                                                    <div class="col-6">
+                                                                        @String.Format("{0:c}", Model.BoxCutItemVM[i].Total)
+                                                                    </div>
+                                                                    <div class="col-6 text-right">
+                                                                        @String.Format("{0:c}", Model.BoxCutItemVM[i].Total * Model.BoxCutItemVM[i].ExchangeRate)
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+
+                                                                @String.Format("{0:c}", Model.BoxCutItemVM[i].Total)
+                                                            }
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @String.Format("{0:c}", Model.BoxCutItemVM[i].TotalSystem)
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                            {
+                                                                <div class="row">
+                                                                    <div class="col-6">
+                                                                        @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numeric", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = Model.BoxCutItemVM[i].ExchangeRate, @data_Id = Model.BoxCutItemVM[i].RetailPaymentMethodId })
+                                                                        @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Total)
+                                                                    </div>
+
+                                                                    <div class="col-6 text-right"><label id="Total@(Model.BoxCutItemVM[i].RetailPaymentMethodId)"></label></div>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numeric", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = "1" })
+
+                                                                @Html.ValidationMessageFor(m => m.BoxCutItemVM[i].Total)
+                                                            }
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @String.Format("{0:c}", Model.BoxCutItemVM[i].TotalSystem)
+                                                        </td>
+                                                    }
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="font-weight-bold text-right">TOTAL:</td>
+
+
+                                            @if (ViewBag.Action != "BoxCut")
+                                            {
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.Total)
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.TotalSystem)
+                                                </td>
+                                            }
+                                            else
+                                            {
+
+                                                <td>
+                                                    @Html.TextBoxFor(m => m.Total, new { @class = "form-control text-right", @readonly = "readonly" })
+                                                </td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.TotalSystem)
+                                                </td>
+                                            }
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 offset-sm-1 ">
+                            <div class="table-responsive">
+                                <table id="dtBC"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                Denominación
+                                            </th>
+                                            <th class="text-right">
+                                                @Resource.Quantity
+                                            </th>
+                                            <th>
+                                                @Resource.Total
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @if (Model.WithdrawalBillVM != null)
+                                        {
+                                            foreach (var i in Model.WithdrawalBillVM)
+                                            {
+                                                <tr>
+                                                    <td class="text-right">@i.Bill</td>
+                                                    <td class="text-right">@String.Format("{0:n0}", i.Total)</td>
+                                                    <td class="text-right"> @String.Format("{0:c}", i.MontoTotal)</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    @if (Model.WithdrawalBillVM != null)
+                                    {
+                                        <tfoot>
+                                            <tr>
+                                                <td>
+                                                </td>
+                                                <td class="font-weight-bold text-right">TOTAL:</td>
+                                                <td class="text-right">
+                                                    @String.Format("{0:c}", Model.WithdrawalBillVM.Sum(s => s.MontoTotal))
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model != null)
+        {
+            if (Model.POSVM != null)
+            {
+                <div class="tab-pane fade  @Tab4" id="Ticket" role="tabpanel" aria-labelledby="Ticket-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table id="dtPOS"
+                                               data-pagination="true"
+                                               data-page-size="50"
+                                               data-page-list="[10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-search="true"
+                                               data-detail-view="false"
+                                               data-detail-formatter="detailFormatter"
+                                               data-unique-id="Id"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th data-sortable="true">Ticket</th>
+                                                    <th data-sortable="true">@Resource.Status</th>
+                                                    <th data-sortable="true">@Resource.TypeSale</th>
+                                                    <th data-sortable="true">@Resource.Reference</th>
+                                                    <th data-sortable="true"> @Resource.Customer</th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Date
+                                                    </th>
+                                                    <th data-sortable="true">
+                                                        @Resource.Seller
+                                                    </th>
+                                                    <th>
+                                                        @Resource.BranchOffice
+                                                    </th>
+                                                    <th class="text-right" data-sortable="true">
+
+                                                        @Resource.Quantity
+                                                    </th>
+                                                    <th class="text-right" data-sortable="true">
+
+                                                        @Resource.Total
+                                                    </th>
+                                                    <th data-sortable="true">
+
+                                                        @Resource.Invoice
+                                                    </th>
+                                                    @if (PayMethods != null)
+                                                    {
+                                                        foreach (var pay in PayMethods)
+                                                        {
+                                                            <th data-sortable="true" class="ColPayment">
+                                                                @pay.Text
+                                                            </th>
+                                                        }
+                                                    }
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.POSVM)
+                                                    {
+
+                                                        string spanStatusColor = "";
+                                                        bool enablePrintTicket = true, EnableBtnReturn = true;
+
+                                                        <tr>
+                                                            <td>
+                                                                <div class="btn-group" role="group">
+                                                                    @switch (item.Status)
+                                                                    {
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Ticket:
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecargaProceso:
+                                                                            spanStatusColor = "info";
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosFactura:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosAuditoria:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaCerrada:
+                                                                            spanStatusColor = "success";
+
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Facturado:
+                                                                            spanStatusColor = "success";
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CanceladoParcial:
+                                                                            spanStatusColor = "warning";
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Cancelado:
+                                                                            spanStatusColor = "danger";
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoProspecto:
+
+                                                                            spanStatusColor = "info";
+                                                                            enablePrintTicket = false;
+                                                                            EnableBtnReturn = false;
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Apartado:
+                                                                            spanStatusColor = "info";
+                                                                            EnableBtnReturn = false;
+
+
+                                                                            break;
+                                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada:
+                                                                            spanStatusColor = "warning";
+                                                                            EnableBtnReturn = false;
+
+                                                                            break;
+                                                                    }
+
+                                                                    @*@if (enablePrintTicket)
+                                                                        {
+                                                                            <a href="@Url.Action("TicketPDF", "POS", new { Id = item.Id_C, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Ticket">
+                                                                                <i class="fas fa-file-pdf"></i>
+                                                                            </a>
+                                                                        }
+                                                                        <a href="@Url.Action("Detail", "POS", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                                            <i class="fas fa-search-plus"></i>
+                                                                        </a>*@
+                                                                </div>
+                                                            </td>
+                                                            <td>@item.Folio</td>
+                                                            <td>
+
+                                                                <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+                                                                @if (item.POSReturn != null)
+                                                                {
+                                                                    <span class="badge purple">@Resource.Return1</span>
+                                                                }
+                                                            </td>
+                                                            <td> @item.RetailTypeSale</td>
+                                                            <td>
+                                                                <a href="@Url.Action("Detail", "POS", new { Id = item.SA_POS_OriginId, Area = "Sales" })" target="_blank" title="@Resource.Detail">
+                                                                    @item.SA_POS_OriginFolio
+                                                                </a>
+
+                                                            </td>
+                                                            <td> @item.Cat_Customer</td>
+                                                            <td>
+                                                                @item.CreatedDate
+                                                            </td>
+                                                            <td>
+                                                                @item.CreatedUserName
+                                                            </td>
+                                                            <td>
+                                                                @item.BranchOffice
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @*@string.Format("{0:N0}", item.PosItems.Sum(a => a.Quantity))*@
+                                                                @string.Format("{0:N0}", item.QuantityItems)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.POSSwapVM != null)
+                                                                {
+                                                                    <span>
+                                                                        @string.Format("{0:c2}", item.Lst_PaymentMethods.Sum(a => a.AmountMXN))
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>
+                                                                        @string.Format("{0:c2}", item.Total)
+                                                                    </span>
+                                                                }
+                                                            </td>
+                                                            <td class="text-center">
+                                                                @if (item.RequireInvoice)
+                                                                {
+                                                                    <span>@Resource.Yes</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>@Resource.No</span>
+                                                                }
+                                                            </td>
+
+                                                            @if (PayMethods != null)
+                                                            {
+                                                                foreach (var pay in PayMethods)
+                                                                {
+                                                                    decimal TotalPay = item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == int.Parse(pay.Value)).ToList().Select(b => b.Amount).ToList().Sum(c => c.Value);
+
+                                                                    //item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == pay.Value).Tolis
+                                                                    <td class="text-right">
+                                                                        @string.Format("{0:c2}", TotalPay)
+                                                                    </td>
+                                                                }
+                                                            }
+                                                        </tr>
+
+                                                    }
+                                                }
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="9"></td>
+                                                    <td class="text-right">
+                                                        <h6>
+                                                            @string.Format("{0:N0}", Model.POSVM.Sum(a => a.QuantityItems))
+                                                        </h6>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <h6>
+                                                            @string.Format("{0:C2}", Model.POSVM.Sum(a => a.Total))
+                                                        </h6>
+                                                    </td>
+                                                    <td></td>
+                                                    @if (PayMethods != null)
+                                                    {
+                                                        foreach (var pay in PayMethods)
+                                                        {
+                                                            decimal TotalPay = Model.POSVM.Sum(z => z.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == int.Parse(pay.Value)).ToList().Select(b => b.Amount).ToList().Sum(c => c.Value));
+
+                                                            //item.Lst_PaymentMethods.Where(a => a.Cat_RetailPaymentMethodId == pay.Value).Tolis
+                                                            <td class="text-right">
+                                                                <h6>
+                                                                    @string.Format("{0:c2}", TotalPay)
+                                                                </h6>
+
+                                                            </td>
+                                                        }
+                                                    }
+
+                                                </tr>
+                                            </tfoot>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        @if (ViewBag.Action != "BoxCut")
+        {
+            if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.PendienteAuditoria ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Revisado))
+            {
+                <div class="tab-pane fade @Tab3 " id="Audit" role="tabpanel" aria-labelledby="general-tab">
+
+
+                    @if (Model.BankTransaction.Count != 0)
+                    {
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    @if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.PendienteAuditoria ||
+                                            Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia ||
+                                            Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Revisado) && ViewBag.Audit == true)
+                                    {
+                                        <div class="col-md-3">
+                                            <label> </label>
+                                            <div class="RadioCheckboxStyle">
+                                                <div class="radio">
+                                                    @Html.RadioButton("Type", 0, new { id = "Type_0", @checked = "checked", @class = "message_pri" })
+                                                    <label for="Type_0">@Resource.Discrepancia</label>
+
+                                                    @Html.RadioButton("Type", 1, new { id = "Type_1", @class = "message_pri" })
+                                                    <label for="Type_1">@Resource.Auditoriacompleta</label>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                                @Html.TextAreaFor(m => m.Comment, new { @class = "form-control  " })
+                                                @Html.ValidationMessageFor(m => m.Comment)
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <br />
+                                            <button type="button" id="btnSaveAut" class="btn btn-success">@Resource.Save</button>
+                                        </div>
+                                    }
+                                    else if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo ||
+                                    Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia))
+                                    {
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                                @Html.TextAreaFor(m => m.Comment, new { @class = "form-control  ", @readonly = "readonly" })
+                                                @Html.ValidationMessageFor(m => m.Comment)
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (ViewBag.Audit == true)
+                    {
+                        <div class="card">
+                            <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+                                @Resource.BankTran <i class="fa fa-plus text-white float-right"></i>
+                            </div>
+
+                            <div class="collapse" id="CollapseFilters">
+                                <div class="card-body">
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <span id="GralVal" class="field-validation-error"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.PaymentMethod, new { @class = "requiredform" })
+                                                @Html.DropDownList("PaymethodsId", (IEnumerable<SelectListItem>)ViewBag.Paymethods, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                                <span id="BankIdVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                                                @Html.DropDownList("BankId", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                                <span id="BankIdVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Reference, new { @class = "requiredform" })
+                                                @Html.TextBox("BankReferent", "", new { @class = "form-control" })
+                                                <span id="BankReferentVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="DateStart">@Resource.DateOf @Resource.Bank</label>
+                                                <div class="input-group date">
+                                                    @Html.TextBox("DateBank", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                                    <div class="input-group-append add-on">
+                                                        <span class="input-group-text">
+                                                            <i class="far fa-calendar-alt"></i>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span id="DateBankVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                                                @Html.TextBox("ExchangeRate", Exchange, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                                <span id="ExchangeRateVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Total, new { @class = "requiredform" })
+                                                @Html.TextBox("Deposit", "", new { @class = "form-control ", @type = "number", @step = "0.01" })
+                                                <span id="DepositVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group form-group-sm">
+                                                <label class="control-label requiredform ">@Resource.UploadFiles </label>
+                                                <div class=" input-group">
+                                                    <input id="FileNameFiles" type="text" class="form-control" readonly>
+                                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                        <span class="fa fa-folder"></span><input id="FilePDF" name="FilePDF" type="file" style="width: 210px;" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <button type="button" id="BtnSaveBankTrasnaccion" class="btn btn-success btn-sm float-right">
+                                                <i class="far fa-save"></i>
+                                                @Resource.Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    @if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia || Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo || Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Revisado) && ViewBag.Audit == true && Model.Policy == false)
+                                    {
+                                        <a href="@Url.Action("ManualAdvancePolyce", new { Model.Id })" class="btn btn-info btn-xs float-right" target="_blank">
+                                            <i class="fa fa-file-alt"></i> @Resource.Create @Resource.Policy
+                                        </a>
+                                    }
+                                    else if (Model.Policy == true)
+                                    {
+                                        <a href="@Url.Action("Detail", "Accounting", new {Id= Model.PolicyId, Area = "Sync" })" class="btn btn-success btn-xs float-right" target="_blank">
+                                            @Resource.Policy: @Model.PolicyFolio
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table id="dtTransacDetail"
+                                               data-pagination="true"
+                                               data-page-size="100"
+                                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-cookie-id-table="dtTransacDetail"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-search="true"
+                                               data-checkbox-header="false"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th data-sortable="true" data-field="Bank">
+                                                        @Resource.Bank
+                                                    </th>
+                                                    <th data-sortable="true" data-field="PaymentMethod">
+                                                        @Resource.PaymentMethod
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Folio">
+                                                        @Resource.Folio
+                                                    </th>
+                                                    <th data-sortable="true" data-field="TypeTransactionName">
+                                                        @Resource.TypeOf2 <br /> @Resource.Operation
+                                                    </th>
+                                                    <th data-sortable="true" data-field="BankReferent">
+                                                        @Resource.Reference
+                                                    </th>
+                                                    <th data-sortable="true" data-field="DateBank">
+                                                        @Resource.Date <br /> @Resource.Bank
+                                                    </th>
+                                                    <th data-sortable="true" data-field="DateTransaction">
+                                                        @Resource.DateOf <br /> @Resource.Capture
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Concept">
+                                                        @Resource.Concept
+                                                    </th>
+                                                    <th data-sortable="true" data-align="right">
+                                                        @Resource.Amount3 <br /> MXN
+                                                    </th>
+                                                    <th data-sortable="true" data-align="right">
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Deposit" data-align="right">
+                                                        @Resource.BankDeposit
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Withdraw" data-align="right">
+                                                        @Resource.Bankwithdrawal
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.BankTransaction)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <div class="btn-group" role="group">
+                                                                    <a href="@Url.Action("CPDetailBC", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                                        <i class="fas fa-search-plus"></i>
+                                                                    </a>
+
+                                                                    @if (ViewBag.Audit == true)
+                                                                    {
+                                                                        <button type="button" onclick="EditCXP('@item.Id','@item.PaymethodsId', '@item.BankReferent', '@item.DateBank','@item.ExchangeRate', '@item.Deposit', '@item.BankId')" class="btn btn-outline-warning btn-xs" title="@Resource.Edited">
+                                                                            <i class="fas fa-edit"></i>
+                                                                        </button>
+                                                                        <button type="button" onclick="CancelCXP('@item.Id','@item.Concept','@string.Format("{0:c2}", item.Withdraw + item.Deposit)')" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                            <i class="fas fa-ban"></i>
+                                                                        </button>
+                                                                    }
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                @item.Bank
+                                                            </td>
+                                                            <td>
+                                                                @item.Paymethods
+                                                            </td>
+                                                            <td>
+                                                                @item.Folio
+                                                            </td>
+                                                            <td>
+                                                                @item.TypeTransactionName
+                                                            </td>
+                                                            <td>
+                                                                @item.BankReferent
+                                                            </td>
+                                                            <td>
+                                                                @item.DateBank.ToShortDateString()
+                                                            </td>
+                                                            <td>
+                                                                @item.CreateDate.ToString()
+                                                            </td>
+                                                            <td>
+                                                                @item.Concept
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.AmountWhenBankInDollars)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Deposit != 0)
+                                                                {
+                                                                    var Deposit = string.Format("{0:c2}", item.Deposit);
+                                                                    @Deposit
+                                                                }
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Withdraw != 0)
+                                                                {
+                                                                    var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                                    @Withdraw
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            if ((Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Incompleto ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.SinDeposito ||
+                Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Automatico))
+            {
+                <div class="tab-pane fade @Tab3 " id="Audit" role="tabpanel" aria-labelledby="general-tab">
+
+                    @if (!ViewBag.POS_Vendedor)
+                    {
+                        <div class="card">
+                            <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+                                @Resource.BankTran <i class="fa fa-plus text-white float-right"></i>
+                            </div>
+
+                            <div class="collapse" id="CollapseFilters">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <span id="GralVal" class="field-validation-error"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.PaymentMethod, new { @class = "requiredform" })
+                                                @Html.DropDownList("PaymethodsId", (IEnumerable<SelectListItem>)ViewBag.Paymethods, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                                <span id="BankIdVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                                                @Html.DropDownList("BankId", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                                <span id="BankIdVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Reference, new { @class = "requiredform" })
+                                                @Html.TextBox("BankReferent", "", new { @class = "form-control" })
+                                                <span id="BankReferentVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="DateStart">@Resource.DateOf @Resource.Bank</label>
+                                                <div class="input-group date">
+                                                    @Html.TextBox("DateBank", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                                    <div class="input-group-append add-on">
+                                                        <span class="input-group-text">
+                                                            <i class="far fa-calendar-alt"></i>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span id="DateBankVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                                                @Html.TextBox("ExchangeRate", Exchange, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                                <span id="ExchangeRateVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @Html.Label(Resource.Total, new { @class = "requiredform" })
+                                                @Html.TextBox("Deposit", "", new { @class = "form-control ", @type = "number", @step = "0.01" })
+                                                <span id="DepositVal" class="field-validation-error"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group form-group-sm">
+                                                <label class="control-label requiredform ">@Resource.UploadFiles </label>
+                                                <div class=" input-group">
+                                                    <input id="FileNameFiles" type="text" class="form-control" readonly>
+                                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                                        <span class="fa fa-folder"></span><input id="FilePDF" name="FilePDF" type="file" style="width: 210px;" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <button type="button" id="BtnSaveBankTrasnaccion" class="btn btn-success btn-sm float-right">
+                                                <i class="far fa-save"></i>
+                                                @Resource.Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table id="dtTransacDetail"
+                                               data-pagination="true"
+                                               data-page-size="100"
+                                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                                               data-show-export="true"
+                                               data-show-columns="true"
+                                               data-cookie="true"
+                                               data-cookie-id-table="dtTransacDetail"
+                                               data-row-style="rowStyle"
+                                               data-toggle="table"
+                                               data-search="true"
+                                               data-checkbox-header="false"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th data-sortable="true" data-field="Bank">
+                                                        @Resource.Bank
+                                                    </th>
+                                                    <th data-sortable="true" data-field="PaymentMethod">
+                                                        @Resource.PaymentMethod
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Folio">
+                                                        @Resource.Folio
+                                                    </th>
+                                                    <th data-sortable="true" data-field="TypeTransactionName">
+                                                        @Resource.TypeOf2 <br /> @Resource.Operation
+                                                    </th>
+                                                    <th data-sortable="true" data-field="BankReferent">
+                                                        @Resource.Reference
+                                                    </th>
+                                                    <th data-sortable="true" data-field="DateBank">
+                                                        @Resource.Date <br /> @Resource.Bank
+                                                    </th>
+                                                    <th data-sortable="true" data-field="DateTransaction">
+                                                        @Resource.DateOf <br /> @Resource.Capture
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Concept">
+                                                        @Resource.Concept
+                                                    </th>
+                                                    <th data-sortable="true" data-align="right">
+                                                        @Resource.Amount3 <br /> MXN
+                                                    </th>
+                                                    <th data-sortable="true" data-align="right">
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Deposit" data-align="right">
+                                                        @Resource.BankDeposit
+                                                    </th>
+                                                    <th data-sortable="true" data-field="Withdraw" data-align="right">
+                                                        @Resource.Bankwithdrawal
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.BankTransaction)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <div class="btn-group" role="group">
+                                                                    <a href="@Url.Action("CPDetailBC", "Bank", new { item.Id, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                                        <i class="fas fa-search-plus"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                @item.Bank
+                                                            </td>
+                                                            <td>
+                                                                @item.Paymethods
+                                                            </td>
+                                                            <td>
+                                                                @item.Folio
+                                                            </td>
+                                                            <td>
+                                                                @item.TypeTransactionName
+                                                            </td>
+                                                            <td>
+                                                                @item.BankReferent
+                                                            </td>
+                                                            <td>
+                                                                @item.DateBank.ToShortDateString()
+                                                            </td>
+                                                            <td>
+                                                                @item.CreateDate.ToString()
+                                                            </td>
+                                                            <td>
+                                                                @item.Concept
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.AmountWhenBankInDollars)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Deposit != 0)
+                                                                {
+                                                                    var Deposit = string.Format("{0:c2}", item.Deposit);
+                                                                    @Deposit
+                                                                }
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Withdraw != 0)
+                                                                {
+                                                                    var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                                    @Withdraw
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            if (Model.StatusId == ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Discrepancia && ViewBag.Audit == false)
+            {
+                <div class="tab-pane fade @Tab3 " id="Audit" role="tabpanel" aria-labelledby="general-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = " " })
+                                        @Html.TextAreaFor(m => m.Comment, new { @class = "form-control  ", @readonly = "readonly" })
+                                        @Html.ValidationMessageFor(m => m.Comment)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @Html.Partial("pvModalArqueo")
+}
+
+@using (Html.BeginForm("BoxCutLoad", "Closed", FormMethod.Post, new { id = "BoxCutLoadForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <input type="hidden" id="WarhouseId" name="WarhouseId" />
+}
+<div class="modal fade" id="deleteLog" style="z-index:10000">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input id="CanBankId" type="hidden" />
+                <h4 class="modal-title w3-text-black">@Resource.Delete</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    @Resource.CancelCXPMessage: <b id="Concept"></b> @Resource.CancelCXPMessage2 <b id="Amount"></b>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Close</button>
+                <button class="btn btn-outline-success btn-xs" id="btnOK" data-dismiss="modal">@Resource.Accept</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalEditBankTrans">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input id="EditBankId" type="hidden" />
+                <h4 class="modal-title w3-text-black">@Resource.Edit</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.PaymentMethod, new { @class = "requiredform" })
+                            @Html.DropDownList("Modal_PaymethodsId", (IEnumerable<SelectListItem>)ViewBag.Paymethods, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            <span id="BankIdVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                            @Html.DropDownList("Modal_BankId", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            <span id="BankIdVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Reference, new { @class = "requiredform" })
+                            @Html.TextBox("Modal_BankReferent", "", new { @class = "form-control" })
+                            <span id="BankReferentVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateOf @Resource.Bank</label>
+                            <div class="input-group date">
+                                @Html.TextBox("Modal_DateBank", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <span id="DateBankVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                            @Html.TextBox("Modal_ExchangeRate", Exchange, new { @class = "form-control", @type = "number", @step = "0.01" })
+                            <span id="ExchangeRateVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Total, new { @class = "requiredform" })
+                            @Html.TextBox("Modal_Deposit", "", new { @class = "form-control ", @type = "number", @step = "0.01" })
+                            <span id="DepositVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">@Resource.UploadFiles </label>
+                            <div class=" input-group">
+                                <input id="Modal_FileNameFiles" type="text" class="form-control" readonly>
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span><input id="Modal_FilePDF" name="Modal_FilePDF" type="file" style="width: 210px;" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Close</button>
+                <button class="btn btn-outline-success btn-xs" id="btnEditOK" data-dismiss="modal">@Resource.Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        'use strict';
+        $(start);
+
+        function start() {
+            ValLimitEfect();
+            $('#modalBtnSavRetiro').click(SaveRetiro);
+            $('#BtnSaveBankTrasnaccion').click(SaveBankTrasnaccion);
+        }
+
+        var urls = {
+            SaveRetiro: "@Url.Action("SaveRetiro")",
+            TicketWithdrawalPDF: "@Url.Action("TicketWithdrawalPDF")",
+            SaveBoxCutTransaccion: "@Url.Action("SaveBoxCutTransaccion")",
+            DeleteDepositBC: "@Url.Action("DeleteDepositBC")",
+            ChangeStatusAuditPendingBC: "@Url.Action("ChangeStatusAuditPendingBC")",
+        };
+
+        $("#btnSave").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+        });
+
+        function updateValue(e) {
+
+                if (parseFloat($(e).data("rate")) != 1) {
+                    var resultItem = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+                    $("#Total" + $(e).data("id")).text("$"+resultItem.toFixed(2));
+                }
+
+            var result =0
+            $("input[type='number']").each(function () {
+                if ($(this).data("rate")) {
+                    var add = parseFloat(this.value) * parseFloat($(this).data("rate"));
+                    result = result + add;
+                }
+            });
+            $("#Total").val(result.toFixed(2));
+        }
+
+        $('#FilePDF').change(function () {
+            var file = $('#FilePDF')[0].files[0];
+            $("#FileNameFiles").val(file.name);
+        });
+
+
+
+        $('#WHS_WarehouseId_FK').change(function () {
+            $('#WarhouseId').val($('#WHS_WarehouseId_FK').val());
+            $('#BoxCutLoadForm').submit();
+        });
+
+        $("#btnSaveAut").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            let _token = getToken();
+
+            var model = {
+                Id: $("#Id").val(),
+                Type: $('.message_pri:checked').val(),
+                Comment: $("#Comment").val()
+            };
+            var request = $.ajax({
+                url: "@Url.Action("SaveAudtBC")"
+                , method: 'POST'
+                , data: model
+                , cache: false
+            });
+            request.done(function (data) {
+                if (data === 0) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "@Resource.AnUnexpectedError",
+                        timer: 2000,
+                    });
+                    return;
+                }
+                if (data == 1) {
+                    $("#TabNumber").val(3);
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('TabNumber', '3');
+                    window.location.href = url.href;
+
+                }
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "@Resource.FailConnectServer",
+                    timer: 2000,
+                });
+            });
+        });
+
+        function ValLimitEfect() {
+            if ("@ViewBag.ValEfect" === "True" && $('#WHS_WarehouseId_FK').val()!='') {
+
+                $('#CashRe').val('');
+                $("#CashAct").val("@ViewBag.E");
+                $('#ModalRetiro').appendTo('body').modal('show');
+                $("#divCash").html('');
+                var input = "";
+                $.each(JSON.parse('@Html.Raw(ViewBag.CB)'), function (index, value) {
+
+                    input = '<tr><td  class="text-right">' + value.Bill + '</td>' +
+                        '<td><input class="form-control numeric  text-right " id="' + value.Bill + '" name="' + value.Bill + '"  data-id ="' + value.CurrencyBillId + '" data-rate ="' + value.CurrencyBillCode + '" onChange = "updateValueRetiro(this)"></td>' +
+                        '<td class="text-right "><label  id="Total' + value.Bill + '" name="Total' + value.Bill + '"  data-id ="' + value.CurrencyBillId + '"data-id ="' + value.CurrencyBillId + '" readonly ></label></td>' +
+                        '</tr >';
+
+
+                    $("#divCash").append(input);
+
+                    integer();
+                    numeric();
+                });
+            }else{
+                $('#ModalRetiro').appendTo('body').modal('hide');
+            }
+        }
+
+        function updateValueRetiro(e) {
+            var result = 0
+            var resulttotal = 0
+            $(e).val($(e).val().replace('-', ''));
+
+            var add = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+            result = result + add;
+            $("#Total" + $(e).attr('id')).val(result.toFixed(2));
+            $("#Total" + $(e).attr('id')).text(result.toFixed(2));
+
+            var divCash = $("#divCash");
+            var inputs = divCash.find("input");
+            inputs.each(function () {
+                if ($("#Total" + $(this).attr('id')).text() != "") {
+                    var add = parseFloat($("#Total" + $(this).attr('id')).text());
+                    resulttotal = resulttotal + add;
+                }
+            });
+            $('#CashRe').val(resulttotal.toFixed(2));
+
+            if (parseFloat($('#CashRe').val()) > parseFloat($('#CashAct').val())) {
+
+                $('#modalBtnSavRetiro').hide();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "Supero el máximo  de efectivo a retirar"
+                });
+            }
+            else {
+                $('#modalBtnSavRetiro').show();
+            }
+        }
+
+        function SaveRetiro() {
+            $("#modalBtnSavRetiro").hide();
+            var CB = [];
+            var divCash = $("#divCash");
+            var inputs = divCash.find("input");
+            inputs.each(function () {
+                if ($(this).data("id") != "" && $(this).data("id") != undefined) {
+                    CB.push({
+                        CurrencyBillId: $(this).data("id"),
+                        Total: this.value
+                    })
+                }
+            });
+
+            var request = $.ajax({
+                url: urls.SaveRetiro
+                , method: 'POST'
+                , data: {
+                    Id: $('#WHS_WarehouseId_FK').val(),
+                    total: $('#CashRe').val(),
+                    CB: CB
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data > 0) {
+                    Swal.fire("Guardado!", "", "success");
+                    $("#modalBtnSavRetiro").show();
+                    window.open(urls.TicketWithdrawalPDF + "/" + data, '_blank');
+                    //location.reload();
+                    $('#WarhouseId').val($('#WHS_WarehouseId_FK').val());
+                    $('#BoxCutLoadForm').submit();
+
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "Ocurrio un error inesperado"
+                    });
+                    $("#btnSave").hide();
+                    $("#modalBtnSavRetiro").show();
+                }
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "Ocurrio un error inesperado"
+                });
+                $("$modalBtnSavRetiro").show();
+            });
+
+        }
+
+        function SaveBankTrasnaccion() {
+
+            if ($('#PaymethodsId').val() != ""
+                && $('#BankId').val() != ""
+                && $('#ExchangeRate').val() != ""
+                && $('#Deposit').val() != ""
+                && $('#BankReferent').val() != ""  ) {
+
+                if (parseFloat($('#Deposit').val()) > (parseFloat('@BoxCutDepositMax')))
+                {
+
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "El deposito es mayor al total del corte"
+                    });
+                    return;
+                }
+
+                $("#BtnSaveBankTrasnaccion").hide();
+
+                var formData = new FormData();
+                var file = $('#FilePDF')[0].files[0];
+
+                formData.append("BoxCutId", $("#Id").val());
+                formData.append("BankId", $("#BankId").val());
+                formData.append("Concept", $("#Concept").val());
+                formData.append("BankReferent", $("#BankReferent").val());
+                formData.append("DateBank", $("#DateBank").val());
+                formData.append("Deposit", $("#Deposit").val());
+                formData.append("OperationNumber", $("#OperationNumber").val());
+                formData.append("PaymethodsId", $("#PaymethodsId").val());
+                formData.append("FilePDF", file, file.name);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.SaveBoxCutTransaccion);
+                xhr.send(formData);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+
+                        if (xhr.response) {
+                            Swal.fire("Guardado!", "", "success");
+                            $("#TabNumber").val(3);
+                            location.reload();
+                        }
+                        else {
+
+                            $("#BtnSaveBankTrasnaccion").show();
+                            Swal.fire({
+                                icon: "error",
+                                title: "Oops...",
+                                html: "Ocurrio un error inesperado"
+                            });
+                        }
+
+                    }
+                }
+            }
+            else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Campos requeridos",
+                    html: "Los campos marcados con un * son obligatorios"
+                });
+            }
+
+        }
+
+        function DeleteFile(Id)
+        {
+            $("#IdFile").val(Id)
+            $('#ModalDeleteFile').appendTo('body').modal('show');
+        }
+
+
+        $("#btnBasic").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            let _token = getToken();
+
+            var model = {
+                Id: $("#Id").val()
+            };
+            var request = $.ajax({
+                url: "@Url.Action("ChangeStatusAuditPendingBC")"
+                , method: 'POST'
+                , data: model
+                , cache: false
+            });
+            request.done(function (data) {
+                if (data === 0) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "@Resource.AnUnexpectedError",
+                        timer: 2000,
+                    });
+                    return;
+                }
+                if (data == 1) {
+                    $("#TabNumber").val(3);
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('TabNumber', '3');
+                    window.location.href = url.href;
+
+                }
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "@Resource.FailConnectServer",
+                    timer: 2000,
+                });
+            });
+        });
+
+        $("#btnSaveDeleteFile").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+
+            var model = {
+                Id: $("#IdFile").val()
+            };
+            var request = $.ajax({
+                url: "@Url.Action("DeleteDepositBC")"
+                , method: 'POST'
+                , data: model
+                , cache: false
+            });
+            request.done(function (data) {
+                if (data === 0) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "@Resource.AnUnexpectedError",
+                        timer: 2000,
+                    });
+                    return;
+                }
+                if (data == 1) {
+                    $("#TabNumber").val(3);
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('TabNumber', '3');
+                    window.location.href = url.href;
+
+                }
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "@Resource.FailConnectServer",
+                    timer: 2000,
+                });
+            });
+        });
+
+         function CancelCXP(Id, Concept, Amount)
+         {
+             $("#CanBankId").val(Id);
+             $("#Concept").text(Concept);
+             $("#Amount").text(Amount);
+
+             $("#deleteLog").appendTo("body").modal("show");
+        }
+
+         $('#btnOK').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+
+             var model = {
+                 Id: $("#CanBankId").val()
+             };
+
+             var request = $.ajax({
+                 url: "@Url.Action("CancelCXP_BK")"
+                 , method: "POST"
+                 , data: model
+                 , cache: false
+             });
+
+             request.done(function (data) {
+                 hideLoading();
+                 if (data) {
+                     $("#TabNumber").val(3);
+                     var url = new URL(window.location.href);
+                     url.searchParams.set('TabNumber', '3');
+                     window.location.href = url.href;
+
+                 } else {
+                     alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.PolicyNotFound)!!", "fa fa-check-circle");
+                 }
+             });
+             request.fail(function (jqXHR, textStatus) {
+             });
+
+         });
+
+
+
+        function EditCXP(Id, PaymethodsId, BankReferent, DateBank, ExchangeRate, Deposit, BankId)
+         {
+            $("#EditBankId").val(Id);
+            $("#Modal_PaymethodsId").val(PaymethodsId).trigger('change');
+            $("#Modal_BankId").val(BankId).trigger('change');
+            $("#Modal_BankReferent").val(BankReferent);
+
+            var dateParts = DateBank.split(" ");
+            var date = dateParts[0].split("/");
+
+            var dateObject = new Date(+date[2], date[1] - 1, +date[0]);
+
+            $("#Modal_DateBank").datepicker({
+                autoclose: true
+                , language: Language
+                , format: 'dd/mm/yyyy'
+            }).datepicker("setDate", dateObject);
+
+            $("#Modal_ExchangeRate").val(ExchangeRate)
+            $("#Modal_Deposit").val(Deposit);
+            $("#ModalEditBankTrans").appendTo("body").modal("show");
+        }
+
+        $('#Modal_FilePDF').change(function () {
+            var file = $('#Modal_FilePDF')[0].files[0];
+            $("#Modal_FileNameFiles").val(file.name);
+        });
+
+         $('#btnEditOK').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+             var file = $('#Modal_FilePDF')[0].files[0];
+             var formdata = new FormData();
+             if (file) {
+                 formdata.append(file.name, file);
+             }
+                 formdata.append("BankTranId", $('#EditBankId').val());
+                 formdata.append("PaymethodsId", $('#Modal_PaymethodsId').val());
+                 formdata.append("BankId", $('#Modal_BankId').val());
+                 formdata.append("BankReferent", $('#Modal_BankReferent').val());
+                 formdata.append("DateBank", $('#Modal_DateBank').val());
+                 formdata.append("ExchangeRate", $('#Modal_ExchangeRate').val());
+                 formdata.append("Deposit", $('#Modal_Deposit').val());
+
+                 var xhr = new XMLHttpRequest();
+                 xhr.open('POST', "@Url.Action("Edit_BK")");
+                 xhr.send(formdata);
+                 xhr.responseType = "json";
+                 xhr.onreadystatechange = function () {
+                     if (xhr.readyState == 4 && xhr.status == 200) {
+                         var error = "";
+                         if (xhr.response) {
+                             $.each(xhr.response.Error, function (index, value) {
+                                 error = error + "<li>" + value + "</li>";
+                             });
+                             if (error != "") {
+                                 alertModalMD(labels.error, error, "fa fa-check-circle");
+                             }
+                             else {
+                                 $("#TabNumber").val(3);
+                                 var url = new URL(window.location.href);
+                                 url.searchParams.set('TabNumber', '3');
+                                 window.location.href = url.href;
+                             }
+                             hideLoading();
+                         }
+                         else {
+                             alertModal(labels.information, labels.InvoiceValid, "fa fa-check-circle");
+                             hideLoading();
+                         }
+
+                     }
+                 }
+
+        });
+    </script>
+}

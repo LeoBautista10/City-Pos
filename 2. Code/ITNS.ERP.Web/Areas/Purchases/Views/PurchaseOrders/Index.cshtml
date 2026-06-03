@@ -1,0 +1,555 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.PurchaseOrderVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PurchaseOrder;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool Compras_Admin = ViewBag.Compras_Admin, Admin = ViewBag.Admin, Compra_Directa = ViewBag.Compra_Directa;
+    if (ViewBag.Write)
+    {
+        if (Compras_Admin || Admin || Compra_Directa)
+        {
+            ViewBag.BtnNew = true;
+        }
+        ViewBag.btnNewUrl = Url.Action("CreatePurchase", "PurchaseOrders", new { Area = "Purchases" });
+    }
+    ViewBag.btnSearch = true;
+
+
+
+    if (ViewBag.PICK_automatico == true)
+    {
+        ViewBag.btnSync = true;
+    }
+
+}
+
+@using (Html.BeginForm("Index", "PurchaseOrders", FormMethod.Post, new { id = "PurchaseOrderForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtReceipt"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dt_PurchaseOrders"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                @if (ViewBag.PO_External == true)
+                                {
+                                    <th data-sortable="true">
+                                        INC PO
+                                    </th>
+                                }
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Provider
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RecivedFrom
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedBy
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                    @Resource.Subtotal
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                    @Resource.Tax
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                    @Resource.Subtotal @(ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx ?"MXN":"USD" )
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RequiredDate
+                                </th>
+                                <th data-sortable="true">
+                                    <div style="width:200px;">@Resource.Observations</div>
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.OrderReference
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Requisitions
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Quotation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Receptions
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.InvoiceFolio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Invoice <br /> @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date <br /> @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date <br /> @Resource.Payment
+                                </th>
+                                <th data-sortable="true" data->@Resource.Advance <br /> @Resource.Bank</th>
+
+                                @if (ViewBag.Admin == true)
+                                {
+                                    <th data-sortable="true" data->@Resource.Advance</th>
+                                }
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr class="@(item.Warning==true?" alert-danger":"")">
+                                <td>
+                                    <div class="btn-group" role="group">
+
+                                        <button type="button" onclick="LogSee(@item.Id )" class="btn btn-outline-primary btn-xs" title="@Resource.Log">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        @if (ViewBag.Edit)
+                                        {
+                                            if (item.StatusId == 20)
+                                            {
+
+                                                <a href="@Url.Action("Edit", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                            }
+                                            if (item.StatusId == 27)
+                                            {
+
+                                                <a href="@Url.Action("EditPODraft", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+
+                                            }
+
+                                            if (item.CanAuthorize)
+                                            {
+                                                if (item.DirectPurchase == true)
+                                                {
+
+                                                    <a href="@Url.Action("AuthorizationPODirect", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" target="_blank" title="@Resource.Authorize">
+                                                        <i class="fas fa-lock-open"></i>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="@Url.Action("Authorization", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-                                 primary btn-xs" target="_blank" title="@Resource.Authorize">
+                                                        <i class="fas fa-lock-open"></i>
+                                                    </a>
+                                                }
+
+                                            }
+
+                                            if (item.CanCancel)
+                                            {
+
+                                                <button onclick="cancel('@item.Id', '@item.Folio');" type="button" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                    <i class="fas fa-ban"></i>
+
+                                                </button>
+
+                                            }
+
+                                            if (item.CanClose)
+                                            {
+                                                <button onclick="noReceptions('@item.Id', '@item.Folio');" type="button" class="btn btn-outline-danger btn-xs" title="@Resource.NoMoreReceptions">
+
+                                                    <i class="fas fa-door-closed"></i>
+
+                                                </button>
+                                            }
+                                        }
+
+                                        @if (item.DirectPurchase == true)
+                                        {
+                                            <a href="@Url.Action("DetailPODirect", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        }
+
+                                        @if (item.StatusId == 24 || item.StatusId == 27)
+                                        {
+                                            <a href="@Url.Action("PDFPurchaseOrder", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-success btn-xs" target="_blank" title="PDF @Resource.PurchaseOrder">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        }
+
+                                        @if (item.StatusId == 24)
+                                        {
+
+
+                                            if (ViewBag.Write)
+                                            {
+                                                <a href="@Url.Action("Clone", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-secondary btn-xs" target="_blank" title="@Resource.Clone">
+                                                    <i class="far fa-copy"></i>
+                                                </a>
+                                            }
+                                            if (ViewBag.Edit)
+                                            {
+                                                if (!item.EditAfter)
+                                                {
+                                                    if (item.DirectPurchase == true)
+                                                    {
+                                                        <a href="@Url.Action("EditPODirectAfterAutorization", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="@Url.Action("EditAfterAuthorization", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit">
+                                                            <i class="fas fa-hand-holding-usd"></i>
+                                                        </a>
+                                                    }
+                                                }
+
+                                                if (item.IsThisPurchaseOnConsignment == true)
+                                                {
+                                                    <a href="@Url.Action("UpdatePriceconsigned", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Clone">
+                                                        <i class="fas fa-dollar-sign"></i>
+                                                    </a>
+                                                }
+                                            }
+                                        }
+                                        @if (ViewBag.Write)
+                                        {
+                                            if (item.StatusId == 25 || item.StatusId == 26)
+                                            {
+                                                <a href="@Url.Action("Clone", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-secondary btn-xs" target="_blank" title="@Resource.Add @Resource.Cost ">
+                                                    <i class="far fa-copy"></i>
+                                                </a>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <h6 class="no-margin no-padding">
+                                        @switch (item.StatusId)
+                                        {
+                                            case 20:
+                                                <span class="badge badge-info">@Resource.Created</span>
+                                                break;
+                                            case 21:
+                                                <span class="badge badge-info">@Resource.InAuthorization 1</span>
+                                                break;
+                                            case 22:
+                                                <span class="badge badge-info">@Resource.InAuthorization 2</span>
+                                                break;
+                                            case 23:
+                                                <span class="badge badge-info">@Resource.InAuthorization 3</span>
+                                                break;
+                                            case 24:
+                                                <span class="badge badge-primary">@Resource.Authorized</span>
+                                                break;
+                                            case 25:
+                                                <span class="badge badge-danger">@Resource.Rejected</span>
+                                                break;
+                                            case 26:
+                                                <span class="badge badge-danger">@Resource.Cancelled</span>
+                                                break;
+                                            case 27:
+                                                <span class="badge badge-warning">@Resource.Draft</span>
+                                                break;
+                                        }
+                                    </h6>
+
+                                    @if (item.Lst_BKAdvance != null)
+                                    {
+                                        if (item.Lst_BKAdvance.Count != 0)
+                                        {<h6 class="no-margin no-padding">
+                                                <span class="badge badge-success">@Resource.Advance  @Resource.Bank</span>
+                                            </h6>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @item.PrefixFolio
+                                </td>
+                                @if (ViewBag.PO_External == true)
+                                {
+                                    <td>
+                                        @item.IncPO
+                                    </td>
+                                }
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                </td>
+
+                                <td>
+                                    <a href="@Url.Action("Detail", "Provider", new { Id = item.ProviderId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                        @item.Provider
+                                    </a>
+                                </td>
+                                <td>
+                                    @item.ProviderReciveFromFullAddress
+                                </td>
+                                <td>
+                                    @item.CreatedBy
+                                </td>
+                                <td>
+                                    @item.Warehouse
+                                </td>
+                                <td>
+                                    @item.Group
+                                </td>
+                                <td>
+                                    @item.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.Subtotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.Total)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.Exchangerate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.SubtotalMXN)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.RequiredDate)
+                                </td>
+                                <td>
+                                    @item.Observation
+                                </td>
+                                <td>
+                                    @if (item.OrderReference != "" && item.OrderReference != null)
+                                    {
+                                        <a href="@Url.Action("Detail", "Sale", new { Id = item.OrderReferenceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @item.OrderReference
+                                        </a>
+                                    }
+                                </td>
+                                <td>
+                                    @*<a href="@Url.Action("Detail", "Requisitions", new { Id = item.RequisitionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                @item.FoliosRequisitions
+            </a>*@
+
+                                    @if (item.lst_RequisitionItemVM != null)
+                                    {
+                                        foreach (var Requisition in item.lst_RequisitionItemVM.GroupBy(a => new { a.RequisitionId, a.Code }))
+                                        {
+                                            if (Requisition.Key.RequisitionId != 0)
+                                            {
+                                                <a href="@Url.Action("Detail", "Requisitions", new { Id = Requisition.Key.RequisitionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+
+                                                    @Requisition.Key.Code
+                                                </a>
+                                            }
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.DirectQuotation)
+                                    {
+                                        case true:
+                                            <a href="@Url.Action("DirectDetail", "Quotations", new { Id = item.QuotationId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.Quotation" target="_blank">
+                                                @item.FolioQuotation
+                                            </a>
+                                            break;
+                                        case false:
+                                            <a href="@Url.Action("SemiDirectDetail", "Quotations", new { Id = item.QuotationId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.Quotation" target="_blank">
+                                                @item.FolioQuotation
+                                            </a>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Receptions != null && item.Receptions.Count > 0)
+                                    {
+                                        foreach (var reception in item.Receptions)
+                                        {
+                                            <a href="@Url.Action("Detail", "Receptions", new { Id =reception.Key , Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.Reception" target="_blank">
+                                                @reception.Value
+                                            </a>
+                                        }
+
+                                    }
+                                </td>
+                                <td>
+                                    @item.InvoiceFolio
+                                </td>
+                                <td>
+                                    @item.InvoiceStatus
+                                </td>
+                                <td>
+                                    @if (item.DateInvoice != null)
+                                    {
+                                        @item.DateInvoice.Value.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.DatePaid != null)
+                                    {
+                                        @item.DatePaid.Value.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Lst_BKAdvance != null)
+                                    {
+                                        foreach (var pp in item.Lst_BKAdvance)
+                                        {
+                                            <a href="~/Bank/Bank/CPDetail/@pp.Value" class="btn btn-outline-info btn-xs" target="_blank">@pp.Text</a>
+                                            <br />
+                                        }
+                                    }
+                                </td>
+
+                                @if (ViewBag.Admin == true)
+                                {
+
+
+                                    <td>
+                                        @if (item.Lst_InvoicesAdvance != null)
+                                        {
+                                            foreach (var pp in item.Lst_InvoicesAdvance)
+                                            {
+                                                <small>
+                                                    @pp
+                                                </small>
+                                            }
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            @if (Model != null)
+                            {
+                                <tr>
+                                    <th class="text-right" colspan="9">
+                                        @Resource.Total
+                                    </th>
+                                    <th class="text-right">
+                                        @string.Format("{0:c2}", Model.Sum(a => a.Subtotal))
+                                    </th>
+                                    <th class="text-right">
+                                        @string.Format("{0:c2}", Model.Sum(a => a.TotalIVA))
+                                    </th>
+                                    <th class="text-right">
+                                        @string.Format("{0:c2}", Model.Sum(a => a.Total))
+                                    </th>
+                                    <th class="text-right">
+                                        @string.Format("{0:c2}", Model.Sum(a => a.SubtotalMXN))
+                                    </th>
+                                    @if (ViewBag.Admin == true)
+                                    {
+                                        <th colspan="10"></th>
+                                    }
+                                    else
+                                    {
+                                        <th colspan="9"></th>
+                                    }
+
+                                </tr>
+                            }
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("pvCancelModal")
+
+@Html.Partial("pvNoReceptions")
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/PurchaseOrderIndex.js?v=124"></script>
+    <script>
+        var dataValues = {
+            PurchaseOrder: ""
+        };
+
+        var urls = {
+            CancelPurchaseOrder: "@Url.Action("CancelPurchaseOrder")"
+            , NoReceptionsPurchaseOrder: "@Url.Action("NoReceptionsPurchaseOrder")"
+            , DownLoadReportIndex: "@Url.Action("GetData")"
+            , Clone: "@Url.Action("Clone")"
+            ,SyncDataNetSuit: "@Url.Action("SyncDataNetSuit")"
+            , LogSee: "@Url.Action("LogSee")"
+            , GetPOs: "@Url.Action("GetPOs")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+            ,Folio: "@Html.Raw(Resource.Folio)"
+            , NoReception: "@Html.Raw(Resource.NoReception)"
+
+        };
+    </script>
+}

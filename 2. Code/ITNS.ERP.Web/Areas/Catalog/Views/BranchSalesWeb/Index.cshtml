@@ -1,0 +1,181 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.BranchSalesWebVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.BranchOffice + " Web";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    
+    ViewBag.BtnNew = true;
+}
+
+
+@using (Html.BeginForm("Index", "BranchSalesWeb", FormMethod.Post, new { id = "BranchSalesWebForm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @*<div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+            @Resource.Filters Para @Resource.Save
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.State</label>
+                        @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.City</label>
+                        @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Plaza</label>
+                        @Html.DropDownList("Plaza", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />*@
+}
+
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBranchSalesWeb"
+                           data-unique-id="Cat_WarehouseId_FK"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtBranchSalesWeb"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th ></th>
+                                <th data-field="Cat_WarehouseId" data-visible="false"></th>
+                                <th data-sortable="true" data-field="BranchOffice">
+                                    @Resource.BranchOffice
+                                </th>
+                                <th data-sortable="true" data-field="State">
+                                    @Resource.State
+                                </th>
+                                <th data-sortable="true" data-field="City">
+                                    @Resource.City
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr>
+                                <td>
+                                    <button type="button" onclick="deleteBranchEcommerce('@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                        <i class="fas fa-trash "></i>
+                                    </button>
+                                </td>
+                                <td>
+                                    @item.Warehouse
+                                </td>
+                                <td>
+                                    @item.BranchOffice
+                                </td>
+                                <td>
+                                    @item.State
+                                </td>
+                                <td>
+                                    @item.City
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="MAddBranchOffice" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddBranchOfficeTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.BranchOffice</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                  
+                    <div class="col-sm-12 pb-5">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.BranchOffice</label>
+                                @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.Branchs, Resource.Select, new { @class = "form-control comboBox requiredform", @required = "", @multiple = "multiple" })
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btnSaveMBranchOffice" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Catalog/BranchSalesWeb.js?v=101"></script>
+
+    <script>
+        var labels = {
+            select: "@Html.Raw(Resource.Select)",
+            anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)",
+            warning: "@Html.Raw(Resource.Warning)",
+            error: "@Html.Raw(Resource.Error)",
+            failConnectServer: "@Html.Raw(Resource.FailConnectServer)",
+            processing: "@Html.Raw(Resource.Processing)",
+            successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)",
+            information: "@Html.Raw(Resource.Information)",
+            delete: "@Html.Raw(Resource.Delete)",
+            cancel: "@Html.Raw(Resource.Cancel)"
+        };
+
+        var urls = {
+            GetBranchForPlaza: "@Url.Action("GetBranchForPlaza", "Provider", new { area = "ProviderP" })",
+            GetCityForState: "@Url.Action("GetCityForState", "BranchSalesWeb", new { area = "Catalog" })",
+            GetPlazaForCity: "@Url.Action("GetPlazaForCity", "BranchSalesWeb", new { area = "Catalog" })",
+            SaveBranchOffice: "@Url.Action("SaveBranchOffice", "BranchSalesWeb", new { area = "Catalog" })",
+            DeleteBranchOffice: "@Url.Action("DeleteBranchOffice", "BranchSalesWeb", new { area = "Catalog" })"
+        };
+
+        var viewBagData = {
+            branchOfficeId: @Html.Raw(Json.Encode(ViewBag.BranchOfficeId)),
+            cityId: '@ViewBag.CityId',
+            plazaId: '@ViewBag.PlazaId'
+        };
+    </script>
+}

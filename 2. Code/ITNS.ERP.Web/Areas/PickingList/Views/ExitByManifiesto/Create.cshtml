@@ -1,0 +1,434 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PickingListVM
+@using ITNS.ERP.Localization
+@{
+    bool WarehoueDoingInventory = ViewBag.WarehoueDoingInventory == null ? false : ViewBag.WarehoueDoingInventory;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PickingListV2", new { Area = "PickingList" });
+    string Action = ViewBag.Action;
+    ViewBag.BtnSave = (WarehoueDoingInventory ? false : true);
+    if (Action == "Create" || Action == "Edit")
+    {
+        ViewBag.btnGeneric = (WarehoueDoingInventory ? false : true);
+    }
+
+    bool IsAdmin = User.IsInRole("Admin");
+    List<ITNS.ERP.Web.ViewModels.PickingList.PickingListItemManifiestoVM> AllManifiestos = new List<ITNS.ERP.Web.ViewModels.PickingList.PickingListItemManifiestoVM>();
+
+
+    decimal totalBultosCajas = 0;
+    decimal totalKgNetos = 0;
+    decimal SurplusesPercentage = 0;
+    if (ViewBag.SurplusesPercentage != null)
+    {
+        SurplusesPercentage = ViewBag.SurplusesPercentage;
+    }
+}
+
+<style>
+    .tfoot-large-text td, .tfoot-large-text strong {
+        font-size: .95rem; 
+    }
+</style>
+
+@using (Html.BeginForm(Action, "ExitByManifiesto", FormMethod.Post, new { id = "ExitByManifiestoFrm", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.SA_SaleId)
+    @Html.HiddenFor(a => a.Sys_TypeSaleId)
+
+    @Html.HiddenFor(a => a.BoxWt)
+    @Html.HiddenFor(a => a.PalletWt)
+    @Html.HiddenFor(a => a.SaveSend)
+    @Html.HiddenFor(a => a.Action)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Pil_Folio, Resource.Folio, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.Pil_Folio, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.FolioNomenclatura, Resource.Folio + " " + Resource.Sale, new { @class = "control-label" })
+                        <div class="input-group">
+
+                            @Html.TextBoxFor(m => m.FolioNomenclatura, new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append">
+
+                                <span class="input-group-text">
+                                    <a href="@Url.Action("Detail", "Sale", new { Id =Model.SA_SaleId, Area = "Sales" })"  target="_blank" title="@Resource.Detail">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                    
+                                </span>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                   
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DateOrder, Resource.DateOrder, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.DateOrder, "{0:yyyy-MM-dd hh:mm tt}", new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.HiddenFor(m => m.WHS_WarehouseId)
+                        @Html.LabelFor(m => m.Warehouse, Resource.Warehouse, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.Warehouse, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PurchaseOrder, Resource.PurchaseOrder, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.PurchaseOrder, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerShipTo, Resource.ShipTo, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.CustomerShipTo, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    if (Action == "Cancel" || (Action == "Detail" && Model.CancelPickingList == true))
+    {
+
+
+
+
+        @Html.Partial("pvCancelPickingList")
+
+    }
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Articles
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+
+                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem)
+                    <div class="table-responsive">
+                        <table id="dtExitManifiestoItems" class="table table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>
+                                        Número de Tarima
+                                    </th>
+                                    <th>
+                                        Bultos o Cajas
+                                    </th>
+                                    <th>
+                                        Kilos Brutos
+                                    </th>
+                                    <th>
+                                        Kilos Netos
+                                    </th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        Peso Tarima
+                                    </th>
+                                    <th>
+                                        KG Promedio
+                                        <br />
+                                        Caja
+                                    </th>
+                                    @if (Action == "Create" || Action == "Edit")
+                                    {
+                                        <th></th>
+                                    }
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Lst_PickingListItem != null)
+                                {
+                                    for (int i = 0; i < Model.Lst_PickingListItem.Count; i++)
+                                    {
+                                        <tr class="w3-gray  Parent_@i" data-parent="@i">
+                                            <td colspan="4">
+                                                @if (Action == "Create" || Action == "Edit")
+                                                {
+                                                    <button class="btn btn-outline-success sr-" type="button" onclick="addItemRowsManifiesto(event, '@i', '@Model.Lst_PickingListItem[i].SubgroupId')">
+                                                        <i class="fas fa-plus fa-sm">
+                                                        </i>
+                                                    </button>
+                                                }
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].SA_SaleItemId)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].Article)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleId)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].GroupId)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].SubgroupId)
+                                                @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Article)-
+                                                @Html.DisplayFor(a => a.Lst_PickingListItem[i].ToDeliver)
+                                                @Html.DisplayFor(a => a.Lst_PickingListItem[i].UnitOfMeasure)
+
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasureId)
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasure, new {@class= "UnitOfMeasure" })
+                                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].ToDeliver, new {@class= "ToDeliver" })
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ArticleId)
+                                                @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].ToDeliver)
+                                            </td>
+                                            <td> <b>@Resource.Tare</b></td>
+                                            <td>
+                                                <b>
+                                                    @Resource.Box
+                                                    @Html.TextBoxFor(a => a.Lst_PickingListItem[i].BoxWt, new { @class = "form-control numeric text-right tara BoxWt WeightParameter", type = "number" })
+                                                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].BoxWt)
+                                                </b>
+                                            </td>
+                                            <td>
+                                                <b>
+                                                    @Resource.Pallet
+                                                    @Html.TextBoxFor(a => a.Lst_PickingListItem[i].PalletWt, new { @class = "form-control numeric text-right tara PalletWt WeightParameter", type = "number" })
+                                                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].PalletWt)
+
+
+                                                </b>
+                                            </td>
+
+                                            @if (Action == "Create" || Action == "Edit")
+                                            {
+                                                <td></td>
+                                            }
+
+                                        </tr>
+
+                                        if (Model.Lst_PickingListItem[i].LstItemManifiesto != null)
+                                        {
+                                            AllManifiestos.AddRange(Model.Lst_PickingListItem[i].LstItemManifiesto);
+                                            for (int m = 0; m < Model.Lst_PickingListItem[i].LstItemManifiesto.Count; m++)
+                                            {
+                                                <tr class="trchild child_parent_@i" data-parentid="@i">
+                                                    <td class="text-center">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].Index, new { @class = "index" })
+                                                        <span class="index">
+                                                            @Model.Lst_PickingListItem[i].LstItemManifiesto[m].Index
+                                                        </span>
+
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].BultosCajas, new { @class = "BultosCajas" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].BultosCajas)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KgBrutos, new { @class = "KgBrutos" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KgBrutos)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KgNetos, new { @class = "KgNetos" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KgNetos)
+
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].Item, new { @class = "Item" })
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].ItemId, new { @class = "ItemId" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].Item)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].PesoTarima)
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].PesoTarima)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KGPromedioCaja, new { @class = "KGPromedioCaja" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].LstItemManifiesto[m].KGPromedioCaja)
+                                                    </td>
+                                                    @if (Action == "Create" || Action == "Edit")
+                                                    {
+                                                        <td class="text-right">
+                                                            <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItem" onclick='deleteItem(this,event)'>
+                                                                <i class="far fa-trash-alt"></i>
+                                                            </button>
+                                                        </td>
+                                                    }
+
+                                                </tr>
+                                            }
+                                        }
+
+
+                                    }
+
+
+                                }
+                            </tbody>
+
+                        </table>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#CollapseItemsResume">
+            @Resource.Resume
+        </div>
+        <div class="" id="CollapseItemsResume">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        @*<button type="button" class="btn btn-outline-info" onclick="getResume()">
+                                test
+                            </button>*@
+                        <div class="table-responsive">
+                            <table id="dtItemsResume" class="table table-sm">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>
+                                            @Resource.Product
+                                        </th>
+                                        <th>
+                                            OC
+                                        </th>
+                                        <th>
+                                            Suma bultos/cajas
+                                        </th>
+                                        <th>
+                                            Suma Kg Brutos
+                                        </th>
+                                        <th>
+                                            Suma Kg Netos
+                                        </th>
+                                        <th>
+                                            Suma @Resource.Average Kg caja
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (AllManifiestos != null && AllManifiestos.Count > 0)
+                                    {
+                                        int i = 0;
+                                        foreach (var itemId in AllManifiestos.GroupBy(a => a.ItemId))
+                                        {
+                                            List<string> Ocs = new List<string>();
+                                            decimal TotalBultosCajas = AllManifiestos.Where(a => a.ItemId == itemId.Key).Sum(a => a.BultosCajas) ?? 1;
+                                            decimal TotalKgNetos = AllManifiestos.Where(a => a.ItemId == itemId.Key).Sum(a => a.KgNetos) ?? 1;
+                                            var _OCs = AllManifiestos.Where(a => a.ItemId == itemId.Key && a.OC_Origin != null && a.OC_Origin.Count > 0).Select(b => b.OC_Origin).ToList();
+                                            foreach (var oc in _OCs)
+                                            {
+                                                Ocs.AddRange(oc);
+                                            }
+
+                                            Ocs = Ocs.Distinct().ToList();
+
+                                            totalBultosCajas += TotalBultosCajas;
+                                            totalKgNetos += TotalKgNetos;
+
+                                            <tr onclick="showChildren(@i)">
+                                                <td>@AllManifiestos.Where(a => a.ItemId == itemId.Key).First().Item</td>
+                                                <td>@string.Join(",", Ocs)</td>
+                                                <td class="text-right">@string.Format("{0:0.00}", TotalBultosCajas) </td>
+                                                <td class="text-right">@string.Format("{0:0.00}", AllManifiestos.Where(a => a.ItemId == itemId.Key).Sum(a => a.KgBrutos))</td>
+                                                <td class="text-right">@string.Format("{0:0.00}", AllManifiestos.Where(a => a.ItemId == itemId.Key).Sum(a => a.KgNetos))</td>
+                                                <td class="text-right">@string.Format("{0:0.00}", ((AllManifiestos.Where(a => a.ItemId == itemId.Key).Sum(a => a.KGPromedioCaja * a.BultosCajas)) / TotalBultosCajas))</td>
+
+
+                                            </tr>
+                                            if (IsAdmin)
+                                            {
+
+                                                foreach (var oc in AllManifiestos.Where(a => a.ItemId == itemId.Key && a.OC_Origin != null && a.OC_Origin.Count > 0))
+                                                {
+                                                    <tr class="trChildren child_@i" style="background-color:lightgray">
+                                                        <td> <small style="padding-left:10px">@AllManifiestos.Where(a => a.ItemId == itemId.Key).First().Item</small></td>
+                                                        <td>@oc.OC_Origin.First()</td>
+                                                        <td class="text-right">@oc.BultosCajas</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                }
+
+                                            }
+                                            i++;
+                                        }
+                                    }
+                                </tbody>
+                                @if (Action == "Detail" || Action == "Create")
+                                {
+                                    <tfoot class="tfoot-large-text">
+                                        <tr>
+                                            <td><strong>@Resource.Total</strong></td>
+                                            <td></td>
+                                            <td class="text-right"><strong>@string.Format("{0:0.00}", totalBultosCajas)</strong></td>
+                                            <td></td>
+                                            <td class="text-right"><strong>@string.Format("{0:0.00}", totalKgNetos)</strong></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                }
+
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+@Html.Partial("pvModalAddItems")
+
+@section Scripts {
+    <script src="~/js/Areas/PickingList/PickingByManifiesto.js?v=115"></script>
+    <script>
+
+
+
+        var urls = {
+            GetChildItems: "@Url.Action("GetChildItems")",
+            GetUM: "@Url.Action("GetUM")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThanOrEqualTo)"
+            , saveSend: "@Html.Raw(Resource.SaveAndSend)"
+            , ExceedTheAmountToBeDelivered: "@Html.Raw(Resource.ExceedTheAmountToBeDelivered)"
+
+        };
+
+
+        var dataValues = {
+            Action: "@Html.Raw(Action)",
+            SurplusesPercentage: "@Html.Raw(SurplusesPercentage)"
+        };
+
+
+
+    </script>
+}

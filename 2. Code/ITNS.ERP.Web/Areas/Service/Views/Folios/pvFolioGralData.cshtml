@@ -1,0 +1,368 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.FoliosVM
+@using ITNS.ERP.Localization
+@{
+
+    string Action = ViewBag.Action;
+    bool clone = ViewBag.Clone == null ? false : ViewBag.Clone;
+
+
+    
+        var responsibleDepartmentList = ViewBag.ResponsibleDepartment as IEnumerable<SelectListItem>;
+        var selectedValue = "1"; // Valor a preseleccionar
+        var selectList = new SelectList(responsibleDepartmentList, "Value", "Text", selectedValue);
+    
+}
+
+<div class="infoReadOnly">
+
+
+
+    <div class="card ">
+
+        <div class="card-body ">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Full_Name, Resource.FullName, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Full_Name, new { @class = "form-control " })
+                        @Html.ValidationMessageFor(m => m.Full_Name)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Phone, Resource.Phone, new { @class = "requiredform", })
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control " })
+                        @Html.ValidationMessageFor(m => m.Phone)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Email, Resource.Email, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control " })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.GeneralData
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+
+                        @Html.LabelFor(m => m.ResponsibleDepartment, Resource.Department, new { @class = "requiredform" })
+                        @if (Action != "Create")
+                        {
+                            @Html.DropDownListFor(m => m.ResponsibleDepartmentValue, (IEnumerable<SelectListItem>)ViewBag.ResponsibleDepartment, Resource.Select, new { @class = "form-control comboBox ResponsibleDepartment" })
+                            @Html.HiddenFor(a => a.ResponsibleDepartment)
+                        }
+                        else
+                        {
+
+
+                            if (clone)
+                            {
+                                @Html.DropDownListFor(m => m.ResponsibleDepartmentValue, (IEnumerable<SelectListItem>)ViewBag.ResponsibleDepartment, Resource.Select, new { @class = "form-control comboBox ResponsibleDepartment" })
+                                @Html.HiddenFor(a => a.ResponsibleDepartment)
+
+                            }
+                            else if (Action == "Create")
+                            {
+                                @Html.DropDownListFor(m => m.ResponsibleDepartment, (IEnumerable<SelectListItem>)ViewBag.ResponsibleDepartment, Resource.Select, new { @class = "form-control comboBox ResponsibleDepartment", id = "ResponsibleDepartmentDropdown" })
+                              
+
+                            }
+
+                        }
+
+
+                        @Html.ValidationMessageFor(m => m.ResponsibleDepartment)
+                    </div>
+
+                </div>
+
+                <div class="col-md-3 inputsAlcolimetros">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.CustomerId)
+                    </div>
+                </div>
+
+                <div class="col-md-3 inputsIngQA">
+                    @Html.LabelFor(m => m.Full_NameCustomer, Resource.Name, new { @class = "requiredform" })
+                    <div class="form-group">
+                        @Html.TextBoxFor(m => m.Full_NameCustomer, new { @class = "form-control " })
+                        @Html.ValidationMessageFor(m => m.Full_NameCustomer)
+                    </div>
+                </div>
+
+                <div class="col-md-6 inputsAlcolimetros divSerieList">
+
+                    <div class="form-group">
+                        @Html.Label("SerieList", Resource.NoSerie + " (Lista) ", new { @class = "" })
+                        <div class="input-group">
+                            @*<input type="text" id="SerieList" name="SerieList" class="form-control" />*@
+                            <textarea rows="3" cols="3" type="text" id="SerieList" name="SerieList" class="form-control"></textarea>
+                            <div class="input-group-addon btn btn-primary text-center" onclick="searhSeriesList()">
+                                <span class="input-group-addon text-center" type="button">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <br />
+    <!--items-->
+    <div class="card inputsIngQA">
+        <div class="card-header bg-dark text-white">
+            @Resource.Equipment
+        </div>
+        <div class="card-body">
+            <div class="row">
+
+                @Html.HiddenFor(m => m.ContractId)
+                <input type="hidden" id="customerIdHidden" name="customerIdHidden" value="">
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Serie, Resource.Serie, new { @class = "" })
+                        <div class="input-group">
+
+                            @Html.TextBoxFor(m => m.Serie, new { @class = "form-control ", })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i id="search" class="fas fa-search"></i>
+                                </span>
+                            </div>
+
+
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Serie)
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <p><strong>@Resource.Model:</strong> <span id="model">@Model.Contract_SeriesVM.Model</span></p>
+                        <p><strong>@Resource.Description:</strong> <span id="description">@Model.Contract_SeriesVM.Description</span></p>
+                        <p><strong>@Resource.Soldby:</strong> <span id="vendor">@Model.Contract_SeriesVM.SoldBy</span></p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <p><strong>@Resource.Type:</strong> <span id="type">@Model.Contract_SeriesVM.TypeContract</span></p>
+                        <p><strong>@Resource.Status:</strong> <span id="status">@Model.Contract_SeriesVM.ContractStatus</span></p>
+                        <p><strong>@Resource.Expiration:</strong> <span id="expiration">@Model.Contract_SeriesVM.EndDate</span></p>
+
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <p><strong>@Resource.Customer:</strong> <span id="register">@Model.Contract_SeriesVM.CustomerName</span></p>
+                        <p><strong>@Resource.Direction:</strong> <span id="ubication">@Model.Contract_SeriesVM.CustomerAddress</span></p>
+                        <p><strong>@Resource.Ubication2:</strong> <span id="warehouse">@Model.Contract_SeriesVM.whareHouseName</span></p>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Comment, Resource.Observations + " " + Resource.Customer, new { @class = "" })
+                        @if (Action == "Create")
+                        {
+                            @Html.TextAreaFor(m => m.Comment, 3, 3, new { @class = "form-control" })
+                        }
+                        else
+                        {
+                            @Html.TextAreaFor(m => m.Comment, 3, 3, new { @class = "form-control", @readonly = true })
+                        }
+
+                        @Html.ValidationMessageFor(m => m.Comment)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.ChannelId, Resource.Channel, new { @class = "requiredform" })
+                    <div class="form-group">
+
+                        @Html.DropDownListFor(m => m.ChannelId, (IEnumerable<SelectListItem>)ViewBag.Channel, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.ChannelId)
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.TypeServiceId, Resource.TypeService, new { @class = "requiredform" })
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.TypeServiceId, (IEnumerable<SelectListItem>)ViewBag.TypeService, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.TypeServiceId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.InitialDiagnostic, "Diagnóstico Inicial", new { @class = "" })
+                        @if (Action == "Create")
+                        {
+                            @Html.TextAreaFor(m => m.InitialDiagnostic, 2, 2, new { @class = "form-control" })
+                        }
+                        else
+                        {
+                            @Html.TextAreaFor(m => m.InitialDiagnostic, 2, 2, new { @class = "form-control", @readonly = true })
+                        }
+
+                        @Html.ValidationMessageFor(m => m.InitialDiagnostic)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+    <br />
+    <!--items alcolimetros-->
+    <div class="card inputsAlcolimetros">
+        <div class="card-header bg-dark text-white">
+            @Resource.Equipment
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+
+                    @if (Action == "Create")
+                    {
+                        <button type="button" id="btnAddAlcolimetros" class="btn btn-outline-success btn-md" title="@Resource.Add">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    }
+
+                    <div class="table-responsive">
+                        <table id="tbAlcolimetros" class="table table-striped table-bordered table-sm caption-top">
+                            <caption style="">@Html.ValidationMessageFor(a => a.Lst_Breathalysers)</caption>
+                            <thead>
+                                <tr>
+                                    @if (Action == "Edit" || Action == "Detail")
+                                    {
+                                        <th>@Resource.Status</th>
+                                    }
+                                    <th>@Resource.NoSerie</th>
+                                    <th>@Resource.Model</th>
+                                    <th>@Resource.Warehouse</th>
+                                    <th>@Resource.DischargeDate</th>
+                                    <th>@Resource.Comments</th>
+                                    @*<th>@Resource.ReleaseDate</th>*@
+                                    @if (Action == "Create")
+                                    {
+                                        <th></th>
+                                    }
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Lst_Breathalysers != null)
+                                {
+                                    for (int i = 0; i < Model.Lst_Breathalysers.Count(); i++)
+                                    {
+                                <tr>
+                                    @if (Action == "Edit" || Action == "Detail")
+                                    {
+
+
+                                        <td>
+                                            @Html.HiddenFor(m => Model.Lst_Breathalysers[i].Id)
+                                            @Html.DropDownListFor(m => m.Lst_Breathalysers[i].Status, new SelectList(ViewBag.ReathalysersStatus, "Value", "Text", Model.Lst_Breathalysers[i].Status), Resource.Select, new { @class = "form-control comboBox BreathalysersStatus" })
+                                            @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].Status)
+
+                                        </td>
+                                    }
+                                    <td>
+                                        @Html.HiddenFor(m => Model.Lst_Breathalysers[i].WarehouseLotItemId)
+                                        @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].NoSerie, new { @class = "form-control", @type = "text", data_noserie = "", @readonly = "readonly" })
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].NoSerie)
+                                    </td>
+                                    <td>
+                                        @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].Model, new { @class = "form-control", @type = "text", data_model = "", @readonly = "readonly" })
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].Model)
+                                    </td>
+                                    <td>
+                                        @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].Warehouse, new { @class = "form-control", @type = "text", data_model = "", @readonly = "readonly" })
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].Warehouse)
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].WarehouseLotItemId)
+                                    </td>
+                                    <td>
+                                        <div class="input-group date today ">
+                                            @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].DischargeDate, "{0:yyyy-MM-dd}", new { @class = "form-control", data_dischargedate = "", @readonly = "readonly" })
+                                            <div class="input-group-append add-on">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-alt"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].DischargeDate)
+                                    </td>
+                                    <td>
+                                        @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].Comments, new { @class = "form-control CommentBreathalysers", @type = "text", data_model = ""})
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].Comments)
+                                        @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].Comments)
+                                    </td>
+                                    @*<td>
+            <div class="input-group date today ">
+                @Html.TextBoxFor(m => Model.Lst_Breathalysers[i].ReleaseDate, "{0:yyyy-MM-dd}", new { @class = "form-control", data_releasedate = "", @readonly = "readonly" })
+                <div class="input-group-append add-on">
+                    <span class="input-group-text">
+                        <i class="far fa-calendar-alt"></i>
+                    </span>
+                </div>
+            </div>
+            @Html.ValidationMessageFor(m => Model.Lst_Breathalysers[i].ReleaseDate)
+        </td>*@
+                                    @if (Action == "Create")
+                                    {
+                                        <td><button type="button" class="btn btn-outline-danger btn-xs btnDeleteBreathalysers"><i class="far fa-trash-alt"></i></button></td>
+                                    }
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    @if (Action == "Create" || Action == "Edit" && Model.SubStatusId == 1)
+    {
+      
+        @Html.Partial("pvFolioComments")
+        <br />
+        @Html.Partial("pvFolioFiles")
+
+    }
+</div>
+
+
+

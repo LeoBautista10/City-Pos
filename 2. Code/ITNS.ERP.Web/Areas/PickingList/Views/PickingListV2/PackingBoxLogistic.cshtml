@@ -1,0 +1,476 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PickingListScannerVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Logistic;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBox", "PickingListV2", new { Area = "PickingList" });
+
+    if (Model.PakingBox.Any(a => a.StatusId == 5))
+    {
+        ViewBag.BtnSave = true;
+    }
+}
+
+@using (Html.BeginForm("PackingBoxLogistic", "PickingListV2", FormMethod.Post, new { id = "FormPickingList", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.AutomaticInvoice)
+    @Html.HiddenFor(a => a.RequiredTransferInvoice)
+    @Html.HiddenFor(a => a.Id)
+    <br />
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.PickingList
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PILFolio, Resource.Folio + " " + Resource.PickingList, new { @class = "" })
+                        @Html.TextBoxFor(m => m.PILFolio, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SaleFolio, Resource.Folio + " " + Resource.Sale, new { @class = "" })
+                        @Html.TextBoxFor(m => m.SaleFolio, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Seller, Resource.Seller, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Seller, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DateOrder, Resource.DateOrder, new { @class = "" })
+                        @Html.TextBoxFor(m => m.DateOrder, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            Cajas
+        </div>
+        <div class="card-body">
+            <div class="row margin-bottom">
+                <div class="col-md-4 col-sm-6 col-6">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbProvider, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6 col-6">
+                    <br />
+                    <button type="button" id="btnChangeProv" class="btn btn-xs btn-primary">@Resource.SaveChanges @Resource.Provider</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtfinalBox" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Status</th>
+                                    <th>Caja</th>
+                                    <th>@Resource.Weight</th>
+                                    <th>@Resource.ShipTo</th>
+                                    <th>@Resource.TrackingNumber</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    if (Model.PakingBox != null)
+                                    {
+                                        for (int i = 0; i < Model.PakingBox.Count; i++)
+                                        {
+                                <tr>
+                                    <td>
+                                        <h6 class="no-margin no-padding">  <span class="badge badge-primary">  @Html.DisplayFor(a => a.PakingBox[i].Status) </span>  </h6>
+                                    </td>
+                                    <td style=" text-align:center; font-weight: bold;  ">
+                                        @if (Model.PakingBox[i].NoTracking != "" && Model.PakingBox[i].NoTracking != null)
+                                        {
+                                            <a target="_blank" href="@Url.Action("PDFPackingBOXLog", new { Id = Model.PakingBox[i].Id })" class="btn btn-success btn-xs" title="@Resource.Label"><i class="fa fa-tag"></i></a>
+                                        }
+                                        @Model.PILFolio -
+                                        @Html.DisplayFor(a => a.PakingBox[i].Folio)
+                                        @Html.HiddenFor(a => a.PakingBox[i].Id)
+                                        @Html.HiddenFor(a => a.PakingBox[i].Folio)
+                                    </td>
+                                    <td class=" text-right"> 
+                                        @Html.DisplayFor(a => a.PakingBox[i].Weight) 
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(a => a.PakingBox[i].Shipto.FullAddres)
+                                        @Html.HiddenFor(a => a.PakingBox[i].JsonShipto)
+                                        @if (Model.PakingBox[i].StatusId == 1)
+                                        {
+                                            <button class="btn btn-warning btn-xs float-right " type="button" onclick="EditAddres('@Model.PakingBox[i].JsonShipto')"><i class="fa fa-edit"></i> </button>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        @if (Model.cmbProvider != null)
+                                        {
+                                            if (Model.PakingBox[i].StatusId == 5)
+                                            {
+                                                @Html.TextBoxFor(a => a.PakingBox[i].NoTracking, new { @class = "form-control " })
+                                            }
+                                            else
+                                            {
+                                                @Html.DisplayFor(a => a.PakingBox[i].NoTracking)
+                                                @Html.HiddenFor(a => a.PakingBox[i].NoTracking)
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (Model.PakingBox[i].StatusId == 2)
+                                        {
+                                            <button class="btn btn-success btn-xs float-right " type="button" onclick="confiReception('@Model.PakingBox[i].Id')"><i class="fa fa-user-check"></i> Recibido por cliente</button>
+                                        }
+                                    </td>
+                                </tr>
+
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="modalShipTo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">@Resource.Address</h5>
+                @Html.Hidden("PackingBoxId")
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmDireccion">
+                    <input type="hidden" id="mId" />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group form-group-sm">
+                                <label for="mActive">Aplicar a todas</label>
+                                @Html.CheckBox("Full", true)
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group form-group-sm">
+                                <label for="mName" class="requiredform">@Resource.Name</label>
+                                @Html.TextBox("Name", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">  
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mCountry" class="requiredform">@Resource.Country</label>
+                                @Html.TextBox("Country", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div> 
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mState" class="requiredform">@Resource.State</label>
+                                @Html.TextBox("State", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mCity" class="requiredform">@Resource.City</label>
+                                @Html.TextBox("City", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div> 
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mStreet" class="requiredform">@Resource.Street</label>
+                                @Html.TextBox("Street", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mOutdoorNumber" class="requiredform">@Resource.OutdoorNumber</label>
+                                @Html.TextBox("OutdoorNumber", null, new { @class = "form-control", @maxlength = "10" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mInteriorNumber">@Resource.InteriorNumber</label>
+                                @Html.TextBox("InteriorNumber", null, new { @class = "form-control", @maxlength = "10" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mReferenceStreet">@Resource.ReferenceStreet</label>
+                                @Html.TextBox("ReferenceStreet", null, new { @class = "form-control", @maxlength = "250" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mColony" class="requiredform">@Resource.Colony</label>
+                                @Html.TextBox("Colony", null, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mPostalCode" class="requiredform">@Resource.PostalCode</label>
+                                @Html.TextBox("PostalCode", null, new { @class = "form-control ", @minlength = "2", @maxlength = "10" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group form-group-sm">
+                                <label for="mPhones">@Resource.Phone</label>
+                                @Html.TextArea("Phones", null, 1, 1, new { @class = "form-control", @maxlength = "120" })
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger float-left btn-sm" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnUpdateShipTo" type="button" class="btn btn-outline-success float-right btn-sm">@Resource.Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* Mensajes de confirmación *@
+<div class="modal fade" id="MConfirmReception" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input type="hidden" id="ConfirmReceptionId" />
+                <h5 class="modal-title no-margin no-padding">@Resource.Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <label> @Resource.ConfirmReception</label>
+                <br />
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnConfirmReceptionok" type="button" class="btn btn-outline-success btn-xs">@Resource.Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { 
+    <script>
+
+        var ids = {
+            stateId: ""
+            , CityId: ""
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            ,WarehouseInventory:"@Html.Raw(Resource.WarehouseInventory)"
+        };
+
+        var urls = {
+             SaveShipto: "@Url.Action("SaveShipto")"
+            , SaveProvider: "@Url.Action("SaveProvider")"
+            , ConfirmReception: "@Url.Action("ConfirmReception")"
+        };
+
+        $(start);
+
+        function start() {
+            if ($('#cmbProvider').val() != "" && $('#cmbProvider').val() != null) {
+                $('#cmbProvider').prop('disabled', true).trigger('change');
+                $('#btnChangeProv').hide();
+            }
+        }
+
+
+        $('#btnSave').click(function () {
+            showLoading(labels.processing);
+            $("#btnSave").hide();
+            $('#FormPickingList').submit();
+        });
+
+        function EditAddres(Address)
+        {
+            var AddressFull = $.parseJSON(Address);
+            ids.stateId = AddressFull.Cat_StateId;
+            ids.CityId = AddressFull.Cat_CityId;
+            $('#Country').val(AddressFull.Txt_Country) ;
+            $('#State').val(AddressFull.Txt_State) ;
+            $('#City').val(AddressFull.Txt_City);
+
+            $('#Name').val(AddressFull.Name); 
+            $('#Colony').val(AddressFull.Colony);
+            $('#Street').val(AddressFull.Street);
+            $('#ReferenceStreet').val(AddressFull.ReferenceStreet);
+            $('#OutdoorNumber').val(AddressFull.OutdoorNumber);
+            $('#InteriorNumber').val(AddressFull.InteriorNumber);
+            $('#PostalCode').val(AddressFull.PostalCode);
+            $('#FullAddres').val(AddressFull.FullAddres);
+            $('#Phones').val(AddressFull.Phones);
+            $('#PackingBoxId').val(AddressFull.PackingBoxId);
+
+            $("#modalShipTo").appendTo("body").modal("show");
+        }
+
+        $('#btnUpdateShipTo').click(function ()
+        {
+
+            showLoading(labels.processing);
+            var request = $.ajax({
+                url: urls.SaveShipto
+                , method: 'POST'
+                , data: {
+                    PackingBoxId: $('#PackingBoxId').val(),
+                    Name: $('#Name').val(),
+                    Txt_State: $('#State').val(),
+                    Txt_Country: $('#Country').val(),
+                    Txt_City: $('#City').val(),
+                    Street: $('#Street').val(),
+                    OutdoorNumber: $('#OutdoorNumber').val(),
+                    InteriorNumber: $('#InteriorNumber').val(),
+                    ReferenceStreet: $('#ReferenceStreet').val(),
+                    Colony: $('#Colony').val(),
+                    PostalCode: $('#PostalCode').val(),
+                    Phones: $('#Phones').val(),
+                    Full: $('#Full').is(":checked")
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.anUnexpectedError, "error");
+                    hideLoading();
+                    return;
+                }
+                else {
+                    location.reload();
+                }
+                hideLoading();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error");
+            });
+        });
+
+
+        $('#btnChangeProv').click(function () {
+
+            if ($('#cmbProvider').val() === "" || $('#cmbProvider').val() === null)
+            {
+                Alert("@Resource.Provider @Resource.Required", "error");
+                return;
+
+            }
+            $("#btnChangeProv").hide();
+            showLoading(labels.processing);
+            var request = $.ajax({
+                url: urls.SaveProvider
+                , method: 'POST'
+                , data: {
+                    Id: $('#Id').val(),
+                    cmbProvider: $('#cmbProvider').val()
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Alert(labels.anUnexpectedError, "error");
+                    hideLoading();
+                    return;
+                }
+                else {
+                    location.reload();
+                }
+                hideLoading();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error");
+            });
+        });
+
+        function confiReception(Id)
+        {
+            $("#ConfirmReceptionId").val(Id)
+            $("#MConfirmReception").appendTo("body").modal("show");
+        }
+
+        $('#btnConfirmReceptionok').click(function () {
+            $("#MConfirmReception").modal("hide");
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.ConfirmReception
+                , method: 'POST'
+                , data: {
+                    Id: $("#ConfirmReceptionId").val()
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                } else {
+                    window.location = window.location.href; 
+                }
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+
+        });
+
+    </script>
+}

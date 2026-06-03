@@ -1,0 +1,572 @@
+﻿@model ITNS.ERP.Web.ViewModels.ProviderP.PPInvoiceVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Create + " " + Resource.Expenses;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Invoice", "CostCenter", new { Area = "ProviderP" });
+
+
+    ViewBag.btnDowload = true;
+    ViewBag.btnDowloadUrl = Url.Action("DownloadLayout", new { Area = "ProviderP" });
+
+
+    string Color = "";
+    string Action = ViewBag.Action;
+
+}
+
+@using (Html.BeginForm("CreateCC", "CostCenter", FormMethod.Post, new { id = "NewCostCenterForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.Subtotal)  
+    @Html.HiddenFor(m => m.JsonCenterCost)
+    <div class="card">
+        <a data-toggle="collapse" href="#CollapseInformation" aria-controls="CollapseInformation">
+            <div class="card-header bg-dark text-white">
+                @Resource.Invoice
+            </div>
+        </a>
+        <div class="collapse multi-collapse show" id="CollapseInformation">
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="InvoiceId" data-visible="false"></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">Tipo <br /> Factura</th>
+                                    <th data-sortable="true" data-halign="center" data-align="center">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Transmitter
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RFC <br /> @Resource.Transmitter
+                                    </th>
+                                    <th data-sortable="true">
+                                        UUID
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Retention
+                                    </th>
+                                    <th data-sortable="true">
+                                        IVA
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ToPay
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date<br /> @Resource.Invoice
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br />
+                                        @Resource.Concilation
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CostCenter
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+
+                                    <tr>
+                                        <td>@Model.ID</td>
+                                        <td>
+                                            @switch (Model.StatusID)
+                                            {
+                                                case 1:
+                                                    Color = "badge-warning";
+                                                    break;
+                                                case 2:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 3:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 4:
+                                                    Color = "badge-info";
+                                                    break;
+                                                case 5:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 6:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 7:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 9:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 11:
+                                                    Color = "badge-dark";
+                                                    break;
+                                                case 12:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 13:
+                                                    Color = "badge-danger";
+                                                    break;
+                                            }
+                                            <h6 class="no-margin no-padding">
+                                                <span class="badge @Color">@Model.Status</span>
+                                            </h6>
+                                        </td>
+
+                                        <td>
+                                            @if (Model.TipoDeComprobante != "P")
+                                            {
+                                                if (Model.TypeInvoice != "")
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="@Model.TypeInvoice">
+                                                        @Model.TypeInvoice
+                                                    </h1>
+                                                }
+                                                if (Model.Complement && !Model.CreditNote)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Complementaria">
+                                                        @Resource.Expenses
+                                                    </h1>
+                                                }
+                                                else if (!Model.Complement && Model.CreditNote)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                        @Resource.CreditNote
+                                                    </h1>
+                                                }
+                                                else if (!Model.Complement && Model.InvoiceCP)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                        @Resource.PaymentComplement
+                                                    </h1>
+                                                }
+                                                if (Model.Tax)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                        @Resource.Tax
+                                                    </h1>
+                                                }
+                                                if (Model.Advance)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                        @Resource.Advance
+                                                    </h1>
+                                                }
+
+                                                if (Model.Third_Parties)
+                                                {
+                                                    <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                        @Resource.Third_Parties
+                                                    </h1>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                    @Resource.PaymentComplement
+                                                </h1>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @Model.Invoice
+                                        </td>
+                                        <td>
+                                            @Model.ProviderName
+                                        </td>
+                                        <td>
+                                            @Model.ProviderRFC
+                                        </td>
+                                        <td>
+                                            @Model.UUID
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", Model.Subtotal)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", Model.Retention)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", Model.IVA)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", Model.Amount)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", Model.ToPay)
+                                        </td>
+                                        <td>
+                                            @Model.TypeCoin
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", Model.Rate)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", Model.InvoiceDate)
+                                        </td>
+
+                                        <td>
+                                            @if (Model.ToPay != null)
+                                            {
+                                                foreach (var bt in Model.PayDate)
+                                                {
+                                                    <a href="~/Bank/Bank/CPDetail/@bt.Value" class="btn btn-outline-info btn-xs">@bt.Text</a>
+                                                    <br />
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                        </td>
+                                    </tr>
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card ComplementT">
+        <a data-toggle="collapse" href="#BranchOfficeColap" aria-controls="BranchOfficeColap">
+            <div class="card-header bg-dark text-white">
+                @Resource.Expenses
+            </div>
+        </a>
+        <div class="collapse multi-collapse show" id="BranchOfficeColap">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label class="requiredform">@Resource.CostCenter</label>
+                            @Html.DropDownList("CostCenter", (IEnumerable<SelectListItem>)ViewBag.CostCenter, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label >@Resource.User</label>
+                            @Html.DropDownList("User", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Expenses</label>
+                            @Html.TextBox("ExpenseAmount", "", new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Comments</label>
+                            @Html.TextBox("Comments", "", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group form-group-sm ">
+                            <br />
+                            <button type="button" class="btn btn-primary btn-xs margin-top" id="btnCCAdd">@Resource.Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8"></div>
+                    <div class="col-sm-3">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label  ">@Resource.Excel</label>
+                            <div class=" input-group">
+                                <input id="FileNameExcel" type="text" class="form-control" readonly>
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span>  @Html.TextBox("ReclassInvoices", "", new { @type = "file", @style = "width: 210px;" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group form-group-sm ">
+                            <br />
+                            <button type="button" class="btn btn-success btn-xs margin-top" id="btnLoadExcel">Subir Excel</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table id="dtCenterCostExpense"
+                                   data-toggle="table"
+                                   data-unique-id="CostCenter"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true" data-field="CostCenter" class="justify-content-center">
+                                            @Resource.CostCenter
+                                        </th>
+                                        <th data-sortable="true" data-field="Department">
+                                            @Resource.Department
+                                        </th>
+                                        <th data-sortable="true" data-field="User">
+                                            @Resource.User
+                                        </th>
+                                        <th data-sortable="true" data-field="Expenses">
+                                            @Resource.Expenses
+                                        </th>
+                                        <th data-sortable="true" data-field="Comments">
+                                            @Resource.Comments
+                                        </th>
+                                        <th data-field="CostCenterId" data-visible="false">
+                                        <th data-field="UserId" data-visible="false">
+                                        <th data-formatter="ButtonSelectBranchOffice"></th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+@*Mensaje de error*@
+
+<div class="modal fade" id="alertModalMD" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white no-margin">
+                <h5 id="AlertTitleMD" class="modal-title no-margin no-padding"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul id="alertMessageMD"></ul>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-primary btn-xs" data-dismiss="modal">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+       var urls = {
+           LoadExcelBranch: "@Url.Action("LoadExcelBranch")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+            , Folio: "@Html.Raw(Resource.Folio)"
+            , Invoice: "@Html.Raw(Resource.Invoice)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , InvoiceValidAmount: "@Html.Raw(Resource.InvoiceNotValidAmount)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+
+        };
+
+
+        function alertModalMD(title, message, titleIcon) {
+            $("#alertSpanMD").remove();
+
+            if (title != null && title != "")
+                $("#AlertTitleMD").text(title);
+
+            if (message != null && message != "") {
+                $("#alertMessageMD li").remove();
+                $("#alertMessageMD").append(message);
+            }
+
+            if (titleIcon != null && titleIcon != "")
+                $("#AlertTitleMD").before("<span id='alertSpanMD' style='width: 35px; height: 30px; float: left;'><i style='margin-top: 4px;' class='" + titleIcon + " fa-2x'></i></span>")
+
+            $("#alertModalMD").appendTo("body").modal("show");
+        }
+        $('#btnCCAdd').click(function (e) {
+
+            if ($('#ExpenseAmount').val() != "" && $('#Comments').val() != "" && $('#CostCenter').val() != "") {
+
+                var length = $("#dtCenterCostExpense").bootstrapTable('getData').length;
+                var index = length + 1;
+                var row = []
+                var CapExpense = 0;
+
+                var data = $('#dtCenterCostExpense').bootstrapTable('getData');
+                $.each(data, function (i, item) {
+                    CapExpense += item.Expenses;
+                });
+                CapExpense += parseFloat($('#ExpenseAmount').val());
+
+                var CostCenter = $('#CostCenter option:selected').text().split('|')
+                var User = $('#User').val() == '' ? '' : $('#User option:selected').text().split('|')
+
+                var CostCenterCode = parseInt(CostCenter[0]) + ($('#User').val() == '' ? 0 : parseInt(User[0]));
+
+                row.push({
+                    CostCenter: CostCenterCode + '',
+                    UserId: $('#User').val() == '' ? '' : parseInt($('#User').val()),
+                    User: $('#User').val() == '' ? '' : $('#User option:selected').text(),
+                    CostCenterId: parseInt($('#CostCenter').val()),
+                    Department: $('#CostCenter option:selected').text(),
+                    Expenses: parseFloat($('#ExpenseAmount').val()),
+                    Comments: $('#Comments').val()
+                });
+
+                if (CapExpense > parseFloat($('#Subtotal').val())) {
+                    alertModal(labels.information, '@Resource.CostCenterError1', 'fa fa-times-circle');
+                }
+                else {
+                    if ($('#BranchOfficeId').val() != '') {
+                        $.each(row, function (i, item) {
+                            if (!exitsJSON(data, 'CostCenter', item.CostCenter)) {
+                                $("#dtCenterCostExpense").bootstrapTable('insertRow', {
+                                    index: index,
+                                    row: item
+                                });
+                            }
+                            else {
+                                alertModal(labels.information, '@Resource.CostCenterError2', 'fa fa-times-circle')
+                            }
+                            index = index + 1;
+                        });
+                        SetJson();
+                    }
+                }
+                $('#ExpenseAmount').val("");
+                $('#Comments').val("");
+            }
+            else {
+                alertModal(labels.information, '@Resource.Required', 'fa fa-times-circle')
+            }
+        });
+
+        function SetJson() {
+            var data = $('#dtCenterCostExpense').bootstrapTable('getData');
+            $('#JsonCenterCost').val("");
+            if (data != null && data != "") {
+                $('#JsonCenterCost').val(JSON.stringify(data));
+            }
+        }
+
+        function exitsJSON(obj, key1,  value1 ) {
+            for (var i = 0; i < obj.length; i++) {
+                var row = obj[i];
+                if (row[key1] === value1  )
+                    return true;
+            }
+            return false;
+        }
+
+        function ButtonSelectBranchOffice(value, row) {
+            return '<button type="button" onclick="DeleteBranchOffice(' + row.CostCenter +')" class="btn btn-outline-danger btn-xs" >  Eliminar  </button >';
+        }
+        function DeleteBranchOffice(Id) {
+            $("#dtCenterCostExpense").bootstrapTable('removeByUniqueId', Id);
+            SetJson();
+        }
+
+        $('#ReclassInvoices').change(function (e) {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                return false;
+            } else {
+                var file = this.files[0]
+                if (file) {
+                    $("#FileNameExcel").val(file.name);
+                }
+            }
+        });
+
+        $('#btnLoadExcel').click(function (e) {
+            var file = $('#ReclassInvoices')[0].files[0];
+
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+
+                formdata.append("ID", $('#ID').val());
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.LoadExcelBranch);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "")
+                                alertModalMD(labels.error, error, "fa fa-check-circle");
+                            else {
+                                var length = $("#dtCenterCostExpense").bootstrapTable('getData').length;
+                                var index = length + 1;
+                                var data = $('#dtCenterCostExpense').bootstrapTable('getData');
+                                $.each(xhr.response.List, function (i, item) {
+                                    if (!exitsJSON(data, 'CostCenter', item.CostCenter)) {
+                                        $("#dtCenterCostExpense").bootstrapTable('insertRow', {
+                                            index: index,
+                                            row: item
+                                        });
+                                    }
+                                    else {
+                                        alertModal(labels.information, '@Resource.CostCenterError3', 'fa fa-times-circle')
+                                    }
+                                    index = index + 1;
+                                });
+                                SetJson();
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            alertModal(labels.information, labels.anUnexpectedError, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+
+        });
+
+        $('#btnSave').click(function (e) {
+            $("#NewCostCenterForm").submit();
+        });
+    </script>
+}

@@ -1,0 +1,156 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sync.PolicyVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Policies;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSave = true;
+    
+}
+
+@using (Html.BeginForm("CreatePolicy", "Accounting", FormMethod.Post, new { id = "CreatePolicyForm", Area = "Sync" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.Hidden("deleteItem")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <h3>@Resource.Create @Resource.Policy</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label("", Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBoxFor(a => a.Concept, new { @class = "form-control form-control input-sm" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label("", Resource.PolicyType, new { @class = "requiredform" })
+                        @Html.DropDownListFor(a => a.PolicyType, (IEnumerable<SelectListItem>)ViewBag.PolicyType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.PolicyType)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group ">
+                        @Html.Label(Resource.PolicyProcessType, new { @class = "control-label" })
+                        @Html.DropDownList("Sys_PolicyProcessTypeId_FK", (IEnumerable<SelectListItem>)ViewBag.PolicyProcess, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <h3>Movimientos</h3>
+            <table class="table table-condensed">
+                <tbody>
+                    <tr>
+                        <td>@Resource.Concept</td>
+                        <td style="width:600px;">@Resource.Account</td>
+                        <td style="width:150px;">@Resource.Charge</td>
+                        <td style="width:150px;">@Resource.Payment1</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @Html.TextBoxFor(a=>a.Concept2, new { @class = "form-control form-control input-sm" })
+                        </td>
+                        <td>
+                            @Html.DropDownListFor(a=>a.Account, (IEnumerable<SelectListItem>)ViewBag.Accounts, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessage(Resource.AccountingAccount)
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.Ammount, new { @class = "form-control form-control input-sm text-right"})
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td class="text-center">
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnAddItem" value="@Resource.Add"/>
+                        </td>
+                    </tr>
+                    @if (Model.PolicyItems != null)
+                    {
+                        for (int i = 0; i < Model.PolicyItems.Count(); i++)
+                        {
+                    <tr>
+                        <td>
+                            @Html.HiddenFor(a => a.PolicyItems[i].MovementType)
+                            @Html.HiddenFor(a => a.PolicyItems[i].Concept)
+                            @Html.DisplayTextFor(a => a.PolicyItems[i].Concept)
+                        </td>
+                        <td>
+                            @Html.HiddenFor(a => a.PolicyItems[i].Account)
+                            @Html.HiddenFor(a => a.PolicyItems[i].AccountWithDescription)
+                            @Html.DisplayTextFor(a => a.PolicyItems[i].AccountWithDescription)
+                        </td>
+                        <td class="text-right">
+                            @Html.HiddenFor(a => a.PolicyItems[i].Ammount1)
+                            @Html.DisplayTextFor(a => a.PolicyItems[i].Ammount1)
+                        </td>
+                        <td class="text-right">
+                            @Html.HiddenFor(a => a.PolicyItems[i].Ammount2)
+                            @Html.DisplayTextFor(a => a.PolicyItems[i].Ammount2)
+                        </td>
+                        <td class="text-center"><a class="btn btn-outline-warning btn-sm btn-delete" data-ref="@i"><i class="fas fa-trash"></i></a></td>
+                    </tr>
+                        }
+                        <tr class="@(@Model.PolicyItems.Select(a=>a.Ammount1).Sum() != Model.PolicyItems.Select(a=>a.Ammount2).Sum() ? "bg-warning text-dark" : "bg-success text-white")">
+                            <td colspan="2"></td>
+                            <td class="text-right">
+                                @Model.PolicyItems.Where(a=>a.MovementType==1).Select(a=>a.Ammount1).Sum()
+                            </td>
+                            <td class="text-right">
+                                @Model.PolicyItems.Where(a => a.MovementType == 2).Select(a=>a.Ammount2).Sum()
+                            </td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        function start() {
+            $("#Concept2").val('');
+            $("#Account").val('');
+            $("#Ammount").val('0');
+            $("#Ammount2").val('0');
+            $('#Account').val('').trigger('change');
+            $("#deleteItem").val('');
+            $('#btnAddItem').click(addItem);
+            $('#btnSave').click(save);
+            $('.btn-delete').click(markItem);
+        }
+        function addItem() {
+            $("#CreatePolicyForm").attr("action", "CreatePolicy");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#CreatePolicyForm").submit();
+        }
+        function save() {
+            $("#CreatePolicyForm").attr("action", "GeneratePolicy");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#CreatePolicyForm").submit();
+        }
+        function markItem() {
+            $("#deleteItem").val($(this).attr("data-ref"));
+            $("#CreatePolicyForm").attr("action", "CreatePolicy");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#CreatePolicyForm").submit();
+        }
+    </script>
+}

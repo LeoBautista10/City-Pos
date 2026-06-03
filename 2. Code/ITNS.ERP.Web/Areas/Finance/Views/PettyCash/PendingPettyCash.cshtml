@@ -1,0 +1,286 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM>
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    if (ViewBag.PettyCash_Aut)
+    {
+        ViewBag.BtnSave = true;
+    }
+
+}
+
+@using (Html.BeginForm("PendingPettyCash", "PettyCash", FormMethod.Post, new { id = "bankTransactionForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateEnd">@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.PettyCash</label>
+                            @Html.DropDownList("PettyCashId", (IEnumerable<SelectListItem>)ViewBag.PettyCash, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@if (ViewBag.PettyCash_Aut)
+{
+<br />
+<div class="card" id="cardAuthorize">
+    <div class="card-header text-white bg-dark">
+        @Resource.Authorization
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-3">
+                <div class="RadioCheckboxStyle">
+                    @Html.Label(Resource.Authorize + " " + Resource.ExpenseReport, new { @class = "requiredform" })
+                    <div class="radio">
+                        @Html.RadioButton("Authorize", ITNS.ERP.Model.System.enums.Bank.StatusTransaction.Authorized, new { id = "AuthorizationY" })
+                        <label for="AuthorizationY">@Resource.Yes</label>
+                        @Html.RadioButton("Authorize", ITNS.ERP.Model.System.enums.Bank.StatusTransaction.Rejected, new { id = "AuthorizationN" })
+                        <label for="AuthorizationN">@Resource.No</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="form-group">
+                    @Html.Label(Resource.Comments, new { @class = "" })
+                    @Html.TextArea("CommentsAuthorization", "", 3, 3, new { @class = "form-control", maxlength = "300" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+} 
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtTransacDetail"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtTransactionHistory"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="Id" data-visible="false"></th>
+                                <th data-checkbox="true"></th>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Type
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PettyCash
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.TypeOf2 <br /> @Resource.Operation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Reference
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.DateOf <br /> @Resource.Operation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Concept
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true" data-align="right">
+                                    @Resource.BankDeposit
+                                </th>
+                                <th data-sortable="true" data-align="right">
+                                    @Resource.Bankwithdrawal
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.DateOf <br /> @Resource.Cancellation
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td></td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="@Url.Action("CPDetail", "PettyCash", new { item.Id, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (item.Withdraw != 0)
+                                            {
+                                                <h6 class="no-margin no-padding ">
+                                                    <span class="badge alert-primary">@Resource.ExpenseVerification</span>
+                                                </h6>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Withdraw != 0)
+                                            {
+                                                <h6 class="no-margin no-padding ">
+                                                    <span class="badge @item.StatusExColor">@item.StatusExName</span>
+                                                </h6>
+                                            }
+                                        </td>
+                                        <td>
+                                            @item.Bank_Code
+                                        </td>
+                                        <td>
+                                            @item.Folio
+                                        </td>
+                                        <td>
+                                            @item.TypeTransactionName
+                                        </td>
+                                        <td>
+                                            @item.BankReferent
+                                        </td>
+                                        <td>
+                                            @item.CreateDate.ToString()
+                                        </td>
+                                        <td>
+                                            @item.Concept
+                                        </td>
+                                        <td>
+                                            MXN
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.Deposit != 0)
+                                            {
+                                                var Deposit = string.Format("{0:c2}", item.Deposit);
+                                                @Deposit
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.Withdraw != 0)
+                                            {
+                                                var Withdraw = string.Format("{0:c2}", item.Withdraw);
+                                                @Withdraw
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Ch_Cancel)
+                                            {
+                                                @item.DateConcilation.ToString()
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#bankTransactionForm').submit();
+        });
+
+            //Funccion de programación.
+$("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+                var list = [];
+                $.each($("#dtTransacDetail").bootstrapTable('getSelections'), function (i, item) {
+                    console.log(item.Id);
+                    list.push(item.Id);
+                });
+
+                var model = {
+                    InvoicesAut: list,
+                    Authorize: $("#AuthorizationY").prop('checked'),
+                    Comment: $("#Comment").val()
+                };
+
+                var request = $.ajax({
+                    url: "@Url.Action("UpdateAut")"
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    hideLoading();
+                    if (data) {
+                        $("#btnSearch").click();
+                    } else {
+                        alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                    }
+                });
+                request.fail(function (jqXHR, textStatus) {
+                });
+            });
+    </script>
+}

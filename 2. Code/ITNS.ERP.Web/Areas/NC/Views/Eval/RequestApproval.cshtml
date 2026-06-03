@@ -1,0 +1,81 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = null;
+    ViewBag.btnSave = true;
+    var Folio = ViewBag.Id;
+    var Correo = ViewBag.Correo;
+    var DetalleCredito = ViewBag.DetalleCredito;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Eval", new { Area = "NC" });
+    var ExitUrl = "/NC/Eval";
+
+
+}
+
+<style>
+    .detalle-credito table {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+        .detalle-credito table td {
+            vertical-align: top;
+            padding: 10px;
+            border: solid 1px #ccc;
+            text-align: left;
+        }
+
+            .detalle-credito table td:nth-child(1) {
+                font-weight: bold;
+                width: 250px;
+            }
+
+        .detalle-credito table tr:nth-child(odd) {
+            background: var(--light);
+        }
+</style>
+
+
+@using (Html.BeginForm("CreditoAsignado", "Eval", FormMethod.Post, new { id = "ApprovalForm", Area = "Credit", role = "form", @autocomplete = "off" }))
+{
+
+    <input type="hidden" id="CreClienteId" name="CreClienteId" value="@ViewBag.CreClienteId" />
+    <input type="hidden" id="CreProductoId" name="CreProductoId" value="@ViewBag.CreProductoId" />
+    <input type="hidden" id="CreMontoCreditoPreAutorizado" name="CreMontoCreditoPreAutorizado" value="@ViewBag.CreMontoCreditoPreAutorizado" />
+    <input type="hidden" id="EvalId_FK" name="EvalId_FK" value="@ViewBag.EvalId_FK" />
+
+}
+
+
+<script>
+
+    function AceptarCredito() {
+        showLoading("Procesando...");
+        $("#ApprovalForm").submit();
+    }
+
+    function CancelarProceso() {
+        showLoading("Cancelando proceso...");
+        document.location = "@ExitUrl";
+    }
+
+
+        window.onload = function () {
+
+            @{
+                string HtmlContent = string.Empty;
+                HtmlContent += "<div class='detalle-credito mt-3'>";
+                HtmlContent += @Html.Raw(DetalleCredito);
+                HtmlContent += "</div>";
+            }
+
+            @Html.SwalConfirm(@HtmlContent, "AceptarCredito()", "", "Crédito preautorizado", "El cliente acepta el crédito", "El cliente NO acepta el crédito", 1024)
+
+        }
+
+</script>
+

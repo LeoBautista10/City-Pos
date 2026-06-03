@@ -1,0 +1,504 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Finance.QuotesPrices.ReportQPPOVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PurchaseOrder + " " + Resource.Articles;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = DateTime.Now.AddMonths(-1);
+    DateTime DateEnd = DateTime.Now;
+    string c1 = ViewBag.Classification1;
+    string c2 = ViewBag.Classification2;
+    string c3 = ViewBag.Classification3;
+    string c4 = ViewBag.Classification4;
+    string c5 = ViewBag.Classification5;
+    string c6 = ViewBag.Classification6;
+    string c7 = ViewBag.Classification7;
+}
+
+@using (Html.BeginForm("ReportPO", "QuotesPrices", FormMethod.Post, new { id = "PurchaseOrderForm", Area = "Finance", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Hidden("typeButton")
+    <div class="card">
+        <a data-toggle="collapse" href="#CollapseFilters" aria-controls="CollapseFilters">
+            <div class="card-header text-white bg-dark">
+                @Resource.Filters
+            </div>
+        </a>
+        <div class="collapse multi-collapse " id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Provider</label>
+                            @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Group</label>
+                            @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.GroupByUser, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Subgroup</label>
+                            @Html.DropDownList("SubgroupId", (IEnumerable<SelectListItem>)ViewBag.SubGroup, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Class</label>
+                            @Html.DropDownList("ClassId", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Currency</label>
+                            @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Article</label>
+                            @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Status</label>
+                            @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.PO</label>
+                            @Html.DropDownList("OC", (IEnumerable<SelectListItem>)ViewBag.POs, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Buyer">@Resource.Buyer</label>
+                            @Html.DropDownList("Buyer", (IEnumerable<SelectListItem>)ViewBag.Buyer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Buyer">@Resource.BuyerInitials</label>
+                            @Html.DropDownList("BuyerInitials", (IEnumerable<SelectListItem>)ViewBag.Buyers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    @if (c6 != null && c6 != Resource.Type)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c6</label>
+                                @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+
+                    @if (c7 != null && c7 != Resource.Class)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c7</label>
+                                @Html.DropDownList("Class", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c1 != null && c1 != Resource.Classification1)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c1</label>
+                                @Html.DropDownList("Cl1", (IEnumerable<SelectListItem>)ViewBag.Cl1, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c2 != null && c2 != Resource.Classification2)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c2</label>
+                                @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c3 != null && c3 != Resource.Classification3)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c3</label>
+                                @Html.DropDownList("Cl3", (IEnumerable<SelectListItem>)ViewBag.Cl3, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c4 != null && c4 != Resource.Classification4)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c4</label>
+                                @Html.DropDownList("Cl4", (IEnumerable<SelectListItem>)ViewBag.Cl4, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c5 != null && c5 != Resource.Classification5)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c5</label>
+                                @Html.DropDownList("Cl5", (IEnumerable<SelectListItem>)ViewBag.Cl5, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-3">
+                        <label> </label>
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Inventory", 0, new { id = "Inventory_0", @checked = "checked" })
+                                <label for="Inventory_0">@Resource.Full</label>
+                                @Html.RadioButton("Inventory", 1, new { id = "Inventory_1" })
+                                <label for="Inventory_1">@Resource.Transit</label>
+                                @Html.RadioButton("Inventory", 2, new { id = "Inventory_2" })
+                                <label for="Inventory_2">@Resource.Inventory</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <a data-toggle="collapse" href="#CollapseFiltersMark" aria-controls="CollapseFiltersMark">
+            <div class="card-header text-white bg-dark">
+                Mark-up
+            </div>
+        </a>
+        <div class="collapse multi-collapse " id="CollapseFiltersMark">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="input-group">
+                            <input id="Markup_POR" name="Markup_POR" type="number" class="form-control text-right">
+                            <div class="input-group-append">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1 text-center">
+                        <b>O</b>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="input-group ">
+                            <input id="Markup_MXN" name="Markup_MXN" type="number" class="form-control text-right">
+                            <div class="input-group-append">
+                                <span class="input-group-text">MXN</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1"> 
+                        <button id="btnAplication" type="button" class="btn btn-primary btn-xs">@Resource.ApplicationID</button>
+                    </div>
+                    <div class="col-md-1"> 
+                        <button  id="btnSaveMak" type="button" class="btn btn-success btn-xs">@Resource.Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceipt" 
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtReceipt"
+                               data-row-style="rowStyle"
+                               data-toggle="table"  
+                               data-search="true" 
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th colspan="17">@Resource.Data @Resource.Of @Resource.Product  </th>
+                                    <th colspan="11">@Resource.Expenses</th>
+                                    <th colspan="6">@Resource.Zone</th>
+                                    <th colspan="1"></th>
+                                </tr>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                        <br />
+                                        @Resource.Required2
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Code
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Group
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Subgroup
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Class
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Brand
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Buyer
+                                    </th>
+                                    <th data-sortable="true">
+                                        KG
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Origin
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Destiny
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date   @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Day  @Resource.Inventory
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.UnitCost
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Import
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Arancel
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Freight
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Custody
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Warehousing
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Financing
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TotalExpenditure <br /> @Resource.Projected
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ActualExpense  <br />  (Ledger)
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.IntegratedCost
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Mark-up
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        MTY
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.IntegratedCost <br />
+                                        MTY
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        MEX
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.IntegratedCost <br />
+                                        MEX
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        GDL
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.IntegratedCost <br />
+                                        GDL
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Exclude <br /> Mark-up
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                { 
+                                        for (int i = 0; i < Model.Count; i++)
+                                        {
+                                <tr>
+                                    <td>
+                                        <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = Model[i].POId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @Model[i].Folio
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @Model[i].DateOC
+                                    </td>
+                                    <td>
+                                        @Model[i].DateRec
+                                    </td>
+                                    <td>
+                                        @Model[i].ProviderName
+                                    </td>
+                                    <td>
+                                        @Model[i].ArticleCode
+                                    </td>
+                                    <td>
+                                        @Model[i].ArticleName
+                                    </td>
+                                    <td>
+                                        @Model[i].Group
+                                    </td>
+                                    <td>
+                                        @Model[i].SubGroup
+                                    </td>
+                                    <td>
+                                        @Model[i].Class
+                                    </td>
+                                    <td>
+                                        @Model[i].Brand
+                                    </td>
+                                    <td>
+                                        @Model[i].Buyer
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n4}", Model[i].Kg)
+                                    </td>
+                                    <td>
+                                        @Model[i].Origen
+                                    </td>
+                                    <td>
+                                        @Model[i].Destiny
+                                    </td>
+                                    <td>
+                                        @Model[i].Wharehouse
+                                    </td>
+                                    <td>
+                                        @Model[i].ReceptionDate
+                                    </td>
+                                    <td class="text-right">
+                                        @Model[i].DayInventory
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].UnitCost)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Import)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Tariff)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Freight)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Custody)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Warehouse)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].Financia)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].TotalGP)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].TotalGRL)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].IntegralCost)
+                                    </td>
+                                    <td class="text-right">
+                                        <input class="form-control text-right numeric" type="hidden" id="[@i].Id" name="[@i].Id" value="@Model[i].Id" />
+                                        <input class="form-control text-right numeric" type="number" id="[@i].Markup" name="[@i].Markup" value="@string.Format("{0:n2}",Model[i].Markup)" />
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].ZMTY)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].IntegralCost_ZMTY)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].ZMEX)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].IntegralCost_ZMEX)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].ZGDL)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", Model[i].IntegralCost_ZGDL)
+                                    </td>
+                                    <td>
+                                        @Html.CheckBoxFor(m => m[i].DntApli)
+                                    </td>
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            $("#typeButton").val(1);
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#PurchaseOrderForm").submit();
+        });
+
+        $("#btnAplication").click(function () {
+            $("#typeButton").val(2);
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#PurchaseOrderForm").submit();
+        });
+
+        $("#btnSaveMak").click(function () {
+            $("#typeButton").val(3);
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#PurchaseOrderForm").submit();
+        });
+    </script>
+}

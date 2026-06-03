@@ -1,0 +1,492 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.BoxCutVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Corte de Caja";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (  ViewBag.NewBC)
+    { ViewBag.BtnNew = true; }
+
+    ViewBag.btnSearch = true;
+
+    if (ViewBag.PosType == "2")
+    {
+        ViewBag.btnNewUrl = Url.Action("BoxCutV2", "Closed", new { Area = "Sales" });
+    }
+    else
+    {
+        ViewBag.btnNewUrl = Url.Action("BoxCut", "Closed", new { Area = "Sales" });
+    }
+    DateTime DateStart = DateTime.Now.Date.AddDays(-1);
+    DateTime DateEnd = DateTime.Now;
+}
+
+
+@using (Html.BeginForm("IndexBC", "Closed", FormMethod.Post, new { id = "ClosedForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+<div class="card">
+    <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+        @Resource.Filters
+    </div>
+    <div class="collapse" id="CollapseFilters">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Status</label>
+                        @Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchOffice</label>
+                        @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Division</label>
+                        @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Zone</label>
+                        @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.State</label>
+                        @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.City</label>
+                        @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Plaza</label>
+                        @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchClassification</label>
+                        @Html.DropDownList("BranchClassification", (IEnumerable<SelectListItem>)ViewBag.BranchClassification, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchType</label>
+                        @Html.DropDownList("BranchType", (IEnumerable<SelectListItem>)ViewBag.BranchType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    }
+
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBCIndex"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtBCIndex"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th colspan="9"></th>
+
+                                    @foreach (var D in ViewBag.Paymethods)
+                                    {
+                                        <th colspan="3">
+                                            @Resource.Audit  <br />  @Resource.Difference <br /> @D.Text
+                                        </th>
+                                    }
+
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        @Resource.Status
+                                    </th>
+                                    <th>
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Total @Resource.System
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Difference
+                                    </th>
+                                    <th>
+                                        @Resource.Seller
+                                    </th>
+                                    <th>
+                                        @Resource.CreatedDate
+                                    </th>
+
+                                    @foreach (var D in ViewBag.Paymethods)
+                                    {
+                                        <th class="text-right">
+                                            Captura
+                                        </th>
+                                        <th class="text-right">
+                                            Banco
+                                        </th>
+                                        <th class="text-right">
+                                            Diferencia
+                                        </th>
+                                    }
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.OrderBy(o => o.Create_DDate))
+                                    {
+                                <tr>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @if (ViewBag.POS_Cortes && item.StatusId != ITNS.ERP.Model.System.enums.Retail.StatusBoxCut.Completo && ViewBag.PosType != "2" )
+                                            {
+                                            <a href="@Url.Action(ViewBag.PosType == "2" ?"BoxCutEditV2":"BoxCutEdit", "Closed", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            }
+                                            <a href="@Url.Action(ViewBag.PosType == "2" ?"BoxCutDetailV2":"BoxCutDetail", "Closed", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                            <a href="@Url.Action("BoxCutePDF", "Closed", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF Corte de Caja">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                            <button type="button" onclick="GetFiles(@item.Id)" class="btn btn-outline-success btn-xs" title="@Resource.Voucher"> <i class="fa fa-file-image"></i> </button>
+
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <h6 class="no-margin no-padding ">
+                                            <span class="badge @item.StatusColor">@item.Status</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        @item.Warehouse
+                                    </td>
+                                    <td>
+                                        @item.FolioS
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:c2}", item.Total)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:c2}", item.TotalSystem)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:c2}", item.Difference)
+                                    </td>
+                                    <td>
+                                        @item.Create_User
+                                    </td>
+                                    <td>
+                                        @item.Create_Date
+                                    </td>
+
+                                    @foreach (var D in ViewBag.Paymethods)
+                                    { 
+                                        if (item.BoxCutItemVM.Any(w => w.RetailPaymentMethodId + "" == D.Value))
+                                        {
+                                            <td>
+                                                @string.Format("{0:c2}", item.BoxCutItemVM.Where(w => w.RetailPaymentMethodId + "" == D.Value).FirstOrDefault().TotalSMX)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.BoxCutItemVM.Where(w => w.RetailPaymentMethodId + "" == D.Value).FirstOrDefault().Bank)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.BoxCutItemVM.Where(w => w.RetailPaymentMethodId + "" == D.Value).FirstOrDefault().DiffAuditoria)
+                                            </td>
+
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                @string.Format("{0:c2}", 0)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", 0)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", 0)
+                                            </td>
+
+                                        }
+                                    }
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal_Delete" tabindex="-1" data-backdrop='static'>
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h6 id="CloseTitle"></h6>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="IdBC" />
+                    <h4>
+                        ¿Desea eliminar el corte de caja?
+                    </h4>
+                </div>
+                <div class="modal-footer">
+                    <a id="btnModal_Delete" class="btn btn-outline-success btn-sm">@Resource.Ok</a>
+                    <a class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Exit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade " id="modal_Files" tabindex="-1" data-backdrop='static'>
+        <div class="modal-dialog " role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h6 id="CloseTitle">@Resource.Voucher</h6>
+                </div>
+                <div class="modal-body">
+                     <div class="row" id="bodyFiles" >
+
+                     </div>
+                </div>
+                <div class="modal-footer"> 
+                    <a class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Exit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+<a target="_blank"></a>
+    @section Scripts {
+        <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ClosedForm").submit();
+        });
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#State').change();
+        }
+
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                var model = {
+                    StateId: $('#State').val()
+                };
+
+                if (model.StateId !== null && model.StateId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetCityForState")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+
+            function Delete(Id) {
+                $('#modal_Delete').appendTo('body').modal('show');
+                $('#IdBC').val(Id);
+            }
+
+            $("#btnModal_Delete").click(function () {
+                var model = {
+                    Id: $('#IdBC').val()
+                };
+
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url: "@Url.Action("DeleteBoxCut")"
+                    , method: 'POST'
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                        hideLoading();
+                        return;
+                    }
+                    else { $("#btnSearch").click(); }
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                });
+            });
+
+
+            function GetFiles(Id) {
+
+                var model = {
+                    Id: Id
+                };
+
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url: "@Url.Action("GetImagenVoucher")"
+                    , method: 'POST'
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                        hideLoading();
+                        return;
+                    }
+                    else {
+                        if (data.length != 0) {
+                            $('#modal_Files').appendTo('body').modal('show');
+                            var body = $('#bodyFiles');
+                            body.html('');
+
+                            $.each(data, function (a, b) {
+                                $(htmlToAddMT(b)).appendTo(body);
+                            });
+                        }
+                    }
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                });
+            }
+
+
+            function htmlToAddMT(voucher) {
+
+                var url = window.location.origin; 
+
+                var html = '';
+                html += '<div class="col-md-4">';
+                html += '<a href="' + url + voucher +'" target="_blank" ><img src="' + url+voucher+'"  height="200px"></a>';
+                html += '<div>';
+
+                return html;
+            }
+        </script>
+    }

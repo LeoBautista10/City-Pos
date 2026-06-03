@@ -1,0 +1,203 @@
+﻿@model ITNS.ERP.Web.ViewModels.TicketVM
+@using ITNS.ERP.Localization
+
+@{
+    var thank = ViewBag.Thanks;
+    string Tag = "";
+    string TagSwap = "";
+}
+
+<div class="customer-address">
+    <p style="font-size: 11px;">NO.TICKET @Model.Folio</p>
+</div>
+<div class="customer">
+    <p>Tipo venta : @Model.RetailTypeSale</p>
+    <p>Cte: @Model.Cat_Customer</p>
+    <p>Vendedor : @Model.CreatedUserName</p>
+    <p style="font-size: 8px;">Fecha: @string.Format("{0:dd-MM-yyyy hh:mm:ss tt}", @Model.CreatedDate)</p>
+</div>
+<hr />
+<div class="customer-address">
+    <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+    <span style="font-size: 10px; display: inline-block; vertical-align: middle;">@Resource.Products.ToUpper()</span>
+    <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+</div>
+<hr />
+
+<div class="products">
+    <table style="width: 100%;">
+        <tbody>
+            @foreach (var item in Model.PosItems)
+            {
+                <tr>
+                    <td colspan="2" style="font-size: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold;">
+                        @item.ItemDescription
+                        @if (item.Cancel)
+                        {
+                            <span>-- @Resource.Cancelled.ToUpper()</span>
+                        }
+                        @if (Model.IsItSellingTelephoneRecharges == true)
+                        {
+
+                        }
+
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 50%; text-align: left; font-size: 8px; font-weight: bold;">Cant: @string.Format("{0:0}", item.Quantity)</td>
+                    <td style="width: 50%; text-align: right; font-size: 8px; font-weight: bold;">@string.Format("{0:C2}", item.Price)</td>
+                </tr>
+            }
+
+
+
+            <tr>
+                @*<td colspan="2" style="text-align: right; font-size: 8px;">Total: @string.Format("{0:C2}", Model.Subtotal)</td>*@
+                <td colspan="2" style="padding-top:12px; text-align: right; font-size: 9px; font-weight: bold;">Total: @string.Format("{0:C2}", Model.PosItems.Sum(a => a.Total))</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+
+
+
+<hr />
+
+<div class="customer-address">
+    <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+    <span style="font-size: 10px; display: inline-block; vertical-align: middle;">@Resource.PaymentMethod.ToUpper()</span>
+    <span style="border-top: 1px solid #000; display: inline-block; width: 40%;"></span>
+</div>
+<hr />
+
+
+@if ((Model.Lst_PaymentMethods != null && Model.Lst_PaymentMethods.Count > 0) || Model.PosItems.Any(a => a.Cancel))
+{
+    <table style="width: 100%;">
+        @foreach (var PM in Model.Lst_PaymentMethods)
+        {
+
+            if (Model.CreditoTotalId != 0)
+            {
+                if (PM.Cat_RetailPaymentMethod_Code != "CREDITO")
+                {
+                    <tr>
+                        <td style="width: 50%; font-size: 8px; text-align: left; font-weight: bold;"> @PM.Cat_RetailPaymentMethod</td>
+                        <td style="width: 50%; text-align: right; font-size: 8px; font-weight: bold;">@string.Format("{0:C2}", PM.Amount)</td>
+                    </tr>
+
+                }
+
+            }
+            else
+            {
+                <tr>
+                    <td style="width: 50%; font-size: 8px; text-align: left; font-weight: bold;"> @PM.Cat_RetailPaymentMethod</td>
+                    <td style="width: 50%; text-align: right; font-size: 8px; font-weight: bold;">@string.Format("{0:C2}", PM.Amount)</td>
+                </tr>
+
+            }
+
+
+        }
+
+        @if (Model.PosItems.Any(a => a.Cancel))
+        {
+            <tr>
+                <td style="width: 50%; font-size: 8px; text-align: left; font-weight: bold;"> @Resource.Cancellation.ToUpper()</td>
+                <td style="width: 50%; text-align: right; font-size: 8px; font-weight: bold;">
+                    @string.Format("{0:C2}", Model.PosItems.Where(a => a.Cancel).Sum(a => a.Total))
+                </td>
+            </tr>
+        }
+    </table>
+}
+
+
+
+
+
+
+@if (Model.POSSwapVM != null)
+{
+    TagSwap = Model.POSSwapVM.TAG;
+    <br />
+    <p style=" font-size: 6px; text-align: center; ">
+        SWAP
+    </p>
+    <p style=" font-size: 6px; text-align: center; ">
+        @string.Format("{0} TAG : {1}", Resource.New, TagSwap)
+    </p>
+
+    if (Model.POS_CreditoTotalVM != null)
+    {
+        if (!string.IsNullOrEmpty(Model.POS_CreditoTotalVM.EquipoSwap_Descripcion))
+        {
+            <div class="products">
+                <table style="width: 100%;">
+                    <tbody>
+                        <tr>
+                            <td colspan="2" style="font-size: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold;">
+                                Equipo devuelto
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="font-size: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold;">
+                                @Model.POS_CreditoTotalVM.EquipoSwap_Descripcion
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+
+}
+
+
+@if (Model.TypeSaleItsALayaway == true)
+{
+    @Html.Partial("pvTicketInfoLayaway")
+}
+
+@if (Model.TypeSaleItsAPayment == true && Model.SA_POS_OriginId != null)
+{
+
+    @Html.Partial("pvTicketInfoPayLayaway")
+}
+
+
+<hr />
+
+@if (Model.TypeSaleItsAPayment == true && Model.POSMonthlyPaymentVM != null)
+{
+    Tag = Model.POSMonthlyPaymentVM.Tag;
+}
+
+@if (Model.FinancialCompany == ITNS.ERP.Model.System.enums.Retail.FinancialCompanies.PayJoy && Model.POSCreditPayJoyVM != null)
+{
+    Tag = Model.POSCreditPayJoyVM.TAG;
+}
+
+@if (!string.IsNullOrEmpty(Tag))
+{
+    <br />
+    <p>
+        @string.Format("{0} TAG : {1}", Resource.Contract, Tag)
+    </p>
+
+
+
+
+}
+
+@if (!string.IsNullOrEmpty(Model.Comments))
+{
+    <br />
+    <p>
+        @Model.Comments
+    </p>
+}

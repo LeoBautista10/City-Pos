@@ -1,0 +1,247 @@
+﻿
+
+@model ITNS.ERP.Web.ViewModels.Warehouses.TransformationMaterial.ConvertProductClearanceVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnSave = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "ConvertProductClearance", new { Area = "Warehouses" });
+
+    string Action = ViewBag.Action;
+    ViewBag.Title = Resource.ConversionOfMaterials;
+}
+
+@if (Action != "Create")
+{
+    <div class="card infoReadOnly">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.Folio, Resource.Folio, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.Folio, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.Folio)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.CreateDate, Resource.DateOrder, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.CreateDate, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.CreateDate)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.UserCreate, Resource.User, new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.UserCreate, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.UserCreate)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <br />
+}
+
+
+@using (Html.BeginForm(Action, "ConvertProductClearance", FormMethod.Post, new { id = "frmTransfromationsMaterials", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card infoReadOnly">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.ItemId, Resource.Article, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.ItemId, (IEnumerable<SelectListItem>)ViewBag.Items, Resource.Select, new { @class = "form-control comboBox " })
+                        @Html.ValidationMessageFor(m => m.ItemId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.ConvertToItemId, Resource.ToConvert, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.ConvertToItemId, (IEnumerable<SelectListItem>)ViewBag.Items, Resource.Select, new { @class = "form-control comboBox " })
+                        @Html.ValidationMessageFor(m => m.ConvertToItemId)
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group ">
+                        @Html.LabelFor(m => m.Comments, Resource.Comments, new { @class = "control-label" })
+                        @Html.TextAreaFor(m => m.Comments, 2, 1, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Comments)
+                    </div>
+                </div>
+            </div>
+
+
+            @if (Action == "Create")
+            {
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-responsive ">
+                            <table id="DtItems" class="table table-striped table-bordered table-hover ">
+                                <thead class="thead-dark">
+                                    <tr>
+
+                                        <th class="text-left" onclick="toggleChild()">
+
+
+                                            <span class="">
+                                                <i id="parent-IconToggle" class="fa-lg fas fa-caret-right fa-3x"></i>
+                                            </span>
+
+                                            @Resource.Warehouse
+                                        </th>
+                                        <th>@Resource.Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @Html.Partial("pvTBody")
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div> }
+            else
+            {
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group ">
+                    @Html.LabelFor(m => m.TotalItems, "Total Equipos a rematar", new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.TotalItems, new { @class = "form-control text-right" })
+                    @Html.ValidationMessageFor(m => m.TotalItems)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group ">
+                    @Html.LabelFor(m => m.NewAverageCost, "Nuevo costo promedio Final", new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.NewAverageCost, new { @class = "form-control text-right" })
+                    @Html.ValidationMessageFor(m => m.NewAverageCost)
+                </div>
+            </div>
+        </div>
+            }
+
+        </div>
+    </div>
+
+}
+
+
+
+@section Scripts {
+
+    <script>
+
+        if ("@Html.Raw(Action)" != "Create") {
+            $('.infoReadOnly :input').prop('disabled', true);
+        }
+
+        function toggleChild(parentId) {
+            $('.child-parent').toggle();
+            $('#parent-IconToggle').toggleClass("fa-caret-right fa-caret-down");
+        }
+
+        $('#ItemId').change(getdatConverts);
+        $('#ConvertToItemId').change(getdatConverts);
+
+        function getdatConverts() {
+            let ItemOriginId = $('#ItemId').val(); $(this).val();
+            let ItemDestinationId = $('#ConvertToItemId').val();
+            $('#DtItems>tbody').html('');
+
+            if (!ItemOriginId || !ItemDestinationId)
+                return;
+
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            var request = $.ajax({
+                url: "@Url.Action("GetLocationItemsByItemId")"
+                , method: 'POST'
+                , data: { ItemOriginId, ItemDestinationId }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html:  "@Html.Raw(Resource.AnUnexpectedError)",
+                        timer: 3000,
+                    });
+                 
+                    return;
+                }
+
+                if (data === 1) {
+                    hideLoading();
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: "El artículo que trata de ramatar tiene reservados, no es posible llevar acabo la operación",
+                        timer: 3000,
+                    });
+                    return;
+                }
+
+
+                $('#DtItems>tbody').append(data);
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: "@Html.Raw(Resource.FailConnectServer)",
+                    timer: 2000,
+                });
+            });
+        }
+
+
+        $('#btnSave').click(function () {
+
+            let TotalItems = $('#TotalItems').val();
+            let NewAverageCost = $('#NewAverageCost').val();
+            if (!TotalItems)
+                return;
+            TotalItems = parseFloat(TotalItems);
+            if (TotalItems<= 0)
+                return;
+
+            NewAverageCost = parseFloat(NewAverageCost).toFixed(2);
+
+            Swal.fire({
+                title: "¿Esta seguro de hacer la operación?",
+                text: `Total equipos a rematar:${TotalItems},Nuevo costo promedio:${NewAverageCost}`,
+                icon: "question",
+                showConfirmButton: true,
+                showDenyButton: true,
+                showCancelButton: false,
+                confirmButtonText: "@Html.Raw(Resource.Save)",
+                cancelButtonText: "@Html.Raw(Resource.Cancel)",
+                focusConfirm: true,
+                allowOutsideClick: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading("@Html.Raw(Resource.Processing)");
+                    $('#btnSave').prop('disbaled', true);
+                    $('#frmTransfromationsMaterials').submit();
+                }
+
+            });
+        });
+
+    </script>
+}

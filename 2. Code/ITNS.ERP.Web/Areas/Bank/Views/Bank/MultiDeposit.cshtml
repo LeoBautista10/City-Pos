@@ -1,0 +1,112 @@
+﻿ 
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.BankDeposit+" / "+ Resource.Bankwithdrawal + " X " + Resource.Bank;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnDowload = true;
+    ViewBag.btnDowloadUrl = Url.Action("DownloadLayout", new { Area = "Bank" });
+
+}
+ 
+@using (Html.BeginForm("MultiDeposit", "Bank", FormMethod.Post, new { id = "CFDIForm", Area = "Bank", @enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card ">
+            <div class="collapse multi-collapse show" id="CollapseInformation">
+                <div class="card-body">
+                    <div class="row"> 
+                        <div class="col-md-2">
+                            <label> </label>
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButton("BankDeposit", true, new { id = "BankDeposit_true", @checked = "checked" })
+                                    <label for="BankDeposit_true">@Resource.BankDeposit</label>
+                                    @Html.RadioButton("BankDeposit", false, new { id = "BankDeposit_false" })
+                                    <label for="BankDeposit_false">@Resource.Bankwithdrawal</label> 
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 ">
+                            <div class="form-group">
+                                <label class="requiredform">@Resource.Bank</label>
+                                @Html.DropDownList("Bankid", (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                            </div>
+                        </div>
+                        <div class="col-md-3 ">
+                            <div class="form-group">
+                                <label class="requiredform">@Resource.Account</label>
+                                @Html.DropDownList("AccountId", (IEnumerable<SelectListItem>)ViewBag.Account, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label  ">@Resource.Excel</label>
+                                <div class=" input-group">
+                                    <input id="FileNameExcel" type="text" class="form-control" readonly>
+                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                        <span class="fa fa-folder"></span>  @Html.TextBox("excel", "", new { @type = "file", @style = "width: 210px;" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <br /> 
+}
+
+@section Scripts {
+    <script>
+
+
+        var labels = {
+        select: "@Html.Raw(Resource.Select)"
+        ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+        ,warning: "@Html.Raw(Resource.Warning)"
+        ,error: "@Html.Raw(Resource.Error)"
+        ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+        ,processing: "@Html.Raw(Resource.Processing)"
+        ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+        ,information: "@Html.Raw(Resource.Information)"
+        ,Cancel: "@Html.Raw(Resource.Cancel)"
+        ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+        , Folio: "@Html.Raw(Resource.Folio)"
+        , Invoice: "@Html.Raw(Resource.Invoice)"
+        , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        , Required: "@Html.Raw(Resource.Required)"
+        , InvoiceValidAmount:"@Html.Raw(Resource.InvoiceNotValidAmount)"
+        };
+
+
+        $('#excel').change(function (e) {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                return false;
+            } else {
+                var file = this.files[0]
+                if (file) {
+                    $("#FileNameExcel").val(file.name);
+                }
+            }
+        });
+
+        $("#btnSave").click(function () {
+            showLoading(labels.processing);
+            $('#btnSave').hide();
+            $('#CFDIForm').submit();
+        });
+
+
+    </script>
+}
+
+

@@ -1,0 +1,115 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreDatosClienteVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = Resource.Credit + " / " + Resource.Devices;
+    if (Model == null)
+    {
+        <div class="alert alert-info mt-3 text-center">Sin información para mostrar</div>
+        return;
+    }
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "ForDevice", new { Area = "Credit" });
+
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        Evaluación de crédito - Selección de tipo de crédito
+    </div>
+    <div class="card-body">
+        <div class="card mt-3">
+            <div class="card-header bg-dark text-white">
+                Cliente
+            </div>
+            <div class="card-body">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Nombre
+                            </th>
+                            <th>
+                                Dirección
+                            </th>
+                            <th>
+                                Teléfono
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@Model.NombreCompleto</td>
+                            <td>@Model.DireccionCompleta</td>
+                            <td>@Model.Telefono</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <hr />
+
+                @using (Html.BeginForm("RequestApproval", "ForDevice", FormMethod.Post, new { id = "RequestForm", Area = "Credit", role = "form", @autocomplete = "off", @onsubmit = "showLoading(Resource.Processing)" }))
+                {
+                    <input type="hidden" name="ClienteId" id="ClienteId" value="@Model.Id" />
+                    <input type="submit" style="display:none;" id="btnRequestFormTrigger"/>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="TipoCredito">Tipo de crédito</label>
+                            <select class="form-control" name="TipoCredito" id="TipoCredito" required>
+                                <option value="0">@string.Format("{0}{1}", Html.Raw(Resource.SelectAnOption), "...")</option>
+                                @{
+                                    foreach (var item in Enum.GetValues(typeof(ITNS.ERP.Model.TipoCredito)))
+                                    {
+                                        <option value="@Convert.ToInt32(item)">@item.ToString()</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="IdProducto">Opciones de crédito disponibles</label>
+                            <select class="form-control" id="IdProducto" name="ProductoId" required></select>
+                        </div>
+                    </div>
+
+
+                }
+
+
+
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+@section Scripts {
+
+    <script>
+        $("#btnSave").html("Evaluar").addClass("mr-1").attr("title","evaluar capacidad crediticia").on("click", function () {
+            $("#btnRequestFormTrigger").click();
+        });
+        var Resource = {
+            "Processing": "@Html.Raw(Resource.Processing)",
+            "Error": "@Html.Raw(Resource.Error)",
+            "ServerFailure": "@Html.Raw(Resource.FailConnectServer)",
+            "SelectAnOption": "@Html.Raw(Resource.SelectAnOption)",
+            "AnUnexpectedError" : "@Html.Raw(Resource.AnUnexpectedError)"
+        }
+        var URL = {
+            "ExitUrl": "@Url.Action("Index", "ForDevice", new { area = "Credit" })",
+            "CreditProducts": "@Url.Action("ProductosCredito", "ForDevice", new { area = "Credit" })"
+        }
+    </script>
+    <script src="~/js/Areas/Credit/CreditForDevice.js"></script>
+
+}

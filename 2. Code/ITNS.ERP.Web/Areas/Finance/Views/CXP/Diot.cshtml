@@ -1,0 +1,190 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXPFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Diot";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+}
+
+@using (Html.BeginForm("Diot", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("ProviderID", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.ProviderID, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="false"
+                                data-pagination="true"
+                   data-page-list="[10, 25, 50, 100, 200]"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr> 
+                                    <th data-sortable="true">
+                                        @Resource.RFC
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th> 
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Tax
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Total
+                                    </th> 
+                                 
+                                </tr>
+                                <tr></tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+
+                                    foreach (var item in Model.CXPDiotVM)
+                                    {
+                                        <tr>  
+                                            <td>
+                                                @item.RFC
+                                            </td>
+                                            <td>
+                                                @item.Name
+                                            </td>  
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.SubTotal) @*Subtotal*@
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.IVA) @*IVA*@
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total) @*TOTAL*@
+                                            </td> 
+                                          
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td class="text-right"> <b>TOTAL</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.CXPDiotVM.Sum(s => s.SubTotal))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.CXPDiotVM.Sum(s => s.IVA))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.CXPDiotVM.Sum(s => s.Total))</b></td>
+                                   
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+        var urls = {
+                DownloadFile: "@Url.Action("DownloadFile",new { ID="ID"})"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#CXPForm').submit();
+        });
+
+         function totalTextFormatter(data) {
+             return '<h6><b>Total</b><h6>';
+         }
+
+         function sumFormatter(data) {
+             field = this.field;
+             var total_sum = data.reduce(function (sum, row) {
+                 var val = row[field].replace("$", "")
+                 return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+             }, 0);
+             return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() + "</b>";
+         }
+
+         function DowloadFileId(Id) {
+             var url = urls.DownloadFile;
+             url = url.replace("ID", String(Id));
+             window.open(url, '_blank');
+         }
+    </script>
+}

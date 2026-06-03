@@ -1,0 +1,471 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CreditNotes.FinancialCreditNoteVM
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "FinancialCreditNote", new { Area = "Finance" });
+    string IVA = ViewBag.IVA;
+    bool CompanyHandleManifiesto = false;
+
+    if (ViewBag.CompanyHandleManifiesto != null)
+    {
+        CompanyHandleManifiesto = ViewBag.CompanyHandleManifiesto;
+    }
+}
+@using (Html.BeginForm(Action, "FinancialCreditNote", FormMethod.Post, new { id = "CreditNoteForm", Area = "Finance", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.JsonItems)
+    @Html.HiddenFor(a => a.InEnglish)
+
+    @Html.Hidden("PIVA");
+
+    <div class="infoReadOnly">
+        <div class="card">
+
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Folio, Resource.Folio, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Folio, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.User, Resource.Applicant, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.User, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.Date, Resource.DateOrder, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Data @Resource.CreditNoteFinancial
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label for="Authorize">@Resource.CreditNote</label>
+                            <br />
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.Invoice, 1, new { @class = "ApplyTo", id = "Invoice_1" })
+                                    <label for="Invoice_1">@Resource.Invoice</label>
+                                    @Html.RadioButtonFor(m => m.Invoice, 0, new { @class = "ApplyTo", id = "Invoice_0" })
+                                    <label for="Invoice_0">@Resource.Customer</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 ZeroRateCol ">
+
+                        @Html.LabelFor(m => m.ZeroRate, Resource.ZeroRate, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.ZeroRate, true, new { @class = "ZeroRate", id = "ZeroRateYes" })
+                                <label for="ZeroRateYes">@Resource.Yes</label>
+                                @Html.RadioButtonFor(m => m.ZeroRate, false, new { @class = "ZeroRate", id = "ZeroRateNO" })
+                                <label for="ZeroRateNO">@Resource.No</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.ZeroRate)
+                    </div>
+                    <div class="col-md-3 colTaxes">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.TaxId, Resource.Tax, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.TaxId, (IEnumerable<SelectListItem>)ViewBag.Ivas, Resource.Select, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.TaxId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CustomerId)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.CurrencyId, Resource.Currency, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CurrencyId)
+                        </div>
+                    </div>
+                    @if (!ViewBag.InEnglish)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.CreditNoteConceptId, Resource.Concept, new { @class = "control-label" })
+                                @Html.DropDownListFor(m => m.CreditNoteConceptId, (IEnumerable<SelectListItem>)ViewBag.Concept, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.CreditNoteConceptId)
+                            </div>
+                        </div>
+                    }
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.WayToPayId, Resource.WayToPay, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.WayToPayId, (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.WayToPayId)
+                        </div>
+                    </div>
+                    @if (CompanyHandleManifiesto == true)
+                    {
+                        <div class="col-md-2">
+
+                            @Html.LabelFor(m => m.ApplyToProvision, string.Format("{0} {1}", Resource.Discount, Resource.Provision), new { @class = "requiredform" })
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.ApplyToProvision, true, new { @class = "ApplyToProvision", id = "ApplyToProvisionY" })
+                                    <label for="ApplyToProvisionY">@Resource.Yes</label>
+                                    @Html.RadioButtonFor(m => m.ApplyToProvision, false, new { @class = "ApplyToProvision", id = "ApplyToProvisionN" })
+                                    <label for="ApplyToProvisionN">@Resource.No</label>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(a => a.ApplyToProvision)
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label for="Authorize">@Resource.TypeOf2 @Resource.Discount</label>
+                            <br />
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.Percentage, true, new { id = "Percentage_true", @class = "rStatus" })
+                                    <label for="Percentage_true">@Resource.Percentage</label>
+                                    @Html.RadioButtonFor(m => m.Percentage, false, new { id = "Percentage_false", @class = "rStatus" })
+                                    <label for="Percentage_false">@Resource.Amount</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm" id="IdHidden">
+                            <label class="control-label" id="txtAmount"> </label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.DiscountAmount, new { @class = "form-control numeric text-right" })
+                                <div class="input-group-append">
+                                    <span class="input-group-text" id="iconAmount">.00</span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.DiscountAmount)
+                        </div>
+                    </div>
+                    @if (!ViewBag.InEnglish)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.PaymentMethodId, Resource.PaymentMethod, new { @class = "control-label" })
+                                @Html.DropDownListFor(m => m.PaymentMethodId, (IEnumerable<SelectListItem>)ViewBag.PaymentMethod, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.PaymentMethodId)
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.Observations, Resource.Observations, new { @class = "control-label" })
+                            @Html.TextAreaFor(m => m.Observations, 2, 3, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Observations)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3"></div>
+                    <div class="col-md-3" id="addInvoiceClient" style="padding: 0px;">
+                        <div>
+                            <b>@Resource.Subtotal :$</b> <label id="C_Subtotal"></label>
+                        </div>
+                        <br />
+                        <div>
+                            <b> @Resource.VAT:$</b>   <label id="C_Iva"></label>
+                        </div>
+                        <br />
+                        <div>
+                            <b>@Resource.Total:$</b> <label id="C_Total"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="card" id="addInvoice">
+            <div class="card-header bg-dark text-white">
+                @Resource.Invoice
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if (Action == "CreditNote")
+                        {
+                            <button id="btnAddItem" class="btn btn-success btn-sm" type="button">
+                                <i class="fa fa-plus fa-lg"></i>
+                            </button>
+                            <div class="table-responsive">
+                                <table id="dtCreditNoteReturn"
+                                       data-id-field="id"
+                                       name="dtCreditNoteReturn"
+                                       data-pagination="true"
+                                       data-page-size="10"
+                                       data-page-list="[5, 10, 25]"
+                                       data-row-style="rowStyle">
+                                    <thead>
+                                        <tr>
+                                            <th data-field="InvoiceId" data-visible="false">InvoiceId </th>
+
+                                            <th data-field="FolioInvoice">
+                                                @Resource.Folio @Resource.Invoice
+                                            </th>
+                                            <th data-field="Balance" data-align="right" data-formatter="priceFormatter">
+                                                @Resource.Total  @Resource.Invoice (@Resource.WithVat)
+                                            </th>
+                                            <th data-field="IVA">IVA % </th>
+                                            <th data-field="DiscountRate" data-align="right" data-formatter="discountRateFormatter" id="heatChangeTittle">
+                                                @Resource.Discount
+                                            </th>
+                                            <th data-field="Equivalent" data-align="right" data-formatter="priceFormatter">
+                                                @Resource.Subtotal
+                                            </th>
+                                            <th data-field="Imp" data-align="right" data-formatter="priceFormatter">
+                                                @Resource.VAT
+                                            </th>
+                                            <th data-field="AmountTotal" data-align="right" data-formatter="priceFormatter">
+                                                @Resource.Total
+                                            </th>
+                                            <th data-field="NewBalance" data-align="right" data-formatter="priceFormatter">
+                                                @Resource.NewBalance
+                                            </th>
+                                            <th data-field="Observations" data-editable="true" data-editable-emptytext="--">
+                                                @Resource.Comments
+                                            </th>
+                                            <th data-formatter="removeFormatter" data-events="OperateEvents">
+
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right ">
+                                                @Resource.Subtotal: $
+                                            </th>
+                                            <th id="tfootSubTotal" class="text-left ">
+                                                0.00
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right ">
+                                                @Resource.VAT: $
+                                            </th>
+                                            <th id="tfootIVA" class="text-left ">
+                                                0.00
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right articleTotal">
+                                                @Resource.Total: $
+                                            </th>
+                                            <th id="tfootTotal" class="text-left articleTotal">
+                                                0.00
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table id="dtCreditNoteReturnItem"
+                                       data-id-field="id"
+                                       name="dtCreditNoteReturnItem"
+                                       data-pagination="true"
+                                       data-page-size="10"
+                                       data-page-list="[5, 10, 25]"
+                                       data-row-style="rowStyle">
+                                    <thead>
+                                        <tr>
+                                            <th data-field="Description">
+                                                @Resource.Name
+                                            </th>
+                                            <th data-field="UM">
+                                                @Resource.UnitOfMeasure
+                                            </th>
+                                            <th data-field="Quantity">
+                                                @Resource.Quantity
+                                            </th>
+                                            <th data-field="UnitPrice" data-align="right">
+                                                @Resource.UnitCost
+                                            </th>
+                                            <th data-field="AmountTotalsinIVA" data-align="right">
+                                                @Resource.Subtotal
+                                            </th>
+                                            <th data-field="IVA" data-align="right">
+                                                @Resource.VAT
+                                            </th>
+                                            <th data-field="NewBalance" data-align="right">
+                                                @Resource.Total
+                                            </th>
+                                            <th data-field="Observations">
+                                                @Resource.Comments
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.ItemsList != null)
+                                        {
+                                            foreach (var item in Model.ItemsList)
+                                            {
+                                                <tr>
+                                                    <td>@item.Description</td>
+                                                    <td>@item.UM</td>
+                                                    <td>@item.Quantity</td>
+                                                    <td class="text-right">@string.Format("{0:c4}", item.UnitPrice)</td>
+                                                    <td class="text-right">@string.Format("{0:c4}", item.AmountTotalsinIVA)</td>
+                                                    <td class="text-right">@string.Format("{0:c4}", item.IVA)</td>
+                                                    <td class="text-right">@string.Format("{0:c4}", item.NewBalance)</td>
+                                                    <td>@item.Observations</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right">
+                                                @Resource.Subtotal
+                                            </th>
+                                            @if (Model.ItemsList != null)
+                                            {
+                                                <th class="text-left " colspan="2">
+                                                    @string.Format("{0:c4}", Model.ItemsList.Sum(s => s.AmountTotalsinIVA))
+                                                </th>
+                                            }
+                                        </tr>
+                                        <tr class="nacional">
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right ">
+                                                @Resource.VAT:
+                                            </th>
+                                            @if (Model.ItemsList != null)
+                                            {
+                                                <th class="text-left " colspan="2">
+                                                    @string.Format("{0:c4}", Model.ItemsList.Sum(s => s.IVA))
+                                                </th>
+                                            }
+                                        </tr>
+                                        <tr>
+                                            <th colspan="4">
+                                            </th>
+                                            <th id="tfootSubTotalText" colspan="2" class="text-right articleTotal">
+                                                @Resource.Total:
+                                            </th>
+                                            @if (Model.ItemsList != null)
+                                            {
+                                                <th class="text-left articleTotal" colspan="2">
+                                                    @string.Format("{0:c4}", Model.ItemsList.Sum(s => s.NewBalance))
+                                                </th>
+
+                                            }
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        }
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        @Html.Partial("pvModalInvoices")
+
+    </div>
+
+}
+@section Scripts {
+    <script src="~/js/Areas/Finance/FinancialCreditNote.js?v=122"></script>
+    <script>
+        var labels = {
+            Error: "@Html.Raw(Resource.Error)",
+            AnUnexpectedError:"@Html.Raw(Resource.AnUnexpectedError)",
+            Processing: "@Html.Raw(Resource.Processing)",
+            FailConnectServer: "@Html.Raw(Resource.FailConnectServer)",
+            FieldsMarkedWithAnAsteriskAreRequired: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)",
+            select: "@Html.Raw(Resource.Select)",
+            AmountInvalid: "@Html.Raw(Resource.ErrorCurrentAmount)",
+            AmountInvalid2: "@Html.Raw(Resource.Invalid)",
+            CustomerId:"@Html.Raw(Model.CustomerId)",
+            Action: "@Html.Raw(Action)",
+            IVA: "@Html.Raw(IVA)",
+            SelectCompany: "@Html.Raw(Resource.SelectCompany)",
+            SelectAClient: "@Html.Raw(Resource.SelectAClient)",
+            SelectACurrency: "@Html.Raw(Resource.SelectACurrency)",
+            RequiredPercentage: "@Html.Raw(Resource.Percentage+" "+Resource.Required2)",
+            RequiredAmount: "@Html.Raw(Resource.Amount+" "+Resource.Required2)",
+            ErrorFinancialCreditNote: "@Html.Raw(Resource.ErrorFinancialCreditNote)",
+            CurrencyId:"@Html.Raw(Model.CurrencyId)",
+            NewId: "@Html.Raw(ViewBag.NewId)",
+            WayToPayId:"@Html.Raw(Model.WayToPayId)",
+            PaymentMethodId:"@Html.Raw(Model.PaymentMethodId)",
+            Amount: "@Html.Raw(Resource.Amount)",
+            Percentage: "@Html.Raw(Resource.Percentage)",
+            Discount: "@Html.Raw(Resource.Discount)",
+            NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+
+
+        }
+        var Urls = {
+            GetCustomers: "@Url.Action("GetCustomerForCompany")",
+            GetInvoices: "@Url.Action("GetInvoices")",
+            GetInvoiceItems: "@Url.Action("GetInvoiceItems")",
+            GetCustomerForeing: "@Url.Action("GetCustomerForeing")",
+            GetCurrencyForCustomer:"@Url.Action("GetCurrencyForCustomer")",
+            Index: "@Url.Action("Index")",
+            GetWayTopay: "@Url.Action("GetWayTopay")",
+            GetCustomerCurrency: "@Url.Action("GetCustomerCurrency")",
+            GetCustomerForeig: "@Url.Action("GetCustomerForeig")",
+            GetvalueTaxById: "@Url.Action("GetvalueTaxById", "ValueTaxes", new {Area="Catalog" })"
+
+        }
+    </script>
+
+
+}
+<style>
+    .articleTotal {
+        font-size: 1.3em;
+        font-weight: bold;
+    }
+</style>

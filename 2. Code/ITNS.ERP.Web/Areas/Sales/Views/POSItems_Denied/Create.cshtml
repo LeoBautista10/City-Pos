@@ -1,0 +1,568 @@
+﻿@model ITNS.ERP.Web.ViewModels.POSItems_DeniedVM
+@using ITNS.ERP.Localization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+
+    if (Action=="Edit")
+    {
+        ViewBag.BtnSave = true;
+    }
+
+
+
+
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "POSItems_Denied", new { Area = "Sales" });
+
+    int? idArticle = null;
+    if (Action != "Create")
+    {
+        idArticle = Model.Cat_ItemId;
+    }
+    var subgroup = Model.Cat_SubGrupoId == null ? 0 : Model.Cat_SubGrupoId.Value;
+    var thirdgroup = Model.Cat_ThirdgrupoId == null ? 0 : Model.Cat_ThirdgrupoId.Value;
+
+    bool Admin = ViewBag.Admin;
+
+}
+
+<style>
+    .form-check-input {
+        margin-top: 0;
+        margin-left: -2.25rem;
+    }
+
+    /*Busquedas*/
+
+
+
+    .search-input-box {
+        /*width: 80%;*/
+        /*background-color: #2f3640;*/
+        border-radius: 5px;
+        position: relative;
+        color: #f5f6f4;
+        box-shadow: 0 1px 5px 3px rgba(0, 0, 0, 0.12);
+    }
+
+        .search-input-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            border-radius: 5px;
+            height: 30px;
+            padding: 0 10px 0 20px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+
+
+    /* Contenedor de sugerencias */
+    .container-suggestions {
+        max-height: 280px;
+        opacity: 0;
+        pointer-events: none;
+        padding: 0;
+        overflow-y: auto;
+    }
+
+    .search-input-box.active .container-suggestions {
+        opacity: 1;
+        pointer-events: auto;
+        padding: 10px 8px;
+    }
+
+        .search-input-box.active .container-suggestions li {
+            display: block;
+        }
+
+    .container-suggestions li {
+        color: black;
+        /*list-style: none;*/
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 5px;
+        display: none;
+        font-size: 14px;
+    }
+
+        .container-suggestions li:hover:focus {
+            background-color: #5897fb;
+        }
+
+        .container-suggestions li:focus {
+            background-color: #5897fb;
+        }
+</style>
+
+@using (Html.BeginForm(Action, "POSItems_Denied", FormMethod.Post, new { id = "DeniedForm", Area = "Sales", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Cat_CustomerId)
+
+
+    @Html.HiddenFor(a => a.CanYouChangeBranch)
+    @*@Html.HiddenFor(a => a.Cat_WarehouseId)*@
+
+    @*if (Action != "Create")
+        {
+            <div class="card ">
+                @Html.Partial("pvHeader")
+            </div>
+            <br />
+
+        }*@
+
+
+
+
+    <div class="card infoReadOnly">
+        <div class="card-body">
+
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Cat_WarehouseId, Resource.BranchOffice, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.Cat_WarehouseId, (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select, new { @class = "form-control comboBox cmbWarehouse" })
+                    @Html.ValidationMessageFor(m => m.Cat_WarehouseId)
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <br />
+
+    if (Action == "Create")
+    {
+        <div class="card infoReadOnly">
+            <div class="card-body">
+
+
+                <div class="col-sx-12 col-sm-12  col-md-12 col-lg-12 col-xl-8">
+                    <div class="search-input-box dropdown">
+                        <input type="text" id="inputSearch" placeholder="Teclee 3 o mas letras para buscar" class="" autocomplete="off" />
+
+                        <ul class="list-group container-suggestions" id="container-suggestions">
+                            <li>sugerencia 1</li>
+                            <li>sugerencia 2</li>
+                            <li>sugerencia 3</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <br />
+    }
+
+
+
+
+    if (Action == "Edit" || Action == "Detail")
+    {
+        <div class="card infoReadOnly">
+
+
+            @Html.HiddenFor(a => a.Cat_ItemId)
+            <div class="card-body">
+                <div class="card-header bg-dark text-white">
+                    @Resource.GeneralData
+
+                </div>
+
+
+                <div class="card-body">
+                    <div class="row">
+
+                        @*<div class="col-md-6 articleFk">
+            <div class="form-group">
+                @Html.LabelFor(m => m.RetailTypeSaleId, Resource.TypeSale, new { @class = "requiredform" })
+                @Html.DropDownListFor(m => m.RetailTypeSaleId, (IEnumerable<SelectListItem>)ViewBag.RetailTypeSale, Resource.Select, new { @class = "form-control comboBox" })
+                @Html.ValidationMessageFor(m => m.RetailTypeSaleId)
+
+            </div>
+        </div>*@
+
+
+
+
+
+
+                        <div class="col-md-6 articleName">
+                            <!-- Agregando style="display: none;" para ocultar inicialmente -->
+                            @Html.Label("Code", Resource.Code, new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Code, null, new { @class = "form-control" })
+                                @Html.ValidationMessage("Code")
+                            </div>
+                        </div>
+                        <div class="col-md-6 ">
+                            <!-- Agregando style="display: none;" para ocultar inicialmente -->
+                            @Html.Label("Name", Resource.Name, new { @class = "requiredform" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Name, null, new { @class = "form-control nameDisabled" })
+                                @Html.ValidationMessage("Name")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 articleName">
+                            @Html.Label("ProductLine", "Linea Producto", new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.ProductLine, null, new { @class = "form-control" })
+                                @Html.ValidationMessage("ProductLine")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 articleName">
+                            @Html.Label("Category", Resource.Category, new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Category, null, new { @class = "form-control" })
+                                @Html.ValidationMessage("Category")
+                            </div>
+                        </div>
+                        <div class="col-md-6 articleName">
+                            @Html.Label("Brand", Resource.Brand, new { @class = "" })
+                            <div class="form-group">
+                                @Html.DropDownListFor(m => m.Cat_BrandId, (IEnumerable<SelectListItem>)ViewBag.Brand, Resource.Select, new { @class = "form-control comboBox", id = "CatItemId" })
+                                @Html.ValidationMessage("Brand")
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6 articleName">
+                            <div class="form-group">
+                                @Html.Label("ClassificatonId", "Atributo", new { @class = "requiredform" })
+
+                              
+
+                                @Html.DropDownListFor(m => m.Atributo_CatC1_Id, (IEnumerable<SelectListItem>)ViewBag.Clasification, Resource.Select, new { @class = "form-control comboBox" })
+                                @Html.ValidationMessage("ClassificatonId")
+                                <span id="ClassificatonError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6 articleName">
+                            <div class="form-group">
+                                @Html.Label("Cat_GrupoId", Resource.Group, new { @class = "requiredform" })
+
+                                @Html.DropDownListFor(m => m.Cat_GrupoId, (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select, new { @class = "form-control comboBox" })
+
+                     
+
+                                <span id="GroupError" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 articleName">
+                            <div class="form-group">
+                                @Html.Label("SubGroup", Resource.Subgroup, new { @class = "requiredform" })
+                                @Html.DropDownListFor(m => m.Cat_SubGrupoId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                                <span id="SubGroupError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 articleName">
+                            <div class="form-group">
+                                @Html.Label("ThirdGroup", "Tercer Grupo", new { @class = "" })
+                                @Html.DropDownListFor(m => m.Cat_ThirdgrupoId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                                <span id="ThirdGroupError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 articleName">
+                            <div class="form-group">
+                                @Html.Label("ModelId", "Modelo", new { @class = "" })
+                                @Html.DropDownListFor(m => m.Model_CatC4_Id, (IEnumerable<SelectListItem>)ViewBag.Clasification4, Resource.Select, new { @class = "form-control comboBox" })
+                                @Html.ValidationMessage("ModelId")
+                                <span id="ModelError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            @Html.Label("Quantity", Resource.Quantity, new { @class = "requiredform" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Quantity, "{0:0}", new { @class = "form-control numeric text-right ", placeholder = "0" })
+                                @Html.ValidationMessage("Quantity")
+                                <span id="QuantityError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            @Html.Label("Price", Resource.Price, new { @class = "requiredform" })
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">$</span>
+                                    </div>
+                                    @Html.TextBoxFor(m => m.Price, "{0:0.00}", new { @class = "form-control numeric text-right ", placeholder = "0" })
+                                    @Html.ValidationMessage("Price")
+                                </div>
+                                <span id="PriceError" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 articleName">
+                            @Html.Label("Description", Resource.Description, new { @class = "requiredform" })
+                            <div class="form-group">
+                                @Html.TextAreaFor(m => m.Description, new { @class = "form-control" })
+                                @Html.ValidationMessage("Description")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 ">
+                            @Html.Label("Observation", Resource.Observations, new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextAreaFor(m => m.Observation, new { @class = "form-control" })
+                                @Html.ValidationMessage("Observation")
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <br />
+
+        <div class="card infoReadOnly">
+            <div class="card-body">
+                <div class="card-header bg-dark text-white">
+                    @Resource.Customer
+                </div>
+
+
+                <div class="card-body">
+                    <div class="row">
+
+                        @*<input type="hidden" id="Cat_CustomerId" name="Cat_CustomerId" value="" />*@
+
+                        @*<input type="hidden" id="Cat_CustomerId" name="Cat_CustomerId" value="@Model.Cat_CustomerId ?? string.Empty" />*@
+
+
+
+                        <div class="col-md-6">
+                            @Html.Label("NameCustomer", Resource.Name, new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.vm.Name, new { @class = "form-control text-uppercase", id = "Name_Customer" })
+                                @Html.ValidationMessage("NameCustomer")
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.Label("Email", Resource.Email, new { @class = "" })
+                                <div class="input-group">
+
+                                    @Html.TextBoxFor(m => m.vm.Email, new { @class = "form-control ", id = "vm_Email" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-search" onclick="searchCustomerProspect()"></i>
+                                        </span>
+                                    </div>
+
+
+                                </div>
+                                @Html.ValidationMessage("RFC")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            @Html.Label("Phone", Resource.Phone, new { @class = "" })
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.vm.PhoneNumber, new { @class = "form-control ", maxlength = "10", id = "Phone" })
+                                @Html.ValidationMessage("Phone")
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+
+
+}
+
+@Html.Partial("~/Areas/Sales/Views/POS/pvModalAddItemsDenied.cshtml")
+
+@section Scripts {
+
+    <script src="~/js/Areas/Sale/POS/POSItems_Denied.js?v=121"></script>
+
+
+    <script>
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#Cat_GrupoId').change(changeGroup);
+            $('#Cat_SubGrupoId').change(changeSubGroup);
+
+            changeGroup();
+            changeSubGroup();
+        }
+
+
+
+        function changeGroup() {
+            $('#Cat_SubGrupoId').html('');
+            var group = $('#Cat_GrupoId').val();
+            if (group === null || group === '' || group === undefined)
+                return;
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: "@Url.Action("GetSubgroupByGroup")"
+                , method: 'POST'
+                , cache: false
+                , data: { GroupId: group }
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+
+                $('#Cat_SubGrupoId').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#Cat_SubGrupoId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                if (@subgroup !== '0')
+                    $('#Cat_SubGrupoId').val(@subgroup).change();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+        function changeSubGroup() {
+            $('#Cat_ThirdgrupoId').html('');
+            var group = $('#Cat_SubGrupoId').val();
+            if (group === null || group === '' || group === undefined)
+                return;
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: "@Url.Action("GetThirdGroupBySubGroup")"
+                , method: 'POST'
+                , cache: false
+                , data: { SubGroupId: group }
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+
+                $('#Cat_ThirdgrupoId').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#Cat_ThirdgrupoId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                if (@thirdgroup !== '0')
+                    $('#Cat_ThirdgrupoId').val(@thirdgroup).change();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+           var urls =
+            {
+              SearchCustomer: "@Url.Action("SearchCustomer", "POS", new { area = "Sales" })"
+            , FindDataItems: "@Url.Action("FindDataItems", "POS")"
+            , GetDataTypeSale: "@Url.Action("GetDataTypeSale", "POS")"
+             , FindDataItems: "@Url.Action("FindDataItems")"
+             , GetItemsByTypesaleBranch: "@Url.Action("GetItemsByTypesaleBranch", "POS")"
+             , AddDataToDenyList: "@Url.Action("AddDataToDenyList", "POS")"
+             , Index: "@Url.Action("Index")"
+             , SearchMaster: "@Url.Action("SearchMaster")"
+             , GetSubgroupByGroup: "@Url.Action("GetSubgroupByGroup")"
+             , GetThirdGroupBySubGroup: "@Url.Action("GetThirdGroupBySubGroup")"
+
+            };
+
+
+
+        var dataValues = {
+            Action: "@Html.Raw(Action)",
+            IdArticle: "@Html.Raw(idArticle)",
+            changeBranch: "@Html.Raw(Model.CanYouChangeBranch)",
+            CUSTOM: "@Html.Raw(Model.Cat_CustomerId)",
+             Admin: "@Html.Raw(Admin)",
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , CurrencyRequired: "@Html.Raw(Resource.Currency + " " + Resource.Required2)"
+            , EstimatedProfit: "@Html.Raw(Resource.EstimatedProfit)"
+            , notfound: "@Html.Raw(Resource.NotFound)"
+            , TheSeriesAlreadyExists: "@Html.Raw(Resource.TheSeriesAlreadyExists)"
+            , DateNow: "@Html.Raw(DateTime.Now.ToString("yyyy-MM-dd"))"
+            , NoSerie: "@Html.Raw(Resource.NoSerie)"
+            , Duplicated: "@Html.Raw(Resource.Duplicated)"
+            , Delete: "@Html.Raw(Resource.Delete)"
+            , AddToDenyList: "@Html.Raw(Resource.AddToDenyList)"
+            , Save: "@Html.Raw(Resource.Save)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , Required: "@Html.Raw(Resource.Required)"
+
+
+        }
+
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#BtnSave").hide();
+            $("#DeniedForm").submit();
+
+        });
+
+    </script>
+
+
+
+
+}

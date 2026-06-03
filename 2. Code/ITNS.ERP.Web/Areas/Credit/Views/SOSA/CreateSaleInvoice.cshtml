@@ -1,0 +1,90 @@
+﻿@using ITNS.ERP.Web.Helpers
+@{
+    ViewBag.Title = "Solicitud de facturación Crédito Total - Ventas";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/";
+
+}
+
+<h5 class="text-success text-center mb-5">Se generarán solicitudes de facturación para ventas a crédito. Especifique el rango de fechas.</h5>
+
+
+@using (Html.BeginForm("CreateSaleInvoice", "SOSA", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row mb-3">
+        <div class="col-md-12 text-end text-right">
+            <label>
+                <input type="checkbox" name="UsarFechaActivacion" value="True" checked>
+                &nbsp;
+                <strong>Generar la factura con la fecha de la venta original</strong>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <input type="text" name="fi" id="fi" class="form-control date-selector" required placeholder="Fecha Inicial" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+        </div>
+        <div class="col-md-6">
+            <input type="text" name="ff" id="ff" class="form-control date-selector" required placeholder="Fecha Final" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+        </div>
+    </div>
+    <input type="submit" id="btnSubmit" value="Procesar" style="opacity:0;" />
+}
+
+@section Scripts {
+    <script>
+        function Procesar() {
+            let fi = document.getElementById("fi").value;
+            let ff = document.getElementById("ff").value;
+
+            if (!compareDates(fi, ff)) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "La fecha final es menor que la fecha inicial.",
+                    allowOutsideClick: false,
+                    animation: false,
+                }).then((result) => {
+                });
+                return;
+            }
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Crédito Total',
+                showCancelButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showCancelButton: true,
+                confirmButtonColor: 'green',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'SI',
+                cancelButtonText: 'NO',
+                reverseButtons: false,
+                html: `¿Procesar registros de ${fi} a ${ff}?`,
+                animation: false,
+            }).then((result) => { if (result.isConfirmed) { $("#btnSubmit").click(); } });
+        }
+        $(function () {
+            $("#btnGeneric").text("Aceptar").click(Procesar);
+            $("#selProcess").on("change", function () {
+                document.getElementById("frmParameter").action = $(this).val();
+            });
+        });
+
+        const compareDates = (d1, d2) => {
+            let arr1 = d1.split('/');
+            let date1 = new Date(arr1[2] + "-" + arr1[1] + "-" + arr1[0]);
+            let arr2 = d2.split('/');
+            let date2 = new Date(arr2[2] + "-" + arr2[1] + "-" + arr2[0]);
+            return date1.getTime() <= date2.getTime();
+        };
+
+    </script>
+}

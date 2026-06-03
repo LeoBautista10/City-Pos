@@ -1,0 +1,777 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+
+
+    bool Loocked = false, AdminUser = User.IsInRole("Admin");
+    if (Action == "Create" && ViewBag.loock != null)
+    {
+        Loocked = ViewBag.loock;
+    }
+
+    if (Action != "Detail" && Loocked == false)
+    {
+        ViewBag.BtnSave = true;
+    }
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "POS", new { Area = "Sales" });
+
+    string TabProducts = "", TabInvoiceData = "", TabAudit = "", TabLayaway = "";
+
+    int? InvoiceToStateId = null, InvoiceToCityId = null, SA_POS_OriginId = null, RetailTypeSaleId=null;
+    bool CanYouChangeBranch = false,
+        AnyItems = false,
+        SendCupon_WhatsApp=false,
+        PartialCancellationAllowed = true,
+        AbonoAparatado = false, IsPrice_Fijo=false;
+    decimal TotalEfectivo = 0, TotalMXN = 0;
+    string CityId = "", Id_C = "";
+
+    decimal PercentPayLayaway = 0;
+    var companyRFC = Model.companyRFC;
+
+
+    int? ckt_seller = 0,ckt_prospoectador = 0;
+
+    if (Model != null)
+    {
+
+        RetailTypeSaleId = Model.RetailTypeSaleId;
+        Id_C = Model.Id_C;
+        Model.Action = Action;
+        if (Model.POSCreditPayJoyVM != null && Model.POSCreditPayJoyVM.Cat_CityId != null)
+        {
+            CityId = Model.POSCreditPayJoyVM.Cat_CityId.ToString();
+        }
+        if (Model.POSInvoiceDataVM != null && Model.POSInvoiceDataVM.CustomerBillToVM != null)
+        {
+            InvoiceToStateId = Model.POSInvoiceDataVM.CustomerBillToVM.Cat_StateId;
+            InvoiceToCityId = Model.POSInvoiceDataVM.CustomerBillToVM.Cat_CityId;
+        }
+        CanYouChangeBranch = Model.CanYouChangeBranch;
+        AnyItems = Model.PosItems == null ? false : Model.PosItems.Any();
+
+        if (Action == "Cancel" || Action == "CT_Cancel_WithSwap")
+        {
+            TotalEfectivo = Model.Lst_PaymentMethods.Where(a => a.ElectronicPayment == false).Sum(a => a.AmountMXN) ?? 0;
+        }
+        SA_POS_OriginId = Model.SA_POS_OriginId;
+        TotalMXN = Model.Total ?? 0;
+
+
+        if (Model.Lst_PaymentMethods != null)
+        {
+            if (Model.Lst_PaymentMethods.Any(a => a.ElectronicPayment))
+            {
+                PartialCancellationAllowed = false;
+            }
+        }
+
+        ckt_seller = Model.SellerId;
+        ckt_prospoectador = Model.ProspectadorId;
+
+    }
+
+    if (ViewBag.PercentPayLayaway != null)
+    {
+        PercentPayLayaway = ViewBag.PercentPayLayaway;
+    }
+
+
+    if (ViewBag.AbonoAparatado != null)
+    {
+        AbonoAparatado = ViewBag.AbonoAparatado;
+    }
+
+
+
+    if (Model.POS_CreditoTotalVM != null)
+    {
+        if (Model.POS_CreditoTotalVM.CreditoId != null && (Action != "Swap"))
+        {
+            ViewBag.btnGeneric = true;
+        }
+    }
+
+    if(ViewBag.IsPrice_Fijo!=null)
+    {
+        IsPrice_Fijo = ViewBag.IsPrice_Fijo;
+    }
+    int TypePOS = 1;
+
+    if (ViewBag.TypePOS != null)
+    {
+        TypePOS = ViewBag.TypePOS;
+    }
+    if (ViewBag.SendCupon_WhatsApp != null)
+    {
+        SendCupon_WhatsApp = ViewBag.SendCupon_WhatsApp;
+    }
+
+
+}
+<style>
+    .form-check-input {
+        margin-top: 0;
+        margin-left: -2.25rem;
+    }
+
+    /*Busquedas*/
+
+
+
+    .search-input-box {
+        /*width: 80%;*/
+        /*background-color: #2f3640;*/
+        border-radius: 5px;
+        position: relative;
+        color: #f5f6f4;
+        box-shadow: 0 1px 5px 3px rgba(0, 0, 0, 0.12);
+    }
+
+        .search-input-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            border-radius: 5px;
+            height: 30px;
+            padding: 0 10px 0 20px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+
+
+    /* Contenedor de sugerencias */
+    .container-suggestions {
+        max-height: 280px;
+        opacity: 0;
+        pointer-events: none;
+        padding: 0;
+        overflow-y: auto;
+    }
+
+    .search-input-box.active .container-suggestions {
+        opacity: 1;
+        pointer-events: auto;
+        padding: 10px 8px;
+    }
+
+        .search-input-box.active .container-suggestions li {
+            display: block;
+        }
+
+    .container-suggestions li {
+        color: black;
+        /*list-style: none;*/
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 5px;
+        display: none;
+        font-size: 14px;
+    }
+
+        .container-suggestions li:hover:focus {
+            background-color: #5897fb;
+        }
+
+        .container-suggestions li:focus {
+            background-color: #5897fb;
+        }
+
+    .swal2-radio {
+        text-align: center !important;
+    }
+
+    .SelectedItem {
+        background-color: #ecf0f5;
+    }
+
+    .cardTiempoAire {
+        cursor: pointer;
+    }
+
+    .card-input-element {
+        display: none;
+    }
+
+    .card-input {
+        margin: 10px;
+        padding: 0px;
+    }
+
+        .card-input:hover {
+            cursor: pointer;
+        }
+
+    /* .card-input-element:checked + .card-input {
+        box-shadow: 0 0 1px 1px #2ecc71;
+    }*/
+
+    .select2-container--open {
+        z-index: 99999999999999;
+    }
+
+    .OperadorCategorias h3 {
+        word-wrap: break-word;
+        white-space: normal;
+        text-align: center;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        font-size: 1.2rem;
+    }
+
+    .OperadorCategorias .card {
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+
+    .operador-img-container {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+    }
+
+        .operador-img-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+</style>
+
+@{
+    if (ViewBag.CreditStep != null)
+    {
+        @Html.Partial("pvCreditSteps")
+    }
+}
+
+@using (Html.BeginForm(Action, "POS", FormMethod.Post, new { id = "POSForm", Area = "Sales", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+
+    @Html.HiddenFor(a => a.Id)
+
+
+
+
+    @Html.HiddenFor(a => a.Id_C)
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.CanYouChangeBranch)
+    @Html.HiddenFor(a => a.Action)
+    @Html.HiddenFor(a => a.Cat_ProspectId)
+    @Html.HiddenFor(a => a.FinancialCompany)
+    @Html.HiddenFor(a => a.FC)
+    @Html.HiddenFor(a => a.Status)
+    @Html.HiddenFor(a => a.Folio)
+    @Html.HiddenFor(a => a.TypeSaleItsAPayment)
+    @Html.HiddenFor(a => a.TypeSaleItsALayaway)
+    @Html.HiddenFor(a => a.FromReturnId)
+    @Html.HiddenFor(a => a.SA_POS_OriginId)
+    @Html.HiddenFor(a => a.AmountPendingPayment)
+    @Html.HiddenFor(a => a.MaximumAmountPerPayment)
+    @Html.HiddenFor(a => a.PercentPayLayaway)
+
+    @Html.HiddenFor(a => a.IsChips)
+    @Html.HiddenFor(a => a.IsTag)
+    @Html.HiddenFor(a => a.Invoice)
+    @Html.HiddenFor(a => a.Insurance)
+    @Html.HiddenFor(a => a.Cat_ArticleId_Insurance)
+    @Html.HiddenFor(a => a.ArticleName_Insurance)
+    @Html.HiddenFor(a => a.CityId)
+    @Html.HiddenFor(a => a.IsItSellingTelephoneRecharges)
+
+    @Html.HiddenFor(a => a.NameDataTypeSale)
+    @Html.HiddenFor(a => a.GenerateCoupon)
+    @Html.HiddenFor(a => a.SalesWithin_Soriana)
+    @Html.HiddenFor(a => a.BranchPayJoyPaymentgV2)
+    @Html.HiddenFor(a => a.TypeSale_Code)
+    @Html.HiddenFor(a => a.companyRFC)
+
+    @Html.HiddenFor(a => a.AnyPaymentService)
+    @Html.HiddenFor(a => a.Withdrawal)
+    @Html.HiddenFor(a => a.chipsGift)
+    @Html.HiddenFor(a => a.ChipGiftOptional)
+    @Html.HiddenFor(a => a.Regex)
+    @Html.HiddenFor(a => a.ItsTAE)
+    
+    if (Action != "Create" && Action != "Swap")
+    {
+        @Html.Partial("pvHeader")
+        <br />
+    }
+
+    if (Model.companyRFC == "RIGR880531N59")
+    {
+        @Html.Partial("pvGralDataCkt")
+    }
+    else
+    {
+        @Html.Partial("pvGralData")
+    }
+
+
+
+    <br />
+    if (Action == "Create")
+    {
+
+
+        @Html.Partial("pvPOSItems")
+
+
+    }
+    else
+    {
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+
+            @switch (Model.Status)
+            {
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.Ticket:
+                default:
+
+                    <li class="nav-item">
+                        <a class="nav-link active" id="products-tab" data-toggle="tab" href="#products" role="tab" aria-controls="products" aria-selected="true">
+                            @Resource.Products
+                        </a>
+                    </li>
+                    TabProducts = "show active";
+                    break;
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosFactura:
+                    <li class="nav-item">
+                        <a class="nav-link" id="products-tab" data-toggle="tab" href="#products" role="tab" aria-controls="products" aria-selected="true">
+                            @Resource.Products
+                        </a>
+                    </li>
+                    if (Model.POSCreditPayJoyVM != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="dataCredit-tab" data-toggle="tab" href="#dataCredit" role="tab" aria-controls="dataCredit" aria-selected="true">
+                                @Resource.Credit
+                            </a>
+                        </li>
+                    }
+
+                    <li class="nav-item">
+                        <a class="nav-link" id="dataPayments-tab" data-toggle="tab" href="#dataPayments" role="tab" aria-controls="dataPayments" aria-selected="true">
+                            @Resource.Payments
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" id="invoicedata-tab" data-toggle="tab" href="#invoicedata" role="tab" aria-controls="invoicedata" aria-selected="true">
+                            @Resource.InvoiceData
+                        </a>
+                    </li>
+                    TabInvoiceData = "show active";
+                    break;
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosAuditoria:
+                    <li class="nav-item">
+                        <a class="nav-link" id="products-tab" data-toggle="tab" href="#products" role="tab" aria-controls="products" aria-selected="true">
+                            @Resource.Products
+                        </a>
+                    </li>
+                    if (Model.POSCreditPayJoyVM != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="dataCredit-tab" data-toggle="tab" href="#dataCredit" role="tab" aria-controls="dataCredit" aria-selected="true">
+                                @Resource.Credit
+                            </a>
+                        </li>
+                    }
+
+                    <li class="nav-item">
+                        <a class="nav-link" id="dataPayments-tab" data-toggle="tab" href="#dataPayments" role="tab" aria-controls="dataPayments" aria-selected="true">
+                            @Resource.Payments
+                        </a>
+                    </li>
+                    if (Model.RequireInvoice)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link " id="invoicedata-tab" data-toggle="tab" href="#invoicedata" role="tab" aria-controls="invoicedata" aria-selected="true">
+                                @Resource.InvoiceData
+                            </a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link active" id="audit-tab" data-toggle="tab" href="#audit" role="tab" aria-controls="audit" aria-selected="true">
+                            @Resource.Audit
+                        </a>
+                    </li>
+                    TabAudit = "show active";
+                    break;
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaCerrada:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.Facturado:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.CanceladoParcial:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.Cancelado:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoProspecto:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.Apartado:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecargaProceso:
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecoleccionPendiente:
+
+
+                    string tabProductoActive = "", invoicedataActive = "", tabLayaway = "";
+
+                    if (Action == "LayawayAddProspectData")
+                    {
+
+                        tabLayaway = "active";
+                    }
+                    else
+                    {
+                        tabProductoActive = (Action != "AddInvoiceData" ? "active" : "");
+                        invoicedataActive = (Action == "AddInvoiceData" ? "active" : "");
+                    }
+
+                    <li class="nav-item">
+                        <a class="nav-link @tabProductoActive" id="products-tab" data-toggle="tab" href="#products" role="tab" aria-controls="products" aria-selected="true">
+                            @Resource.Products
+                        </a>
+                    </li>
+                    if (Model.POSCreditPayJoyVM != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="dataCredit-tab" data-toggle="tab" href="#dataCredit" role="tab" aria-controls="dataCredit" aria-selected="true">
+                                @Resource.Credit
+                            </a>
+                        </li>
+                    }
+
+                    if (Action != "Swap")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="dataPayments-tab" data-toggle="tab" href="#dataPayments" role="tab" aria-controls="dataPayments" aria-selected="true">
+                                @Resource.Payments
+                            </a>
+                        </li>
+                    }
+
+                    if (Model.RequireInvoice)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @invoicedataActive" id="invoicedata-tab" data-toggle="tab" href="#invoicedata" role="tab" aria-controls="invoicedata" aria-selected="true">
+                                @Resource.InvoiceData
+                            </a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link" id="audit-tab" data-toggle="tab" href="#audit" role="tab" aria-controls="audit" aria-selected="true">
+                            @Resource.Audit
+                        </a>
+                    </li>
+                    if (Model.TypeSaleItsALayaway == true)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @tabLayaway" id="Layaway-tab" data-toggle="tab" href="#Layaway" role="tab" aria-controls="Layaway" aria-selected="true">
+                                @Resource.Layaway
+                            </a>
+                        </li>
+
+                        TabLayaway = tabLayaway == "active" ? "show active" : "";
+
+                    }
+
+                    if (Action != "LayawayAddProspectData")
+                    {
+                        if (Action != "AddInvoiceData")
+                        {
+                            TabProducts = "show active";
+                        }
+                        else
+                        {
+                            TabInvoiceData = "show active";
+                        }
+                    }
+
+
+                    break;
+
+                case ITNS.ERP.Model.System.enums.Retail.POSStatus.EsperandoPago:
+                    <li class="nav-item">
+                        <a class="nav-link active" id="products-tab" data-toggle="tab" href="#products" role="tab" aria-controls="products" aria-selected="true">
+                            @Resource.Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="dataPayments-tab" data-toggle="tab" href="#dataPayments" role="tab" aria-controls="dataPayments" aria-selected="true">
+                            @Resource.Payments
+                        </a>
+                    </li>
+                    TabProducts = "show active";
+
+                    break;
+
+            }
+
+
+        </ul>
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane  fade @TabProducts" id="products" role="tabpanel" aria-labelledby="general-tab">
+                @Html.Partial("pvPOSItems")
+
+            </div>
+            @if (Model.POSCreditPayJoyVM != null)
+            {
+                <div class="tab-pane  fade " id="dataCredit" role="tabpanel" aria-labelledby="dataCredit-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            @Html.Partial("pvBodyModalDataCredits")
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+            @if (Action != "Swap")
+            {
+                <div class="tab-pane fade" id="dataPayments" role="tabpanel" aria-labelledby="general-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            @Html.Partial("pvBodyModalFullPayment")
+                        </div>
+                    </div>
+                </div>
+
+            }
+
+
+            @if (Model.RequireInvoice)
+            {
+                <div class="tab-pane  fade @TabInvoiceData" id="invoicedata" role="tabpanel" aria-labelledby="invoicedata-tab">
+                    @Html.Partial("pvInvoiceData")
+
+                </div>
+            }
+
+            <div class="tab-pane fade @TabAudit" id="audit" role="tabpanel" aria-labelledby="audit-tab">
+                <div class="card">
+                    <div class="card-body">
+                        @Html.Partial("pvAudit")
+                    </div>
+                </div>
+            </div>
+            @if (Model.TypeSaleItsALayaway == true)
+            {
+                <div class="tab-pane fade @TabLayaway" id="Layaway" role="tabpanel" aria-labelledby="Layaway-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            @Html.Partial("pvLayawayData")
+                        </div>
+                    </div>
+                </div>
+
+
+            }
+
+
+        </div>
+    }
+
+
+    <!--No borrar los sig div se ocupa desde el js -->
+    <div id="MonthlyPaymentsData" hidden>
+
+    </div>
+    <div id="PayJoyData" hidden>
+
+    </div>
+    <div id="PaymentsData" hidden>
+
+    </div>
+    <div id="TelcelData" hidden>
+
+    </div>
+    <div id="DataTelcelChip" hidden>
+
+    </div>
+    <!--NO BORRAR lo de arriba-->
+}
+
+@Html.Partial("pvModalFullPayment")
+
+@Html.Partial("pvModalAddItemsDenied")
+
+@Html.Partial("pvModalDataCredits")
+@Html.Partial("pvModalMonthlyPayment")
+@Html.Partial("pvModalArqueo")
+@Html.Partial("pvModalSpecialOffers")
+@Html.Partial("pvModalIMEI")
+@Html.Partial("pvModalChips")
+@Html.Partial("pvModalInsurance")
+@Html.Partial("pvModalesCreditoTotal")
+@Html.Partial("pvModalesCreditoTotalSwap")
+@Html.Partial("pvModalTiempoAire")
+@Html.Partial("pvModalCreditoTotalRazonCancelacionVenta")
+@Html.Partial("pvModalChipsGift")
+@section Scripts {
+    
+    <script src="~/js/Areas/Sale/POS/POS.js?v=402"></script>
+    <script src="~/js/Areas/Sale/POS/POS_ItemsDefault.js?v=100"></script>
+    <script src="~/js/Areas/Sale/POS/POS_PayJoyData.js?v=156"></script>
+    <script src="~/js/Areas/Sale/POS/POS_Return.js?v=104"></script>
+    <script src="~/js/Areas/Sale/POS/POSAudit.js?v=106"></script>
+    <script src="~/js/Areas/Sale/POS/POS_Shortcuts.js?v=101"></script>
+    <script src="~/js/Areas/Sale/POS/POS_SpecailOffers.js?v=116"></script>
+    <script src="~/js/Areas/Sale/POS/POS_TelcelData.js?v=129"></script>
+    <script src="~/js/Areas/Sale/POS/POS_Telcel_Chips.js?v=114"></script>
+    <script src="~/js/Areas/Sale/POS/POS_Insurance.js?v=112"></script>
+    <script src="~/js/Areas/Sale/POS/POS_TiempoAire.js?v=129"></script>
+    <script src="~/js/Areas/Sale/POS/Coupons.js?v=114"></script>
+    <script src="~/js/Areas/Sale/POS/POS_DiscountOnDownPaymentByFinancial.js?v=122"></script>
+    <script src="~/js/Areas/Sale/POS/POS_PayJoyPayment.js?v=114"></script>
+    <script src="~/js/Areas/Sale/POS/POS_Vendedores.js?v=101"></script>
+    <script>
+        var labels = {
+                select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+            , AddToDenyList: "@Html.Raw(Resource.AddToDenyList)"
+            , Save: "@Html.Raw(Resource.Save)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , OutOfStock: "@Html.Raw(Resource.OutOfStock)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , Pay: "@Html.Raw(Resource.Pay2)"
+            , ExceedsTheTotalPayable: "@Html.Raw(Resource.ExceedsTheTotalPayable)"
+            , CustomerNotFound: "@Html.Raw(Resource.CustomerNotFound)"
+            , LessThan: "@Html.Raw(Resource.LessThan)"
+            , TotalAmount: "@Html.Raw(Resource.TotalAmount)"
+            , EmailInvalid: "@Html.Raw(Resource.EmailInvalid)"
+            , PhoneNumber: "@Html.Raw(Resource.PhoneNumber)"
+            , Invalid: "@Html.Raw(Resource.Invalid.ToLower())"
+            , TheLengthMustBeEqualTo: "@Html.Raw(Resource.TheLengthMustBeEqualTo)"
+            , DirectQuotationError2: "@Html.Raw(Resource.DirectQuotationError2)"
+            , EnterTheTicket: "@Html.Raw(Resource.EnterTheTicket)"
+            , TicketIsRequired: "@Html.Raw(Resource.TicketIsRequired)"
+            , Enter: "@Html.Raw(Resource.Enter)"
+            , NotFound: "@Html.Raw(Resource.NotFound)"
+            , QuantityExceedsInventory: "@Html.Raw(Resource.QuantityExceedsInventory)"
+            , ErrorQuantityexceedsReturn: "@Html.Raw(Resource.ErrorQuantityexceedsReturn)"
+            , ReturnError: "@Html.Raw(Resource.ReturnError)"
+            , PendingPayment: "@Html.Raw(Resource.PendingPayment)"
+            , Pending2: "@Html.Raw(Resource.Pending2)"
+            , PriceListNotFound: "@Html.Raw(string.Format("{0} {1}", Resource.PriceList, Resource.NotFound.ToLower()))"
+            , SwapExceedsTotal: "@Html.Raw(Resource.SwapExceedsTotal)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , TheFileIsAlreadyUploaded: "@Html.Raw(Resource.TheFileIsAlreadyUploaded)"
+            , Discount: "@Html.Raw(Resource.Discount)"
+            , Coupon: "@Html.Raw(Resource.Coupon)"
+            , Days: "@Html.Raw(Resource.Days)"
+            , YouHaveToSelectAtLeastOneOption: "@Html.Raw(Resource.YouHaveToSelectAtLeastOneOption)"
+            , Search: "@Html.Raw(Resource.Search)"
+            , Beneficiary: "@Html.Raw(Resource.Beneficiary)"
+            , Prospector :  "@Html.Raw(Resource.Prospector)"
+        };
+
+        var urls = {
+            FindDataItems: "@Url.Action("FindDataItems")"
+            , GetDataTypeSale: "@Url.Action("GetDataTypeSale")"
+            , GetPaymentMethodByTypeSale: "@Url.Action("GetPaymentMethodByTypeSale")"
+            , AddDataToDenyList: "@Url.Action("AddDataToDenyList")"
+            , SearchArticle: "@Url.Action("SearchArticle")"
+            , SearchCustomer: "@Url.Action("SearchCustomer", "POS", new { area = "Sales" })"
+            , GetStatesForCountry: "@Url.Action("GetStatesForCountry", "City", new { area = "catalog" })"
+            , GetCityForState: "@Url.Action("GetCityForState", "City", new { area = "catalog" })"
+            , GetItemsByTypesaleBranch: "@Url.Action("GetItemsByTypesaleBranch")"
+            , ValLimitEfect: "@Url.Action("ValLimitEfect", "Closed", new { area = "Sales" })"
+            , SaveRetiro: "@Url.Action("SaveRetiro", "Closed", new { area = "Sales" })"
+            , SavePosponer: "@Url.Action("SavePosponer", "Closed", new { area = "Sales" })"
+            , Arqueos: "@Url.Action("Arqueos", "Closed", new { area = "Sales" })"
+            , SaveArqueo: "@Url.Action("SaveArqueo", "Closed", new { area = "Sales" })"
+            , TicketPDF: "@Url.Action("TicketPDF", "Closed", new { area = "Sales" })"
+            , TicketWithdrawalPDF: "@Url.Action("TicketWithdrawalPDF", "Closed", new { area = "Sales" })"
+            , ExitCreate: "@Url.Action("Index", "POS", new { Area = "Sales" })"
+            , GetAmounFolioReturn: "@Url.Action("GetAmounFolioReturn")"
+            , GetSpecialOffers: "@Url.Action("GetSpecialOffers")"
+            , GetSubgroupByGroup: "@Url.Action("GetSubgroupByGroup")"
+            , GetThirdGroupBySubGroup: "@Url.Action("GetThirdGroupBySubGroup")"
+            , GetItemsByTypesaleBranchDown: "@Url.Action("GetItemsByTypesaleBranchDown")"
+            , ExistTag: "@Url.Action("ExistTag")"
+            , ExistNumber: "@Url.Action("ExistNumber")"
+            , GetSeguro: "@Url.Action("GetSeguro")"
+            , getCitysForState: "@Url.Action("GetCitysForState", "Customer", new { area = "Catalog" })"
+            , SearchMaster: "@Url.Action("SearchMaster", "POSItems_Denied", new { area = "Sales" })"
+            , GetTiempoAireItems: "@Url.Action("GetTiempoAireItems")"
+            , GetDiscountTabulator: "@Url.Action("GetDiscountTabulator")"
+            , ValidateCoupon: "@Url.Action("ValidateCoupon")"
+            , GenerarRecarga: "@Url.Action("GenerarRecarga")"
+            , ExitPOSWithTicket: "@Url.Action("Index", "POS", new { GenerateTicketId= Id_C, Area = "Sales" })"
+            , GetBranchDataById: "@Url.Action("GetBranchDataById")"
+            , GetDiscountsAndPromotions: "@Url.Action("GetDiscountsAndPromotions")"
+            , Payjoy_FindCustomer: "@Url.Action("Payjoy_FindCustomer")"
+            , Payjoy_GetPaymentRefenre: "@Url.Action("Payjoy_GetPaymentRefenre")"
+            , GetExternalCatalog: "@Url.Action("GetExternalCatalog", new { Retail_TypeSaleId=""})"
+            , CKT_Vendedor: "@Url.Action("CKT_Vendedor")"
+            , CKT_Prospectador: "@Url.Action("CKT_Prospectador")"
+            , GetUsersBranch: "@Url.Action("GetUsersBranch")"
+            , ExitPOSWitOutId: "@Url.Action("Index", "POS", new {  Area = "Sales" })"
+            , ValidationTAE: "@Url.Action("ValidationTAE")"
+            , GenerateCouponByFinancial_Sale: "@Url.Action("GenerateCouponByFinancial_Sale")"
+            , GetTypeSalesByBranchOffice: "@Url.Action("GetTypeSalesByBranchOffice")"
+
+
+        };
+
+        var dataValues = {
+             action: "@Html.Raw(Action)"
+            , InvoiceToStateId: "@Html.Raw(InvoiceToStateId)"
+            , InvoiceToCityId: "@Html.Raw(InvoiceToCityId)"
+            , CanYouChangeBranch: "@Html.Raw(CanYouChangeBranch)"
+            , AnyItems: "@Html.Raw(AnyItems)"
+            , TotalEfectivo: "@Html.Raw(TotalEfectivo)"
+            , PercentPayLayaway: "@Html.Raw(PercentPayLayaway)"
+            , SA_POS_OriginId: "@Html.Raw(SA_POS_OriginId)"
+            , AbonoAparatado: "@Html.Raw(AbonoAparatado)"
+            , TotalMXN: "@Html.Raw(TotalMXN)"
+            , PartialCancellationAllowed: "@Html.Raw(PartialCancellationAllowed)"
+            , Loocked: "@Html.Raw(Loocked)"
+            , AdminUser: "@Html.Raw(AdminUser)"
+            , IsPrice_Fijo: "@Html.Raw(IsPrice_Fijo)"
+            , companyRFC: "@Html.Raw(companyRFC)"
+            , ckt_seller: "@Html.Raw(ckt_seller)"
+            , ckt_prospoectador: "@Html.Raw(ckt_prospoectador)"
+            , TypePOS: "@Html.Raw(TypePOS)"
+            , SendCupon_WhatsApp: "@Html.Raw(SendCupon_WhatsApp)"
+            , RetailTypeSaleId: "@Html.Raw(RetailTypeSaleId)"
+
+        };
+
+          var ids = {
+
+             CityId: "@CityId"
+
+        };
+
+    </script>
+
+    <!--Créditos-->
+    @Html.Partial("pvCreditoTotalScripts")
+    <!--Créditos-->
+
+
+
+
+
+
+}

@@ -1,0 +1,88 @@
+﻿
+@{
+    ViewBag.Title = "MetaMap Video Agreement";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var MetaMapReferenciaId = 0;
+    var MetaMapReferencia = string.Empty;
+    var ConfigurationId = string.Empty;
+    if (ViewBag.MetaMapReferencia != null)
+    {
+        MetaMapReferencia = ViewBag.MetaMapReferencia;
+        MetaMapReferenciaId = (int)ViewBag.MetaMapReferenciaId;
+        ConfigurationId = ViewBag.ConfigurationId;
+    }
+}
+
+
+@section Scripts {
+
+    <script src="https://web-button.metamap.com/button.js"></script>
+    <script>
+        const metamapButton = document.querySelector('metamap-button');
+
+        metamapButton.addEventListener('metamap:userFinishedSdk', ({ detail }) => {
+            GetResultVerifications(detail.verificationId);
+        });
+
+        metamapButton.addEventListener('metamap:exitedSdk', ({ detail }) => {
+            console.log('exited payload', detail)
+        });
+
+        metamapButton.addEventListener('metamap:userStartedSdk', ({ detail }) => {
+            console.log("userStartedSdk", detail)
+        });
+
+        metamapButton.addEventListener('metamap:continuedOnAnotherDevice', ({ detail }) => {
+            console.log('Continued On Another Device', detail)
+        });
+
+        metamapButton.addEventListener('metamap:loaded', ({ detail }) => {
+            console.log('loaded sdk', detail)
+        });
+    </script>
+    <script>
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function GetResultVerifications(verificationId) {
+
+            const formData = new FormData();
+            formData.append("Id", verificationId);
+            CRE_POS_RequestData(formData, "/Credit/Test/GetMetaMapResult", function (result) {
+                console.log(result);
+            });
+
+
+        }
+    </script>
+}
+
+
+
+@if (MetaMapReferenciaId == 0)
+{
+    return;
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        <p>@ViewBag.Title</p>
+    </div>
+
+    <metamap-button clientid="66cd03939ee067001de7447d"
+                    flowId="66d9e592d690ff001c160858"
+                    configurationId="@ConfigurationId"
+                    metadata='{"Referencia": "@MetaMapReferencia","Id":"@MetaMapReferenciaId"}' />
+</div>
+
+
+
+

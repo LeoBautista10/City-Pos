@@ -1,0 +1,78 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM>
+@using ITNS.ERP.Localization
+
+@if (Model != null)
+{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                <div class="btn-group" role="group">
+                    <a href="@Url.Action("Articles", "DoInventory", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-info btn-xs" target="_blank">
+                        <i class="fas fa-clipboard-list fa-lg"></i>
+                        @Resource.Articles
+                    </a>
+
+                    <a href="@Url.Action("ControlDesk", "DoInventory", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary text-primary btn-xs">
+                        <i class="fas fa-user-check fa-lg"></i>
+                        @Resource.ControlTable
+                    </a>
+
+                    @if (item.StatusId < 5)
+                    {
+                        <a href="@Url.Action("Count", "DoInventory", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-warning text-dark btn-xs">
+                            <i class="fas fa-clipboard-check fa-lg"></i>
+                            @Resource.Count2
+                        </a>
+                    }
+
+                    @if (item.StatusId > 1 && item.StatusId < 5)
+                    {
+                        <a href="@Url.Action("Reconcile", "DoInventory", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-success text-success btn-xs">
+                            <i class="fas fa-check-double fa-lg"></i>
+                            @Resource.Conciliate
+                        </a>
+                    }
+
+                    @if (item.StatusId < 5)
+                    {
+                        <button class="btn btn-outline-danger text-danger btn-xs" onclick="CancelInventory(@item.Id)">
+                            <i class="far fa-trash-alt fa-lg"></i>
+                            @Resource.Cancel
+                        </button>
+                    }
+                </div>
+            </td>
+            <td>
+                <h6 style="margin: 0px !important; padding: 0px !important;">
+                    @switch (item.StatusId)
+                    {
+                        case 1:
+                            <span class="badge badge-info">@item.Status</span>
+                            break;
+                        case 2:
+                        case 3:
+                        case 4:
+                            <span class="badge badge-primary">@item.Status</span>
+                            break;
+                        case 5:
+                            <span class="badge badge-success">@item.Status</span>
+                            break;
+                        case 6:
+                            <span class="badge badge-danger">@item.Status</span>
+                            break;
+                    }
+                </h6>
+            </td>
+            <td class="text-center">
+                @Html.DisplayFor(m => item.TypeInventory)
+            </td>
+            <td>
+                @item.Warehouse
+            </td>
+            <td>
+                @string.Format("{0:yyyy-MM-dd}", item.Date)
+            </td>
+        </tr>
+    }
+}

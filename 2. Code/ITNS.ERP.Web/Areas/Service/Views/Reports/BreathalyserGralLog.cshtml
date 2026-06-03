@@ -1,0 +1,296 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.FoliosVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = "Log " + Resource.Breathalyzers;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+}
+<style>
+    .headtr > td {
+        background-color: #85929e !important;
+        color: #ffff;
+        font-weight: bold;
+    }
+
+    .totalestr > td {
+        background-color: #ECECEC !important;
+    }
+
+    .totalGraltr > td {
+        background-color: #354a5e;
+    }
+
+    h5, h4 {
+        margin: 0px !important;
+    }
+</style>
+@using (Html.BeginForm("BreathalyserGralLog", "Reports", FormMethod.Post, new { id = "LoggralForm", Area = "Service" }))
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    @Html.Label("FoliosStatus", Resource.FolioStatus, new { @class = "", })
+                    <div class="form-group">
+                        @Html.DropDownList("FoliosStatus", (IEnumerable<SelectListItem>)ViewBag.FoliosStatus, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    @Html.Label("CustomerId", Resource.Customer, new { @class = "", })
+                    <div class="form-group">
+                        @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    @Html.Label("Serie", Resource.Serie, new { @class = "", })
+                    <div class="form-group">
+                        @Html.TextBox("Serie", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("Serie")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="table-responsive">
+
+                        <table id="dtBreathalyzersLog"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtFoliosIndex"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr >
+
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        Sub - @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Department
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name @Resource.Customer
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Serie
+                                    </th>
+
+
+                                    <th data-sortable="true">
+                                        @Resource.Status (@Resource.Initial)
+                                    </th>
+
+
+                                    <th data-sortable="true">
+                                        @Resource.Status (@Resource.Exit)
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        foreach (var logG in item.Lst_logs)
+                                        {
+                                            foreach (var log in logG.Lst_LogBreathalyserVM)
+                                            {
+                                                string BadgeType = "", BadgeText = "";
+                                                <tr class="@(log.Warning==true?" alert-danger":"")">
+
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+
+                                                            <a href="@Url.Action("Detail", "Folios", new { item.Id, Area = "Service" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                                <i class="fas fa-search-plus"></i>
+                                                            </a>
+
+                                                            @switch (item.EstatusId)
+                                                            {
+                                                                case 1:
+                                                                    BadgeType = "badge-info";
+                                                                    BadgeText = Resource.Open3;
+                                                                    break;
+                                                                case 2:
+                                                                    BadgeType = "badge-warning";
+                                                                    BadgeText = Resource.Assigned;
+
+
+
+                                                                    break;
+                                                                case 3:
+                                                                    BadgeType = "w3-vivid-orange";
+                                                                    BadgeText = string.Format("{0} {1}", Resource.In, Resource.Appointment);
+
+                                                                    break;
+                                                                case 4:
+                                                                    BadgeType = "w3-vivid-gray";
+                                                                    BadgeText = string.Format("{0} {1}", Resource.In, Resource.Attention);
+
+                                                                    break;
+                                                                case 5:
+                                                                    BadgeType = "w3-vivid-bluish-green";
+                                                                    BadgeText = Resource.Resolved;
+
+
+
+                                                                    break;
+                                                                case 6:
+
+                                                                    break;
+                                                                case 7:
+                                                                    BadgeType = "badge-success";
+                                                                    BadgeText = Resource.Finalized;
+                                                                    break;
+                                                                case 8:
+                                                                    BadgeType = "badge-danger";
+                                                                    BadgeText = Resource.Cancelled;
+                                                                    break;
+
+                                                            }
+
+
+
+
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-left">
+                                                        <h6 class="no-margin no-padding">
+                                                            <span class="badge @BadgeType">@BadgeText</span>
+                                                        </h6>
+                                                    </td>
+                                                    <td>
+
+                                                        @item.SubStatus
+
+                                                    </td>
+                                                    <td>
+                                                        @switch (item.ResponsibleDepartment)
+                                                        {
+                                                            case ITNS.ERP.Model.System.enums.ResponsibleDepartment.Ingenieria:
+                                                                <span>@Resource.Engineering</span>
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.ResponsibleDepartment.Calidad:
+                                                                <span>@Resource.Quality</span>
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.ResponsibleDepartment.Alcoholimetros:
+                                                                <span>@Resource.Breathalyzers</span>
+                                                                break;
+
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @item.Prefix
+                                                    </td>
+
+                                                    <td>
+                                                        @item.Full_NameCustomer
+                                                    </td>
+                                                    <td>
+                                                        @log.Serie
+                                                    </td>
+
+                                                    <td>
+                                                        @log.EntryStatusText
+                                                    </td>
+
+                                                    <td>
+                                                        @log.ExitStatusText
+                                                    </td>
+                                                    <td>
+                                                        @string.Format("{0:yyyy-MM-dd HH:mm tt}", logG.CreatedDate)
+                                                    </td>
+
+
+
+
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                }
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+
+
+      
+
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#LoggralForm').submit();
+
+        });
+    </script>
+}

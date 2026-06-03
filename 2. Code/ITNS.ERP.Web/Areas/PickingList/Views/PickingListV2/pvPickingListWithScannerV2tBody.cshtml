@@ -1,0 +1,323 @@
+﻿@model ITNS.ERP.Web.ViewModels.PickingList.PickingListVM
+@using ITNS.ERP.Localization
+@{
+    
+}
+@if (Model != null)
+{
+    if (Model.Lst_PickingListItem != null)
+    {
+        for (int i = 0; i < Model.Lst_PickingListItem.Count; i++)
+        {
+            int QtyReadCases = 0;
+            string HiddedReadPerBox = "", HiddedRedPerLot = "", disabledBtnCase = "";
+
+            string trHandleBarcode = "";
+
+            if(!string.IsNullOrEmpty(Model.Lst_PickingListItem[i].BarCode))
+            {
+                trHandleBarcode = Model.Lst_PickingListItem[i].BarCode.Length > 0 ? "trHandleBarcode" : "";
+            }
+
+            if (Model.Lst_PickingListItem[i].Lst_DataLabelVM != null && Model.Lst_PickingListItem[i].Lst_DataLabelVM.Count>0)
+            {
+                QtyReadCases = Model.Lst_PickingListItem[i].Lst_DataLabelVM.Count();
+            }
+            else
+            {
+                QtyReadCases = Convert.ToInt32(Model.Lst_PickingListItem[i].Cases);
+            }
+
+            <tr class="d-sm-none">
+                <td colspan="4"> @Html.DisplayFor(a => a.Lst_PickingListItem[i].Article) </td>
+            </tr>
+            <tr class="@Model.Lst_PickingListItem[i].BarCode @trHandleBarcode" data-index="@i">
+                <td class="d-none d-md-table-cell">
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Id)
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].SA_SaleItemId)
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].TypeLabel)
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].BarCode)
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Article, new {@class="item" })
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].ItsInventory, new {@class= "ItsInventory" })
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].SA_SaleItemId)
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleId, new { @class="itemId", data_ArticleId = "" })
+                    @Html.DisplayFor(a => a.Lst_PickingListItem[i].Article)
+
+                    <br />
+                    @*@Html.DisplayFor(a => a.Lst_PickingListItem[i].BarCode)*@
+                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Article)
+                </td>
+                <td>
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasure, new { @class = "uom_code" })
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].UnitOfMeasureId, new { })
+                    @Html.DisplayFor(a => a.Lst_PickingListItem[i].UnitOfMeasure)
+                </td>
+                <td class="text-right">
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Amount, new { @class = "requestAmount", data_amount = "" })
+                    @*@Html.DisplayFor(a => a.Lst_PickingListItem[i].Amount)*@
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].ToDeliver, new { @class = "requestAmount", data_amount = "" })
+                    @Html.DisplayFor(a => a.Lst_PickingListItem[i].ToDeliver)
+                </td>
+                <td class="text-right">
+                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleAvailableInStore, new { @class = "ItemAvailableInStore" })
+                    @Html.DisplayFor(a => a.Lst_PickingListItem[i].ArticleAvailableInStore)
+                </td>
+                <td>
+                    <!--Tb utilizada para almacenar las lecturas de codigos-->
+                    <table id="@Model.Lst_PickingListItem[i].BarCode" class="dtdataScaning" hidden>
+
+                        <thead class="thead-dark">
+
+                            <tr>
+
+                                <th> @Resource.BarCode </th>
+
+                                <th> @Resource.Code </th>
+
+                                <th> @Resource.ProductionDate </th>
+
+                                <th> @Resource.Weight </th>
+
+                                <th> @Resource.OtherData </th>
+
+                                <th> @Resource.Pallet </th>
+
+                                <th></th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Lst_PickingListItem[i].Lst_DataLabelVM != null)
+                            {
+                                for (int b = 0; b < Model.Lst_PickingListItem[i].Lst_DataLabelVM.Count; b++)
+                                {
+                            <tr>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].ItemBarCode, new { @class = "ItemBarCode itembarcode" })
+                                    @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].ItemBarCode)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].ItemCode)
+                                    @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].ItemCode)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].ProductionDate)
+                                    @string.Format("{0:yyyy-MM-dd}", Model.Lst_PickingListItem[i].Lst_DataLabelVM[b].ProductionDate)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].Weight, new { @class = "Weight" })
+                                    @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].Weight)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].OtherData)
+                                    @Html.DisplayTextFor(a => a.Lst_PickingListItem[i].Lst_DataLabelVM[b].OtherData)
+                                </td>
+                            <td>
+
+                                @{
+                                    var pallet = Model.Lst_PickingListItem[i].Lst_DataLabelVM[b].Pallet;
+                                }
+
+                                <select name="Lst_PickingListItem[@i].Lst_DataLabelVM[@b].Pallet"
+                                        class="form-control palletRow"
+                                        style="width:100%;">
+
+                                    <option value="">
+                                        @Resource.Select...
+                                    </option>
+
+                                    @foreach (SelectListItem item in ((IEnumerable<SelectListItem>)ViewBag.Pallets)
+                                        .Where(x => !string.IsNullOrEmpty(x.Value)))
+                                    {
+                                        if (item.Value == (pallet != null ? pallet.ToString() : ""))
+                                        {
+                                            <option value="@item.Value" selected="selected">
+                                                @item.Text
+                                            </option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">
+                                                @item.Text
+                                            </option>
+                                        }
+                                    }
+
+                                </select>
+
+                            </td>
+
+                                <td>
+                                    <button type="button" class="btn btn-outline-danger btn-xs" onclick="deleteTrTbCodes(this)"><i class="far fa-trash-alt"></i></button>
+
+                                </td>
+
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                    <!--Tb utilizada para almacenar los lotes cuando es manual la seleccion de lote-->
+                    <table class="dtLots " hidden>
+
+                        <thead class="thead-dark">
+
+                            <tr>
+
+                                <th> @Resource.Lot </th>
+
+                                <th> @Resource.PO </th>
+
+                                <th> @Resource.ExpirationDate </th>
+
+                                <th> @Resource.CurrentQuantity </th>
+
+                                <th></th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM != null)
+                            {
+                                for (int l = 0; l < Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM.Count(); l++)
+                                {
+                                    <tr>
+                                        <td>
+                                            @Html.HiddenFor(a => a.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].CaseAvgWeight, new { @class = "CaseAvgWeight" })
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].LotId)
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].WHS_WarehouseLotItemId)
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].Lot)
+                                            @Html.DisplayFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].Lot)
+
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].PurchaseOrder)
+                                            @Html.DisplayFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].PurchaseOrder)
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].ExpirationDate)
+                                            @string.Format("{0:yyyy-MM-dd}", Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].ExpirationDate)
+                                        </td>
+                                        <td class="text-right">
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].Quantity, new { @class = "" })
+                                            @Html.HiddenFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].Existence, new { @class = "CurrentQuantity" })
+                                            @Html.DisplayFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].Existence)
+                                        </td>
+                                        <td>
+
+                                            @Html.TextBoxFor(a => Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM[l].QuantitySupplied, new { @class = "form-control numeric text-right QuantitySupplied", @type = "number" })
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+                        </tbody>
+                    </table>
+                    <div class="input-group ">
+
+                        @if (Model.Lst_PickingListItem[i].ItsInventory == true)
+                        {
+                            if (Model.Lst_PickingListItem[i].TypeLabel == ITNS.ERP.Model.System.enums.Catalogs.StandarLabels.GS1128)
+                            {
+
+                                if (Model.Lst_PickingListItem[i].Lst_DataLabelVM != null ||
+                                    Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM.Any(a => a.QuantitySupplied > 0))
+                                {
+                                    if (Model.Lst_PickingListItem[i].Lst_DataLabelVM.Any())
+                                    {
+                                        HiddedRedPerLot = "display:none !important";
+                                        HiddedReadPerBox = "";
+                                    }
+                                    else
+                                    {
+                                        HiddedRedPerLot = "";
+                                        if (Model.Lst_PickingListItem[i].Lst_PickingListItemLotVM.Any(a => a.QuantitySupplied > 0))
+                                        {
+                                            disabledBtnCase = "disabled";
+                                        }
+                                        else
+                                        {
+
+                                            //HiddedReadPerBox = "display:none !important";
+                                            HiddedReadPerBox = "";
+                                        }
+
+                                    }
+
+
+                                }
+                                else
+                                {
+
+                                    HiddedReadPerBox = "";
+                                    HiddedRedPerLot = "";
+
+
+                                }
+
+                            }
+                            else
+                            {
+                                HiddedReadPerBox = "display:none;";
+                                HiddedRedPerLot = "";
+                            }
+
+                        }
+                        else
+                        {
+                            HiddedReadPerBox = "display:none;";
+                            HiddedRedPerLot = "display:none;";
+                        }
+
+                        <div class="input-group-prepend perBox"
+                             id="perBox"
+                             style="@HiddedReadPerBox">
+
+
+                            <button onclick="showTbCodes(this)"
+                                    class="btn btn-outline-secondary  btn-group-xs btn-xs showTbCodesScaning"
+                                    type="button"
+                                    style="height:25px !important "
+                                    @disabledBtnCase>
+                                <i class="fas fa-box-open"></i>
+                                @Html.HiddenFor(a => a.Lst_PickingListItem[i].Cases, new { @class = "totalCases" })
+                                <span class="badge badge-light parachuteBoxQty">
+                                    @QtyReadCases
+                                </span>
+                            </button>
+                        </div>
+                        @if (Model.Lst_PickingListItem[i].ItsInventory == true)
+                        {
+                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPickingList", @type = "number", @readonly = "readonly" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right integer QuantityPickingList", @type = "number"})
+                        }
+
+                        <div class="input-group-append perLot"
+                             id="perLot"
+                             style="@HiddedRedPerLot">
+                            <button onclick="openShowLotsSelectedManual(this, '@Model.Lst_PickingListItem[i].Article', '@Model.Lst_PickingListItem[i].ToDeliver.Value.ToString("0.00")', '@Model.Lst_PickingListItem[i].UnitOfMeasure')"
+                                    class="btn btn-outline-primary  btn-group-xs btn-xs "
+                                    type="button" style="height:25px !important">
+                                <i class="fas fa-box-open"></i>
+                            </button>
+
+                        </div>
+
+
+                    </div>
+                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                    @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].Cases)
+                </td>
+
+
+            </tr>
+        }
+    }
+}

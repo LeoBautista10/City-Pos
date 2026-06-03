@@ -1,0 +1,157 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.POS.LessPagoConfigVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.Title = "Less Pago";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Home", new { Area = "" });
+
+
+
+
+}
+
+@using (Html.BeginForm("Create", "POSLessPagoDashboard", FormMethod.Post, new { id = "CIForm", Area = "Sale", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <br />
+
+    <div class="row">
+        <div class="col-md-4 offset-md-4">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    LessPago
+                </div>
+
+                <div class="card-body">
+
+                    
+                    <div class="form-group form-group-sm row">
+                        @Html.LabelFor(m => m.Porcentaje, Resource.Percentage, new { @class = "col-md-4 control-label" })
+                        <div class="col-md-8">
+                            @Html.TextBoxFor(m => m.Porcentaje, new { @class = "form-control text-right" })
+                            @Html.ValidationMessageFor(m => m.Porcentaje)
+                        </div>
+                    </div>
+
+                  
+                    @for (int i = 0; i < Model.NumberOfLevels; i++)
+                    {
+                        <div class="form-group form-group-sm row align-items-center">
+
+                           
+                            <label class="col-md-4 control-label">
+                                Candado @(i + 1)
+                            </label>
+
+                          
+                            <div class="col-md-2">
+                                @Html.TextBoxFor(m => m.Groups[i].PadlockValue,
+                                    new { @class = "form-control text-right", placeholder = "$" })
+                            </div>
+
+                      
+                            <div class="col-md-6">
+                                @Html.ListBoxFor(
+                                    m => m.Groups[i].BrandIds,
+                                    new MultiSelectList(
+                                        (IEnumerable<SelectListItem>)ViewBag.Brands,
+                                        "Value",
+                                        "Text",
+                                        Model.Groups[i].BrandIds
+                                    ),
+                                    new { @class = "form-control comboBox" }
+                                )
+                            </div>
+
+                        </div>
+                    }
+
+             
+                    <div class="form-group form-group-sm row">
+                        @Html.LabelFor(m => m.Otros, Resource.Other, new { @class = "col-md-4 control-label" })
+                        <div class="col-md-8">
+                            @Html.TextBoxFor(m => m.Otros, new { @class = "form-control text-right" })
+                            @Html.ValidationMessageFor(m => m.Otros)
+                        </div>
+                    </div>
+
+                  
+                    <div class="form-group form-group-sm row">
+                        <label class="col-md-4 control-label requiredform">
+                            @Resource.Excel
+                        </label>
+                        <div class="col-md-8">
+                            <input type="file" id="fileToUpload" name="fileToUpload" />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <iframe id="downloadFrame" style="display:none"></iframe>
+
+}
+
+@section Scripts {
+    <script>
+$('#btnSave').click(function () {
+
+    showLoading("@Html.Raw(Resource.Processing)");
+    $('#btnSave').hide();
+
+
+    document.cookie = "seriesEncontradas=0; path=/";
+    document.cookie = "seriesProcesadas=0; path=/";
+    document.cookie = "fileDownload=; Max-Age=0; path=/";
+
+    $('#CIForm').submit();
+
+    var checkDownload = setInterval(function () {
+
+        if (document.cookie.indexOf("fileDownload=true") !== -1) {
+
+            clearInterval(checkDownload);
+
+            hideLoading();
+
+            var encontrados = getCookie("seriesEncontradas");
+            var procesadas = getCookie("seriesProcesadas");
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Proceso terminado',
+                text: 'Procesadas: ' + procesadas + ' | Encontradas: ' + encontrados
+            });
+
+           
+            document.cookie = "fileDownload=; Max-Age=0; path=/";
+            document.cookie = "seriesEncontradas=; Max-Age=0; path=/";
+            document.cookie = "seriesProcesadas=; Max-Age=0; path=/";
+
+            $('#btnSave').show();
+        }
+
+    }, 500);
+
+});
+
+
+function getCookie(name) {
+    var value = "; " + document.cookie;
+    var parts = value.split("; " + name + "=");
+    if (parts.length === 2)
+        return parts.pop().split(";").shift();
+
+    return 0;
+}
+
+
+    </script>
+}

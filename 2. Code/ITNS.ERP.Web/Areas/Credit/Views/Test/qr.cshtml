@@ -1,0 +1,46 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Empty Page</h2>
+
+<div class="text-center">
+    <img src="" id="codigo-qr" style="width:280px!important; height:auto;" />
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+
+
+        showLoading("Obteniendo QR para registro...");
+        const formData = new FormData();
+        CRE_POS_RequestData(formData, "/Credit/CreditPOS/CodigoQR", function (result) {
+            hideLoading();
+            var _qr = result.QR;
+            if (_qr != '') {
+                $("#codigo-qr").attr("src", _qr);
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "Error obteniendo código QR.",
+                    allowOutsideClick: false,
+                });
+            }
+        });
+    </script>
+
+}
+
+

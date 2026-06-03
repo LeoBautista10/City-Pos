@@ -1,0 +1,153 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionForArticleVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Receptions + " " + Resource.For + " " + Resource.Article;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("ReceptionsForArticle", "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters_ReceptionForArticle")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReceptionForArticle"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtReceptionForArticle"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                        <br />
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RequiredDate
+                                        <br />
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                        <br />
+                                        @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Quantity
+                                        <br />
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Quantity
+                                        <br />
+                                        @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Lot
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Id
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "Receptions", new { Id = item.ReceptionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.Reception
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.POId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.PurchaseOrder
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date_PO)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date_PO_Required)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date_Reception)
+                                            </td>
+                                            <td>
+                                                @item.Provider
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Quantity_PO)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Quantity_RE)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.Lot)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.LotItemFolio)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReceptionForm').submit();
+        });
+
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelReceptionsForArticle")"
+        };
+    </script>
+}

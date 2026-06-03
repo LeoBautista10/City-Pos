@@ -1,0 +1,145 @@
+﻿
+
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.Retail.FinancialKeysVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = string.Format("{0}: {1} {2}", Resource.Catalog, Resource.Financial, Resource.Key);
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "FinancialKeys", new { Area = "Catalog" });
+    ViewBag.btnSearch = true;
+}
+@using (Html.BeginForm("Index", "FinancialKeys", FormMethod.Post, new { id = "FinancialKeyFrm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+            @Resource.Filters
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Financial</label>
+                        @Html.DropDownList("financialCompanies", (IEnumerable<SelectListItem>)ViewBag.Financial, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label>@Resource.Active</label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Active", true, new { id = "Active_yes" })
+                            <label for="Active_yes">@Resource.Yes</label>
+                            @Html.RadioButton("Active", false, new { id = "Active_No" })
+                            <label for="Active_No">@Resource.No</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <br />
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtSpecialOffers"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtSpecialOffers"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Financial
+                                </th>
+                                <th data-sortable="true">
+                                    Credencial
+                                </th>
+
+                                <th data-sortable="true">
+                                    CredencialId
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Active
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="widget-toolbar" role="menu">
+                                                <a href="@Url.Action("Edit", "FinancialKeys", new {  item.Id, Area = "Catalog"}) " class="btn btn-sm btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @item.Financial
+                                        </td>
+                                        <td>
+                                            @item.Credential
+                                        </td>
+
+                                        <td>
+                                            @item.CredentialId
+                                        </td>
+                                        <td class="text-center">
+                                            @if (item.Active)
+                                            {
+                                                @Resource.Yes
+                                            }
+                                            else
+                                            {
+                                                @Resource.No
+                                            }
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            search();
+
+        });
+        function search() {
+             showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#FinancialKeyFrm').submit();
+    }
+    </script>
+    }

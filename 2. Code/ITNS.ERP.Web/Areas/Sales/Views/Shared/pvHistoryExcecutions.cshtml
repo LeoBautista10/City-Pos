@@ -1,0 +1,133 @@
+﻿@using ITNS.ERP.Localization
+
+@{ 
+    IEnumerable<ITNS.ERP.Web.ViewModels.Sales.SaleVM> History = new List<ITNS.ERP.Web.ViewModels.Sales.SaleVM>();
+    if (ViewBag.History != null)
+    {
+        History = ViewBag.History;
+    }
+    string Controller = "";
+    string Area = "";
+    string Method = "";
+    string MethodPDF = "";
+    string TxtBtnPDF = "";
+
+}
+<div class="row" style="background-color:#e6f0f9; align-content:center; padding-bottom:10px;">
+    <div class="col-md-8">
+        <h6><strong>@Resource.Record</strong> </h6>
+        <div class="table-responsive">
+            <table class="table table-striped table-condensed" border="0">
+                <thead>
+                    <tr>
+                        <th>
+                            @Resource.TypeOperation
+                        </th>
+                        <th >
+                            @Resource.Folio
+                        </th>
+                        <th>
+                            @Resource.Total
+                        </th>
+                        <th>
+                            @Resource.Date
+                        </th>
+                        <th ></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (History != null)
+                    {
+                        
+                        foreach (var item in History)
+                        {
+                            <tr style="background-color:#F7FAFD;">
+                                <td>
+                                    @item.Operation
+                                </td>
+                                <td>
+                                    @item.Folio
+                                </td>
+                                <td>
+                                    @item.TotalMoney
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd HH:mm:ss}", item.DateOperation)
+                                </td>
+                                <td>
+                                    @switch(item.TypeOperation)
+                                    {
+                                        case 1:
+                                            Controller = "Remission";
+                                            Area = "Remission";
+                                            Method = "RemissionHistoryDetailItem";
+                                            MethodPDF = "PDFRemission";
+                                            break;
+                                        case 2:
+                                            Controller = "Invoice";
+                                            Area = "Finance";
+                                            Method = "Detail";
+                                            MethodPDF = "ReportPDF";
+                                            TxtBtnPDF = Resource.Invoice;
+                                            break;
+                                        case 3:
+                                            Controller = "FinancialCreditNote";
+                                            Area = "Finance";
+                                            Method = "Detail";
+                                            MethodPDF = "ReportPDF";
+                                            TxtBtnPDF = Resource.CreditNoteFinancial;
+                                            break;
+                                        case 4:
+                                            Controller = "CreditNoteReturn";
+                                            Area = "Finance";
+                                            Method = "Detail";
+                                            MethodPDF = "ReportPDF";
+                                            TxtBtnPDF = Resource.CreditNoteReturn;
+                                            break;
+                                    }
+
+                                    <div class="col-md-12">
+                                        <div class="widget-toolbar" role="menu">
+                                            <a href="@Url.Action(Method, Controller, new { Id = item.Id, InventoryHistory=false, Area = Area }) " target="_blank" class="btn btn-info btn-xs">
+                                                <i class="fa fa-search" aria-hidden="true"></i>
+                                                @Resource.Detail
+                                            </a>
+
+                                            @if (item.TypeOperation == 1)
+                                            {
+
+                                                <a href="@Url.Action(MethodPDF, Controller, new { Id = item.Id, pallet = false, Area = Area }) " target="_blank" class="btn btn-primary btn-xs">
+                                                    <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                                                    @Resource.Remission
+                                                </a>
+
+                                                <a href="@Url.Action(MethodPDF, Controller, new { Id = item.Id, pallet = true, Area = Area }) " target="_blank" class="btn btn-primary btn-xs">
+                                                    <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                                                    @Resource.PackingList
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action(MethodPDF, Controller, new { Id = item.Id, Area = Area }) " target="_blank" class="btn btn-primary btn-xs">
+                                                    <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                                                    @TxtBtnPDF
+                                                </a>
+
+                                            }
+                                        </div>
+                                    </div>
+
+
+                                </td>
+                            </tr>
+                        }
+                                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    
+
+</div>
+

@@ -1,0 +1,389 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Vales.ValesVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Vales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Vales", new { Area = "Bank" });
+    ViewBag.btnSearch = true;
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+
+    bool IsUserVale_Autorizacion = false;
+
+    if (User.IsInRole("Vale_Autorizacion") || User.IsInRole("Admin"))
+    {
+        IsUserVale_Autorizacion = true;
+    }
+}
+
+
+@using (Html.BeginForm("Index", "Vales", FormMethod.Post, new { id = "bankForm", Area = "Bank" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="StatusId">@Resource.Status </label>
+                            @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.CmbStatus, Resource.Select, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Provider</label>
+                            @Html.DropDownList("ProviderId", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Customer</label>
+                            @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="StatusId">@Resource.Classification </label>
+                            @Html.DropDownList("ClassificationValeId", (IEnumerable<SelectListItem>)ViewBag.ClassificationVale, Resource.Select, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBank"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtBank"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ApplayTo
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Classification
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Provider/@Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Amount
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PurchaseOrder
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PickingList
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedBy
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedDate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Authorization
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Comments
+                                </th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+
+                                                <a href="@Url.Action("Detail", "Vales", new { Id = item.Id, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+
+                                                @switch (item.Status)
+                                                {
+                                                    case ITNS.ERP.Model.System.enums.Vale.StatusVale.Created:
+
+                                                        if (item.PIC_PickingListId == null && item.PO_PurchaseOrderId == null)
+                                                        {
+                                                            <a href="@Url.Action("Assign", "Vales", new { Id = item.Id, Area = "Bank" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        }
+
+                                                        bool ToAuthorize = true;
+
+                                                        if(item.AppliesTo==ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.SaleOrder && item.PIC_PickingListId==null)
+                                                        {
+                                                            ToAuthorize = false;
+                                                        }
+
+                                                        if (item.AppliesTo == ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.PurchaseOrder && item.PO_PurchaseOrderId == null)
+                                                        {
+                                                            ToAuthorize = false;
+                                                        }
+
+                                                        if (IsUserVale_Autorizacion && ToAuthorize)
+                                                        {
+                                                            <a href="@Url.Action("Authorize", "Vales", new { Id = item.Id, Area = "Bank" })" class="btn btn-outline-success btn-xs" title="@Resource.Authorize">
+                                                                <i class="fas fa-lock-open"></i>
+                                                            </a>
+                                                        }
+
+                                                        <button type="button" onclick='cancelVale("@Html.Raw(item.Id)","@string.Format("{0:D4}", item.Folio)")' class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                            <i class="fas fa-ban"></i>
+                                                        </button>
+
+
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.Vale.StatusVale.Authorized:
+                                                        <button type="button" onclick='cancelVale("@Html.Raw(item.Id)","@string.Format("{0:D4}", item.Folio)")' class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                            <i class="fas fa-ban"></i>
+                                                        </button>
+                                                        break;
+
+                                                    case ITNS.ERP.Model.System.enums.Vale.StatusVale.Unassigned:
+
+                                                        <a href="@Url.Action("Assign", "Vales", new { Id = item.Id, Area = "Bank" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        break;
+
+                                                }
+
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @item.FolioS
+                                        </td>
+                                        <td>
+                                            <h6 class="no-margin no-padding ">
+                                                <span class="badge @item.StatusColor">@item.StatusName</span>
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            @switch (item.AppliesTo)
+                                                {
+                                                case ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.PurchaseOrder:
+                                                    <span>
+                                                        @Resource.Purchase
+                                                    </span>
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.SaleOrder:
+                                                    <span>
+                                                        @Resource.Sale
+                                                    </span>
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.None:
+                                                      <span>
+                                                        @Resource.None
+                                                    </span>
+                                                    break;
+                                                default:
+                                                    break;
+                                            }
+                                        </td>
+                                         <td>
+                                            @item.ClassificationVale
+                                        </td>
+                                        <td>
+                                            @item.Provider
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}", item.Ammount)
+                                        </td>
+                                        <td>
+                                            @item.PurchaseOrder
+                                        </td>
+                                        <td>
+                                            @item.PickingList
+                                        </td>
+                                        <td>
+                                            @item.CreateUser
+                                        </td>
+                                        <td>
+                                            @item.CreateDate.ToShortDateString()
+                                        </td>
+                                        <td>
+                                            @item.UserAuthorization
+                                        </td>
+                                        <td>
+                                            @item.Comments
+                                        </td>
+                                        
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+           var labels = {
+                                                select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+               , SelectFacture: "@Html.Raw(Resource.SelectFacture)"
+               , Required: "@Html.Raw(Resource.Required)"
+        };
+
+           var urls = {
+            CancelVale: "@Url.Action("CancelVale")"
+        };
+
+
+        $('#btnSearch').click(search);
+
+        function search() {
+             showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#bankForm').submit();
+        }
+
+
+        function cancelVale(valeId, Folio) {
+            Swal.fire({
+                icon: "warning",
+                title:`¿Cancelar vale ${Folio}?`,
+                html: "una vez cancelada no podra ser revertido",
+                input: "textarea",
+                allowOutsideClick: false,
+                showCancelButton: true,
+                denyButtonText: labels.Cancel,
+                //confirmButtonColor: "#3085d6",
+                //cancelButtonColor: "#d33",
+                confirmButtonText: "Sí, Cancelar",
+                 preConfirm: async (value) => {
+                    if (!value) {
+                        Swal.showValidationMessage(labels.Required)
+                        return;
+                    }
+
+
+                },
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    saveCancel(valeId, result.value)
+                }
+
+            });
+        }
+
+        function saveCancel(valeId, comentarios) {
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.CancelVale
+                , method: 'POST'
+                , data: { Id: valeId, Comments: comentarios }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.anUnexpectedError,
+                        timer: 2000,
+                    });
+                    hideLoading();
+                    return;
+                }
+                search();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+        }
+
+    </script>
+}

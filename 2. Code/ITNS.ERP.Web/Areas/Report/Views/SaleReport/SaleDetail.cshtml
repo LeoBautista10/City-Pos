@@ -1,0 +1,189 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Production.Planning.PlanningVM>
+    @using ITNS.ERP.Localization
+
+    @{
+        ViewBag.Title = Resource.SaleDetailReport;
+        Layout = "~/Views/Shared/_Layout.cshtml";
+        ViewBag.btnSearch = true;
+
+        DateTime StartDate = DateTime.Now.AddMonths(-3);
+        DateTime EndDate = DateTime.Now.AddMonths(1);
+    }
+
+
+    @using (Html.BeginForm("SaleDetail", "SaleReport", FormMethod.Post, new { id = "SaleDetailForm", Area = "Report" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card">
+            <div class="card-header text-white bg-dark">
+              @Resource.Filters
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.RequiredDate @Resource.Start</label>
+                            <div class="input-group date">
+                                @Html.TextBox("StartDate", StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.RequiredDate @Resource.End</label>
+                            <div class="input-group date">
+                                @Html.TextBox("EndDate", EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="card">
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="dtSaleDetail"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtSaleDetail"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           data-filter-control="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr> 
+                                <th data-field="Status" data-filter-control="select">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true" data-field="SaleFolio">
+                                    @Resource.Order2
+                                </th>
+                                <th data-sortable="true" data-field="Customer">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true" data-field="Article">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true" data-field="Created_Date">
+                                    @Resource.CreatedDate
+                                </th>
+                                <th data-sortable="true" data-field="RequiredDate">
+                                    @Resource.RequiredDate
+                                </th>
+                                <th data-sortable="true" data-field="Quantity" data-halign="center" data-align="right">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true" data-field="QtyPlaning" data-halign="center" data-align="right">
+                                    @Resource.Planned
+                                </th>
+                                <th data-sortable="true" data-field="QtyPending" data-halign="center" data-align="right">
+                                    @Resource.Pending2
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr> 
+                                        <td>
+                                            @if (item.ProductionData)
+                                            {
+                                                if (item.QtyPlaning == 0)
+                                                {
+                                                    <h6 class="no-margin no-padding">
+                                                        <span class="badge badge-warning">@Resource.Pending2</span>
+                                                    </h6>
+                                                }
+                                                else if (item.Quantity == item.QtyPlaning)
+                                                {
+                                                    <h6 class="no-margin no-padding">
+                                                        <span class="badge badge-success">@Resource.Planned</span>
+                                                    </h6>
+                                                }
+                                                else if (item.Quantity > item.QtyPlaning)
+                                                {
+                                                    <h6 class="no-margin no-padding">
+                                                        <span class="badge badge-info">@Resource.PartialPlanning</span>
+                                                    </h6>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge badge-danger">@Resource.Withoutprescription</span>
+                                                </h6>
+                                            }
+                                        </td>
+                                        <td>@item.SaleFolio</td>
+                                        <td>@item.Customer</td>
+                                        <td>@item.Article</td>
+                                        <td>@item.Created_Date.ToShortDateString()</td>
+                                        <td>@item.RequiredDate.ToShortDateString()</td>
+
+                                        <td>@item.Quantity</td>
+                                        <td>@item.QtyPlaning</td>
+                                        <td>@item.QtyPending</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    }
+
+
+    @section scripts {
+        <link rel=stylesheet href="~/Content/Plugins/bootstrap-table/extensions/filter-control/bootstrap-table-filter-control.css" type="text/css" media="print">
+        <script src="~/Content/Plugins/bootstrap-table/extensions/filter-control/bootstrap-table-filter-control.js"></script>
+        <script>
+
+        var labels = {
+            table: "dtSaleDetail"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        var urls = {
+            GetData: "@Url.Action("GetData")"
+            ,GetDataRQ: "@Url.Action("GetDataRQ")"
+
+        };
+
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#SaleDetailForm').submit();
+        });
+        </script>
+    }
+

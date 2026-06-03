@@ -1,0 +1,73 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCelularEvaluacionVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.EvaluationParameters;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("EvaluacionEquipos", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm(Action, "Config", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete="off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    if (Action == "EditarEvaluacionEquipo")
+    {
+        @Html.HiddenFor(a => a.Id)
+        @Html.HiddenFor(a => a.Created_Date)
+        @Html.HiddenFor(a => a.Created_User)
+    }
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            @Resource.Parameter
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Nombre, Resource.Description, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Nombre)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Reduccion, "% " + @Resource.Reduction , new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Reduccion, new { @class = "form-control numeric text-right" })
+                        @Html.ValidationMessageFor(m => m.Reduccion)
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Activo, Resource.Active, new { @class = "requiredform" })
+                        @Html.CheckBoxFor(m => m.Activo, new { @class = "form-control infoReadOnly" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $('.infoReadOnly').prop('disabled', false);
+            $("#frmParameter").submit();
+        });
+
+        if ('@Action' === 'Edit')
+            $('.infoReadOnly').prop('disabled', true);
+    </script>
+}

@@ -1,0 +1,186 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Admin.RegisterViewModel
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Profile;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Icon = "fa fa-user";
+}
+
+@using (Html.BeginForm("ChangePassword", "Account", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <br />
+
+    <div class="row">
+        <div class="col-md-4 text-right">
+            <div class="form-group">
+                <img src="@Url.Content(ViewBag.ImagenPath)" class="img-thumbnail bg-light align-self-sm-center right" style="height:150px; width:150px;">
+            </div>
+            <div class="form-group">
+                <button id="btnAddImagen" type="button" class="btn btn-outline-primary margin-top-10px right">@Resource.ChangeImagen</button>
+            </div>
+            <div class="form-group">
+                <a></a>
+                @Html.ActionLink(Resource.ChangeColors,"ChangeColors",
+                       "Account" ,
+                       null,
+                       new { @class = "btn btn-outline-primary btn-sm margin-top-10px right" })
+            </div>
+            <div class="form-group">
+                @Html.ActionLink(Resource.ChangePassword,"ChangePassword",
+                         "Account" ,
+                         null,
+                         new { @class = "btn btn-outline-primary btn-sm margin-top-10px right" }
+                    )
+            </div>
+        </div>
+        <div class="col-md-8">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a href="" data-target="#profile" data-toggle="tab" class="nav-link active">@Resource.User</a>
+                </li>
+                <li class="nav-item">
+                    <a href="" data-target="#messages" data-toggle="tab" class="nav-link">@Resource.Notification</a>
+                </li>
+            </ul>
+            
+            <br />
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane container active" id="profile">
+                            <h4 class="w3-margin-bottom">@Resource.AccountInfo</h4>
+                            <br />
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p class="no-margin">
+                                        @Resource.Name: <b>@Model.Name</b>
+                                    </p>
+                                    <p class="no-margin">
+                                        @Resource.LastName: <b>@Model.LastName</b>
+                                    </p>
+                                    <p class="no-margin">
+                                        @Resource.Email: <b>@Model.Email</b>
+                                    </p>
+                                    <p class="no-margin">
+                                        @Resource.Phone: <b>@Model.Phone</b>
+                                    </p>
+                                    <p class="no-margin">
+                                        @Resource.CellPhone: <b>@Model.CellPhone</b>
+                                    </p>
+                                    <p class="no-margin">
+                                        @Resource.Company: <b>@ViewBag.Companys</b>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane container" id="messages">
+                            <h4 class="">@Resource.Notification</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="MAddFile" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content">
+                <div class="modal-header info">
+                    <h6 id="TituloAddEdit" class="modal-title"> </h6>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label requiredform">@Resource.Files </label>
+                                <div class="input-group">
+                                    <input id="FileName" class="form-control" readonly />
+                                    <div class="input-group-prepend ">
+                                        <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                            <span class=" fa fa-folder"></span> <input id="file" name="file" type="file">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                    <button id="btnSaveModal" type="button" class="btn btn-outline-success btn-xs">@Resource.Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Edit: "@Html.Raw( @Resource.Edit)"
+        };
+
+        var urls = {
+            GetData: "@Url.Action("GetData")"
+            , Create: "@Url.Action("Create")"
+            , Edit: "@Url.Action("Edit")"
+        };
+
+        $('#file').change(function (e) {
+            var file = $('#file')[0].files[0]
+            if (file) {
+                $("#FileName").val(file.name);
+            }
+        });
+
+        $("#btnAddImagen").click(function () {
+            $('#file').val('');
+            $("#FileName").val('');
+            $("#MAddFile").appendTo("body").modal("show");
+        });
+
+        $("#btnSaveModal").click(function () {
+            var file = $('#file')[0].files[0]
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', "@Url.Action("Upload", "Account", new { Area = "" })");
+                xhr.send(formdata);
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        alertModal(labels.information, labels.successfullyProcessed, "fa fa-check-circle");
+                        $('#file').val('');
+                        $("#FileName").val('');
+                        $('#MAddFile').modal("hide");
+                        location.reload();
+                    }
+                    else
+                        hideLoading();
+                }
+            }
+            return false;
+        });
+
+    </script>
+}

@@ -1,0 +1,196 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Calendar + " " + @Resource.Sale;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    //if (ViewBag.Is_Admin)
+    //{
+    //    ViewBag.BtnNew = true;
+    //    ViewBag.btnNewUrl = Url.Action("Create", "Logistics", new { Area = "Logistics" });
+    //}
+    ViewBag.btnSearch = true;
+    //ViewBag.btnClean = true;
+
+    string Is_Admin = ViewBag.Is_Admin + "";
+
+    DateTime Start = ViewBag.StartDateE;
+}
+<style>
+    .fc-event-title {
+        font-size: medium;
+        cursor: pointer;
+    }
+
+    .fc-daygrid-event-harness {
+        margin-bottom: 10px;
+    }
+</style>
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        @Resource.Filters
+    </div>
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="DateStart">@Resource.Week</label>
+                    <div class="input-group date week">
+                        @Html.TextBox("DateWeek", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*<div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date week">
+                            @Html.TextBox("DateWeekEnd", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>*@
+
+
+        </div>
+    </div>
+</div>
+<div class="row margin-top-10px">
+    <div class="col-md-12 padding">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Calendar @Resource.Sale
+            </div>
+            <div class="card-body">
+                <div class="margin-top-10px">
+                    <div id="calendar" data-provide="calendar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+
+    <link href="~/Content/Plugins/fullcalendar/fullcalendar.css" rel="stylesheet" />
+    <script src="~/Content/Plugins/fullcalendar/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Plugins/fullcalendar/fullcalendar.js?v=3" type="text/javascript"></script>
+    <script src="~/Content/Plugins/fullcalendar/locales-all.js" type="text/javascript"></script>
+    <script src="~/Content/Plugins/fullcalendar/es.js" type="text/javascript"></script>
+
+    <style>
+    
+        .fc .fc-daygrid-day-number,
+        .fc .fc-event-title,
+        .fc .fc-daygrid-event {
+            font-size: 12px;
+            color: black;
+        }
+
+        .fc-toolbar-title {
+            font-size: 12px;
+            color: black;
+        }
+
+        .fc .fc-col-header-cell-cushion {
+            font-size: 14px;
+            color: black;
+        }
+    </style>
+
+    <script>
+
+        load();
+
+        function load() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridWeek',
+                weekNumbers: true,
+                initialDate: $("#DateWeek").val(),
+                locale: 'es',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,dayGridWeek'
+                },
+                eventClick: function (info) {
+                    if (info.event.id != 0) {
+
+                    }
+                    else
+                    {
+                        //if (info.event.backgroundColor == "#999999") {
+                            if ("@Html.Raw(Is_Admin)" == "True") {
+                                var url = "/Sales/Sale/Detail/" + info.event._def.extendedProps.idSale;
+
+                                window.open(url, '_blank');
+                            }
+                        //}
+                    }
+                }
+            });
+            calendar.render();
+
+            showLoading("@Html.Raw(Resource.Processing)");
+
+            var model = {
+                DateWeek: $("#DateWeek").val(),
+                DateWeekEnd: $("#DateWeekEnd").val()
+
+            };
+
+            var request = $.ajax({
+                url: "@Url.Action("GetData")"
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+            request.done(function (data) {
+                if (data) {
+                    var date;
+                    $.each(data, function (index, value) {
+                        data[index].start = ToJavaScriptDate(value.start);
+                        data[index].end = ToJavaScriptDate(value.end);
+                        date = data[index].end;
+                        data[index].title = value.titleSale;
+                    });
+                    calendar.addEventSource(data);
+
+
+                }
+                hideLoading();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+        }
+
+        function ToJavaScriptDate(value) {
+            var pattern = /Date\(([^)]+)\)/;
+            var results = pattern.exec(value);
+            var dt = new Date(parseFloat(results[1]));
+            return dt;
+        }
+
+
+
+
+        $("#DateWeek").change(load);
+        $("#DateWeekEnd").change(load);
+        $("#btnSearch").click(load);
+
+
+    </script>
+}

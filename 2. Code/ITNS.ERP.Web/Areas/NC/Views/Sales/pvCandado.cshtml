@@ -1,0 +1,534 @@
+﻿@{
+    Layout = null;
+}
+
+<script>
+
+    var EnrollId = 0;
+    var EnrollStatus = false;
+    var VinculacionCandado = '';
+
+    var _DeviceStatus =
+    {
+        Enroll: 1,
+        Registered: 2,
+        Enrolled: 3,
+        Error: 4
+    }
+
+    var _DeviceStstusError = 'Equipo no disponible para venta.';
+    var _Fallo_Registro_IMEI = "No se pudo registrar el equipo en plataforma. Seleccione otro e intente nuevamente.";
+    var _IMEI_NOT_FOUND_IN_SCREEN = 'No se encontró el IMEI del dispositivo en la pantalla actual.';
+
+    var _Fallo_Comunicacion = "Hay un problema en la comunicación con el servidor.";
+    var _IMEI_No_Registrado = `
+<ol>
+<li>
+Enciende y procede a configurar el equipo, conecta el equipo solo a WiFi, omite cuenta Google, omite copiar apps,
+<br/>
+<strong>Importante: la SIM no la ingreses durante el proceso de configuración.</strong>
+</li>
+</ol>
+`;
+    var _IMEI_ya_existe = `
+<ol><li>Procede a terminar de configurar el equipo, conecta el equipo solo a WiFi, omite cuenta Google, omite copiar apps,<br/>
+<strong>Importante: la SIM no la ingreses durante el proceso de configuracion.</strong></li></ol>`;
+
+
+    function PantallaConfiguracionEquipoA() {
+        Swal.fire({
+            icon: "info",
+            title: "Configura el equipo",
+            html: "Usa el procedimiento que corresponda para configurar el equipo. Al terminar haz clic en el botón Continuar.",
+            allowOutsideClick: false,
+            confirmButtonText: "Continuar",
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            animation: false,
+        }).then((result) => {
+            SMS();
+        });
+    }
+
+    function PantallaConfiguracionEquipo() {
+
+        var _wait = 120000;
+        let _timerInterval;
+
+        Swal.fire({
+            icon: "info",
+            title: "Configuración de equipo",
+            html: `Use el procedimiento que corresponda para configurar el equipo. <br/><br/> El sistema le permitirá continuar en <b></b>.`,
+            timer: _wait,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            timerProgressBar: true,
+            animation: false,
+            didOpen: () => {
+                Swal.showLoading();
+                const timer = Swal.getPopup().querySelector("b");
+                timer.textContent = (_wait / 1000) + ` segundos`;
+                timerInterval = setInterval(() => {
+                    var tiempo = Math.ceil((Swal.getTimerLeft() / 1000));
+                    timer.textContent = `${tiempo} segundos`;
+                }, 1000);
+            },
+            willClose: () => {
+                clearInterval(_timerInterval);
+            }
+        }).then((result) => {
+            Swal.fire({
+                icon: "info",
+                title: "Configuración de equipo",
+                html: "",
+                allowOutsideClick: false,
+                confirmButtonColor: 'green',
+                confirmButtonText: "Continuar",
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                animation: false,
+            }).then((result) => {
+                SMS();
+                //SearchDeviceV3(); // ? DoEnroll();
+            });
+        });
+    }
+
+    function EnrollDevice() {
+
+        switch (VinculacionCandado) {
+            case 'QR':
+                RegistrarDispositivoV2();
+                break;
+            case 'API':
+                RegistrarDispositivoAPI();
+                break;
+            default:
+                Swal.fire({
+                    icon: "error",
+                    title: "Error.",
+                    html: "No pudo determinarse el tipo de vinculación para este dispositivo.",
+                    allowOutsideClick: false,
+                    animation: false,
+                })
+                break;
+        }
+    }
+
+    function SearchDeviceV2() {
+
+
+        if (_IMEI == '') {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: _IMEI_NOT_FOUND_IN_SCREEN,
+                allowOutsideClick: false,
+                animation: false,
+            });
+
+        }
+
+        if (_IMEI == '') {
+            return;
+        }
+
+
+        var formData = new FormData();
+        formData.append("IMEI", _IMEI)
+        CRE_POS_RequestData(formData, "/NC/Sales/IMEIActivo", function (result) {
+            if (result) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "El IMEI " + _IMEI + " ya está asociado a un crédito activo.",
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+                return;
+            } else {
+                DoEnrollV4();
+            }
+        });
+
+
+
+    }
+
+    function DoEnrollV4() {
+
+        formData = new FormData();
+        formData.append("imei", _IMEI);
+        formData.append("CurrentUserWarehouseId", CurrentUserWarehouseId);
+        formData.append("creditoId", credito_id);
+        formData.append("CandadoId_FK", CandadoId_FK);
+        showLoading("Verificando registro de celular...");
+        CRE_POS_RequestData(formData, '/NC/Sales/SearchForEnroll', function (response) {
+            hideLoading();
+            if (response != null) {
+                CandadoId_FK = response.CandadoId;
+                VinculacionCandado = response.Vinculacion;
+
+                if (response.Message != "") {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Proceso",
+                        html: response.Message,
+                        allowOutsideClick: false,
+                        animation: false,
+                    });
+
+                    return;
+
+                }
+
+                switch (parseInt(response.DeviceStatus)) {
+                    case _DeviceStatus.Enroll:
+                        SearchDeviceV3();
+                        break;
+
+                    case _DeviceStatus.Registered:
+                        PantallaConfiguracionEquipo();
+                        break;
+
+                    case _DeviceStatus.Enrolled:
+                        SearchDeviceV3();
+                        break;
+
+                    case _DeviceStatus.Error:
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            html: response.Messsage,
+                            allowOutsideClick: false,
+                            animation: false,
+                        });
+                        break;
+                    default:
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            html: _DeviceStstusError,
+                            allowOutsideClick: false,
+                            animation: false,
+                        });
+                        break;
+                }
+            }
+        });
+
+
+    }
+
+    function SearchDeviceV3() {
+        const formData = new FormData();
+        formData.append("imei", _IMEI);
+        formData.append("CurrentUserWarehouseId", CurrentUserWarehouseId);
+        formData.append("creditoId", credito_id);
+        formData.append("CandadoId_FK", CandadoId_FK);
+        showLoading("Confirmando equipo...");
+        CRE_POS_RequestData(formData, '/NC/Sales/SearchDevice', function (response) {
+            hideLoading();
+            if (response.Error != undefined) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "Se presentó un problema en la comunicación con el servidor.",
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+            }
+            else {
+                CandadoId_FK = response.CandadoId;
+                if (response.Found == true) {
+                    if (response.DeviceType != null) {
+                        if (response.DeviceType.toLowerCase().indexOf("ios") > -1) {
+                            if (response.PeriodoIncubacionCompleto) {
+                            //    Swal.fire({
+                            //        icon: "success",
+                            //        title: "IMEI ya registrado.",
+                            //        html: "El número IMEI " + _IMEI + " se encuentra correctamente registrado en la plataforma.",
+                            //        allowOutsideClick: false,
+                            //        animation: false,
+                            //        confirmButtonColor: 'green',
+                            //        confirmButtonText: 'Continuar',
+                            //    }).then((result) => {
+                            //        if (response.PeriodoIncubacionCompleto) {
+                            //            if (credito_id == 0) {
+                            //                Swal.fire({
+                            //                    icon: "info",
+                            //                    title: "Proceso",
+                            //                    html: "SearchCredit()",
+                            //                    allowOutsideClick: false,
+                            //                    animation: false,
+                            //                });
+                            //            } else {
+                            //                SMS();
+                            //            }
+                            //        }
+                            //    });
+                                if (response.PeriodoIncubacionCompleto) {
+                                    if (credito_id == 0) {
+                                        Swal.fire({
+                                            icon: "info",
+                                            title: "Proceso",
+                                            html: "SearchCredit()",
+                                            allowOutsideClick: false,
+                                            animation: false,
+                                        });
+                                    } else {
+                                        SMS();
+                                    }
+                                }
+                            } else {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Perído de incubacion.",
+                                    html: "No se ha completado el perído de incubacion para este teléfono. <br/> Seleccione otro equipo.",
+                                    allowOutsideClick: false,
+                                    animation: false,
+                                    confirmButtonColor: 'green',
+                                    confirmButtonText: 'Continuar',
+                                });
+                            }
+                        } else {
+                        //    Swal.fire({
+                        //        icon: "success",
+                        //        title: "Validación de registro exitoso.",
+                        //        html: "El número IMEI " + _IMEI + " se encuentra correctamente registrado en la plataforma.",
+                        //        allowOutsideClick: false,
+                        //        animation: false,
+                        //        confirmButtonColor: 'green',
+                        //        confirmButtonText: 'Continuar',
+                        //    }).then((result) => {
+                        //        SMS();
+                        //    });
+                            SMS();
+                        }
+
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error.",
+                            html: "No pudo determinarse el tipo de dispositivo.",
+                            allowOutsideClick: false,
+                            animation: false,
+                        })
+                    }
+                } else {
+                    // response.Message trae información cuando se presentó un error en la API del proveedor
+                    if (response.Message.trim().length > 0) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error.",
+                            html: response.Message,
+                            allowOutsideClick: false,
+                            animation: false,
+                        })
+                    }
+                    else {
+                        Swal.fire({
+                            icon: "info",
+                            title: "Validación de IMEI.",
+                            html: "IMEI " + _IMEI + " no registrado. Proceder a registrarlo.",
+                            allowOutsideClick: false,
+                            animation: false,
+                            confirmButtonColor: 'green',
+                            confirmButtonText: 'Continuar',
+                        }).then((result) => {
+                            if (response.DeviceType != null) {
+                                if (response.DeviceType.toLowerCase().trim().length > 0) {
+                                    if (response.DeviceType.toLowerCase().indexOf("android") != -1) {
+
+                                        switch (response.Vinculacion) {
+                                            case 'QR':
+                                                RegistrarDispositivoV2();
+                                                break;
+                                            case 'API':
+                                                RegistrarDispositivoAPI();
+                                                break;
+                                            default:
+                                                Swal.fire({
+                                                    icon: "error",
+                                                    title: "Error.",
+                                                    html: "No pudo determinarse el tipo de vinculación para este dispositivo.",
+                                                    allowOutsideClick: false,
+                                                    animation: false,
+                                                })
+                                                break;
+                                        }
+                                    } else {
+                                        Swal.fire({
+                                            icon: "error",
+                                            title: "Error.",
+                                            html: "El dispositivo es de tipo iOS y no pudo determinarse su período de incubación.",
+                                            allowOutsideClick: false,
+                                            animation: false,
+                                        })
+                                    }
+                                }
+                            } else {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error.",
+                                    html: "No pudo determinarse el tipo de dispositivo.",
+                                    allowOutsideClick: false,
+                                    animation: false,
+                                })
+                            }
+                        });
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+    function RegistrarDispositivoV2() {
+
+        showLoading("Obteniendo QR para registro...");
+        const formData = new FormData();
+        formData.append("CandadoId_FK", CandadoId_FK);
+        CRE_POS_RequestData(formData, '/NC/Sales/CodigoQR', function (result) {
+            hideLoading();
+            var _qr = result.QR;
+            if (_qr != '') {
+                $("#codigo-qr").attr("src", _qr);
+                $("#pvModalCreditoTotalQR").appendTo('body').modal('show');
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "Error obteniendo código QR.",
+                    allowOutsideClick: false,
+                    animation: false,
+                }).then((result) => {
+                    document.location.reload();
+                });
+            }
+        });
+
+
+    }
+
+    function RegistrarDispositivoAPI() {
+
+        var _imei = GetIMEI();
+        const formData = new FormData();
+        formData.append("imei", _imei);
+        formData.append("CandadoId", CandadoId_FK);
+        CRE_POS_RequestData(formData, urls.EnrolamientoDispositivo, function (result) {
+            Swal.close();
+            if (result != null) {
+                if (result._UploadId != '') {
+                    EnrollId = result._UploadId;
+                    EstatusRegistro();
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Registro automático.",
+                        html: _Fallo_Registro_IMEI,
+                        allowOutsideClick: false,
+                        animation: false,
+                    });
+                }
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Registro automático.",
+                    html: _Fallo_Registro_IMEI,
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+            }
+        });
+
+        //let _timerInterval;
+        //Swal.fire({
+        //    title: "Registro automático.",
+        //    html: "Espera un momento.<br/> El IMEI se está registrando en la plataforma. <br/><br/><strong>Importante: <br/>Mantener apagado el equipo a vender.<strong>",
+        //    icon: "info",
+        //    timer: 20000,
+        //    allowOutsideClick: false,
+        //    allowEscapeKey: false,
+        //    timerProgressBar: true,
+        //    animation: false,
+        //    didOpen: () => {
+        //        Swal.showLoading();
+        //    },
+        //    willClose: () => {
+        //        clearInterval(_timerInterval);
+        //    }
+        //}).then((result) => {
+        //    if (result.dismiss === Swal.DismissReason.timer) {
+        //        if (EnrollId == 0) {
+        //            Swal.fire({
+        //                icon: "error",
+        //                title: "Registro automático.",
+        //                html: _Fallo_Registro_IMEI,
+        //                allowOutsideClick: false,
+        //                animation: false,
+        //            });
+        //        }
+        //    }
+        //});
+
+
+    }
+
+    function EstatusRegistro() {
+        const formData = new FormData();
+        formData.append("uploadID", EnrollId);
+        formData.append("CandadoId", CandadoId_FK);
+        CRE_POS_RequestData(formData, urls.EnrolamientoDispositivoStatus, function (result) {
+            if (result != null) {
+                if (result.Registrado) {
+                    ConfigurarDispositivoAPI();
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        html: _Fallo_Registro_IMEI,
+                        allowOutsideClick: false,
+                        animation: false,
+                    });
+                }
+            }
+        });
+    }
+
+    function ConfigurarDispositivoAPI() {
+
+        Swal.fire({
+            icon: "info",
+            title: "Configuración de equipo.",
+            html: "Encender el equipo y seguir el proceso de configuración.<br/> Oprimir continuar una vez que haya finalizado la configuración.",
+            allowOutsideClick: false,
+            confirmButtonText: "Continuar",
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            animation: false,
+        }).then((result) => {
+            SMS();
+        });
+
+    }
+
+    async function CRE_POS_RequestData(formData, url, callback) {
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        } catch (error) {
+            callback({ Error: error });
+        }
+    }
+
+
+</script>

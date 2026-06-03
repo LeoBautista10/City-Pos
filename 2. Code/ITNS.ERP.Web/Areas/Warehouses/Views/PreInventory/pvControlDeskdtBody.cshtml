@@ -1,0 +1,221 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    bool Admin = ViewBag.Admin;
+    var colspan = Admin == true ? 9 : 7;
+}
+
+
+
+
+@if (Model != null)
+{
+
+
+
+    if (Model.LstInventoryArticleVM != null)
+    {
+
+
+
+        foreach (var DayGroupId in Model.LstInventoryArticleVM
+         .OrderBy(item => item.DayGroupId)
+         .GroupBy(a => a.DayGroupId)
+        )
+
+        {
+            var GroupDay = Model.LstInventoryArticleVM.Where(a =>
+            a.DayGroupId == DayGroupId.Key &&
+            a.SubGroupPreInventory == false
+            )
+            .OrderBy(x => x.LineProduct)
+            //.ThenBy(x => x.LineProduct2)
+            //.ThenBy(x => x.LineProduct3)
+             .ThenBy(x => x.Brand)
+             .ThenBy(x => System.Text.RegularExpressions.Regex.Replace(
+        x.ArticleDescription.Trim(), @"\s+", " "))
+            .ToList();
+            if (GroupDay != null && GroupDay.Count > 0)
+            {
+                var AgrupadorDay = GroupDay.First();
+                    <tr class="table-secondary parent_@AgrupadorDay.GroupId" data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId">
+                        <td colspan="14" class="text-left">
+                            <span>
+                                @AgrupadorDay.LineProduct
+                            </span>
+                        </td>
+                    </tr>
+                    foreach (var Item in GroupDay)
+                    {
+                        <tr class=" child_@AgrupadorDay.GroupId" data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-articleid="@Item.ArticleId" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id" data-WhsItem="@Item.WarehouseItemId" data-whslotitem="@Item.Warehouse_LotItem_Id">
+                            <td>
+                                @Item.LineProduct
+                            </td>
+                            <td>
+                                @Item.LineProduct2
+                            </td>
+                            <td>
+                                @Item.LineProduct3
+                            </td>
+                            <td>
+                                @Item.Code
+                            </td>
+                            <td>
+                                @Item.Article
+                                <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+                            </td>
+                            <td>
+                                @Item.Brand
+
+                            </td>
+                            <td>
+                                @Item.ArticleDescription
+                            </td>
+                            <td class="hidden-column">
+                                @Item.Serie
+                            </td>
+                            @if (Admin)
+                            {
+                                <td>
+                                    @Item.Serie
+                                </td>
+                                <td>
+                                    @string.Format("{0:n0}", @Item.CurrentQuantity)
+                                </td>
+                            }
+
+                            <td class="text-right td_Count-@Item.ArticleId td_count">
+                                @string.Format("{0:n0}", @Item.Count)
+                            </td>
+                        </tr>
+
+                    }
+
+                    <tr class="total-count-@AgrupadorDay.GroupId-@AgrupadorDay.SubgroupId total-row-count " data-agroupadorid="@AgrupadorDay.GroupId" data-groupid="@AgrupadorDay.GroupId" data-subgroupid="@AgrupadorDay.SubgroupId" data-group3groupid="@AgrupadorDay.Group3Id" data-daygroupid="@AgrupadorDay.DayGroupId" data-DaySubGroupId="@AgrupadorDay.DaySubGroupId">
+
+                        <td colspan="@colspan">
+                            Total Contado:
+                            <input type="hidden" name="Grupo1" value="@AgrupadorDay.GroupId" />
+                            <input type="hidden" name="Grupo2" value="@AgrupadorDay.SubgroupId" />
+                        </td>
+
+                        <td colspan="1" class="text-right tdTotalCount">
+
+
+                            @string.Format("{0:n0}", GroupDay.Sum(item => item.Count))
+                        </td>
+
+                    </tr>
+                }
+                var SubGroupDay = Model.LstInventoryArticleVM.Where(a =>
+                a.DayGroupId == DayGroupId.Key &&
+                a.SubGroupPreInventory
+                )//.OrderBy(x => x.DaySubGroupId)
+                .OrderBy(x => x.LineProduct)
+                //.ThenBy(x => x.LineProduct2)
+                //.ThenBy(x => x.LineProduct3)
+                .ThenBy(x => x.Brand)
+                .ThenBy(x => System.Text.RegularExpressions.Regex.Replace(
+                x.ArticleDescription.Trim(), @"\s+", " "))
+                .ToList();
+
+
+
+
+                var SubGroupId = SubGroupDay.GroupBy(x => x.SubgroupId)
+                
+                .ToList();
+
+                if (SubGroupDay != null && SubGroupDay.Count > 0)
+                {
+
+                    foreach (var SubGroupDayGroup in SubGroupDay.GroupBy(a => a.SubgroupId))
+                    {
+                        var SubGroupDays = SubGroupDayGroup.ToList();
+                        var AgrupadorSubDay = SubGroupDays.First();
+
+                        <tr class="table-secondary parent_@AgrupadorSubDay.SubgroupId" data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId">
+                            <td colspan="14" class="text-left">
+                                <span>
+                                    @AgrupadorSubDay.LineProduct2
+                                </span>
+                            </td>
+                        </tr>
+                        foreach (var Item in SubGroupDays)
+                        {
+                            <tr class=" child_@AgrupadorSubDay.SubgroupId" data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-articleid="@Item.ArticleId" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId" data-filterGroup2="@Item.SubgroupId" data-filterGroup3="@Item.Group3Id" data-WhsItem="@Item.WarehouseItemId" data-whslotitem="@Item.Warehouse_LotItem_Id">
+                                <td>
+                                    @Item.LineProduct
+                                </td>
+                                <td>
+                                    @Item.LineProduct2
+                                </td>
+                                <td>
+                                    @Item.LineProduct3
+                                </td>
+                                 <td>
+                                @Item.Code
+                            </td>
+                                <td>
+                                    @Item.Article
+                                    <input type="hidden" name="LotItem" value="@Item.LotItemFolio" />
+                                    <input type="hidden" name="WarehouseItem" value="@Item.WarehouseItemId" />
+                                    <input type="hidden" name="IsSerie" @if (Item.IsSerie) { <text> value="true" </text>  } else { <text> value="false" </text> } />
+
+                                </td>
+                                <td>
+                                @Item.Brand
+
+                            </td>
+                                <td>
+                                    @Item.ArticleDescription
+                                </td>
+                                <td class="hidden-column">
+                                    @Item.Serie
+                                </td>
+                                @if (Admin)
+                                {
+                                    <td>
+                                    @Item.Serie
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:n0}", @Item.CurrentQuantity)
+                                    </td>
+                                }
+                                <td class="text-right td_Count-@Item.ArticleId td_count">
+                                    @string.Format("{0:n0}", @Item.Count)
+                                </td>
+                            </tr>
+
+                        }
+
+                        <tr class="total-count-@AgrupadorSubDay.GroupId-@AgrupadorSubDay.SubgroupId total-row-count " data-agroupadorid="@AgrupadorSubDay.SubgroupId" data-groupid="@AgrupadorSubDay.GroupId" data-subgroupid="@AgrupadorSubDay.SubgroupId" data-group3groupid="@AgrupadorSubDay.Group3Id" data-daygroupid="@AgrupadorSubDay.DaySubGroupId" data-DaySubGroupId="@AgrupadorSubDay.DaySubGroupId">
+                            <td colspan="@colspan">
+                                Total Contado:
+                                <input type="hidden" name="Grupo1" value="@AgrupadorSubDay.GroupId" />
+                                <input type="hidden" name="Grupo2" value="@AgrupadorSubDay.SubgroupId" />
+                            </td>
+
+                            <td colspan="1" class="text-right tdTotalCount">
+                                @string.Format("{0:n0}", SubGroupDays.Sum(item => item.Count))
+                            </td>
+                        </tr>
+                    }
+
+
+
+
+
+
+
+                }
+            }
+        
+
+
+    }
+}

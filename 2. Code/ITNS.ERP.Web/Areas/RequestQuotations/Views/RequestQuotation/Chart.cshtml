@@ -1,0 +1,188 @@
+﻿@model ITNS.IRG.ViewModels.ChartVM
+@using ITNS.IRG.Localization
+
+@{
+    ViewBag.Title = Resource.Chart + " (" + Resource.Hours + ")" ;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Icon = "fa fa-line-chart";
+    ViewBag.btnExit = true;
+    ViewBag.btnSearch = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Request", new { Area = "RequestQuotation" });
+}
+
+<link href="~/Scripts/Plugins/jqplot/css/jquery.jqplot.min.css" rel="stylesheet" />
+<link href="~/Scripts/Plugins/jqplot/css/syntaxhighlighter/shCoreDefault.min.css" rel="stylesheet" />
+<link href="~/Scripts/Plugins/jqplot/css/syntaxhighlighter/shThemejqPlot.min.css" rel="stylesheet" />
+
+@using (Html.BeginForm("Chart", "Request", FormMethod.Post, new { @class = "form-horizontal", id = "frmChart" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="row">
+        <div class="col-sm-4 col-md-4">
+            <div class="form-group form-group-sm">
+                <label class="control-label" for="DateStart">@Resource.DateStart</label>
+                <div class="input-group date">
+                    @Html.TextBox("DateStart", null, "{0:yyyy/MM/dd}", new { @class = "form-control", @readonly = "true" })
+                    <div class="input-group-addon ">
+                        <span class="fa fa-calendar"></span>
+                    </div>
+                </div>
+            </div>
+        </div>  
+        <div class="col-sm-4 col-md-4">
+            <div class="form-group form-group-sm">
+                <label class="control-label" for="DateEnd">@Resource.DateEnd</label>
+                <div class="input-group date">
+                    @Html.TextBox("DateEnd", null, "{0:yyyy/MM/dd}", new { @class = "form-control", @readonly = "true" })
+                    <div class="input-group-addon ">
+                        <span class="fa fa-calendar"></span>
+                    </div>
+                </div>
+            </div>
+        </div>  
+        @*<div class="col-sm-3 col-md-3">
+            <div class="form-group-sm">
+                @Html.LabelFor(m => m.DateStart, new { @class = "col-sm-4 col-md-4 control-label" })
+                <div class="col-sm-8 col-md-8">
+                    @Html.TextBoxFor(m => m.DateStart, "{0:yyyy/MM/dd}", new { @class = "form-control datepicker", @readonly = "true" })
+                    @Html.ValidationMessageFor(m => m.DateStart)
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3 col-md-3">
+            <div class="form-group-sm">
+                @Html.LabelFor(m => m.DateEnd, new { @class = "col-sm-4 col-md-4 control-label" })
+                <div class="col-sm-8 col-md-8">
+                    @Html.TextBoxFor(m => m.DateEnd, "{0:yyyy/MM/dd}", new { @class = "form-control datepicker", @readonly = "true" })
+                    @Html.ValidationMessageFor(m => m.DateEnd)
+                </div>
+            </div>
+        </div>*@
+    </div>
+}
+
+<br />
+<div class="row">
+    <div class="col-sm-12 col-md-12 text-center">
+        <h4><strong>@Resource.ChartTitleHours</strong></h4>
+    </div>
+</div>
+
+<div class="row">
+    <a id="btnReset" class="btn btn-info btn-xs">
+        <i class="fa fa-undo"></i>
+        @Resource.ResetZoom
+    </a>
+    <div class="col-sm-12 col-md-12">
+        <div id="chart" style="height: 450px;"></div>
+    </div>
+</div>
+
+@section scripts {
+    <!-- scripts for chart -->
+    <script src="~/Scripts/Plugins/jqplot/js/jquery.jqplot.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shCore.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shBrushJScript.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/syntaxhighlighter/shBrushXml.min.js"></script>
+
+    <!-- plugins extra -->
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.barRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.categoryAxisRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.pointLabels.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.canvasAxisLabelRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.canvasTextRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.enhancedLegendRenderer.min.js"></script>
+    <script src="~/Scripts/Plugins/jqplot/js/plugins/jqplot.cursor.js"></script>
+
+    <script>
+        "use strict";
+
+        $(start);
+
+        function start() {
+            $("#btnSearch").click(search);
+            if ("@ViewBag.Paint" == "True")
+                configChart();
+        }
+
+        function search() {
+            showLoading("@Resource.Processing");
+            $("#btnSearch").hide();
+            $("#frmChart").submit();
+        }
+
+        function configChart() {
+            var ticks = JSON.parse('@Html.Raw(Json.Encode(Model.Folio))');
+            var s1 = JSON.parse("@Html.Raw(Json.Encode(Model.Purchases1))");
+            var s2 = JSON.parse("@Html.Raw(Json.Encode(Model.Purchases2))");
+            var s3 = JSON.parse("@Html.Raw(Json.Encode(Model.Engineer1))");
+            var s4 = JSON.parse("@Html.Raw(Json.Encode(Model.Engineer2))");
+            var s5 = JSON.parse("@Html.Raw(Json.Encode(Model.Production1))");
+            var s6 = JSON.parse("@Html.Raw(Json.Encode(Model.Production2))");
+            var s7 = JSON.parse("@Html.Raw(Json.Encode(Model.Planning1))");
+            var s8 = JSON.parse("@Html.Raw(Json.Encode(Model.Planning2))");
+            var s9 = JSON.parse("@Html.Raw(Json.Encode(Model.Sales))");
+            var labels = JSON.parse('@Html.Raw(Json.Encode(Model.Labels))');
+            //var labels = ["Ventas Proceso", "Compras Recibe", "Compras Proceso", "Ingeniería  Recibe", "Ingeniería  Proceso", "Producción Recibe", "Producción Proceso", "Planeación Recibe", "Planeación Proceso"];
+            $.jqplot.config.enablePlugins = true;
+
+            //var ticks = ['Folio 1', 'Folio 2', 'Folio 3', 'Folio 4', 'Folio 5', 'Folio 6', 'Folio 7', 'Folio 8'];
+            //var labels = ['Ventas', 'Compras', 'Ingenieria', 'Produccion', 'Planeaccion'];
+            //var plot = $.jqplot('chart', [[[5, 1], [6, 2], [7, 3], [10, 4], [5, 5], [6, 6], [7, 7], [10, 8]], [[7, 1], [5, 2], [3, 3], [2, 4], [5, 5], [6, 6], [7, 7], [10, 8]], [[14, 1], [9, 2], [9, 3], [8, 4], [5, 5], [6, 6], [7, 7], [10, 8]], [[7, 1], [0, 2], [3, 3], [2, 4], [5, 5], [6, 6], [7, 7], [10, 8]], [[0, 1], [0, 2], [3, 3], [2, 4], [5, 5], [6, 6], [7, 7], [10, 8]]], {
+
+            var plot = $.jqplot("chart", [s1, s2, s3, s4, s5, s6, s7, s8, s9 ], {
+                //title: ""
+                stackSeries: true
+                ,captureRightClick: true
+                ,seriesColors: ["#00FF40", "#FF9933", "#FF6600", "#81DAF5", "#5882FA", "#FFFF00", "#FFD700", "#E6E8FA", "#C0C0C0"]//"#00FF00"
+                ,seriesDefaults: {
+                    renderer: $.jqplot.BarRenderer
+                    ,shadowAngle: 100
+                    //fill: true,
+                    //fillAndStroke: true
+                    ,rendererOptions: {
+                        barDirection: "horizontal"
+                        ,highlightMouseDown: true
+                    }
+                    ,pointLabels: { show: true, formatString: "%d" }
+                }
+                ,legend: {
+                    show: true
+                    ,renderer: $.jqplot.EnhancedLegendRenderer
+                    ,rendererOptions: {
+                        numberRows: 1
+                    }
+                    ,placement: "outsideGrid"
+                    ,labels: labels
+                    ,location: "s"
+                }
+                , axes: {
+                    //xaxis: {
+                    //    pad: 0,
+                    //    min: 1,
+                    //    max: 100,
+                    //    label: "Population Percentile",
+                    //    labelRenderer: $.jqplot.CanvasAxisLabelRenderer,
+                    //    tickInterval: 3,
+                    //    tickOptions: {
+                    //        showGridline: false
+                    //    }
+                    //},
+                   yaxis: {
+                        renderer: $.jqplot.CategoryAxisRenderer
+                        ,ticks: ticks
+                    }
+                }
+                , cursor: {
+                    show: true
+                    ,zoom: true
+                    ,showTooltipOutsideZoom: true
+                }
+            });
+
+            $("#btnReset").click(function () { plot.resetZoom() });
+        }
+    </script>
+}

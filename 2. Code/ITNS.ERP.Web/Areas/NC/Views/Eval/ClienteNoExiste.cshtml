@@ -1,0 +1,67 @@
+﻿@using ITNS.ERP.Web.ViewModels.Credit
+@{
+    Layout = null;
+    CreClienteVM Cliente = (CreClienteVM)ViewBag.Cliente;
+    string MetaMapUrl = "/NC/Customer/DataEx";
+    if (!string.IsNullOrEmpty(ViewBag.Ex))
+    {
+        //MetaMapUrl += ViewBag.Ex;
+    }
+    var ExitUrl = "/NC/Eval";
+}
+
+<div style="opacity: 0;">
+</div>
+
+@Html.Partial("pvIdentityVerificationProvider")
+
+
+<script>
+
+    window.addEventListener("load", function (event) {
+        Swal.fire({
+            icon: "info",
+            title: "Crédito Total",
+            showCancelButton: true,
+            confirmButtonColor: "green",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "Iniciar otra búsqueda",
+            confirmButtonText: "Iniciar proceso de registro",
+            customClass: {
+                actions: 'my-actions',
+                cancelButton: 'order-1 right-gap',
+                confirmButton: 'order-2',
+                denyButton: 'order-3',
+            },
+            html: `No se encontró ningún cliente con esta CURP: <br /><br /> <strong>@Cliente.CURP</strong>`,
+            allowOutsideClick: false,
+            animation: false,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                IniciarProcesoRegistro();
+            } else {
+                showLoading(`Procesando`);
+                document.location = `/NC/Eval`
+            }
+        });
+
+    });
+
+    function IniciarProcesoRegistro() {
+
+        let IdentityVerificationProvider = @ViewBag.IdentityVerificationProvider;
+
+        switch (IdentityVerificationProvider) {
+            case 0:
+                InicioRegistroMetaMap();
+                break;
+            case 1:
+                InicioRegistroTruora();
+                break;
+            default:
+                InicioRegistroMetaMap();
+                break;
+        }
+    }
+</script>
+

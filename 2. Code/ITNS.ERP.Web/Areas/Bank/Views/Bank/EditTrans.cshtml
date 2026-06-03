@@ -1,0 +1,140 @@
+﻿@model ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Edit + " " + Resource.DateOf + " " + Resource.Movement;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("TransactionDetail", "Bank", new { Area = "Bank", Id = Model.BankId });
+}
+
+@using (Html.BeginForm("EditTrans", "Bank", FormMethod.Post, new { id = "bankTransactionForm", Area = "Bank" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.BankId)
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        @Resource.BankTran
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Folio, Resource.Folio)
+                    @Html.TextBoxFor(m => m.Folio, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.Folio)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CPFolio, Resource.ComplementSheet)
+                    @Html.TextBoxFor(m => m.CPFolio, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.CPFolio)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="DateStart">@Resource.Date @Resource.Bank</label>
+                    <div class="input-group date">
+                        @Html.TextBoxFor(m => m.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Deposit, Resource.Amount3)
+                    @Html.TextBoxFor(m => m.Deposit, "{0:c2}", new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.Deposit)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Concept, Resource.Concept)
+                    @Html.TextBoxFor(m => m.Concept, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Concept)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OperationNumber, Resource.OperationNumber)
+                    @Html.TextBoxFor(m => m.OperationNumber, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.OperationNumber)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BankReferent, Resource.Reference)
+                    @Html.TextBoxFor(m => m.BankReferent, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BankReferent)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ExchangeRate, Resource.ExchangeRate)
+                    @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.ExchangeRate)
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Ch_Cancel, Resource.Cancel)
+                    @Html.CheckBoxFor(m => m.Ch_Cancel, new { @class = "form-control"})
+                    @Html.ValidationMessageFor(m => m.Ch_Cancel)
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+}
+@section Scripts {
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+        };
+        $('#btnSave').click(save);
+
+        function save() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        $('#DateBank').change(function () { 
+                showLoading(labels.processing);
+                var model = {
+                    Date: $("#DateBank").val()
+                    , BankId: $("#BankId").val()
+                    , BankDesId: $("#BankId").val()
+                };
+            var request = $.ajax({
+                   url: "@Url.Action("GetTC")"
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+                request.done(function (data) {
+                    $("#ExchangeRate").val(data);
+                    hideLoading();
+                });
+                request.fail(function (jqXHR, textStatus) {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }); 
+        });
+    </script>
+}

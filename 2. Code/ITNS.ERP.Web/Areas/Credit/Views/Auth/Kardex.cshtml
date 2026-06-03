@@ -1,0 +1,77 @@
+﻿@model ITNS.ERP.Web.Helpers.Credit.CreditKardexVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Autorización de folio ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string Action = ViewBag.Action;
+
+    bool PuedeCancelarse = true;
+    ITNS.ERP.Web.ViewModels.Credit.CreFoliosAutorizacionVM Solicitud = ViewBag.FolioAutorizacion;
+    ITNS.ERP.Web.ViewModels.Credit.CreCancelacionCreditoVM CancelacionCredito = ViewBag.CreCancelacionCreditoVM;
+    if (CancelacionCredito != null)
+    {
+        PuedeCancelarse = CancelacionCredito.PuedeCancelarse;
+    }
+    ViewBag.Title = "Folio " + Solicitud.Id.ToString() + " " + Solicitud.Tipo.ToString();
+    if (Solicitud.FechaAprobacion == null)
+    {
+        ViewBag.btnSave = true;
+    }
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Auth", new { Area = "Credit" });
+
+}
+
+<input type="hidden" id="SolicitudId" name="SolicitudId" value="@Solicitud.Id" />
+
+@{
+    string Tabs = string.Empty;
+    Tabs += "Solicitud||Cliente||Buró||Producto de crédito||Crédito otorgado||Equipo adquirido||Estado de cuenta";
+    string Content = string.Empty;
+    Content += @Html.Partial("pvSolicitudCancelacion", Model).ToString() + @Html.Partial("pvAprobacionNoAprobacion").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexProduct").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexBureau").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexProduct").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexCredit").ToString() + "||";
+    Content += @Html.Partial("pvCreditKardexDevice").ToString() + "||";
+    Content += @Html.Partial("pvCreditAccountStatus").ToString();
+}
+
+        <div style="float:right; padding-top:10px;">
+            <span class="badge badge-light p-2" style="font-size:10px;">
+                Crédito: @Model.Credito_Id.ToString("D8") / @Model.Credito_Estatus
+            </span>
+        </div>
+
+        @Html.BootstrapTab(Tabs, Content, 0, "tabKardexCustomer", "mt-3")
+
+        @section Scripts {
+
+            <script>
+        var Resource = {
+            "Processing": "@Html.Raw(Resource.Processing)",
+            "Error": "@Html.Raw(Resource.Error)",
+            "ServerFailure": "@Html.Raw(Resource.FailConnectServer)",
+            "SelectAnOption": "@Html.Raw(Resource.SelectAnOption)",
+            "AnUnexpectedError" : "@Html.Raw(Resource.AnUnexpectedError)"
+        }
+        var URL = {
+            "ApprovalRequest": "/Credit/Auth/ApprovalRequest",
+            "Index": "/Credit/Auth"
+        }
+        @{
+            if(Action == "Detail" || !PuedeCancelarse)
+            {
+                <text>$("textarea").prop('disabled', true);</text>
+            }
+        }
+            </script>
+            <script src="~/js/Areas/Credit/ApprovalFolio.js?v=136"></script>
+
+        }
+
+

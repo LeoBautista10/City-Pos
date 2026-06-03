@@ -1,0 +1,270 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXPVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Create + " " + Resource.Invoice;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Invoice", "Provider", new { Area = "ProviderP" });
+
+    string Action = ViewBag.Action;
+
+}
+
+<div id="Invoices" ng-controller="PPInvoices">
+    @using (Html.BeginForm("UpMultiInvoices", "Provider", FormMethod.Post, new { id = "NewComplementInvForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+        <div class="card ">
+            <div class="card-header bg-dark text-white">
+                @Resource.Information
+            </div>
+            <div class="collapse multi-collapse show" id="CollapseInformation">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                                @Html.DropDownListFor(m => m.ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.ProviderId)
+                            </div>
+                        </div>
+                        <div class="col-md-3  ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.TypeInvoiceId, Resource.TypeInvoice, new { @class = "requiredform" })
+                                @Html.DropDownListFor(m => m.TypeInvoiceId, (IEnumerable<SelectListItem>)ViewBag.TypeinvoiceProvider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.TypeInvoiceId)
+                            </div>
+                        </div>
+                        <div class="col-md-3  ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.ExpenseAccountId, Resource.ExpenseAccount, new { @class = "requiredform" })
+                                @Html.DropDownListFor(m => m.ExpenseAccountId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.ExpenseAccountId)
+                            </div>
+                        </div>
+                        <div class="col-md-3  ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.BranchId, Resource.BranchOffice, new { @class = "requiredform" })
+                                @Html.DropDownListFor(m => m.BranchId, (IEnumerable<SelectListItem>)ViewBag.BranchOffice, new { @class = "form-control comboBox", @multiple = "multiple" })
+                                @Html.ValidationMessageFor(m => m.BranchId)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Comment, Resource.Comments, new { @class = "requiredform" })
+                                @Html.TextAreaFor(m => m.Comment, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Comment)
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label requiredform ">@Resource.Select XML's</label>
+                                <div class=" input-group">
+                                    <input id="FileNameXML" type="text" class="form-control" readonly>
+                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                        <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.xml, new { @type = "file", @accept = ".xml", @style = "width: 210px;", @class = "", @multiple = "multiple" })
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.xml)
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group form-group-sm">
+                                <label class="control-label requiredform ">@Resource.Select pdf's</label>
+                                <div class=" input-group">
+                                    <input id="FileNamepdf" type="text" class="form-control" readonly>
+                                    <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                        <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.pdf, new { @type = "file", @accept = ".pdf", @style = "width: 210px;", @class = "", @multiple = "multiple" })
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.pdf)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @*Mensaje de error*@
+        <div class="modal fade" id="alertModalMD" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning text-white no-margin">
+                        <h5 id="AlertTitleMD" class="modal-title no-margin no-padding"></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="alertMessageMD"></ul>
+                    </div>
+                    <div class="modal-footer" id="Alertfooter">
+                        <button type="button" class="btn btn-outline-primary btn-xs" data-dismiss="modal">Ok</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <!--Para generación de póliza-->
+    <script>
+               var urls = {
+                   ValidCFDI: "@Url.Action("ValidCFDIMulti")",
+                   GetDataExpenseAccount: "@Url.Action("GetDataExpenseAccount")", 
+                };
+
+                var option = {
+                    National: "@ViewBag.National"
+                };
+
+                var labels = {
+                    select: "@Html.Raw(Resource.Select)"
+                    ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+                    ,warning: "@Html.Raw(Resource.Warning)"
+                    ,error: "@Html.Raw(Resource.Error)"
+                    ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+                    ,processing: "@Html.Raw(Resource.Processing)"
+                    ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+                    ,information: "@Html.Raw(Resource.Information)"
+                    ,Cancel: "@Html.Raw(Resource.Cancel)"
+                    ,PurchaseOrder: "@Html.Raw(Resource.PurchaseOrder)"
+                    , Folio: "@Html.Raw(Resource.Folio)"
+                    , Invoice: "@Html.Raw(Resource.Invoice)"
+                    , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+                    , Required: "@Html.Raw(Resource.Required)"
+                    , InvoiceValidAmount:"@Html.Raw(Resource.InvoiceNotValidAmount)"
+                };
+
+        //-------------Archivo
+        $('#pdf').change(function (e) {
+            var name = "";
+            $.each(this.files, function (index, value) {
+                name += value.name + "; ";
+            });
+            $("#FileNamepdf").val(name);
+        });
+
+        $('#xml').change(function (e) {
+
+            var name = "";
+            $.each(this.files, function (index, value) {
+                name += value.name+"; ";
+            });
+            $("#FileNameXML").val(name);
+
+            var file = this.files;
+            var string = e.target.id.split('_');
+            var count = parseInt(string[1]) + 1;
+            $("#FileNameXML" + string[1]).removeClass("input-validation-error");
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData(); 
+                formdata.append("Provider", $('#ProviderId').val());
+                for (var x = 0; x < file.length; x++) {
+                    formdata.append("fileToUpload[]", file[x]);
+                }
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.ValidCFDI);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "") {
+                                alertModalMD(labels.error + " en Factura " + count, error, "fa fa-check-circle");
+                               
+                                $("#FileNameXML" + string[1]).val("");
+                                $("#Invoices_" + string[1] + "__xml").val("");
+                                $("#FileNameXML" + string[1]).addClass("input-validation-error");
+                                $("#xml").val('');
+                                $("#FileNameXML").val('');
+                            }
+                            else {
+                                $("#PanelFiles" + string[1]).show();
+                                alertModal(labels.information, labels.InvoiceValid, "fa fa-check-circle");
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            $("#PanelFiles" + string[1]).hide();
+                            alertModal(labels.information, labels.InvoiceValid, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+        });
+
+        function alertModalMD(title, message, titleIcon) {
+            $("#alertSpanMD").remove();
+
+            if (title != null && title != "")
+                $("#AlertTitleMD").text(title);
+
+            if (message != null && message != "") {
+                $("#alertMessageMD li").remove();
+                $("#alertMessageMD").append(message);
+            }
+
+            if (titleIcon != null && titleIcon != "")
+                $("#AlertTitleMD").before("<span id='alertSpanMD' style='width: 35px; height: 30px; float: left;'><i style='margin-top: 4px;' class='" + titleIcon + " fa-2x'></i></span>")
+
+            $("#alertModalMD").appendTo("body").modal("show");
+        }
+
+        $("#btnSave").click(function () {
+            showLoading(labels.processing);
+            $('#btnSave').hide();
+            $('#NewComplementInvForm').submit();
+        });
+
+        $('#ProviderId').change(function () {
+            getExpenseAccount();
+        });
+
+        function getExpenseAccount() {
+                if ($("#ProviderId").val() != "") {
+                    showLoading(labels.processing);
+                    var request = $.ajax({
+                        url: urls.GetDataExpenseAccount
+                        , method: 'POST'
+                        , data: { Id: $("#ProviderId").val() }
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        $('#ExpenseAccountId').html('');
+
+                        $('#ExpenseAccountId').append($('<option>', {
+                            value: ""
+                            , text: labels.select
+                        }));
+
+                        $.each(data, function (i, item) {
+                            $('#ExpenseAccountId').append($('<option>', {
+                                value: item.Cat_AccountId_FK
+                                , text: item.Account
+                            }));
+                        });
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        Alert(labels.failConnectServer, "error");
+                    });
+                }
+        }
+    </script>
+}

@@ -1,0 +1,127 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.StateVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Catalog + " " + Resource.State;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "State", new { Area = "Catalog" });
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Index", "State", FormMethod.Post, new { id = "StateForm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="card">
+        <div class="card-header bg-dark text-white">@Resource.Filters </div>
+        <div class="card-body">
+            <div class="col-md-4">
+                <div class="form-group  form-group-sm">
+                    @Html.Label("CountryId", Resource.Country, new { @class = "col-md-4 control-label" })
+                    <div class="col-md-8">
+                        @Html.DropDownList("CountryId", (IEnumerable<SelectListItem>)ViewBag.Country, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="dtState" data-pagination="true"
+                   data-page-size="100"
+                   data-page-list="[5, 10, 25, 50, 100, 200]"
+                   data-show-export="true"
+                   data-show-columns="true"
+                   data-cookie="true"
+                   data-cookie-id-table="dtState"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-click-to-select="true"
+                   data-select-item-name="state"
+                   data-search="true"
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>
+                            @Resource.Code
+                        </th>
+                        <th>
+                            @Resource.Name
+                        </th>
+                        <th>
+                            @Resource.Abbreviated
+                        </th>
+                        <th>@Resource.CustomsCode</th>
+                        <th>
+                            @Resource.Country
+                        </th>
+                        <th>
+                            @Resource.Active
+                        </th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="widget-toolbar" role="menu">
+                                        <a href="@Url.Action("Edit", "State", new { ID = item.ID, Area = "Catalog"}) " class="btn btn-sm btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                            <i class="fa fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    @item.Code
+                                </td>
+                                <td>
+                                    @item.Name
+                                </td>
+                                <td>
+                                    @item.Abbreviated
+                                </td>
+                                <td>@item.CustomsCode</td>
+                                <td>
+                                    @item.Country
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Active)
+                                    {
+                                        @Resource.Yes
+                                    }
+                                    else
+                                    {
+                                        @Resource.No}
+                                    @*@Html.DisplayFor(m => item.Active)*@
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#StateForm").submit();
+        });
+    </script>
+}
+
+
+
+

@@ -1,0 +1,721 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.ReportsCredits.RPortafolioDetailsVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Consulta Detalle de Cartera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //ViewBag.BtnNew = true;
+
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+
+    DateTime DateEnd = DateTime.Now;
+
+    IEnumerable<ITNS.ERP.Model.EstatusCredito> StatusId = new List<ITNS.ERP.Model.EstatusCredito>();
+
+    if (ViewBag.StatusId != null)
+    {
+        StatusId = ViewBag.StatusId;
+    }
+
+
+}
+
+@using (Html.BeginForm("ReportDetailPortafolio", "ReportCR", FormMethod.Post, new { id = "PaymentsReceivedBranchForm", Area = "Credit" }))
+{
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Date</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Date</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Division</label>
+                            @Html.DropDownList("DivsionId", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Zone</label>
+                            @Html.DropDownList("ZoneId", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.State</label>
+                            @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.City</label>
+                            @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("PlazaId", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Status</label>
+                            @Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Estatus, Resource.SelectAnOption + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchOffice</label>
+                            @Html.DropDownList("WarehouseId", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Seller</label>
+                            @Html.DropDownList("SellerId", (IEnumerable<SelectListItem>)ViewBag.Sellers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCompany"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtArticleType"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Origin @Resource.Credit
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Division
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Zone
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.State
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.City
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Plaza
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller @Resource.Credit
+                                    </th>
+                                    <th data-sortable="true" class="text-center">
+                                        @Resource.Seller @Resource.Credit @Resource.Active
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Seller @Resource.Equipment
+                                    </th>
+                                    <th data-sortable="true" class="text-center">
+                                        @Resource.Seller @Resource.Equipment @Resource.Active
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name @Resource.Client
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CURP @Resource.Client
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Gender
+                                    </th>
+                                    <th data-sortable="true">
+                                        Edad
+                                    </th>
+                                    <th data-sortable="true">
+                                        Telefono @Resource.Client
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Address @Resource.Client
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.SubmittedProof
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref1 @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref1 Telefono
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref1 @Resource.Address
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref2 @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref2 Telefono
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ref2 @Resource.Address
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CustomerRatings
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.CircleRating
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BureauRating
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Type Scoring
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeCredit
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Product @Resource.Credit
+                                    </th>
+                                    <th data-sortable="true">
+                                        # @Resource.Credit
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ActivationDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PlannedCompletionDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.AmountProduct
+                                    </th>
+                                    <th data-sortable="true">
+                                        Monto Preautorizado
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Term
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Brand
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Model
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RAM
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Processor
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Screen
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.IMEI
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.IMEI 2
+                                    </th>
+                                    <th>
+                                        @Resource.Padlock
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Price @Resource.Sale
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Payment @Resource.Initial
+                                    </th>
+                                    <th data-sortable="true">
+                                        Pago Enganche
+                                    </th>
+                                    <th data-sortable="true">
+                                        % @Resource.Deposit
+                                    </th>
+                                    <th data-sortable="true">
+                                        Pago Comisiones
+                                    </th>
+                                    <th data-sortable="true">
+                                        Pago Diferencial
+                                    </th>
+                                    <th data-sortable="true">
+                                        Pago Adicional
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total Capital
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total @Resource.Interest
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total @Resource.Credit
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.AnnualInterest
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.WeeklyPayment
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total Pagado
+                                    </th>
+                                    <th data-sortable="true">
+                                        Capital Pagado
+                                    </th>
+                                    <th data-sortable="true">
+                                        Intereses Pagados
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total Pendiente
+                                    </th>
+                                    <th data-sortable="true">
+                                        Capital Pendiente
+                                    </th>
+                                    <th data-sortable="true">
+                                        Intereses Pendientes
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total Importe Vencido
+                                    </th>
+                                    <th data-sortable="true">
+                                        Capital Vencido
+                                    </th>
+                                    <th data-sortable="true">
+                                        Intereses Vencidos
+                                    </th>
+                                    <th data-sortable="true">
+                                        Total por Vencer
+                                    </th>
+                                    <th data-sortable="true">
+                                        Capital por Vencer
+                                    </th>
+                                    <th data-sortable="true">
+                                        Intereses por Vencer
+                                    </th>
+                                    <th data-sortable="true">
+                                        Plazos Pagados
+                                    </th>
+                                    <th data-sortable="true">
+                                        Plazos Pendientes
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Deadlines Atrasados
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ultimo Comentario @Resource.Collection
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Last2 @Resource.Date @Resource.Payment
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Next @Resource.Date @Resource.Of2.ToLower() @Resource.Payment
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        @item.OrigenCredito
+                                    </td>
+                                    <td>
+                                        @item.Division
+                                    </td>
+                                    <td>
+                                        @item.Zona
+                                    </td>
+                                    <td>
+                                        @item.Estado
+                                    </td>
+                                    <td>
+                                        @item.Ciudad
+                                    </td>
+                                    <td>
+                                        @item.Plaza
+                                    </td>
+                                    <td>
+                                        @item.Sucursal
+                                    </td>
+                                    <td>
+                                        @item.NombreVendedor
+                                    </td>
+                                    <td>
+                                        @item.VendedorCreditoActivo
+                                    </td>
+                                    <td>
+                                        @item.NombreVendedorVenta
+                                    </td>
+                                    <td>
+                                        @item.VendedorEquipoActivo
+                                    </td>
+                                    <td>
+                                        @item.NombreCliente
+                                    </td>
+                                    <td>
+                                        @item.CURPCliente
+                                    </td>
+                                    <td class="text-center">
+                                        @item.GeneroCliente
+                                    </td>
+                                    <td>
+                                        @item.Edad
+                                    </td>
+                                    <td>
+                                        @item.TelefonoCliente
+                                    </td>
+                                    <td>
+                                        @item.DireccionCliente
+                                    </td>
+                                    <td class="text-center">
+                                        @item.EntregoComprabante
+                                    </td>
+                                    <td>
+                                        @item.ClientePrimeraReferenciaNombre
+                                    </td>
+                                    <td>
+                                        @item.ClientePrimeraReferenciaTelefono
+                                    </td>
+                                    <td>
+                                        @item.ClientePrimeraReferenciaDireccion
+                                    </td>
+                                    <td>
+                                        @item.ClienteSegundaReferenciaNombre
+                                    </td>
+                                    <td>
+                                        @item.ClienteSegundaReferenciaTelefono
+                                    </td>
+                                    <td>
+                                        @item.ClienteSegundaReferenciaDireccion
+                                    </td>
+                                    <td class="text-right">
+                                        @item.CalifBuroCredito
+                                    </td>
+                                    <td class="text-right">
+                                        @item.CalifCirculoCredito
+                                    </td>
+                                    <td class="text-right">
+                                        @item.CalifBuro
+                                    </td>
+                                    <td class="text-center">
+                                        @item.TipoScoring
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Tipo_Credito
+                                    </td>
+
+                                    <td class="text-center">
+                                        @item.Producto_Credito
+                                    </td>
+                                    <td class="text-center">
+                                        @item.NumCredito.ToString("D8")
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Fecha_Activacion_Credito
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Fecha_Planeada_TerminacionCredito
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Estatus_Credito
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Monto_Autorizado)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Monto_PreAutorizado)
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Plazo
+                                    </td>
+                                    <td>
+                                        @item.MarcaDispositivo
+                                    </td>
+                                    <td>
+                                        @item.ModeloDispositivo
+                                    </td>
+                                    <td>
+                                        @item.ArticuloDispositivo
+                                    </td>
+                                    <td>
+                                        @item.DispositivoRAM
+                                    </td>
+                                    <td class="text-center">
+                                        @item.DispositivoProcesador
+                                    </td>
+                                    <td class="text-center">
+                                        @item.DispositivoPantalla
+                                    </td>
+                                    <td>
+                                        @item.IMEI
+                                    </td>
+                                    <td>
+                                        @item.IMEI2
+                                    </td>
+                                    <td>
+                                        @item.CandadoDispositivo
+                                    </td>
+                                    <td class="text-right">
+
+                                        @*money*@
+
+                                        @string.Format("{0:c2}", item.Precio_Venta)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Inicial)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Enganche)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:0.##}%", item.PorcentajeEnganche)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Comisiones)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Diferencial)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Adicional)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Total_Capital)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", @item.Total_Interes)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.TotalCredito)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:F2}", item.Interes_Anual)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Pago_Semanal)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.TotalPagado)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Capital_Pagado)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Intereses_Pagados)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.TotalPendiente)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Capital_Pendiente)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Intereses_Pendientes)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Total_Importe_Vencido)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Capital_Vencido)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Intereses_Vencidos)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.TotalPorVencer)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.CapitalPorVencer)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.InteresesPorVencer)
+                                    </td>
+                                    <td class="text-right">
+                                        @item.PLazos_Pagados
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Plazos_Pendientes
+                                    </td>
+                                    <td class="text-right">
+                                        @item.PlazosAtrasados
+                                    </td>
+                                    <td>
+                                        @item.UltimoComentarioCobranza
+                                    </td>
+                                    <td class="text-right">
+                                        @item.FechaUltimoPago
+                                    </td>
+                                    <td class="text-right">
+                                        @item.FechaSiguentePago
+                                    </td>
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    <script>
+
+
+           var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#PaymentsReceivedBranchForm").submit();
+        });
+
+         var urls = {
+             DownLoadReportIndex:"@Url.Action("GetExcelReportDetailPortafolio")"
+        }
+
+        var StatusId = JSON.parse('@Html.Raw(Json.Encode(StatusId))');
+
+         'use strict';
+        $(start);
+
+        function start() {
+            $('#State').change();
+            $('#StatusId').val(StatusId).change();
+        }
+
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                var model = {
+                    StateId: $('#State').val()
+                };
+
+                if (model.StateId !== null && model.StateId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetCityForState")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+
+
+
+    </script>
+}
+
+

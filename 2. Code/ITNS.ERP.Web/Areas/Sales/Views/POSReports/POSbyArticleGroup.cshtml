@@ -1,0 +1,362 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POSReports.POSReportItemsVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.SalesWithArticle+" | " + Resource.Group;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "POS", new { Area = "Sales" });
+    bool UserAdmin = ViewBag.UserAdmin;
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+    string Cl2 = ViewBag.Classification2;
+
+}
+
+@using (Html.BeginForm("POSbyArticleGroup", "POSReports", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="TypeSale">@Resource.TypeSale </label>
+                            @Html.DropDownList("RetailTypeSale", (IEnumerable<SelectListItem>)ViewBag.RetailTypeSale, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="Brand">@Resource.Brand</label>
+                            @Html.DropDownList("BrandId", (IEnumerable<SelectListItem>)ViewBag.Brand, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    @if (Cl2 != null && Cl2 != Resource.Classification2)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@Cl2</label>
+                                @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice </label>
+                            @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="Customer">@Resource.Customer </label>
+                            @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="Group">@Resource.Group </label>
+                            @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+
+                            @Html.Label("Folio", Resource.Ticket, new { @class = "" })
+                            @Html.TextBox("Folio", "", new { @class = "form-control  text-right" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPOS"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th>Ticket</th>
+                                <th>@Resource.Status</th>
+                                <th>@Resource.Article</th>
+                                <th>@Resource.Group</th>
+                                <th>@Resource.TypeSale</th>
+                                <th>@Resource.Reference</th>
+                                <th> @Resource.Customer</th>
+                                <th>
+                                    @Resource.Date
+                                </th>
+                                <th>
+                                    @Resource.Seller
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Quantity
+                                </th>
+                                <th class="text-right">
+
+                                    @Resource.Prices
+                                </th>
+                                <th class="text-right">
+
+                                    @Resource.Total
+                                </th>
+                                <th>
+
+                                    @Resource.Invoice
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var Group in Model.Select(s => s.Group).Distinct())
+                                {
+                                    <tr><td colspan="16" class="alert alert-info"><b>@Group</b></td></tr>
+
+                                    foreach (var item in Model.Where(w => w.Group == Group))
+                                    {
+
+                                        string spanStatusColor = "";
+                                        bool enablePrintTicket = true;
+
+                                        <tr>
+
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @switch (item.Status)
+                                                    {
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Ticket:
+                                                        
+                                                            spanStatusColor = "info";
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosFactura:
+                                                       
+                                                            spanStatusColor = "info";
+                                                            enablePrintTicket = false;
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoDatosAuditoria:
+                                                      
+
+                                                            spanStatusColor = "info";
+                                                            enablePrintTicket = false;
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.RecargaProceso:
+                                                       
+
+                                                            spanStatusColor = "info";
+                                                            enablePrintTicket = false;
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaCerrada:
+                                                            spanStatusColor = "success";
+
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Facturado:
+                                                            spanStatusColor = "success";
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CanceladoParcial:
+                                                            spanStatusColor = "warning";
+                                                        
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Cancelado:
+                                                            spanStatusColor = "danger";
+                                                   
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.CapturandoProspecto:
+                                                      
+                                                            spanStatusColor = "info";
+                                                            enablePrintTicket = false;
+
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.Apartado:
+                                                            spanStatusColor = "info";
+
+                                                            break;
+                                                        case ITNS.ERP.Model.System.enums.Retail.POSStatus.VentaTerminada:
+                                                            spanStatusColor = "warning";
+                                                            break;
+                                                    }
+
+                                                    @if (enablePrintTicket)
+                                                    {
+                                                        <a href="@Url.Action("TicketPDF", "POS", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Ticket">
+                                                            <i class="fas fa-file-pdf"></i>
+                                                        </a>
+                                                    }
+                                                    <a href="@Url.Action("Detail", "POS", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+
+
+
+
+                                                </div>
+                                            </td>
+                                            <td>@item.Folio</td>
+                                            <td>
+                                                <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+                                                @if (item.POSReturn != null)
+                                                {
+                                                    <span class="badge purple">@Resource.Return1</span>
+                                                }
+                                            </td>
+                                            <td>@item.ItemDescription</td>
+                                            <td>@item.Group</td>
+                                            <td> @item.RetailTypeSale</td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "POS", new { Id = item.SA_POS_OriginId, Area = "Sales" })" target="_blank" title="@Resource.Detail">
+                                                    @item.SA_POS_OriginFolio
+                                                </a>
+
+                                            </td>
+                                            <td> @item.Cat_Customer</td>
+                                            <td>
+                                                @item.CreatedDate
+                                            </td>
+                                            <td>
+                                                @item.CreatedUserName
+                                            </td>
+                                            <td>
+                                                @item.BranchOffice
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.Quantity)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Price)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c2}", item.Total)
+                                            </td>
+                                            <td class="text-center">
+                                                @if (item.RequireInvoice)
+                                                {
+                                                    <span>@Resource.Yes</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@Resource.No</span>
+                                                }
+                                            </td>
+
+                                        </tr>
+
+                                    }
+
+                        <tr>
+                            <td colspan="11" class="alert alert-light text-right"><b>@Resource.Total</b></td>
+                            <td class="alert alert-light text-right">
+                                <b> @string.Format("{0:N0}", Model.Where(w => w.Group == Group).Sum(s => s.Qty))</b>
+                            </td>
+                            <td class="alert alert-light"> </td>
+                            <td class="alert alert-light text-right">
+                                <b> @string.Format("{0:c2}", Model.Where(w => w.Group == Group).Sum(s => s.Total))</b>
+                            </td>
+                            <td class="alert alert-light"> </td>
+                        </tr>
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSForm').submit();
+        });
+
+          var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelPOSbyArticleGroup")"
+          };
+    </script>
+}
+

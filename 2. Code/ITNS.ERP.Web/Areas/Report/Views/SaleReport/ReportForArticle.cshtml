@@ -1,0 +1,390 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.Reports.InvoiceReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.NetSalesByProduct;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+    DateTime DateStart = DateTime.Now.AddDays(-(DateTime.Now.Day - 1));
+    DateTime DateEnd = DateTime.Now;
+}
+
+<style>
+    b {
+        font-size: 14px;
+    }
+
+    .bgColorRow {
+        background-color: #F37970;
+    }
+</style>
+
+@using (Html.BeginForm("ReportForArticle", "SaleReport", FormMethod.Post, new { id = "InvoiceRForm", Area = "Report" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.RequiredDate  @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @*<div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            @Html.Label(Resource.Applicant, new { @class = "control-label" })
+                            @Html.DropDownList("cmbApplicant", (IEnumerable<SelectListItem>)ViewBag.Users, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.Customer</label>
+                            @Html.DropDownList("Customer", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="Status">@Resource.ConsignedTo</label>
+                            @Html.DropDownList("ConsignedTo", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        </div>
+                    </div>*@
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Article</label>
+                        @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Currency</label>
+                        @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.TypeInvoice</label>
+                        @Html.DropDownList("CmbTypeInvoice", (IEnumerable<SelectListItem>)ViewBag.TypeInvoice, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtOrders"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtOrders"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitOf <br /> @Resource.Measure
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Amount
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th>
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.UnitPrice
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.VAT
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Subtotal <br /> USD
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Subtotal <br /> MXN
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.UnitPrice <br /> MXN
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.UnitCost<br /> MXN
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Utility
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Utility %
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Cost<br />
+                                        @Resource.Total MXN
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        @Resource.Utility
+                                        <br />
+                                        @Resource.Total MXN
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        %  @Resource.Utility
+                                        <br />
+                                        @Resource.Total
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        decimal CostoTotalMXN = 0;
+                                        CostoTotalMXN = (item.Amount * item.UnitCost) * item.ExchangeRate;
+                                        string ColorTxt = "";
+                                        <tr>
+                                            <td>
+                                                @item.Seller
+                                            </td>
+                                            <td>
+                                                @item.Code
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td>
+                                                @item.UM
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n4}", item.Amount)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Currency)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.PU)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.IVA)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Total)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal_USD)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.Subtotal_MX)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.PU_MXN)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.UnitCost)
+                                            </td>
+                                            <td class="text-right">
+                                                @if (item.Utility < 0)
+                                                {
+                                                    ColorTxt = "text-danger";
+                                                }
+                                                <span class="@ColorTxt">
+                                                    @string.Format("{0:c4}", item.Utility)
+                                                </span>
+
+                                            </td>
+                                            <td class="text-right">
+                                                <span class="@ColorTxt">
+                                                    @string.Format("{0:0.00} %", (item.Utility/(item.Subtotal_MX==0?1:item.Subtotal_MX)) * 100)
+                                                </span>
+
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", CostoTotalMXN)
+                                            </td>
+                                            <td class="text-right">
+                                                @{
+                                                    ColorTxt = "";
+
+                                                    decimal utilityTotalMXN = (item.Subtotal_MX - CostoTotalMXN);
+                                                    if (utilityTotalMXN < 0)
+                                                    {
+                                                        ColorTxt = "text-danger";
+                                                    }
+                                                }
+
+                                                <span class="@ColorTxt">
+                                                    @string.Format("{0:c4}", utilityTotalMXN)
+                                                </span>
+
+                                            </td>
+                                            <td class="text-right">
+                                                @{
+                                                   //decimal subtotal = (item.Subtotal_MX - (item.Amount * item.UnitCost));
+                                                   // subtotal = subtotal == 0 ? 1 : subtotal;
+                                                }
+                                                <span class="@ColorTxt">
+
+                                                    @string.Format("{0:0.00} %", (utilityTotalMXN /  (item.Subtotal_MX==0?1:item.Subtotal_MX)) * 100)
+                                                </span>
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7" align="right">
+                                        <b>
+                                            @Resource.Total:
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_USD))
+                                        </b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b>
+                                            @string.Format("{0:c4}", Model.Sum(a => a.Subtotal_MX))
+                                        </b>
+                                    </td>
+                                    <td colspan="11" class="text-right"></td>
+                                </tr>
+
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+         var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+        $('#Customer').change(function () {
+
+            $('#ConsignedTo').html('');
+
+            var Id = $(this).val();
+
+            if (Id == "" || Id == null)
+                return;
+
+            showLoading(labels.processing);
+            var request = $.ajax({
+                url: "@Url.Action("GetShipTo")"
+                , method: 'POST'
+                , data: { CustomerId: Id }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+
+
+                $('#ConsignedTo').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#ConsignedTo').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                        , Selected: item.Selected
+                    }));
+                });
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        });
+
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#InvoiceRForm").submit();
+        });
+    </script>
+}

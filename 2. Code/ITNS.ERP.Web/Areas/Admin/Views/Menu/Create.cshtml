@@ -1,0 +1,327 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Admin.MenuVM
+@{
+    ViewBag.Title = "Estructura de menú del sistema";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Admin/Menu/IndexB/" + ViewBag.ParentId;
+    Model.Name = "Nuevo item";
+    Model.ParentId = ViewBag.ParentId;
+    ViewBag.btnSave = true;
+
+    var Tree = (IEnumerable<ITNS.ERP.Web.ViewModels.Admin.MenuVM>)ViewBag.Tree;
+
+}
+
+
+<style>
+
+    .btn-white {
+        background-color: #fff;
+    }
+
+    .icon-set, .icon-del {
+        cursor: pointer;
+    }
+
+
+    .tblListado {
+        border: solid 1px #efefef;
+        border-collapse: collapse;
+        padding: 10px;
+        width: 100%;
+    }
+
+        .tblListado th {
+            background-color: #efefef;
+            font-weight: bold;
+        }
+
+        .tblListado tbody td {
+            border-bottom: solid 1px #ccc;
+            padding: 10px;
+        }
+
+    .grey {
+        background-color: #efefef;
+    }
+
+    .level-0 {
+        padding-left: 0px;
+    }
+
+    .level-1 {
+        padding-left: 30px;
+    }
+
+    .level-2 {
+        padding-left: 45px;
+    }
+
+    .level-3 {
+        padding-left: 60px;
+    }
+
+    #NewParentId {
+        width: 100%;
+    }
+</style>
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        <div style="float:right;">
+            Depende de @ViewBag.ParentName
+        </div>
+        Menú @Model.Name
+    </div>
+    <div class="card-body">
+
+        <form action="/Admin/Menu/CreateMenuItem" method="post" id="frmMenu">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="menuItems" name="menuItems" />
+
+            <div class="row">
+
+                <div class="col-md-3 mb-3">
+
+                    <div class="form-group form-group">
+                        @Html.LabelFor(a => a.Name, Resource.Text, new { @class = "control-label" })
+                        @Html.TextBoxFor(a => a.Name, "", new { @class = " form-control", @autocomplete = "off", @oninput = "broadcast(event)", @broadcasting = "NewItemName" })
+                        @Html.ValidationMessageFor(a => a.Name)
+                    </div>
+
+                    <div class="form-group form-group">
+                        @Html.LabelFor(a => a.Url, "URL", new { @class = "control-label" })
+                        @Html.TextBoxFor(a => a.Url, new { @class = " form-control", @autocomplete = "off" })
+                        @Html.ValidationMessageFor(a => a.Url)
+                    </div>
+
+
+                    @Html.LabelFor(a => a.Icon, Resource.Icon, new { @class = "control-label" }) <i id="menu_icon" class="@Model.Icon"></i>
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="ícono" id="IconPrev" disabled value="@Model.Icon">
+                        <div class="input-group-append">
+                            <span class="input-group-text icon-set bg-secondary text-white" title="seleccionar ícono">...</span>
+                            <span class="input-group-text icon-del bg-danger text-white" title="eliminar ícono"><i class="fa fa-trash"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group">
+                        <br />
+                        @Html.LabelFor(a => a.Active, Resource.Active, new { @class = "" })
+                        <br />
+                        @Html.CheckBoxFor(a => a.Active, new { @class = "checkboxClass " })
+                        @Html.ValidationMessageFor(a => a.Active)
+                    </div>
+
+                </div>
+
+                <div class="col-md-5 mb-3">
+                    @{
+                        string nav = ViewBag.NavMenu;
+                        var arr = nav.Split('/');
+
+                    }
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            @foreach (var item in arr)
+                            {
+                                var a = item.ToString().Split('|');
+                                var href = "/Admin/Menu/IndexB/" + a[1].Trim();
+                                var text = a[0].Trim();
+                                <li class="breadcrumb-item"><a href="@href" style="text-decoration:underline;">@text</a></li>
+                            }
+                        </ol>
+                    </nav>
+
+                    <table class="tblListado" id="tabla-menu-items">
+                        <tr NoDrop="true" NoDrag="true" id="@Model.Id"><td class="bg-secondary text-white"><strong>Ubicación en @ViewBag.ParentName</strong></td></tr>
+                        <tr NoDrop="true" NoDrag="true">
+                            <td class="alert-success text-center">Para cambiar el orden que ocupa el menú <strong listening-to="NewItemName">@Model.Name</strong>, arrástrelo a su nueva posición.</td>
+                        </tr>
+                        <tr id="0">
+                            <td style="padding-left:30px;" id="NewItemName" listening-to="NewItemName"><strong>@Model.Name</strong></td>
+                        </tr>
+                        @{
+                            int i = 0;
+                            foreach (var item in (List<ITNS.ERP.Web.ViewModels.Admin.MenuVM>)ViewBag.MenuLocation)
+                            {
+                                i++;
+                                <tr id="@item.Id">
+                                    <td style="padding-left:30px;">
+                                        @if (item.Id == Model.Id)
+                                        {
+                                            <strong>@item.Name</strong>
+                                        }
+                                        else
+                                        {
+                                            @item.Name
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </table>
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <table class="tblListado">
+                        <tr>
+                            <td class="alert-success">
+                                Seleccione de quien depende <strong listening-to="NewItemName">@Model.Name</strong>
+                            </td>
+                        </tr>
+                    </table>
+                    <select size="30" class="" id="NewParentId">
+                        <option class="level-0" value="" selected>Raíz</option>
+                        @foreach (var level1 in Tree.OrderBy(a => a.Order))
+                        {
+                            var selected = level1.Id == ViewBag.ParentId ? "selected" : string.Empty;
+                            <option class="level-1" value="@level1.Id" @selected>@level1.Name</option>
+                            if (level1.Submenu.Any())
+                            {
+                                foreach (var level2 in level1.Submenu.OrderBy(a => a.Order))
+                                {
+                                    selected = level2.Id == ViewBag.ParentId ? "selected" : string.Empty;
+                                    <option class="level-2" value="@level2.Id" @selected>@level2.Name</option>
+                                    if (level2.Submenu.Any())
+                                    {
+                                        foreach (var level3 in level2.Submenu.OrderBy(a => a.Order))
+                                        {
+                                            selected = level3.Id == ViewBag.ParentId ? "selected" : string.Empty;
+                                            <option class="level-3" value="@level3.Id" @selected>@level3.Name</option>
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            @Html.HiddenFor(a => a.Id)
+            @Html.HiddenFor(a => a.ParentId)
+            @Html.HiddenFor(a => a.Icon)
+
+        </form>
+
+
+
+    </div>
+</div>
+
+
+<div class="modal fade" id="Fonts">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title w3-text-black">Iconos</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                @Html.Partial("_Icons")
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success btn-xs" id="btnOK" data-dismiss="modal">@Resource.Accept</button>
+                <button type="button" class="btn btn-default btn-xs" data-dismiss="modal">@Resource.Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts  {
+
+    <script src="~/Content/libs/tablednd/tablednd.js"></script>
+    <script>
+
+        $(function () {
+
+            $("#btnSave").on("click", function () {
+                $("#frmMenu").submit();
+            });
+
+            $(".icon-set").click(function () {
+                $("#Fonts").appendTo("body").modal().show();
+            });
+
+            $(".icon-del").on("click", function () {
+                $("#Icon").val('');
+                $("#IconPrev").val('');
+                $("#menu_icon").attr('class', '');
+            });
+
+            $(".item").click(function () {
+                var i = $(this).find('i');
+                console.table(i);
+                $("#menu_icon").attr('class', i.attr('class'));
+                $("#Icon").val(i.attr('class'));
+                $("#IconPrev").val(i.attr('class'));
+                $("#Fonts").modal('hide');
+            });
+
+            var table = document.getElementById("tabla-menu-items");
+            var tableDnD = new TableDnD();
+            tableDnD.onDrop = function (table, row) {
+                var rows = this.table.tBodies[0].rows;
+                var str_order = "";
+                for (var i = 0; i < rows.length; i++) {
+                    if (i == 0) continue;
+                    str_order += rows[i].id + '|';
+                }
+                document.getElementById("menuItems").value = str_order;
+            }
+            tableDnD.init(table);
+
+        });
+
+
+    </script>
+
+
+    <script>
+
+        broadcast = function (event) {
+            let broadcast = event.target.getAttribute('broadcasting');
+            let elements = document.querySelectorAll(`[listening-to="${broadcast}"]`);
+            elements.forEach(element => {
+                if (element instanceof HTMLInputElement) {
+                    element.value = event.target.value;
+                } else {
+                    element.innerHTML = '<strong>' + event.target.value + '</strong>';
+                }
+            });
+        }
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            showLoading('Sincronizando dependencia de menú...');
+            setTimeout(function () {
+                const select = document.getElementById('NewParentId');
+                const opt = select.options[select.selectedIndex];
+                select.scrollTop = (opt.offsetTop - select.offsetTop) - 15;
+                select.addEventListener("change", function () {
+                    var obj = document.getElementById("ParentId");
+                    if (obj != undefined) {
+                        obj.value = select.value;
+                    }
+                });
+                hideLoading();
+            }, 3000);
+        });
+    </script>
+
+
+}
+
+

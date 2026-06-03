@@ -1,0 +1,268 @@
+﻿
+@{
+    Layout = null;
+    var MetaMapReferenciaId = 0;
+    var MetaMapReferencia = string.Empty;
+    var MetaMapInterval = 5000;
+    if (ViewBag.MetaMapInterval != null)
+    {
+        MetaMapInterval = (int)ViewBag.MetaMapInterval * 1000;
+    }
+    if (ViewBag.MetaMapReferencia != null)
+    {
+        MetaMapReferencia = ViewBag.MetaMapReferencia;
+        MetaMapReferenciaId = (int)ViewBag.MetaMapReferenciaId;
+    }
+
+
+    var CURPAttempts = 36;
+    var CURPInterval = 5000;
+
+    if(ViewBag.CURPInterval != null)
+    {
+        CURPInterval = (int)ViewBag.CURPInterval * 1000;
+    }
+    if (ViewBag.CURPAttempts != null)
+    {
+        CURPAttempts = (int)ViewBag.CURPAttempts;
+    }
+
+}
+
+
+
+<script>
+
+        var _i = 0;
+        var _limite = @CURPAttempts;
+        var _result = "";
+        var _verificationId = "";
+        var _interval = @CURPInterval;
+        var _referencia = "@MetaMapReferencia";
+
+
+        function porcentaje(n) {
+            var v = (n * 100);
+            if (v > 100) {
+                v = 100;
+            }
+            return parseFloat(v).toFixed(0) + "%";
+        }
+
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function UpdateReference() {
+            console.log('UpdateReference with _verificationId ' + _verificationId);
+            const formData = new FormData();
+            formData.append("Id", "@MetaMapReferenciaId");
+            formData.append("Referencia", "@MetaMapReferencia");
+            formData.append("VerificationId", _verificationId);
+            $(`input[name="POS_CreditoTotalVM.MetaMapReferencia"]`).val("@MetaMapReferencia");
+            $(`input[name="POS_CreditoTotalVM.MetaMapReferenciaId"]`).val("@MetaMapReferenciaId");
+            CRE_POS_RequestData(formData, "/Credit/Eval/ActualizarReferenciaMetaMap", function (result) { });
+        }
+
+        function Validar() {
+            if (_i > _limite) { ErrorValidacion(); return; }
+            _i++;
+            showLoading("Verificando... " + porcentaje(_i / _limite));
+            setTimeout(function () {
+                GetResultVerifications();
+            }, _interval);
+        }
+
+        function GetResultVerifications() {
+
+            _result = "";
+
+            const formData = new FormData();
+            formData.append("Id", _verificationId);
+            CRE_POS_RequestData(formData, "/Credit/Eval/GetMetaMapResult", function (result) {
+
+                if (result.EstatusVerificacion == undefined) {
+
+                    SinDatos();
+
+                } else {
+
+                    if (validar_datos(result)) {
+
+                        var _status = parseInt(result.EstatusVerificacion);
+
+
+                        switch (_status) {
+
+                            case 3: // ClienteVerificado
+                            //case 6: // ClienteRevisionEnProceso
+                            //case 7: // ClienteRevisionPendiente
+                            //case 9: // ClienteVerificacionPospuesta
+                            //case 10: // ClienteRevisionVerificacionEnProceso
+
+                                _result = result;
+
+                                hideLoading();
+
+                                var mensaje = "Lectura de CURP finalizada.<hr/>";
+                                mensaje += "Continuar el proceso.";
+
+                                Swal.fire({
+                                    icon: "info",
+                                    title: "Crédito Total",
+                                    html: mensaje,
+                                    allowOutsideClick: false,
+                                    confirmButtonColor: "green",
+                                    confirmButtonText: "Continuar",
+                                }).then((result) => {
+                                    $("#Cliente_CURP").val(_result.CURP);
+                                    $("#btnSearch").click();
+                                    
+                                    //EnviarDatosMetaMap();
+                                });
+
+                                break;
+                            case 10:
+                            case 9:
+                            case 8:
+                            case 7:
+                            case 4:
+                                ErrorValidacion();
+                                break;
+                            default:
+                                SinDatos();
+                                //ErrorValidacion();
+                                break;
+
+                        }
+
+                    } else {
+
+                        SinDatos();
+
+                    }
+
+                }
+
+            });
+
+    }
+
+
+        function validar_datos(result) {
+            var datos_validos = true;
+            datos_validos &= (result.CURP != undefined && result.CURP != '');
+            return datos_validos;
+        }
+
+        function SinDatos() {
+            Validar();
+            //hideLoading();
+            //Swal.fire({
+            //    icon: "error",
+            //    title: "Crédito Total",
+            //    html: "No se ha recibido el dato del CURP.",
+            //    allowOutsideClick: false,
+            //    confirmButtonColor: "green",
+            //    confirmButtonText: "Reintentar",
+            //}).then((result) => {
+            //    Validar();
+            //});
+
+        }
+
+        function ErrorValidacion() {
+            _i = 100;
+            hideLoading();
+            Swal.fire({
+                icon: "error",
+                title: "Crédito Total",
+                html: "La lectura automática de CURP no fué posible. Favor de reintentar.",
+                allowOutsideClick: false,
+                confirmButtonColor: "green",
+                confirmButtonText: "Aceptar",
+            }).then((result) => {
+                document.location = "/Credit/Eval";
+            });
+
+        }
+
+        function EnviarDatosMetaMap() {
+
+            showLoading("Verificando...");
+
+            var rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[0];
+            var _rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[1];
+
+            _rvt.value = rvt.value;
+            document.getElementById("MetaMapData").value = JSON.stringify(_result);
+
+            $("#MetaMapCustomerData").submit();
+
+    }
+
+        function IniciarLecturaINE() {
+            document.querySelector("metamap-button").click();
+        }
+
+
+
+</script>
+
+<script src="https://web-button.metamap.com/button.js"></script>
+
+<script>
+
+
+    window.onload = function () {
+
+        const metamapButton = document.querySelector('metamap-button');
+        metamapButton.addEventListener('metamap:userFinishedSdk', ({ detail }) => {
+            showLoading("Verificando...");
+            Validar();
+        });
+        metamapButton.addEventListener('metamap:exitedSdk', ({ detail }) => {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "El proceso de verificación fue cancelado.",
+                allowOutsideClick: false,
+            }).then((result) => {
+                document.location = "/Credit/Eval";
+            });
+        });
+        metamapButton.addEventListener('metamap:userStartedSdk', ({ detail }) => {
+            _verificationId = detail.verificationId;
+            UpdateReference();
+        });
+        metamapButton.addEventListener('metamap:continuedOnAnotherDevice', ({ detail }) => {
+        });
+        metamapButton.addEventListener('metamap:loaded', ({ detail }) => {
+        });
+
+    };
+
+</script>
+
+
+
+@if (MetaMapReferenciaId == 0)
+{
+    return;
+}
+
+
+
+<metamap-button clientid="66cd03939ee067001de7447d"
+                flowId="6707eed9fc5fcc001cf87177"
+                language="es"
+                metadata='{"Referencia": "@MetaMapReferencia","Id":"@MetaMapReferenciaId", "fixedLanguage":"es"}' />
+
+
+

@@ -1,0 +1,130 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.PurchaseOrderVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ActionMenuOperation != "External")
+    {
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Index", "PurchaseOrders", new { Area = "Purchases" });
+    }
+
+    string Action = ViewBag.Action;
+
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+}
+
+@using (Html.BeginForm(Action, "PurchaseOrders", FormMethod.Post, new { id = "purchaseOrderForm", Area = "Purchases", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.CompanyId)
+    @Html.HiddenFor(m => m.Foreign)
+    @Html.HiddenFor(m => m.IVA)
+
+    if (Action == "Authorization")
+    {
+        @Html.Partial("pvAuthorization")
+    }
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                        @Resource.General
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="authorizations-tab" data-toggle="tab" href="#authorizations" role="tab" aria-controls="authorizations" aria-selected="false">
+                        @Resource.Authorizations
+                    </a>
+                </li>
+
+                @if (Action == "Detail" || Action == "Authorization")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="tabfiles-tab" data-toggle="tab" href="#tabfiles" role="tab" aria-controls="tabfiles" aria-selected="false">
+                            @Resource.Files
+                        </a>
+                    </li>
+
+                }
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+                <br />
+
+                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                    <div class="infoReadOnly">
+                        @Html.Partial("pvInfo")
+                        <br />
+                        @Html.Partial("pvArticle")
+                        <br />
+                        @if (Action == "Edit")
+                        {
+                            @Html.Partial("pvUploadFIles")
+                        }
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="authorizations" role="tabpanel" aria-labelledby="authorizations-tab">
+                    @Html.Partial("pvAuthorizations")
+                </div>
+
+                @if (Action == "Detail" || Action == "Authorization")
+                {
+                    <div class="tab-pane fade" id="tabfiles" role="tabpanel" aria-labelledby="tabfiles-tab">
+                        @Html.Partial("pvViewUploaadFiles")
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        #Total {
+            font-size: 18px;
+            font-weight: bolder;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/PurchaseOrder.js?v=256"></script>
+    <script src="~/js/Areas/Purchases/UploadFiles.js?v=1"></script>
+    <script>
+        var dataValues = {
+            Action: "@Action"
+            ,Foreign: "@Model.Foreign"
+            ,IVA: "@Model.IVA"
+        };
+
+        var urls = {
+            GetRequsitionItems: "@Url.Action("GetRequsitionItems")"
+            , GetProviderForeing: "@Url.Action("GetProviderForeing")"
+
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+    </script>
+}

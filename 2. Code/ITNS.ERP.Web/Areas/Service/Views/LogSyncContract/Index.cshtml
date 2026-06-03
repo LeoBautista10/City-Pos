@@ -1,0 +1,148 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.LogVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Log + " " + Resource.Contract;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+@using (Html.BeginForm("Index", "LogSyncContract", FormMethod.Post, new { id = "FormContract", Area = "Service" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("pvFilters")
+
+
+
+}
+<br/>
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    Folio @Resource.Contract
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Operation
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ProcessedSuccessfully
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Comments
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Area
+                                </th>
+                                <th data-sortable="true">
+                                    SKU
+                                </th>
+
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var log in Model)
+                                {
+
+                                    <tr class="">
+                                        <td>
+                                            @log.Date
+                                        </td>
+                                        <td>
+                                            @log.Folio
+                                        </td>
+                                        <td>
+                                            @if (log.AddModify)
+                                            {
+                                                <span class="badge badge-pill badge-info">
+                                                    @Resource.New
+                                                </span>
+
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-pill badge-warning">
+                                                    @Resource.Modifications
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (log.OperationSuccessful)
+                                            {
+                                                <span class="badge badge-pill badge-success">@Resource.SuccessfullyProcessed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-pill badge-danger">@Resource.Error</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @log.Comments
+                                        </td>
+                                        <td>
+                                            @switch (log.LogType)
+                                            {
+                                                case ITNS.ERP.Model.System.enums.LogType.Contract:
+                                                    <span>@Resource.Contract</span>
+                                                    break;
+
+
+                                            }
+                                        </td>
+                                        <td>
+                                            @foreach (var item in log.Items)
+                                            {
+                                                @item.SKU
+                                            }
+                                        </td>
+
+
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#FormContract').submit();
+        });
+    </script>
+}

@@ -1,0 +1,112 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+
+    string Action = string.IsNullOrEmpty(ViewBag.Action) ? string.Empty : ViewBag.Action;
+    string Controll = string.IsNullOrEmpty(ViewBag.Controller) ? string.Empty : ViewBag.Controller;
+    string ExitController = string.IsNullOrEmpty(ViewBag.ExitController) ? string.Empty : ViewBag.ExitController;
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/Eval";
+
+    var MesesVigenciaComprobanteDomicilio = ViewBag.MesesVigenciaComprobanteDomicilio;// ViewBag.MesesVigenciaComprobanteDomicilio;
+    var DatepickerStartDate = "-" + MesesVigenciaComprobanteDomicilio + "M";
+
+
+    ViewBag.Title = "Actualizar comprobante de domicilio";
+}
+
+@{
+    var imagenes = new List<string>();
+    imagenes.Add("ArchivoComprobante");
+}
+
+
+@Html.Partial("pvCreditSteps")
+
+
+@Html.Partial("_CssImagenes", imagenes)
+
+
+@using (Html.BeginForm(Action, Controll, FormMethod.Post, new { id = "frmComprobante", Area = "Catalogs", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvRenovarComprobante.cshtml")
+
+}
+
+
+
+
+@section Scripts {
+
+
+    @{ var v = DateTime.Now.ToOADate().ToString(); }
+    <script src="~/js/Areas/Credit/CreValidacion.js?v=@v"></script>
+    <script>var _verificationId = '';</script>
+    <script>
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+        };
+        var urls = {
+              GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getShipTo: "@Url.Action("GetShipTo")"
+            , updateShipTo: "@Url.Action("UpdateShipTo")"
+            , addShipTo: "@Url.Action("AddShipTo")"
+            , deleteShipTo: "@Url.Action("DeleteShipTo")"
+            , GetAllShipTo:"@Url.Action("GetAllShipTo")"
+            , CheckIfExists:"@Url.Action("CheckIfExists")"
+        };
+
+        $("#btnSave").on("click", function () {
+            if (!CT_CheckRequired()) {
+                CT_Mensaje_Error();
+                return;
+            } else {
+                $("#frmComprobante").submit();
+            }
+        });
+
+    </script>
+    
+
+    <script>
+        $(".input-group.date.fecha-comprobante").datepicker({
+            language: Language
+            , format: 'yyyy-mm-dd',
+            startDate: "@DatepickerStartDate",
+            endDate: "-1D",
+            autoclose: true,
+        }).on('changeDate', function (e) {
+            if (e.date == undefined) return;
+            var yyyy = e.date.getFullYear();
+            var mm = e.date.getMonth() + 1;
+            var dd = e.date.getDate();
+            if (mm < 10) { mm = "0" + mm;}
+            if (dd < 10) { dd = "0" + dd; }
+            var dt = yyyy + '-' + mm + '-' + dd;
+            $("#FechaEmisionComprobante").val(dt);
+        });
+
+        $(".input-group.date").datepicker('setDate', $("#FechaEmisionComprobante").val());
+
+    </script>
+
+}
+
+@Html.Partial("_ScriptImagenes", imagenes)
+

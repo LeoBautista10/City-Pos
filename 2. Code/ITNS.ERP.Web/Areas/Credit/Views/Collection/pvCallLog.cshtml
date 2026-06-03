@@ -1,0 +1,156 @@
+﻿
+@model ITNS.ERP.Web.Helpers.Credit.CreditKardexVM 
+@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+    List<ITNS.ERP.Web.ViewModels.Credit.CreLogLlamadasVM> Log = ViewBag.Log;
+    var CreditoId_FK = Model.Credito_Id;
+}
+
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        Log de llamadas crédito  @Model.Credito_Id
+    </div>
+    <div class="card-body">
+
+        <div class="form-group form-group-sm">
+            <label>Contacto *</label>
+            <input type="text" class="form-control" id="PersonaContactada" autocomplete="off"/>
+        </div>
+
+        <div class="form-group form-group-sm">
+            <label>Comentarios *</label>
+            <textarea class="form-control" id="Comentarios"></textarea>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Compromiso de pago &nbsp;&nbsp; <input type="checkbox" name="CompromisoPago" value="1" checked/> &nbsp;&nbsp;</label>
+                </div>
+
+            </div>
+            <div class="col-md-6">
+                <div class="form-group ">
+                    @Html.Label("Fecha compromiso", new { @class = "" })
+                    <div class="input-group date todayConfig">
+                        @Html.TextBox("FechaCompromisoPago", DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <button class="btn btn-primary btn-sm" onclick="GuardarRegistro()">Agregar</button>
+
+
+
+
+        <div class="table-responsive">
+            <table id="dtCallLog"
+                   data-pagination="true"
+                   data-page-size="100"
+                   data-page-list="[5, 10, 25, 50, 100, 200]"
+                   data-show-export="false"
+                   data-show-columns="false"
+                   data-cookie="true"
+                   data-cookie-id-table="dtCallLog"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-click-to-select="true"
+                   data-select-item-name="state"
+                   data-search="true"
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th data-sortable="true">
+                            Fecha
+                        </th>
+                        <th data-sortable="true">
+                            Contacto
+                        </th>
+                        <th data-sortable="true">
+                            Comentarios
+                        </th>
+                        <th data-sortable="true">
+                            Compromiso de pago
+                        </th>
+                        <th>
+                            Agente cobranza
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        foreach (var item in Log)
+                        {
+                            <tr>
+                                <td>@item.Created_Date</td>
+                                <td>@item.PersonaContactada</td>
+                                <td>@item.Comentarios</td>
+                                <td>@item.FechaCompromisoPago</td>
+                                <td>@item.AgenteCobranza</td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+        var CreditoId_FK = @CreditoId_FK;
+
+        async function AddRecord(formData) {
+            const response = await fetch('/Credit/Collection/AddRecord', {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            return result;
+        }
+
+
+        function GuardarRegistro(PersonaContactada, Comentarios, CompromisoPago, FechaCompromisoPago) {
+
+            var Comentarios = $("#Comentarios").val();
+            var PersonaContactada = $("#PersonaContactada").val();
+            var CompromisoPago = $("input[name='CompromisoPago']").is(":checked");
+            var FechaCompromisoPago = $("input[name='FechaCompromisoPago']").val();
+
+            if (!validar_campo("PersonaContactada") || !validar_campo("Comentarios")) {
+                return;
+            }
+
+            showLoading('Procesando');
+
+            const formData = new FormData();
+
+            formData.append("CreditoId_FK", CreditoId_FK);
+            formData.append("PersonaContactada", PersonaContactada);
+            formData.append("Comentarios", Comentarios);
+            formData.append("CompromisoPago", CompromisoPago);
+            formData.append("FechaCompromisoPago", FechaCompromisoPago);
+
+            AddRecord(formData).then(result => {
+                hideLoading();
+                if (result.status == "error") {
+                    ITNS_Modal_Message("Error", '@Html.Raw(Resource.AnUnexpectedError)', "danger");
+                    return;
+                } else {
+                    document.location.reload();
+                }
+            });
+}
+
+</script>

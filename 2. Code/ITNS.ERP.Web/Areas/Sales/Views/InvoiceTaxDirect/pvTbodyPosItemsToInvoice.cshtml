@@ -1,0 +1,142 @@
+﻿@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceTaxDirect.InvoiceTaxDirectVM
+@using ITNS.ERP.Localization
+
+@if (Model != null && Model.Lst_Items != null)
+{
+    //@Html.HiddenFor(a=>a.IVA)
+    for (int pos = 0; pos < Model.Lst_Items.Count; pos++)
+    {
+        <tr class="tr-parent parent-@Model.Lst_Items[pos].OperationToInvoiceId" >
+            <td onclick="toggleChild('@Model.Lst_Items[pos].OperationToInvoiceId')">
+                <span class="">
+                    <i id="parent-IconToggle-@Model.Lst_Items[pos].OperationToInvoiceId" class="fa-lg fas fa-caret-right "></i>
+                </span>
+                <a target="_blank" href="@Url.Action("Detail","POS",new { Id=Model.Lst_Items[pos].OperationToInvoiceId, Area="Sales"} )">
+                    @Model.Lst_Items[pos].Folio
+                </a>
+                @Html.HiddenFor(a => a.Lst_Items[pos].OperationToInvoiceId)
+                @Html.HiddenFor(a => a.Lst_Items[pos].Folio)
+
+            </td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="text-right">
+                @string.Format("{0:c2}", Model.Lst_Items[pos].SubTotal)
+                @Html.HiddenFor(a => a.Lst_Items[pos].SubTotal, new { @class = "Parent_SubTotal" })
+            </td>
+            <td class="text-right">
+                @string.Format("{0:c2}", Model.Lst_Items[pos].TotalTaxes)
+                @Html.HiddenFor(a => a.Lst_Items[pos].TotalTaxes, new { @class = "Parent_TotalTaxes" })
+            </td>
+            <td class="text-right">
+
+                @string.Format("{0:c2}", Model.Lst_Items[pos].Total)
+                @Html.HiddenFor(a => a.Lst_Items[pos].Total, new { @class = "Parent_Total" })
+            </td>
+            @if(Model.TypeSaleId==1){
+            <td class="td-CheckInvoice">
+                @Html.CheckBoxFor(a=>a.Lst_Items[pos].ToInvoice, new {@class= "form-check-input checkbxChild" })
+            </td>
+            }
+
+        </tr>
+        for (int i = 0; i < Model.Lst_Items[pos].Items.Count; i++)
+        {
+            <tr class="trchild child-parent-@Model.Lst_Items[pos].OperationToInvoiceId">
+                <td>
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].PosItemId)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].PickingListId)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].SA_SaleItemId_FK)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].Sys_TypeTaxeId)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].ImpuestoUnitario)
+                </td>
+                <td>
+                    @Model.Lst_Items[pos].Items[i].ArticleName
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].ArticleId)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].ArticleName)
+                </td>
+                <td class="text-center">
+                    @Model.Lst_Items[pos].Items[i].Code_SAT
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].Code_SAT)
+                </td>
+                <td class="text-center">
+
+                    @Model.Lst_Items[pos].Items[i].UnitOfMeasure
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].UnitOfMeasure)
+                </td>
+                <td class="text-right">
+                    @string.Format("{0:C2}", Model.Lst_Items[pos].Items[i].UnitPrice)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].UnitPrice)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].AverageCost)
+                </td>
+                <td class="text-right">
+                    @string.Format("{0:N0}", Model.Lst_Items[pos].Items[i].QuantityToBeSupplied)
+                    @Html.HiddenFor(a => a.Lst_Items[pos].Items[i].QuantityToBeSupplied)
+                </td>
+                <td class="text-right">@string.Format("{0:C2}", Model.Lst_Items[pos].Items[i].SubTotal)</td>
+                <td class="text-right ">
+                    @Html.HiddenFor(a => Model.Lst_Items[pos].Items[i].Impuesto, new { @class = "posImpuesto" })
+                    @string.Format("{0:C2}", Model.Lst_Items[pos].Items[i].Impuesto)
+
+                </td>
+                <td class="text-right ">
+                    @Html.HiddenFor(a => Model.Lst_Items[pos].Items[i].Importe, new { @class = "posImporte" })
+                    @string.Format("{0:C2}", Model.Lst_Items[pos].Items[i].Importe)
+                </td>
+                @(Model.TypeSaleId==1){
+                <td>
+                </td>
+                }
+            </tr>
+        }
+    }
+
+    <tr>
+        <td colspan="6" class="text-right subtotalPOs">@Resource.Subtotal</td>
+        <td class="text-right posSubTotal subtotalPOs">
+            @if (Model != null && Model.TypeSaleId != 1 &&Model.Lst_Items != null)
+            {
+                <span>
+                    @string.Format("{0:C2}", Model.Lst_Items.Sum(a => a.SubTotal))
+                </span>
+            }
+        </td>
+        <td class="text-right  subtotalPOs">
+            @if (Model != null )
+            {
+            <span>@string.Format("IVA({0:N2}%)", Model.IVA)</span>
+        
+            <span id="posTaxTotal">
+                @if (Model.TypeSaleId != 1 && Model.Lst_Items != null)
+                {
+
+                    @*@Html.DisplayText(string.Format("{0:C2}", Model.Lst_Items.Sum(a => a.TotalTaxes)))*@
+
+                    <span>
+                        @string.Format("{0:C2}", Model.Lst_Items.Sum(a => a.TotalTaxes))
+                    </span>
+
+                }
+            </span>    
+
+            
+            }
+        </td>
+        <td class="text-right posTotal subtotalPOs">
+            @if (Model != null && Model.TypeSaleId != 1 && Model.Lst_Items != null)
+            {
+                <span>
+                    @string.Format("{0:C2}", Model.Lst_Items.Sum(a => a.Total))
+                </span>
+            }
+        </td>
+        @(Model.TypeSaleId==1){
+        <td>
+        </td>
+        }
+    </tr>
+
+}

@@ -1,0 +1,170 @@
+﻿using ITNS.ERP.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ITNS.ERP.Synchronizer.Reports.ViewModels.Invoices
+{
+    public class InvoiceItem_ItemVM
+    {
+        public int? Id { get; set; }
+        public string Article { get; set; }
+        public string Code_SAT { get; set; }
+        public decimal? UnitPrice { get; set; }
+        public string UnitOfMeasure { get; set; }
+        public decimal? QuantityToBeSupplied { get; set; }
+        public decimal? Impuesto { get; set; }
+        public decimal? Importe { get; set; }
+        public int? SA_SaleItemId_FK { get; set; }
+        public int? ArticleId { get; set; }
+        public decimal? AverageCost { get; set; }
+
+        public string ObservationInSale { get; set; }
+        public List<string> Lots { get; set; }
+        public string Description { get; set; }
+        public string NameArticle { get; set; }
+        public string Observation { get; set; }
+        public List<string> Lst_Series { get; set; }
+        public List<Lot_Pedimento> Lst_LotPedimentos { get; set; }
+
+
+
+
+
+        public InvoiceItem_ItemVM(Model.CFDI_InvoiceItem i, decimal IVA)
+        {
+            this.Article = i.Article.Code;
+            this.NameArticle = i.Article.Name;
+            this.Code_SAT = string.Format("{0} {1}", i.Article.SAT_ProdServ_Key, i.Article.SAT_ProdServ_KeyDescription);
+            this.UnitPrice = i.UnitPrice;
+            this.QuantityToBeSupplied = i.Quantity;
+            this.Importe = i.Amount;
+            this.UnitOfMeasure = string.Format("{0}", i.Article.UnitOfMeasure.Code);
+            this.Observation = i.Observations;
+
+            if (!i.Invoice.Customer.Foreign)
+                this.Impuesto = (i.Amount * IVA) / 100;
+            else
+                Impuesto = 0;
+
+            if (i.Invoice.CustomerShipTo != null)
+            {
+                if (i.Invoice.CustomerShipTo.TypeOperationId == 1)
+                {
+                    Impuesto = 0;
+                }
+            }
+            if (i.SaleItem != null)
+                this.ObservationInSale = i.SaleItem.Comments;
+
+            if (i.PickingListItem != null)
+            {
+                if (i.PickingListItem.PickingListItemLot.Any())
+                {
+                    List<string> lst = new List<string>();
+                    List<Lot_Pedimento> ls_lotp = new List<Lot_Pedimento>();
+                    List<string> lstSerie = new List<string>();
+                    foreach (var item in i.PickingListItem.PickingListItemLot)
+                    {
+
+                        if (i.Article.ArticleTypeProduct.Count >= 2)
+                        {
+                            bool Mp = false, PT = false;
+                            string Folio = "", Pedimento = "";
+                            foreach (var typeProduct in i.Article.ArticleTypeProduct)
+                            {
+                                Mp = !Mp ? typeProduct.Sys_TypeProductId_FK == 1 : Mp;
+                                PT = !PT ? typeProduct.Sys_TypeProductId_FK == 2 : PT;
+                            }
+
+                            if (PT && Mp)
+                            {
+                                var LotItemParent = GetLotItemParent(item.Warehouse_LotItem);
+                                if (LotItemParent.ReceptionItem.Any())
+                                {
+                                    Folio = string.Format("{0}{1}", i.SaleItem.Sale.Company.CompanyStartFolio.PrefixPurchaseOrder, LotItemParent.ReceptionItem.FirstOrDefault().PurchaseOrderItem.PurchaseOrder.Folio);
+                                    Pedimento = LotItemParent.ReceptionItem.FirstOrDefault().Reception.PPInvoice != null ? LotItemParent.ReceptionItem.FirstOrDefault().Reception.PPInvoice.InvoiceFolio : "";
+
+                                    string Serie = LotItemParent.ReceptionItem.FirstOrDefault().NoSerialized;
+
+                                    if (!string.IsNullOrEmpty(Serie))
+                                    {
+                                        if (lstSerie.Count() == 0)
+                                            lstSerie.Add(Serie);
+                                        else
+                                        {
+                                            if (!lstSerie.Any(a => a == Serie))
+                                                lstSerie.Add(Serie);
+
+
+                                        }
+
+
+                                    }
+
+                                }
+
+                                if (ls_lotp.Count == 0)
+                                {
+                                    ls_lotp.Add(new Lot_Pedimento()
+                                    {
+                                        Folio_PO = Folio,
+                                        Lot = LotItemParent.Warehouse_Lot.Lot.ToString(),
+                                        Pedimento = Pedimento
+                                    });
+                                }
+                                else
+                                {
+                                    if (!ls_lotp.Any(a => a.Folio_PO == Folio))
+                                        ls_lotp.Add(new Lot_Pedimento()
+                                        {
+                                            Folio_PO = Folio,
+                                            Lot = LotItemParent.Warehouse_Lot.Lot.ToString(),
+                                            Pedimento = Pedimento
+                                        });
+                                }
+
+
+                            }
+
+                        }
+                        lst.Add(item.Warehouse_LotItem.Warehouse_Lot.Lot.ToString());
+                    }
+
+                    this.Lots = lst;
+                    this.Lst_LotPedimentos = ls_lotp;
+                    this.Lst_Series = lstSerie;
+                }
+                if (i.PickingListItem.SaleItem.Sale.CustomerShipTo.TypeOperationId == 1)
+                {
+                    Impuesto = 0;
+                }
+            }
+        }
+
+        public InvoiceItem_ItemVM()
+        {
+
+        }
+
+        public Warehouse_LotItem GetLotItemParent(Warehouse_LotItem wli)
+        {
+            if (wli.Warehouse_LotItem_Parent != null)
+            {
+                var Parent = GetLotItemParent(wli.Warehouse_LotItem_Parent);
+                return Parent;
+            }
+            else
+                return wli;
+        }
+
+        public class Lot_Pedimento
+        {
+            public string Lot { get; set; }
+            public string Folio_PO { get; set; }
+            public string Pedimento { get; set; }
+        }
+    }
+}

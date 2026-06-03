@@ -1,0 +1,324 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PaymentComplements;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Color = "";
+    string Action = ViewBag.Action;
+    DateTime DateStart = DateTime.Now.AddMonths(-1);
+    DateTime DateEnd = DateTime.Now;
+    List<int> lstStatus = null;
+
+    if (ViewBag.Lststatus != null)
+    {
+        lstStatus = ViewBag.Lststatus;
+    }
+}
+@using (Html.BeginForm("Index", "Payments", FormMethod.Post, new { id = "FormPayments", Area = "Finance", role = "form" }))
+{
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        @Resource.Filters
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                    <div class="input-group date">
+                        @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                    <div class="input-group date">
+                        @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label class="control-label" id="ChangeTittle">@Resource.Customer </label>
+                    @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label class="control-label" id="ChangeTittle">@Resource.Applicant </label>
+                    @Html.DropDownList("ApplicantId", (IEnumerable<SelectListItem>)ViewBag.Users, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label class="control-label" id="ChangeTittle">@Resource.Currency </label>
+                    @Html.DropDownList("CurrencyId", (IEnumerable<SelectListItem>)ViewBag.Cunrrencys, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label class="control-label" id="ChangeTittle">@Resource.Status </label>
+                    @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                    @Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, new { @class = "form-control comboBox", @multiple = "multiple" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCustomerRequest"
+                               data-pagination="true"
+                               data-page-size="50"
+                               data-page-list="[10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="false"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-detail-view="false"
+                               data-detail-formatter="detailFormatter"
+                               data-unique-id="Id"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+
+                                    <th>
+
+                                    </th>
+                                    <th>@Resource.Status</th>
+                                    <th> UUID</th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+
+                                    <th data-sortable="true">
+                                        @Resource.Applicant
+                                    </th>
+                                    <th>
+                                        @Resource.Customer
+                                    </th>
+                                    <th>
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th>
+                                        @Resource.Currency
+                                    </th>
+                                    <th>
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Amount USD
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Amount MXN
+                                    </th>
+                                    <th>
+                                        @Resource.Comments
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @if (ViewBag.AdminOrCXC)
+                                            {
+                                                if (item.StatusID != 8 && item.StatusID != 9 && item.StatusID != 10)
+                                                {
+                                                    if (item.UUID != "" && item.UUID != null)
+                                                    {
+                                                        <a href="#" class="btn btn-outline-danger btn-xs CancelInvoiceBtn" onclick="getDataInvoice(@item.Id);" title="@Resource.Cancel @Resource.Invoice">
+                                                            <i class="fas fa-ban"></i>
+                                                        </a>
+                                                        <a href="@Url.Action("AJAXSendMailCPWInvoice", "CXC", new { item.Id, Area = "Finance" })" target="_blank" class="btn btn-outline-dark btn-xs" title="@Resource.SendNotification">
+                                                            <i class="fas fa-envelope-open-text"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+
+                                                        <a href="#" class="btn btn-outline-danger btn-xs CancelInvoiceBtn" onclick="getDataPayment(@item.Id , @item.Folio);" title="@Resource.Cancel @Resource.Invoice">
+                                                            <i class="fas fa-ban"></i>
+                                                        </a>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <a href="@Url.Action("DowloadXMLCancellation", "Payments", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.ToDownload XML @Resource.Cancellation " target="_blank">
+                                                        <i class="fas fa-file-code"></i>
+                                                    </a>
+                                                }
+
+
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+
+                                        @switch (item.StatusID)
+                                        {
+                                            case 1:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 2:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-info";
+                                                break;
+                                            case 5:
+                                                Color = "badge-success";
+                                                break;
+                                            case 6:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 7:
+                                                Color = "badge-info";
+                                                break;
+                                            case 8:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 9:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 10:
+                                                Color = "badge-danger";
+                                                break;
+
+                                        }
+                                        <h6 class="no-margin no-padding">
+                                            <span class="badge @Color">@item.Status</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        @item.UUID
+                                    </td>
+                                    <td>
+                                        @item.FolioNomenclature
+                                    </td>
+
+                                    <td>
+                                        @item.User
+                                    </td>
+                                    <td>
+                                        @item.Customer
+                                    </td>
+
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                    </td>
+                                    <td>
+                                        @item.Currency
+                                    </td>
+                                    <td>
+                                        @item.ExchangeRate
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:0.0000}", item.AmountUSD)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:0.0000}", item.AmounMNX)
+                                    </td>
+                                    <td>
+                                        @item.Observations
+                                    </td>
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="9" class="text-right">
+                                        <h6>
+                                            <b>@Resource.Total : </b>
+                                        </h6>
+                                    </td>
+                                    <td class="text-right">
+                                        <h6>
+                                            <b>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.AmountUSD))
+                                            </b>
+
+                                        </h6>
+                                    </td>
+                                    <td class="text-right">
+                                        <h6>
+                                            <b>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.AmounMNX))
+                                            </b>
+                                        </h6>
+                                    </td>
+
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+@Html.Partial("pvModalCancel")
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/CancelPayment.js?v=102"></script>
+    <script>
+
+        var urls = {
+              CancelInvoice: "@Url.Action("CancelCFDI")"
+            , GetDataInvoice:"@Url.Action("GetDataInvoice")"
+            , CancelPago:"@Url.Action("CancelPago")"
+        }
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , cancel: "@Html.Raw(Resource.Cancel)"
+            , creditNote: "@Html.Raw(Resource.CreditNote)"
+            , issueCreditNote: "@Html.Raw(Resource.IssueCreditNote)"
+            , selectAnOption: "@Html.Raw(Resource.SelectAnOption)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , Required2: "@Html.Raw(Resource.Required2)"
+            , Comments: "@Html.Raw(Resource.Comments)"
+            , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+        }
+
+        var DataJs = {
+            lstStatus : "@Html.Raw(Json.Encode(lstStatus))"
+        }
+    </script>
+}

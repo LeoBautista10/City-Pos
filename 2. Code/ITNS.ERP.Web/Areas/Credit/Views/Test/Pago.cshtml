@@ -1,0 +1,149 @@
+﻿@using ITNS.ERP.Model;
+
+@{
+
+    ViewBag.Title = "Pago";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var Amortizaciones = new List<CreAmortizacion>();
+    var Pagos = new List<CrePagos>();
+    var PagosAmortizaciones = new List<CrePagoAmortizacion>();
+
+    if (ViewBag.Amortizaciones != null)
+    {
+        Amortizaciones = ViewBag.Amortizaciones;
+    }
+
+    if (ViewBag.PagosAmortizaciones != null)
+    {
+        PagosAmortizaciones = ViewBag.PagosAmortizaciones;
+    }
+
+    if (ViewBag.Pagos != null)
+    {
+        Pagos = ViewBag.Pagos;
+    }
+
+}
+
+
+
+<div class="card mt-3">
+    <div class="card-header  bg-dark text-white">Pago a Crédito</div>
+    <div class="card-body">
+        <form action="/Credit/Test/Pago" method="post">
+            <label>
+                Pago
+                <br />
+                <input class="form-control text-right numeric" type="text" name="Pago" value="@ViewBag.Pago" required />
+            </label>
+            <label>
+                # Crédito
+                <br />
+                <input class="form-control text-right integer" type="number" name="CreditoId" value="@ViewBag.CreditoId" required />
+            </label>
+            <input class="btn btn-xs btn-primary" type="submit" value="Aceptar" />
+        </form>
+
+        <div class="row">
+            <div class="col-md-2">
+                <p>Pagos</p>
+                <table class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th># Crédito</th>
+                            <th>Monto Pago</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            foreach (var p in Pagos)
+                            {
+                                <tr>
+                                    <td>@p.CreditoId_FK</td>
+                                    <td class="text-right">@p.MontoPago.ToString("C")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total</td>
+                            <td class="text-right">@Pagos.Sum(a => a.MontoPago).ToString("C")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+            <div class="col-md-10">
+                <p>Detalle</p>
+                <table class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th># Crédito</th>
+                            <th># Amortización</th>
+                            <th class="text-right">Monto Total</th>
+                            <th class="text-right">Capital</th>
+                            <th class="text-right">Intereses</th>
+                            <th class="text-right">Saldo Pendiente Capital</th>
+                            <th class="text-right">Saldo Pendiente Intereses</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int c= 0;
+                            foreach (var am in Amortizaciones)
+                            {
+                                c++;
+                                <tr>
+                                    <td></td>
+                                    <td>@c [ @am.Id ]</td>
+                                    <td class="text-right">@am.MontoTotal.ToString("C")</td>
+                                    <td class="text-right">@am.Capital.ToString("C")</td>
+                                    <td class="text-right">@am.Intereses.ToString("C")</td>
+                                    <td class="text-right">@am.SaldoPendienteCapital.ToString("C")</td>
+                                    <td class="text-right">@am.SaldoPendienteIntereses.ToString("C")</td>
+                                </tr>
+                                foreach (var pa in PagosAmortizaciones.Where(a => a.AmortizacionId_FK == am.Id))
+                                {
+                                    switch (pa.PagoCobertura)
+                                    {
+                                        case PagoCobertura.Capital:
+                                            break;
+                                            <tr>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td class="text-right">@pa.MontoPago.ToString("C")</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            case PagoCobertura.Intereses:
+                                                break;
+                                                <tr>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td class="text-right">@pa.MontoPago.ToString("C")</td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>
+                                        }
+                                    }
+                                }
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+
+
+    </div>
+</div>
+
+

@@ -1,0 +1,119 @@
+﻿@model ITNS.ERP.Web.Helpers.Credit.CreditKardexVM
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Model
+@{
+    Layout = null;
+
+}
+
+
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        Castigo
+    </div>
+    <div class="card-body">
+
+        @{
+
+            //  Solo créditos activos
+            if (Model.Credito_Estatus.ToString().ToLower().Contains("activo"))
+            {
+
+                if (@Model.FolioAutorizacion_Tipo == TipoFolioAutorizacion.CastigoCredito && Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Terminado || Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Aprobado)
+                {
+
+                    <div class="alert alert-danger text-center">
+                        <h6>Este crédito fue castigado. Folio @Model.FolioAutorizacion_Id.</h6>
+                    </div>
+                    return;
+
+                }
+
+                if (@Model.FolioAutorizacion_Tipo == TipoFolioAutorizacion.CastigoCredito && Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Pendiente)
+                {
+                    <div class="alert alert-danger text-center">
+                        <h6>Este crédito está en revisión en mesa de control. Folio @Model.FolioAutorizacion_Id.</h6>
+                    </div>
+                    return;
+                }
+
+                <div class="alert alert-danger text-center">
+                    <h6>Al castigar el crédito se realizará lo siguiente:</h6>
+                </div>
+                <ul>
+                    <li>Solo se puede castigar créditos activos</li>
+                    <li>Se realizará el bloqueo definitivo del equipo que fue adquirido</li>
+                    <li>Se ingresará al cliente en Buró Interno (Modo Adminsitrativo)</li>
+                    <li>Se ingresará el celular del cliente al Buró Interno (Modo administrativo)</li>
+                    <li>Se registrará la pérdida de capital e intereses que están pendientes de pagar</li>
+                    <li><span class="text-danger">EL CREDITO SERÁ CANCELADO Y NO PODRÁ SER REACTIVADO</span></li>
+                </ul>
+                <div class="text-center">
+                    <button class="btn btn-danger" onclick="ConfirmarCastigo()">Castigar crédito</button>
+                </div>
+
+                <script>
+
+
+    function ConfirmarCastigo() {
+        @Html.SwalConfirm("Confirme que se desea proceder al castigo de este crédito.", "CastigarCredito()", "", "Confirmar castigo", "Castigar crédito", "No castigar crédito")
+    }
+
+
+    function CastigarCredito() {
+        showLoading('Procesando...');
+        var request = $.ajax({
+            url: "/Credit/Op/Penalty"
+            , method: 'POST'
+            , cache: false
+            , data: { Id: @Model.Credito_Id }
+        });
+        request.done(function (data) {
+            hideLoading();
+            if (data.Folio == 0) {
+                @Html.SwalWarning("Se presentó un problema generando un folio en mesa de control.","Castigo", "document.location.reload()")
+            } else {
+                @Html.SwalSuccess("Se generó un folio para revisón del castigo en mesa de control.", "Castigo", "document.location.reload()")
+            }
+        });
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            @Html.SwalError("Error en la conexión con el servidor.", "Castigo")
+        });
+
+    }
+
+
+
+                </script>
+                return;
+
+            }
+
+            else
+
+            {
+                // Si el crédito no está activo, verificar si el estatus es Castigado
+                if (Model.Credito_Estatus.ToString().ToLower().Contains("castigado"))
+                {
+                    <div class="alert alert-danger text-center">
+                        <h6>Este crédito fue castigado. Folio @Model.FolioAutorizacion_Id.</h6>
+                    </div>
+                    return;
+                }
+
+
+                <div class="alert alert-info text-center">
+                    <h6>El castigo solo puede aplicarse en créditos activos.</h6>
+                </div>
+                return;
+
+            }
+
+
+
+        }
+
+    </div>
+</div>
+

@@ -1,0 +1,465 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Reports.PurchaseOrderVM
+@using ITNS.ERP.Localization
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+    <title>PDF @Resource.PurchaseOrder-@Model.Folio</title>
+   
+    <style>
+        .padre {
+            width: 100%;
+            text-align: center;
+        }
+
+        .hijo_center {
+            display: inline-block;
+        }
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 10px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+        }
+
+            .datagrid table td, .datagrid table th {
+                padding: 3px 10px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 11px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 25px;
+            }
+
+                .datagrid table thead th:first-child {
+                    border: none;
+                }
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 10px;
+                font-weight: normal;
+                height: 25px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #E1EEF4;
+                color: #00496B;
+            }
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+
+        div.dhtmlx_window_active, div.dhx_modal_cover_dv {
+            position: fixed !important;
+        }
+
+        .tbl_subtotal {
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+            .tbl_subtotal td {
+                padding-left: 20px;
+            }
+
+        .div_dts_gral {
+            padding-bottom: 40px;
+            padding-top: 5px;
+        }
+
+        .tbl_gral_dts {
+            width: 100%;
+            font-size: small;
+        }
+
+            .tbl_gral_dts td {
+                width: 50%;
+            }
+
+        .StyleHead {
+            background-color: #005C8B;
+            color: #ffffff;
+            font-size: 11px;
+            font-style: normal;
+            border-left: 1px solid #0070A8;
+            height: 25px;
+        }
+    </style>
+</head>
+<body>
+    <table style=" width:100%;">
+        <tbody>
+            <tr>
+                <td width="25%">
+                    <img src="@Server.MapPath(ViewBag.CompanyLogo)" width="150" height="80" />
+                </td>
+                <td width="50%">
+
+                    <p style="font-size:10px;">
+                        <b>@Model._Company.LegalName</b><br />
+                        <b>@Model._Company.RFC</b><br />
+                        @Model._Company.Street
+                        @Model._Company.OutdoorNumber @Model._Company.InteriorNumber<br />
+                        @Model._Company.Colony,
+                        @Model._Company.City<br />
+                        @Model._Company.State,
+                        @Model._Company.Country<br />
+                        @Resource.ZipCode2 @Model._Company.PostalCode<br />
+
+                    </p>
+
+                </td>
+                <td width="25%">
+                    <b style="font-size:16px;">Purchase Order</b>
+                    <br />
+                    <b style="font-size:16px;">
+                        @Model.Folio
+                    </b>
+
+
+                    <p style="font-size:12px;">
+                        <b> PO Date: </b>
+                        @if (Model.Provider.Foreign)
+                        {<span>
+                                @string.Format("{0:yyyy-MM-dd}", Model.DateOfIssue)
+                            </span>}
+                        else
+                        {
+                            <span>
+                                @string.Format("{0:yyyy-MM-dd}", Model.DateOfIssue)
+                            </span>
+                        }  <br />
+                        @if (Model.ExternalPO)
+                        {
+                            <b>INC PO:</b>@Model.IncPO
+                        }
+                    </p>
+                </td>
+
+            </tr>
+
+        </tbody>
+    </table>
+    <div class="div_dts_gral">
+        <table class="tbl_gral_dts" cellpadding="5">
+            <tbody>
+                <tr style="border: 1px solid #E1EEF4">
+                    <td>
+                        <strong> Purchased To:</strong> <br />
+                        <p style="font-size:10px;">
+                            <b>@Model.Provider.LegalName</b> <br />
+                            @Model.Provider.Street
+                            @Model.Provider.OutdoorNumber @Model.Provider.InteriorNumber<br />
+                            @Model.Provider.Colony,
+                            @Model.Provider_City<br />
+                            @Model.Provider_State,
+                            @Model.Provider_Country<br />
+                            @Model.Provider.PostalCode<br />
+                            <strong>@Resource.RFC:</strong>
+                            @Model.Provider.RFC
+                        </p>
+                    </td>
+                    <td>
+                        <strong>Ship To:</strong><br />
+                        <p style="font-size:10px;">
+                            @if (Model._CustomAgentVM != null)
+                            {
+                                <span>
+                                    @Model._CustomAgentVM.Name
+                                    @Model._CustomAgentVM.Street
+                                    @Model._CustomAgentVM.OutdoorNumber @Model._CustomAgentVM.InteriorNumber<br />
+                                    @Model._CustomAgentVM.Colony,
+                                    @Model._CustomAgentVM.City<br />
+                                    @Model._CustomAgentVM.State,
+                                    @Model._CustomAgentVM.Country<br />
+                                    @Model._CustomAgentVM.PostalCode<br />
+                                </span>
+
+                            }
+                            else
+                            {
+                                <span>
+                                    @Model._Company.Street
+                                    @Model._Company.OutdoorNumber @Model._Company.InteriorNumber<br />
+                                    @Model._Company.Colony,
+                                    @Model._Company.City<br />
+                                    @Model._Company.State,
+                                    @Model._Company.Country<br />
+                                    C.P.@Model._Company.PostalCode<br />
+                                </span>
+                            }
+                        </p>
+
+                    </td>
+                    <td>
+                        <strong>@Resource.Incoterm:</strong><br />
+                        @Model.Incoterm
+                        <br /><br />
+                        @if (Model.ETA_W || Model.ETD_W)
+                        {
+                            <strong>@Resource.ControlL:</strong><br />
+                            if (Model.ETD_W)
+                            {
+                                <strong>ETD:</strong><br />
+                                <b>@Resource.Start :</b> @:@string.Format("{0:dd-MM-yyyy}", Model.ETD_S)
+                                <b>@Resource.End :</b> @:@string.Format("{0:dd-MM-yyyy}", Model.ETD_E)<br />
+                            }
+                            if (Model.ETA_W)
+                            {
+                                <strong>ETA:</strong><br />
+                                <b>@Resource.Start :</b> @:@string.Format("{0:dd-MM-yyyy}", Model.ETA_S)
+                                <b>@Resource.End :</b> @:@string.Format("{0:dd-MM-yyyy}", Model.ETA_E)<br />
+                            }
+                        }
+                        else
+                        {
+                            <strong>@Resource.RequiredDate:</strong><br />
+                            <b> @string.Format("{0:dd-MM-yyyy}", Model.DeliveryDate)  </b>
+                        }
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="datagrid">
+        <table style="width:50%">
+
+            <thead>
+                <tr>
+                    
+                    <th>
+                        @Resource.PaymentTerms
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        @Model.PaymentTerm
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table>
+            <caption style="color:white;">
+                .
+            </caption>
+            <thead>
+                <tr>
+                    <th width="10%">
+                        Code
+                    </th>
+                    <th width="20%">
+                        Description
+                    </th>
+                    <th width="15%">
+                        Brand
+                    </th>
+                    <th width="20%">
+                        Type
+                    </th>
+                    <th width="7%">
+                        UM
+                    </th>
+                    <th width="15%">
+                        Quantity
+                    </th>
+                    <th width="15%">
+                        Unit Price
+                    </th>
+                    <th width="15%">
+                        Subtotal
+                    </th>
+                    <th width="20%">
+                        Observation
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items != null)
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.Code</td>
+                            <td>@item.Description</td>
+                            <td>@item.Brand</td>
+                            <td>@item.Type</td>
+                            <td>@item.Unit</td>
+                            <td class="text-right">@string.Format("{0:n2}", item.Quantity)</td>
+                            <td class="text-right">@string.Format("{0:c4}", item.UnitPrice)</td>
+                            <td class="text-right">@string.Format("{0:c2}", item.SubTotal) </td>
+                            <td>
+                                @item.ObservationsProvider
+                            </td>
+                        </tr>
+                    }
+                }
+
+            </tbody>
+            <tfoot style="text-align:right; font-size:11px; font-weight:bold;">
+                <tr>
+                    <td colspan="6" height="20px">
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6" style="">Net purchase</td>
+                    <td colspan="2" style="text-align:right">@string.Format("{0:c2}", Model.Subtotal)</td>
+
+                </tr>
+                <tr>
+                    <td colspan="4" style="text-align:center;  background-color: @ViewBag.CompanyColorPDF;  color: #ffffff; ">
+                        Quantity with letter
+                    </td>
+                    <td colspan="2">Tax (IVA)</td>
+                    <td colspan="2" class="text-right">@string.Format("{0:c2}", Model.TotalIVA)</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="alt" style="text-align:center;">@Model.Numbertxt</td>
+                    <td colspan="2">Total purchase</td>
+                    <td colspan="2" class="text-right">@string.Format("{0:c2}", Model.Total)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="datagrid">
+        <br />
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align:center">
+                        General Observations
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        @Model.Observations
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer style="text-align:center !important; padding-top:100px;">
+        <h5>Please, mention Purchase Order Number over Invoice Document</h5>
+    </footer>
+
+    <!--this paragraph is only displayed in Lmx-->
+    @if (Model._Company.RFC == "LAG170918AR9")
+    {
+        <div style="width:100%">
+
+            <p style=" font-size: 10px;">
+                This Purchase Contract incorporates, is governed by, and is expressly conditioned on Seller’s acceptance of Lamex’s Terms and
+                Conditions of Purchase, available online at<a target="_blank" href="http://www.lamexfoods.eu/images/documents-2019/Lamex_AA_Terms_and_Conditions_of_PURCHASE_AA_SPANISH_MAY_2019_VERSION_1_DOC_4.16_SO1AA.pdf">
+                    http://www.lamexfoods.eu/images/documents-2019/Lamex_AA_Terms_and_Conditions_of_PURCHASE_AA_SPANISH_MAY_2019_VERSION_1_DOC_4.16_SO1AA.pdf
+                </a>. Unless
+                otherwise agreed to in writing, these Terms and Conditions, together with this Purchase Contract, constitute the entire agreement
+                between the parties (collectively, the “Contract”).
+                Please sign and return this Purchase Contract, or communicate any objections, within 3 days of receipt; absent <b>Purchaser’s</b> receipt of
+                a written objection within that time, the Contract will be deemed accepted.
+            </p>
+            <div style="text-align:center!important; align-items:center !important; padding-top:15px;">
+                <table>
+                    <tbody>
+                        <tr>
+                            <td width="10%"></td>
+                            <td align="center" width="35%">
+                                <b style="font-size: 11px;">
+                                    _________________________________
+                                    <br />
+                                    SELLER’S AUTHORIZED SIGNATURE
+                                </b>
+
+                            </td>
+                            <td width="10%"></td>
+                            <td align="center" width="35%">
+                                <b style="font-size: 11px;">
+                                    _________________________________
+                                    <br />
+                                    &nbsp; &nbsp;  &nbsp; &nbsp;  &nbsp; &nbsp; &nbsp; DATE OF SIGNATURE
+
+                                </b>
+                            </td>
+
+                            <td width="10%"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style=" font-size: 10px; padding-top:15px;">
+                Subject to non-disruption of supply chain due to pandemic.
+                This contract is based on conditions existing at the time of contract confirmation and it is strictly subject to those conditions. Any
+                deviation from the contract due to Covid-19 (or any similar pandemic) may trigger our Force Majeure Clause as per our Terms and
+                Conditions. In the event of Covid-19 or any similar pathogen being found on packaging or product upon inspection at destination
+                country, supplier will be responsible for all losses and costs incurred due to rejection.
+                Lamex will only send funds to the contractual supplier shown herein. Should supplier wish for payment to be sent to another party,
+                proper documentation & phone confirmation will be required.
+                Seller guarantees and warrants that all goods sold by it will be produced, sold and delivered in compliance with all municipal, state and
+                federal laws, rules, standards and all kind of regulation applicable in country of destination, and shall comply in all respects with every
+                applicable certifications, licenses, quotas, registrations, permits, notices and any other type of authorization provided and/or required by
+                the relevant authorities of the country of destination.
+            </p>
+            <br />
+            <table>
+                <tbody>
+                    <tr>
+                        <td width="50%">
+                            <p style="font-size: 10px;">
+                                <b>Purchaser:</b>
+                                <b>
+                                    Lamex AgriAlimentos S. de R.L. de C.V.
+                                </b>
+                                <br />
+                                Avenida Revolución 3800 - Piso 9, Oficina 911<br />
+                                Monterrey, Nuevo León 64850 Mexico<br />
+                                Tel: +52 81 2555 9915<br />
+                                <a href="http://www.lamexfoods.eu" target="_blank">
+                                    http://www.lamexfoods.eu
+                                </a>
+                            </p>
+                        </td>
+                        <td width="50%" valign="top">
+                            <b style="font-size: 10px;">
+                                For and on behalf of Lamex AgriAlimentos S. de R.L. de C.V.
+                            </b>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+
+</body>
+
+</html>

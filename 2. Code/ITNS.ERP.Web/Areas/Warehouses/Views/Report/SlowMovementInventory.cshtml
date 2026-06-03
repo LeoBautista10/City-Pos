@@ -1,0 +1,168 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Report.SlowMovementInventoryVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.SlowMovementReport;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateEnd = DateTime.Now;
+    DateTime DateStart = new DateTime(DateEnd.Year, DateEnd.Month, 1);
+}
+
+@using (Html.BeginForm("SlowMovementInventory", "Report", FormMethod.Post, new { Id = "SlowFrm", Area = "Warehouses" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.Date @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Warehouse</label>
+                        @Html.DropDownList("WarehouseId", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Article</label>
+                        @Html.DropDownList("ArticleId", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtSlowMovement"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtSlowMovement"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th>
+                                        @Resource.Code
+                                    </th>
+                                    <th>
+                                        @Resource.Name
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOf <br /> @Resource.Measure
+                                    </th>
+                                    <th>
+                                        @Resource.Date <br /> @Resource.Arrive
+                                    </th>
+                                    <th>
+                                        @Resource.Date <br /> @Resource.Actual
+                                    </th>
+                                    <th>
+                                        @Resource.InventoryDays <br /> @Resource.Accumulated
+                                    </th>
+                                    <th>
+                                        @Resource.RMOutput <br /> @Resource.Vouchers
+                                    </th>
+                                    <th>
+                                        @Resource.Rotation <br /> @Resource.Days
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.WarehouseName
+                                            </td>
+                                            <td>
+                                                @item.ArticleCode
+                                            </td>
+                                            <td>
+                                                @item.ArticleName
+                                            </td>
+                                            <td class="text-center">
+                                                @item.UM
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.ArriveDate)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.ActualDate)
+                                            </td>
+                                            <td class="text-right">
+                                                @item.InventoryDays
+                                            </td>
+                                            <td class="text-right">
+                                                @item.DW_Outputs
+                                            </td>
+                                            <td class="text-right">
+                                                @item.RotationDays
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#SlowFrm').submit();
+        });
+    </script>
+}

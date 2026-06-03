@@ -1,0 +1,464 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXPFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Historical +" "+ Resource.AccountsPayed;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true; 
+}
+<style>
+    .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.danger {
+        background: #FF9933 !important;
+        color: black !important;
+        text-align: center !important;
+        border-left: 1px solid #dddddd;
+        font-weight: bold;
+    }
+
+        .table.bootstrapTable > thead, .table.bootstrapTable > thead > tr > TH.succes {
+            background: #2ECC71 !important;
+            color: black !important;
+            text-align: center !important;
+            border-left: 1px solid #dddddd;
+            font-weight: bold;
+        }
+</style>
+@using (Html.BeginForm("HistoricsCXP", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.StartDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbProviderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbProviderIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownListFor(m => m.cmbCurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot1" class="control-label">Slot 1</label>
+                        @Html.TextBoxFor(m => m.Slot1, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot1Val" class="field-validation-error"></label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot2" class="control-label">Slot 2</label>
+                        @Html.TextBoxFor(m => m.Slot2, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot2Val" class="field-validation-error"></label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label for="Slot3" class="control-label">Slot 3</label>
+                        @Html.TextBoxFor(m => m.Slot3, new { @class = "form-control text-right integer", @type = "number" })
+                        <label id="Slot3Val" class="field-validation-error"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPivot"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-show-footer="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th>
+                                    </th>
+                                    @*<th data-sortable="true">
+                                        @Resource.Status
+                                    </th>*@
+                                    <th data-sortable="true">@Resource.Type <br /> @Resource.Invoice</th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date <br /> @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date <br /> @Resource.Payment
+                                    </th>
+                                    <th data-sortable="true" data-footer-Formatter="totalTextFormatter" data-align="center">
+                                        @Resource.PaymentDays <br /> @Resource.Actuals
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter">
+                                        @Resource.OriginalValue
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter">
+                                        @Resource.Value MXN
+                                    </th>
+                                    <th data-field="Slot_4" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_4">< @Model.Slot3 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot_3" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_3"> @Model.Slot3 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot_2" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_2"> @Model.Slot2 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot_1" data-halign="center" data-align="right" class="danger" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot_1"> @Model.Slot1 @Resource.Days</span>
+                                    </th>
+                                    <th id="Slot_1" data-field="Slot1" data-halign="center" data-align="right" class="succes" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot1">@Model.Slot1 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot2" data-halign="center" data-align="right" class="succes" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot2">@Model.Slot2 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot3" data-halign="center" data-align="right" class="succes" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot3">@Model.Slot3 @Resource.Days</span>
+                                    </th>
+                                    <th data-field="Slot4" data-halign="center" data-align="right" class="succes" data-footer-Formatter="sumFormatter">
+                                        <span id="txtSlot4">> @Model.Slot3 @Resource.Days</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+
+                                    foreach (var Provider in Model.CXPVM.Select(s => s.ProviderId).Distinct())
+                                    {
+                                        foreach (var item in Model.CXPVM.Where(w => w.ProviderId == Provider))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <b> @item.Provider</b>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        @foreach (var file in item.InvoiceFileName)
+                                                        {
+                                                            if (item.FromPortalP)
+                                                            {
+                                                                if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                                {
+                                                                    <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-danger btn-xs dowloadfilePDF " title="PDF">
+                                                                        <i class="fa fa-file-pdf"></i>
+                                                                    </a>
+                                                                }
+                                                                else if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                                {
+                                                                    <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" title="XML">
+                                                                        <i class="fa fa-file-code"></i>
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" title="@Resource.Other">
+                                                                        <i class="fa fa-file"></i>
+                                                                    </a>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                                        <i class="fa fa-file-pdf"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                            if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                                        <i class="fa fa-file-code"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                                        <i class="fa fa-file"></i>
+                                                                    </button>
+                                                                }
+                                                            }
+                                                        }
+                                                    </div>
+                                                </td>
+                                                @*<td>
+                                                    @switch (item.StatusID)
+                                                    {
+                                                        case 1:
+                                                            Color = "badge-warning";
+                                                            break;
+                                                        case 2:
+                                                            Color = "badge-primary";
+                                                            break;
+                                                        case 3:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                        case 4:
+                                                            Color = "badge-info";
+                                                            break;
+                                                        case 5:
+                                                            Color = "badge-success";
+                                                            break;
+                                                        case 6:
+                                                            Color = "badge-primary";
+                                                            break;
+                                                        case 7:
+                                                            Color = "badge-info";
+                                                            break;
+                                                        case 11:
+                                                            Color = "badge-dark";
+                                                            break;
+                                                        case 12:
+                                                            Color = "badge-danger";
+                                                            break;
+                                                    }
+                                                    <h6 class="no-margin no-padding">
+                                                        <span class="badge @Color">@item.StatusName</span>
+                                                    </h6>
+                                                </td>*@
+                                                <td>
+                                                    @if (item.ComplementF && !item.CreditNote)
+                                                    {
+                                                        <h1 class="btn btn-dark btn-xs" title="Complementaria">
+                                                            @Resource.Complementary
+                                                        </h1>
+                                                    }
+                                                    else if (!item.ComplementF && item.CreditNote)
+                                                    {
+                                                        <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                            @Resource.CreditNote
+                                                        </h1>
+                                                    }
+                                                    @if (item.Tax)
+                                                    {
+                                                        <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                            @Resource.Tax
+                                                        </h1>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @item.FolioInvoice
+                                                </td>
+                                                <td>
+                                                    @item.PaymentDate
+                                                </td>
+                                                <td>
+                                                    @item.LimitPaymentDate.ToShortDateString()
+                                                </td>
+                                                <td>
+                                                    @item.PaymentDaysActual
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", item.Amount)
+                                                </td>
+                                                <td>
+                                                    @item.Currency
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", item.ExchangeRate)
+                                                </td>
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", item.AmountER)
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual < (Model.Slot3 * -1))
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual < (Model.Slot2 * -1) && item.PaymentDaysActual >= (Model.Slot3 * -1))
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual < (Model.Slot1 * -1) && item.PaymentDaysActual >= (Model.Slot2 * -1))
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual < 0 && item.PaymentDaysActual >= (Model.Slot1 * -1))
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual >= 0 && item.PaymentDaysActual <= Model.Slot1)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual > Model.Slot1 && item.PaymentDaysActual <= Model.Slot2)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual > Model.Slot2 && item.PaymentDaysActual <= Model.Slot3)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (item.PaymentDaysActual > Model.Slot3)
+                                                    {
+                                                        @:@string.Format("{0:c4}", item.AmountER)
+                                                    }
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                        <tr class="bg-light">
+                                            <td colspan="7" class="text-right font-weight-bold">
+                                                @Resource.Total
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider).Sum(s => s.Amount))
+                                            </td>
+                                            <td>
+                                            </td>
+                                            <td>
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-danger">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual < (Model.Slot3 * -1))).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-danger">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual < (Model.Slot2 * -1) && w.PaymentDaysActual >= (Model.Slot3 * -1))).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-danger">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual < (Model.Slot1 * -1) && w.PaymentDaysActual >= (Model.Slot2 * -1))).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-danger">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual < 0 && w.PaymentDaysActual >= (Model.Slot1 * -1))).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-success">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual >= 0 && w.PaymentDaysActual <= Model.Slot1)).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-success">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual > Model.Slot1 && w.PaymentDaysActual <= Model.Slot2)).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-success">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual > Model.Slot2 && w.PaymentDaysActual <= Model.Slot3)).Sum(s => s.AmountER))
+                                            </td>
+                                            <td class="text-right text-success">
+                                                @string.Format("{0:c4}", Model.CXPVM.Where(w => w.ProviderId == Provider && (w.PaymentDaysActual > Model.Slot3)).Sum(s => s.AmountER))
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+
+        function totalTextFormatter(data) {
+            return '<h6><b>Total</b><h6>';
+        }
+        function sumFormatter(data) {
+            field = this.field;
+            var total_sum = data.reduce(function (sum, row) {
+                var val = row[field].replace("$", "")
+                return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+            }, 0);
+            return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() +"</b>";
+        }
+
+        function DowloadFileId(Id) {
+            var url = "@Url.Action("DownloadFile",new { ID="ID"})";
+            url = url.replace("ID", String(Id));
+            window.open(url, '_blank');
+        }
+        $('#btnSearch').click(function () {
+            if (ValidationSlot()) {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#CXPForm').submit();
+            }
+        });
+
+        function ValidationSlot()
+        {
+            $("input").removeClass("input-validation-error");
+            $(".field-validation-error").text('');
+            var valid = true;
+            if (parseInt($("#Slot1").val()) >= parseInt($("#Slot2").val()))
+            {
+                $("#Slot1" ).addClass("input-validation-error");
+                $("#Slot1Val").text("@Resource.Slot1Message");
+                valid = false;
+            }
+            if (parseInt($("#Slot2").val()) < parseInt($("#Slot1").val() || parseInt($("#Slot2").val()) > parseInt($("#Slot3").val())))
+            {
+                $("#Slot2").addClass("input-validation-error");
+                $("#Slot2Val").text("@Resource.Slot2Message");
+                valid = false;
+            }
+            if (parseInt($("#Slot3").val()) < parseInt($("#Slot2").val()))
+            {
+                $("#Slot3").addClass("input-validation-error");
+                $("#Slot3Val").text("@Resource.Slot3Message");
+                valid = false;
+            }
+
+            return valid;
+        }
+    </script>
+}

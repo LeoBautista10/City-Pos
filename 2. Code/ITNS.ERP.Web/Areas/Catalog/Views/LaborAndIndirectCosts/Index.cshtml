@@ -1,0 +1,97 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Catalog.MachineVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.LaborAndIndirectCosts;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var Machines = Model;
+    ViewBag.btnSave = true;
+}
+
+@using (Html.BeginForm("Index", "LaborAndIndirectCosts", FormMethod.Post, new { id = "LaborAndIndirectCostsForm", Area = "Catalog", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary()
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.LaborAndIndirectCosts
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtLaborAndIndirectCosts" data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[10, 25, 50, 100, 200]"
+                               data-show-export="false"
+                               data-show-columns="false"
+                               data-cookie="false"
+                               data-cookie-id-table="dtLaborAndIndirectCosts"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="false"
+                               data-detail-view="false"
+                               data-detail-formatter="detailFormatter"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Process
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Machine
+                                    </th>
+                                    <th>
+                                        @Resource.Cost @Resource.Machine
+                                    </th>
+                                    <th>
+                                        @Resource.Cost @Resource.Man
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Machines != null)
+                                {
+                                    for (var i = 0; i < Machines.Count(); i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Machines[i].Cat_Process_Name
+                                                @Html.HiddenFor(model => Machines[i].Id)
+                                                @Html.HiddenFor(model => Machines[i].Code)
+                                                @Html.HiddenFor(model => Machines[i].Name)
+                                                @Html.HiddenFor(model => Machines[i].HourDefault)
+                                                @Html.HiddenFor(model => Machines[i].Cat_LocationId_FK)
+                                                @Html.HiddenFor(model => Machines[i].Cat_ProcessId_FK)
+                                            </td>
+                                            <td>
+                                                @Machines[i].Code | @Machines[i].Name
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(model => Machines[i].MachineHourCost, new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(model => Machines[i].ManHourCost, new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSave').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#LaborAndIndirectCostsForm').submit();
+        });
+    </script>
+}

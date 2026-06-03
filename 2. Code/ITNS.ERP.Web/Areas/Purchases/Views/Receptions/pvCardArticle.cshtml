@@ -1,0 +1,704 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+    bool showColumsSeries = Model.Item.Any(a => a.Serialized || a.LotProvider);
+
+    bool HandlesScanning = false, RequiredBoxes=false;
+    if (ViewBag.HandlesScanning != null)
+    {
+        HandlesScanning = ViewBag.HandlesScanning;
+    }
+    if (ViewBag.RequiredBoxes != null)
+    {
+        RequiredBoxes = ViewBag.RequiredBoxes;
+    }
+    int colspan;
+
+    if (Action == "Detail")
+    {
+        colspan = 6;
+    }
+    else
+    {
+        colspan = RequiredBoxes ? 3 : 3;
+    }
+}
+
+@if (HandlesScanning &&  Action!= "Detail" && Model.Item.Any(a=>a.TypeLabel==ITNS.ERP.Model.System.enums.Catalogs.StandarLabels.GS1128)) {
+@Html.Partial("pvsScanInputs")
+<br />
+}
+
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.Articles
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                @Html.ValidationMessageFor(m => m.Item)
+                <div class="table-responsive">
+                    <table id="dtArticles" class="table table-striped table-bordered table-sm d-none d-sm-table">
+                        <thead class="thead-dark">
+
+                            <tr>
+
+                                @if (Action == "Detail" || Action == "EditPallet")
+                                {
+                                    <th></th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.Lot
+                                    </th>
+                                    <th>
+                                        @Resource.Id
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                }
+                                <th>
+                                    @Resource.UM
+                                </th>
+                                <th>
+                                    @Resource.Quantity
+                                </th>
+                                <th>
+                                    @Resource.Received
+                                </th>
+                                <th>
+                                    @Resource.ToReceive
+                                </th>
+                                @if (RequiredBoxes)
+                                {
+                                    <th colspan="2">
+                                        @Resource.Receive
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th >
+                                        @Resource.Receive
+                                    </th>
+                                }
+
+                                @if (Model != null && Model.ArticleService && !Model.Ubications)
+                                {
+                                    <th>
+                                        @Resource.Shelf
+                                    </th>
+                                }
+                                @if (ViewBag.InEnglish)
+                                {
+                                    <th>
+                                        Production Date
+                                    </th>
+                                    <th>
+                                        Expiration Date
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th>
+                                        @Resource.Expires
+                                    </th>
+                                    <th>
+                                        @(ViewBag.InEnglish == true ? Resource.ProductionDay : Resource.PackagingID)
+                                    </th>
+                                }
+
+                                @if (Model.Item.Any(a => a.Serialized || a.LotProvider))
+                                {
+                                    <th>
+                                        @Resource.NoSerie
+                                    </th>
+                                }
+
+                                <th>
+                                    @Resource.Observations
+                                </th>
+                                @if (Model.Inspection)
+                                {
+                                    <th>
+                                        @Resource.Inspection
+                                    </th>
+                                }
+
+
+                                @if (Model.QualityCertificate)
+                                {
+                                    <th>
+                                        @Resource.QualityCertificate
+                                    </th>
+                                }
+                                @if (Model.OriginCertificate)
+                                {
+                                    <th>
+                                        @Resource.CertificateOfOrigin
+                                    </th>
+                                }
+                            </tr>
+                            @if (RequiredBoxes == true)
+                            {
+
+
+                        <tr>
+                            @if (Action == "Detail")
+                            {
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                            }
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th> @Resource.Quantity</th>
+                            <th> @Resource.Cases</th>
+
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                            }
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Item != null)
+                            {
+                                for (int i = 0; i < Model.Item.Count; i++)
+                                {
+                                    bool disabledQty = false;
+                            <tr class="GS1-128 @Model.Item[i].TypeLabel @Model.Item[i].ItemBarCode" data-index="@i">
+
+                                @Html.HiddenFor(a => a.Item[i].Expire)
+                                @Html.HiddenFor(a => a.Item[i].Packaging)
+                                @Html.HiddenFor(a => a.Item[i].PurchaseOrderItemId)
+                                @Html.HiddenFor(a => a.Item[i].UnitCost)
+                                @Html.HiddenFor(a => a.Item[i].ArticleService)
+                                @Html.HiddenFor(a => a.Item[i].ExpitrationDay)
+                                @Html.HiddenFor(a => a.Item[i].TypeLabel)
+                                @*@Html.HiddenFor(a => a.Item[i].QuantityCases, new { @class = "QuantityCases" })*@
+                                @if (Action == "Detail" || Action == "EditPallet")
+                                {
+                                    <td>
+                                        <a href="@Url.Action("GetLabelReceptionByItem", new {ReceptionItemId=Model.Item[i].ReceptionItemId,area="Warehouses", controller="Labels" })" target="_blank" class="btn btn-outline-info">
+                                            <i class="fas fa-tag"></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].ArticleId)
+                                        @Html.HiddenFor(a => a.Item[i].Article)
+                                        <a href="@Url.Action("Detail","Article", new { Id=Model.Item[i].ArticleId, Area="Catalog"})">
+                                            @Html.DisplayFor(a => a.Item[i].Article)
+                                        </a>
+
+                                        <br />
+                                        @Html.HiddenFor(a => a.Item[i].ItemBarCode, new { @class = "ItemBarCode" })
+                                        @*@Html.DisplayFor(a => a.Item[i].ItemBarCode)*@
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Lot)
+                                        @Html.DisplayFor(a => a.Item[i].Lot)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Folio)
+                                        @Html.DisplayFor(a => a.Item[i].Folio)
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].ArticleId, new {@class= "itemId" })
+                                        @Html.HiddenFor(a => a.Item[i].Article,new { @class = "item" })
+
+                                        <a href="@Url.Action("Detail","Article", new { Id=Model.Item[i].ArticleId, Area="Catalog"})">
+                                            @Html.DisplayFor(a => a.Item[i].Article)
+                                        </a>
+                                        <br />
+                                        @Html.HiddenFor(a => a.Item[i].ItemBarCode, new { @class = "ItemBarCode" })
+                                        @*@Html.DisplayFor(a => a.Item[i].ItemBarCode)*@
+                                    </td>
+                                }
+                            <td class="col_uom">
+                                @Html.HiddenFor(a => a.Item[i].UnitOfMeasureConversionId)
+                                @Html.HiddenFor(a => a.Item[i].UnitOfMeasureConversion, new { @class="uom_code"})
+                                @Html.DisplayFor(a => a.Item[i].UnitOfMeasureConversion)
+                            </td>
+
+                                <td class="text-right">
+                                    @Html.HiddenFor(a => a.Item[i].Quantity)
+                                    @string.Format("{0:n2}", Model.Item[i].Quantity)
+                                </td>
+                                <td class="text-right">
+                                    @Html.HiddenFor(a => a.Item[i].Delivered)
+                                    @string.Format("{0:n2}", Model.Item[i].Delivered)
+                                </td>
+                                <td class="text-right">
+                                    @Html.HiddenFor(a => a.Item[i].ToDeliver, new { data_ToDeliver = "" })
+                                    @string.Format("{0:n2}", Model.Item[i].ToDeliver)
+                                </td>
+
+                                <td>
+
+                                    <table id="@Model.Item[i].ItemBarCode" class="" hidden>
+                                        <thead>
+                                            <tr>
+                                                <th>@Resource.BarCode</th>
+                                                <th>@Resource.Code</th>
+                                                <th>@Resource.ProductionDate</th>
+                                                <th>@Resource.Weight</th>
+                                                <th>@Resource.OtherData</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model.Item[i].ItemBarcodeData != null)
+                                            {
+                                                disabledQty = Model.Item[i].ItemBarcodeData.Count>0;
+                                                for (int b = 0; b < Model.Item[i].ItemBarcodeData.Count; b++)
+                                                {
+
+
+                                                    <tr>
+
+                                                        <td>
+
+                                                            @Html.HiddenFor(a => a.Item[i].ItemBarcodeData[b].ItemBarCode, new { @class = "itembarcode" })
+                                                            @Html.DisplayTextFor(a => a.Item[i].ItemBarcodeData[b].ItemBarCode)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(a => a.Item[i].ItemBarcodeData[b].ItemCode, new { @class= "ItemCode" })
+                                                            @Html.DisplayTextFor(a => a.Item[i].ItemBarcodeData[b].ItemCode)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(a => a.Item[i].ItemBarcodeData[b].ProductionDate, new { @class = "ProductionDate" })
+
+                                                            @string.Format("{0:yyyy-MM-dd}", Model.Item[i].ItemBarcodeData[b].ProductionDate)
+                                                            @*@Html.DisplayTextFor(a => string.Format("{0:yyyy-MM-dd}", a.Item[i].ItemBarcodeData[b].ProductionDate))*@
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(a => a.Item[i].ItemBarcodeData[b].Weight, new { @class = "Weight" })
+                                                            @Html.DisplayTextFor(a => a.Item[i].ItemBarcodeData[b].Weight)
+                                                        </td>
+                                                        <td>
+                                                            @Html.HiddenFor(a => a.Item[i].ItemBarcodeData[b].OtherData, new { @class = "OtherData" })
+                                                            @Html.DisplayTextFor(a => a.Item[i].ItemBarcodeData[b].OtherData)
+                                                        </td>
+                                                        <td><button type="button" class="btn btn-outline-danger btn-xs" onclick="deleteTrTbCodes(this)"><i class="far fa-trash-alt"></i></button></td>
+                                                    </tr>
+                                                }
+                                            }
+
+
+                                        </tbody>
+                                    </table>
+
+
+                                    @*<div class="input-group input-group-sm ">*@
+
+                                    @if (HandlesScanning == true && Model.Item[i].TypeLabel == ITNS.ERP.Model.System.enums.Catalogs.StandarLabels.GS1128)
+                                    {
+
+                                        
+                                    }
+                               
+
+
+
+                                    @Html.HiddenFor(a => a.Item[i].Serialized)
+                                    @Html.HiddenFor(a => a.Item[i].LotProvider)
+                                    @Html.HiddenFor(a => a.Item[i].Ubication)
+                                    @if (Model.Item[i].Serialized)
+                                    {
+                                        @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right numeric ToReceive", @type = "number", @min = "0", @max = "1", data_ToReceive = "" })
+                                    }
+                                    else
+                                    {
+                                     
+
+                                        if (disabledQty==true)
+                                        {
+                                            
+                                            @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right numeric ToReceive", @type = "number", @step = "0.01", data_ToReceive = "", @disabled = "" })
+                                        }
+                                        else
+                                        {
+
+                                            @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right numeric ToReceive", @type = "number", @step = "0.01", data_ToReceive = "" })
+                                        }
+                                    }
+                                    @*</div>*@
+                                    @Html.ValidationMessageFor(a => a.Item[i].ToReceive)
+
+                                </td>
+                                @if (RequiredBoxes == true)
+                                {
+
+                                    <td> 
+                                        <div class="input-group">
+                                            <div class="input-group-append">
+
+                                                <button onclick="showTbCodes(this)" class="btn btn-outline-secondary btn-sm showTbCodesScaning" type="button">
+                                                    <i class="fas fa-parachute-box"></i>
+                                                    @*<span class="badge badge-secondary parachuteBoxQty " contenteditable="true">
+                    0
+                </span>*@
+                                                </button>
+
+                                            </div>
+                                            @if (HandlesScanning == true && disabledQty == true)
+                                            {
+                                                @Html.TextBoxFor(a => a.Item[i].QuantityCases, new { @class = "form-control text-right integer ToReceiveCases", @type = "number", @min = "0", data_ToReceiveCases = "", @disabled="" })
+                                            }
+                                            else
+                                            {
+                                                @Html.TextBoxFor(a => a.Item[i].QuantityCases, new { @class = "form-control text-right integer ToReceiveCases", @type = "number", @min = "0", data_ToReceiveCases = "" })
+                                            }
+
+                                        </div>
+                                        @Html.ValidationMessageFor(a => a.Item[i].QuantityCases)
+                                        <span class="to-receive-cases-validation field-validation-valid"></span>
+
+
+
+
+                                    </td>
+                                }
+                                @if (Model != null && Model.ArticleService && !Model.Ubications)
+                                {
+                                    <td>
+                                        <div class="input-group">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fas fa-boxes"></i>
+                                                </span>
+                                            </div>
+                                            @Html.TextBoxFor(a => a.Item[i].Shelf, new { @class = "form-control text-right" })
+                                        </div>
+                                        @Html.ValidationMessageFor(a => a.Item[i].Shelf)
+                                    </td>
+                                }
+
+
+                                @if (ViewBag.InEnglish)
+                                {
+                                    <td>
+
+                                        @if (Model.Item[i].Packaging)
+                                        {
+                                            <div class="input-group date ">
+                                                @Html.TextBoxFor(m => m.Item[i].PackingDate, "{0:yyyy-MM-dd}",
+                                                    new
+                                                         {
+                                                        @class = "form-control packing-date",
+                                                        data_index = i,
+                                                        data_days = Model.Item[i].ExpitrationDay
+                                                    })
+                                                <div class="input-group-append add-on">
+                                                    <span class="input-group-text">
+                                                        <i class="far fa-calendar-alt"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].PackingDate)
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (Model.Item[i].Expire)
+                                        {
+                                            <div class="input-group date today">
+                                                @Html.TextBoxFor(m => m.Item[i].ExpireDate, "{0:yyyy-MM-dd}",
+                                                    new
+                                                         {
+                                                        @class = "form-control expire-date ",
+                                                        data_index = i
+                                                    })
+                                                <div class="input-group-append add-on">
+                                                    <span class="input-group-text">
+                                                        <i class="far fa-calendar-alt"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].ExpireDate)
+                                        }
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td>
+
+                                        @if (Model.Item[i].Expire)
+                                        {
+                                            <div class="input-group date today">
+                                                @Html.TextBoxFor(m => m.Item[i].ExpireDate, "{0:yyyy-MM-dd}", new { @class = "form-control expire-date" })
+                                                <div class="input-group-append add-on">
+                                                    <span class="input-group-text">
+                                                        <i class="far fa-calendar-alt"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].ExpireDate)
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @if (Model.Item[i].Packaging)
+                                        {
+                                            <div class="input-group date ">
+                                                @Html.TextBoxFor(m => m.Item[i].PackingDate, "{0:yyyy-MM-dd}", new { @class = "form-control" })
+                                                <div class="input-group-append add-on">
+                                                    <span class="input-group-text">
+                                                        <i class="far fa-calendar-alt"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].PackingDate)
+                                        }
+                                    </td>
+                                }
+
+
+
+
+
+
+                                @if (showColumsSeries)
+                                {
+
+
+                                    <td>
+                                        @if (Model.Item[i].Serialized || Model.Item[i].LotProvider)
+                                        {
+
+                                            @Html.TextAreaFor(m => m.Item[i].NoSerie, 2, 3, new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Item[i].NoSerie)
+
+                                        }
+                                    </td>
+                                }
+
+
+
+
+                                <td>
+                                    @Html.TextAreaFor(m => m.Item[i].Observations, 2, 3, new { @class = "form-control" })
+                                </td>
+                                @if (Model.Inspection)
+                                {
+
+                                    <td class="text-right">
+                                        @if (Model.Item[i].fileURL != null && Model.Item[i].fileURL.Any())
+                                        {
+                                            foreach (var url in Model.Item[i].fileURL)
+                                            {
+
+                                                var fileName = System.IO.Path.GetFileName(url);
+
+                                                <a href="@Url.Content(ViewBag.URL + url)" target="_blank"
+                                                   class="btn btn-outline-success btn-xs margin-left"
+                                                   title="@fileName">
+                                                    <i class="fa fa-file-download"></i>
+                                                </a>
+                                            }
+                                        }
+                                        @if (ViewBag.Produccion_Admin && Action != "Create")
+                                        {
+                                            <button onclick="UploadFile(@Model.Item[i].ReceptionItemId,0)" class=" btn btn-outline-dark btn-xs margin-left Inspection" type="button" title="@Resource.UploadFiles">
+                                                <i class="fa fa-file-upload"></i>
+                                            </button>
+                                        }
+
+                                        @if (Model.Inspection && Action == "Create")
+                                        {
+                                            <div id="file-container-insp-@i">
+                                                <div id="PreviewFilesINSP-@i" class="mt-1"></div>
+                                                <button type="button" class="btn btn-dark btn-sm"
+                                                        onclick="addFileInputINSP(@i)">
+                                                    <i class="fa fa-folder"></i>
+                                                </button>
+                                            </div>
+                                        }
+
+
+                                    </td>
+
+
+                                }
+                                @if (Model.QualityCertificate)
+                                {
+                                    <td class="text-right">
+
+                                        @if (Model.Item[i].fileURLQA != null && Model.Item[i].fileURLQA.Any())
+                                        {
+                                            foreach (var url in Model.Item[i].fileURLQA)
+                                            {
+
+                                                var fileName = System.IO.Path.GetFileName(url);
+
+                                                <a href="@Url.Content(ViewBag.URL + url)" target="_blank"
+                                                   class="btn btn-outline-success btn-xs margin-left"
+                                                   title="@fileName">
+                                                    <i class="fa fa-file-download"></i>
+                                                </a>
+
+                                                <button onclick="DeleteFile(@Model.Item[i].ReceptionItemId,1)"
+                                                        class="btn btn-outline-danger btn-xs margin-left Inspection"
+                                                        type="button" title="@Resource.Delete - @fileName">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            }
+                                        }
+
+
+
+                                        @if (Action != "Create")
+                                        {
+                                            <button onclick="UploadFile(@Model.Item[i].ReceptionItemId,1)"
+                                                    class="btn btn-outline-dark btn-xs margin-left Inspection"
+                                                    type="button" title="@Resource.UploadFiles">
+                                                <i class="fa fa-file-upload"></i>
+                                            </button>
+                                        }
+
+                                        @if (Model.QualityCertificate && Action == "Create")
+                                        {
+                                            <div id="file-container-@i">
+                                                <div id="PreviewFiles-@i" class="mt-1"></div>
+                                                <button type="button" class="btn btn-dark btn-sm"
+                                                        onclick="addFileInput(@i)">
+                                                    <i class="fa fa-folder"></i>
+                                                </button>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].FileQuality)
+                                        }
+                                    </td>
+                                }
+
+                                @if (Model.OriginCertificate)
+                                {
+                                    <td class="text-right">
+                                        @if (Model.Item[i].fileURLOR != null && Model.Item[i].fileURLOR.Any())
+                                        {
+                                            foreach (var url in Model.Item[i].fileURLOR)
+                                            {
+
+                                                var fileName = System.IO.Path.GetFileName(url);
+
+                                                <a href="@Url.Content(ViewBag.URL + url)" target="_blank"
+                                                   class="btn btn-outline-success btn-xs margin-left"
+                                                   title="@fileName">
+                                                    <i class="fa fa-file-download"></i>
+                                                </a>
+
+                                                <button onclick="DeleteFile(@Model.Item[i].ReceptionItemId,1)"
+                                                        class="btn btn-outline-danger btn-xs margin-left Inspection"
+                                                        type="button" title="@Resource.Delete - @fileName">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            }
+                                        }
+
+                                        @if (Action != "Create")
+                                        {
+                                            <button onclick="UploadFile(@Model.Item[i].ReceptionItemId,2)"
+                                                    class="btn btn-outline-dark btn-xs margin-left Inspection"
+                                                    type="button" title="@Resource.UploadFiles">
+                                                <i class="fa fa-file-upload"></i>
+                                            </button>
+                                        }
+
+                                        @if (Model.OriginCertificate && Action == "Create")
+                                        {
+                                            <div id="file-container-or-@i">
+                                                <div id="PreviewFilesOR-@i" class="mt-1"></div>
+                                                <button type="button" class="btn btn-dark btn-sm"
+                                                        onclick="addFileInputOR(@i)">
+                                                    <i class="fa fa-folder"></i>
+                                                </button>
+                                            </div>
+                                            @Html.ValidationMessageFor(a => a.Item[i].FileOrigin)
+                                        }
+                                    </td>
+                                }
+
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            @if (Model != null && Model.Item != null)
+                            {
+                            <tr>
+                                <td>
+                                    @Resource.TotalRows: @Model.Item.Count()
+                                </td>
+                                <td colspan="@colspan"></td>
+                                <td>
+                                    @Resource.TotalRecived
+                                </td>
+                                <td id="totalToReceive">
+                                    @Model.Item.Sum(a => a.ToReceive)
+                                </td>
+                                @if (RequiredBoxes)
+                                {
+                                    <td class="text-right" id="totalCases">
+                                        @Model.Item.Sum(a => a.QuantityCases)
+                                    </td>
+                                }
+
+                            </tr>
+
+                            }
+                        </tfoot>
+                    </table>
+
+                    <!--Mobile Stacked Layout-->
+                    @Html.Partial("pvCardArticleMobile")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalUploadFile" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input type="hidden" id="MReceptionItemId" />
+                <input type="hidden" id="Type" />
+                <h4 class="modal-title">@Resource.UploadFiles</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group form-group-sm">
+                    <label id="Title" class="control-label requiredform "></label>
+                    <div class=" input-group">
+                        <input id="FileName" type="text" class="form-control" readonly>
+                        <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                            <span class="fa fa-folder"></span>
+                            @Html.TextBox("File", "", new { @type = "file", @style = "width: 210px;" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSaveFile" class="btn btn-outline-success btn-sm left Inspection">@Resource.Save</button>
+                <button type="button" id="Close" class="btn btn-outline-danger btn-sm right Inspection" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

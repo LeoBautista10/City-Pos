@@ -1,0 +1,134 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.TestFunctionsConvenioVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+
+@{
+    ViewBag.Title = "Test Funciones Convenio";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtCreTestFunctionsConvenio"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true" class="text-center">Función</th>
+                                <th data-sortable="true" class="text-center">Capital</th>
+                                <th data-sortable="true" class="text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@System.Text.RegularExpressions.Regex.Replace(item.TipoTestFunctionsConvenios.ToString(), "(?<!^)([A-Z])", " $1")</td>
+                                    <td>
+                                        <input class="form-control capital-input" data-id="@((int)item.TipoTestFunctionsConvenios)">
+                                        @Html.DropDownList("ConvenioId_" + item.TipoTestFunctionsConvenios,
+                                            (IEnumerable<SelectListItem>)ViewBag.Convenio,
+                                            Resource.Select + "...",
+                                            new { @class = "form-control comboBox" })
+
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-success btn-operacion"
+                                                data-id="@((int)item.TipoTestFunctionsConvenios)">
+                                            <i></i> Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $(".btn-operacion").click(function () {
+                var tipoId = $(this).data("id");
+                var capital = $(this).closest("tr").find(".capital-input").data("raw-value");
+                var convenioId = $(this).closest("tr").find(".comboBox").val();
+
+
+                if (!capital || capital <= 0) {
+                    @Html.SwalError("Ingrese un capital válido.", "Test Funciones Convenios");
+                    return;
+                }
+                if (!convenioId) {
+                    @Html.SwalError("Por favor, selecciona un convenio.","Test Funciones Convenios");
+                    return; 
+                }
+
+                let request = $.ajax({
+                    url: "/Credit/ConvenioeInversionistas/TestFunctionsAgreement"
+                    , method: 'POST'
+                    , cache: false
+                    , data: {
+                        Id: tipoId,
+                        Capital: capital,
+                        ConvenioId: convenioId
+                    }
+                });
+                request.done(function (data) {
+                    if (data.Estatus === false) {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: '"Test Funciones Convenios"',
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });
+                        return;
+                    } else {
+                        document.location = '/Credit/ConvenioeInversionistas/TestFunctionsAgreement';
+                    }
+                });
+
+                request.fail(function (error) {
+                    alert("Error: " + error.responseText);
+                });
+            });
+
+            $(".capital-input").on("input", function (event) {
+                let input = event.target;
+                let numericValue = input.value.replace(/\D/g, '');
+                if (numericValue === '') {
+                    input.value = '';
+                    input.dataset.rawValue = '';
+                    return;
+                }
+                let rawValue = parseInt(numericValue) / 100; 
+                input.dataset.rawValue = rawValue; 
+
+                input.value = rawValue.toLocaleString("es-MX", { style: "currency", currency: "MXN" });            });
+        });
+    </script>
+}

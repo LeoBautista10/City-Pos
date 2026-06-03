@@ -1,0 +1,131 @@
+﻿@model ITNS.ERP.Services.AddendaSoriana.DatosAddendaSoriana
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Addenda Soriana";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    ViewBag.BtnSave = true;
+
+    bool IsCedis = ViewBag.IsCedis;
+
+}
+@using (Html.BeginForm("GenerarAddendaSoriana", "Invoices", FormMethod.Post, new { id = "AddendaForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+    @Html.Partial("_pvCapturaAddendaSoriana", Model)
+}
+@section Scripts {
+
+    <script>
+        'use strict';
+        $(start);
+
+        function start() {
+
+            var isCedis = dataValues.IsCedis === "True"; 
+            var valueToCheck = isCedis ? "1" : "2"; 
+
+            
+            document.querySelector(`input.chkTipoAddenda[value='${valueToCheck}']`).checked = true;
+            seleccionar_addenda(valueToCheck)
+
+        }
+         var dataValues = {
+             IsCedis: "@Html.Raw(IsCedis)"
+
+
+        };
+
+         var urls = {
+             GenerarAddendaSoriana: "@Url.Action("GenerarAddendaSoriana")",
+             Index: "@Url.Action("Index")"
+
+        };
+
+
+         $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+             $("#AddendaForm").submit();
+        });
+
+
+        var frm = null;
+        var seleccion_actual = '.cita';
+        function seleccionar_addenda(tipo) {
+            var mostrar = '';
+            var ocultar = '';
+            var ctrl = '';
+            switch (tipo) {
+                case '1':
+                    ctrl = '#Cita';
+                    mostrar = '.cita';
+                    ocultar = '.nota_entrada';
+                    break;
+                case '2':
+                    ctrl = '#FolioNotaEntrada';
+                    ocultar = '.cita';
+                    mostrar = '.nota_entrada';
+                    break;
+            }
+            seleccion_actual = mostrar;
+            $(ocultar).hide();
+            $(mostrar).show();
+            setTimeout(function () {
+                $(ctrl).focus();
+            }, 100)
+        }
+        $(".chkTipoAddenda").click(function () {
+            seleccionar_addenda($(this).val());
+        });
+
+        function GenerarAddenda(obj) {
+            if (validar_datos()) {
+                $(obj).submit();
+            }
+        }
+
+        function validar_datos() {
+            var result = true;
+            switch (seleccion_actual) {
+                case '.cita':
+                    if ($("#Cita").val().trim() == '') {
+                        result = false;
+                        Swal.fire({
+                            icon: "error",
+                            title: "Validación",
+                            html: "Se requiere el número de cita.",
+                            allowOutsideClick: false,
+                        }).then((result) => {
+                            setTimeout(function () {
+                                $("#Cita").focus();
+                            }, 500)
+                        });
+                    }
+                    break;
+                case '.nota_entrada':
+                    if ($("#FolioNotaEntrada").val().trim() == '') {
+                        result = false;
+                        Swal.fire({
+                            icon: "error",
+                            title: "Validación",
+                            html: "Se requiere el folio de entrada.",
+                            allowOutsideClick: false,
+                        }).then((result) => {
+                            setTimeout(function () {
+                                $("#FolioNotaEntrada").focus();
+                            }, 500)
+                        });
+                    }
+                    break;
+            }
+            return result;
+        }
+        $(function () {
+            setTimeout(function () {
+                $("#Cita").focus();
+            }, 500)
+        });
+    </script>
+}

@@ -1,0 +1,256 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.ArticleVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Article", new { Area = "Catalog" });
+    string Action = ViewBag.Action;
+    bool Branch = ViewBag.Branch;
+    bool ShowCosts = bool.Parse(ViewBag.ShowCosts);
+
+    bool ArticlePrice = ViewBag.ArticlePrice;
+    bool Articleagreement = ViewBag.Articleagreement;
+
+    int subgroup = 0, thirdgroup = 0;
+    //IEnumerable<int> TypeProduct = new List<int>();
+    IEnumerable<int> ProductSpecificationIds = new List<int>();
+    IEnumerable<int> Warehouse = new List<int>();
+    IEnumerable<int> Taxes = new List<int>();
+    IEnumerable<int> LabelIconId = new List<int>();
+    IEnumerable<int> ProviderBarCodes = new List<int>();
+
+    if (Model != null)
+    {
+        subgroup = Model.SubgroupId == null ? 0 : Model.SubgroupId.Value;
+        thirdgroup = Model.ThirdgroupId == null ? 0 : Model.ThirdgroupId.Value;
+        //if (Model.TypeProductIds != null)
+        //{
+        //    TypeProduct = Model.TypeProductIds;
+        //}
+
+        if (Model.ProductSpecificationIds != null)
+        {
+            ProductSpecificationIds = Model.ProductSpecificationIds;
+        }
+
+        if (Model.WarehouseIds != null)
+        {
+            Warehouse = Model.WarehouseIds;
+        }
+        if (Model.ValueTaxesIds != null)
+        {
+            Taxes = Model.ValueTaxesIds;
+        }
+
+        if (Model.LabelInfo != null)
+        {
+            if (Model.LabelInfo.labelIcon != null)
+            {
+                LabelIconId = Model.LabelInfo.labelIcon;
+            }
+        }
+        if (Model.ProviderBarCodesId != null)
+        {
+            ProviderBarCodes = Model.ProviderBarCodesId;
+        }
+
+    }
+}
+
+@using (Html.BeginForm(Action, "Article", FormMethod.Post, new { id = "articleForm", Area = "Catalog", enctype = "multipart/form-data" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.JsonExtraField)
+    @Html.HiddenFor(m => m.Sys_ManageSellercenter)
+    @Html.HiddenFor(a => a.CodeAutogenerate)
+        @Html.HiddenFor(m => m.Id)
+    
+
+    <div class="card infoReadOnly">
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                        @Resource.General
+                    </a>
+                </li>
+
+                @if (Action != "Create")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="agreement-tab" data-toggle="tab" href="#agreement" role="tab" aria-controls="agreement" aria-selected="false">
+                            @Resource.ProvidersAgreements
+                        </a>
+                    </li>
+                }
+
+                <li class="nav-item">
+                    <a class="nav-link" id="price-tab" data-toggle="tab" href="#price" role="tab" aria-controls="price" aria-selected="false">
+                        @Resource.PriceList
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="images-tab" data-toggle="tab" href="#images" role="tab" aria-controls="images" aria-selected="false">
+                        @Resource.Images
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pdf-tab" data-toggle="tab" href="#pdf" role="tab" aria-controls="pdf" aria-selected="false">
+                        PDF
+                    </a>
+                </li>
+                @if (ViewBag.EXtraField != null)
+                {
+                    if (ViewBag.EXtraField.Count != 0)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="ExtraField-tab" data-toggle="tab" href="#ExtraField" role="tab" aria-controls="ExtraField" aria-selected="false">
+                                @Resource.ExtraField
+                            </a>
+                        </li>
+
+                    }
+                }
+
+                @if (Model.Sys_ManageSellercenter == true)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" id="sellercenter-tab" data-toggle="tab" href="#sellercenter" role="tab" aria-controls="sellercenter" aria-selected="false">
+                            @Resource.PriceInPortals
+                        </a>
+                    </li>
+                }
+
+                <li class="nav-item">
+                    <a class="nav-link" id="Label-tab" data-toggle="tab" href="#Label" role="tab" aria-controls="Label" aria-selected="false">
+                        @Resource.Label
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+                <br />
+
+                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                    @Html.Partial("pvGeneralCard1")
+                    <br />
+                    @Html.Partial("pvGeneralCard2")
+                    <br />
+                    @Html.Partial("pvForeignTradeData")
+                </div>
+
+                @if (Action != "Create")
+                {
+                    <div class="tab-pane fade" id="agreement" role="tabpanel" aria-labelledby="agreement-tab">
+                        @if (Articleagreement)
+                        {
+                            @Html.Partial("pvAgreement")
+                        }
+                    </div>
+                }
+                <div class="tab-pane fade" id="price" role="tabpanel" aria-labelledby="price-tab">
+                    @Html.Partial("pvPrice")
+                </div>
+
+                @Html.Partial("pvArticleImages")
+
+
+                @Html.Partial("pvArticlePDF")
+                
+
+
+                @if (ViewBag.EXtraField != null)
+                {
+                    if (ViewBag.EXtraField.Count != 0)
+                    {
+                        @Html.Partial("pvExtraField")
+                    }
+                }
+                @if (Model.Sys_ManageSellercenter == true)
+                {
+                    @Html.Partial("pvNameItemInsellerCenters")
+                }
+
+
+                <div class="tab-pane fade" id="Label" role="tabpanel" aria-labelledby="Label-tab">
+
+                    @Html.Partial("pvLabel")
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvAgreementModal")
+@Html.Partial("pvModalDeleteImages")
+@Html.Partial("pvModalDeletePDF")
+
+@section Styles {
+    <style>
+        td > input[type="checkbox"] {
+            width: 100% !important;
+            min-width: 15px;
+        }
+    </style>
+}
+
+@section scripts {
+    <script src="~/js/Areas/Catalog/Article.js?v=193"></script>
+    <script src="~/js/Areas/Catalog/ArticleUploadImages.js?v=100"></script>
+    <script src="~/js/Areas/Catalog/ItemSellerCenter.js?v=105"></script>
+    <script src="~/js/Areas/Catalog/ArticleUploadPdf.js?v=10"></script>
+
+
+    <script>
+        var dataValues = {
+              subgroup: "@subgroup",
+            thirdgroup: "@thirdgroup"
+            , Action: "@Action"
+            , Branch: "@Branch"
+            @*,TypeProduct: JSON.parse('@Html.Raw(Json.Encode(TypeProduct))')*@
+            , Warehouse: JSON.parse('@Html.Raw(Json.Encode(Warehouse))')
+            , Taxes: JSON.parse('@Html.Raw(Json.Encode(Taxes))')
+            , ProductSpecificationIds: JSON.parse('@Html.Raw(Json.Encode(ProductSpecificationIds))')
+            , ArticlePrice: "@Html.Raw(ArticlePrice)"
+            , SellerCenters: JSON.parse('@Html.Raw(Json.Encode(ViewBag.SellerCenters))')
+            , Gifts: JSON.parse('@Html.Raw(Json.Encode(ViewBag.Gifts))')
+            , TypeProduct:'@Model.TypeProduct'
+            , LabelIconId: JSON.parse('@Html.Raw(Json.Encode(LabelIconId))')
+            , ProviderBarCodes: JSON.parse('@Html.Raw(Json.Encode(ProviderBarCodes))')
+        };
+
+        var urls = {
+              GetSubgroupByGroup: "@Url.Action("GetSubgroupByGroup")"
+            , GetProviders: "@Url.Action("GetProviders")"
+            , GetWarehouse: "@Url.Action("GetWarehouse")"
+            , DisabledEnabledImage: "@Url.Action("DisabledEnabledImage")"
+            , DeleteImage :"@Url.Action("DeleteImage")"
+            , AddPrice: "@Url.Action("AddPrice")"
+            , GetCodeUM:"@Url.Action("GetCodeUM")"
+            , GetArticleCost: "@Url.Action("GetArticleCost")"
+            , GetLabelIcon: "@Url.Action("GetLabelIcon")"
+            , GetThirdGroupBySubGroup: "@Url.Action("GetThirdGroupBySubGroup")"
+            , DeletePdf: "@Url.Action("DeletePDF")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , Equivalent: "@Html.Raw(Resource.Equivalent)"
+            , A: "@Html.Raw(Resource.To)"
+            , fileExtensionError: "@Html.Raw(Resource.FileExtensionError)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , Yes: "@Html.Raw(Resource.Yes)"
+            , No: "@Html.Raw(Resource.No)"
+        };
+    </script>
+}

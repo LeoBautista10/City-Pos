@@ -1,0 +1,266 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+}
+
+<style>
+    .lbl-selector {
+        cursor: pointer;
+        display: block;
+    }
+    .SearchCustomerControl {
+        font-size: 16px;
+        padding: 20px 10px;
+    }
+    #tabla-clientes-credito thead tr th {
+        background-color: black;
+        color: white;
+        padding: 7px !important;
+    }
+    #tabla-clientes-credito tbody tr td {
+        padding: 7px !important;
+    }
+</style>
+<div class="modal fade" id="pvModalCreditoTotalClientes" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg " role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h4 class="modal-title modal-title-clientes-credito-total text-center"><span id="etiqueta-pago"></span>Crédito Total - Selección de cliente / crédito</h4>
+            </div>
+            <div class="modal-body">
+                <p><strong>Buscar por:</strong></p>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label>Teléfono registrado</label>
+                        @Html.TextBox("SearchPhoneNumber", "", new { @class = "form-control SearchCustomerControl", @autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label>CURP</label>
+                        @Html.TextBox("SearchCURP", "", new { @class = "form-control SearchCustomerControl", @autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label>Número de contrato de crédito</label>
+                        @Html.TextBox("SearchCreditId", "", new { @class = "form-control SearchCustomerControl", @autocomplete = "off" })
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 text-right text-end">
+                        <input type="button" class="btn btn-outline-primary btn-sm mt-4" value="@Resource.Search" id="bntBuscarClientesCreditoV3" />
+                    </div>
+                </div>
+
+                <div id="detalle-tabla-clientes-credito" class="mt-3"></div>
+
+                <template id="template-tabla-clientes-credito-venta">
+                    <table id="tabla-clientes-credito" class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th colspan="2">&nbsp;</th>
+                                <th data-sortable="false">Cliente</th>
+                                <th data-sortable="false">Teléfono</th>
+                                <th data-sortable="false" colspan="4">Dirección</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                                <td>#Nombre</td>
+                                <td>#Teléfono</td>
+                                <td>#Dirección</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-info text-white text-center" colspan="2"></td>
+                                <td class="bg-info text-white"># Credito</td>
+                                <td class="bg-info text-white">Producto</td>
+                                <td class="bg-info text-white text-right text-end">Monto</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"><input type="checkbox" id="selector-credito" /></td>
+                                <td><label class="lbl-selector" for="selector-credito">#detalle.Id</label></td>
+                                <td><label class="lbl-selector" for="selector-credito">#detalle.NombreProducto</label></td>
+                                <td class="text-right text-end"><label class="lbl-selector" for="selector-credito">#detalle.MontoPreAutorizado</label></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </template>
+
+                <template id="template-tabla-clientes-credito-pago">
+                    <table id="tabla-clientes-credito" class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th colspan="2">&nbsp;</th>
+                                <th data-sortable="false">Cliente</th>
+                                <th data-sortable="false">Teléfono</th>
+                                <th data-sortable="false" colspan="2">Dirección</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2">&nbsp;</td>
+                                <td>#Nombre</td>
+                                <td>#Teléfono</td>
+                                <td colspan="2">#Dirección</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"><input type="checkbox" id="selector-credito" /></td>
+                                <td><label class="lbl-selector" for="selector-credito">#detalle.Id</label></td>
+                                <td><label class="lbl-selector" for="selector-credito">#detalle.NombreProducto</label></td>
+                                <td><label class="lbl-selector" for="selector-credito">#detalle.Estatus</label></td>
+                                <td class="text-right text-end"><label class="lbl-selector" for="selector-credito">#detalle.MontoPreAutorizado</label></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </template>
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="button" id="Close" class="btn btn-outline-warning btn-sm right" data-dismiss="modal" value="@Resource.Exit" />
+                <input type="button" class="btn btn-success btn-sm left" id="btnBuscarDatosCredito" style="display:none;" value="Continuar" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="~/js/Areas/Sale/POS/CRE_POS.js"></script>
+
+<script>
+
+    function Start() {
+        urls.ClientesCredito = "@Url.Action("ClientesCreditoV3", "CreditPOS", new { area = "Credit" })";
+
+        $("#btnTest").on("click", function () {
+            mostrar_modal_credito(modalCreditoClientes);
+        });
+
+        $("#bntBuscarClientesCreditoV3").on("click", ClientesCreditoV3);
+
+    }
+
+    function ClientesCreditoV3() {
+
+        var SearchCURP = $("#SearchCURP").val();
+        var SearchCreditId = $("#SearchCreditId").val();
+        var SearchPhoneNumber = $("#SearchPhoneNumber").val();
+
+
+        if (SearchCURP.trim() == "" && SearchCreditId.trim() == "" && SearchPhoneNumber.trim() == "") {
+            SwalError("Se requiere teléfono registrado, CURP o número de contrato de crédito.");
+            return;
+        }
+
+        const frm = new FormData();
+        frm.append("TipoAdquisicion", CT_Operation());
+        frm.append("CreditId", SearchCreditId);
+        frm.append("PhoneNumber", SearchPhoneNumber);
+        frm.append("CURP", SearchCURP);
+
+        showLoading("Procesando...");
+
+        CRE_POS_RequestData(frm, urls.ClientesCredito, function (result) {
+            hideLoading();
+            if (result == "" || result.cliente_nombre == undefined) {
+                SwalError("No se encontraron resultados.");
+                return;
+            } else {
+                switch (CT_Operation()) {
+                    case 0:
+                        MostrarDatosParaPago(result);
+                        break;
+                    case 1:
+                        MostrarDatosParaVenta(result);
+                        break;
+                }
+            }
+        });
+
+
+    }
+
+    function MostrarDatosParaPago(result) {
+        let template = document.getElementById("template-tabla-clientes-credito-pago").innerHTML;
+
+        template = template.replace("#Nombre", result.cliente_nombre);
+        template = template.replace("#Teléfono", result.cliente_telefono);
+        template = template.replace("#Dirección", result.cliente_direccion);
+
+        template = template.replace("#detalle.Id", result.credito_id);
+        template = template.replace("#detalle.NombreProducto", result.credito_producto);
+        template = template.replace("#detalle.MontoPreAutorizado", formato_moneda(result.credito_monto));
+        template = template.replace("#detalle.Id", result.credito_id);
+        template = template.replace("#detalle.Sqid", result.credito_sqid);
+        document.getElementById("detalle-tabla-clientes-credito").innerHTML = template;
+
+
+        $(".lbl-selector").on("click", function () {
+            btnBuscarDatosCredito_visible($("#selector-credito").is(':checked'));
+        });
+
+        $("#selector-credito").on('change', function () {
+            btnBuscarDatosCredito_visible($("#selector-credito").is(':checked'));
+        });
+
+
+        $("#btnBuscarDatosCredito").attr("data-ref", result.credito_sqid).on("click", function () {
+            showLoading("Procesando...");
+            document.location = "/Sales/POS/Create?cre=" + result.credito_sqid;
+        });
+
+
+
+    }
+
+    function MostrarDatosParaVenta(result) {
+        let template = document.getElementById("template-tabla-clientes-credito-venta").innerHTML;
+
+        template = template.replace("#Nombre", result.cliente_nombre);
+        template = template.replace("#Teléfono", result.cliente_telefono);
+        template = template.replace("#Dirección", result.cliente_direccion);
+
+        template = template.replace("#detalle.Id", result.credito_id);
+        template = template.replace("#detalle.NombreProducto", result.credito_producto);
+        template = template.replace("#detalle.MontoPreAutorizado", formato_moneda(result.credito_monto));
+        template = template.replace("#detalle.Id", result.credito_id);
+        template = template.replace("#detalle.Sqid", result.credito_sqid);
+        document.getElementById("detalle-tabla-clientes-credito").innerHTML = template;
+
+
+        $(".lbl-selector").on("click", function () {
+            btnBuscarDatosCredito_visible($("#selector-credito").is(':checked'));
+        });
+
+        $("#selector-credito").on('change', function () {
+            btnBuscarDatosCredito_visible($("#selector-credito").is(':checked'));
+        });
+
+
+        $("#btnBuscarDatosCredito").attr("data-ref", result.credito_sqid).on("click", function () {
+            showLoading("Procesando...");
+            document.location = "/Sales/POS/Create?cre=" + result.credito_sqid;
+        });
+
+
+
+    }
+
+    function btnBuscarDatosCredito_visible(bit) {
+        if (bit) {
+            $("#btnBuscarDatosCredito").show();
+        } else {
+            $("#btnBuscarDatosCredito").hide();
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", Start);
+
+</script>

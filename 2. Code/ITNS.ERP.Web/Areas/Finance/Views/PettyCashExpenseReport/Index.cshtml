@@ -1,0 +1,291 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.PettyCashRequest_ExpenseReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ExpenseReport;
+    ///reporte de gastos para cuando entre el manager
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    ViewBag.btnNewUrl = Url.Action("Create", "PettyCashExpenseReport", new { Area = "Finance" });
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    string Action = ViewBag.Action;
+    ViewBag.BtnNew =Action=="Index";
+   
+}
+@using (Html.BeginForm(Action, "PettyCashExpenseReport", FormMethod.Post, new { id = "PettyCashRequestsFrm", Area = "Finance", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label class="control-label" for="Status">@Resource.Status </label>
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label class="control-label" for="PettyCashId">@Resource.PettyCash </label>
+                        @Html.DropDownList("PettyCashId", (IEnumerable<SelectListItem>)ViewBag.PettyCashs, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+
+                        @Html.Label("Folio", Resource.Folio, new { @class = "" })
+                        @Html.TextBox("Folio", "", new { @class = "form-control integer text-right", @type = "number" })
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+
+}
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPettyCashRequestsExpenseReport"
+
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="false"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+
+                                <th data-sortable="true">
+                                    @Resource.PettyCash
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Request2
+                                </th>
+
+                                <th class="text-right" data-sortable="true">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Observations
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.OrderByDescending(a => a.Folio))
+                                {
+
+                                    string  badgeClass = "";
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="@Url.Action("Detail", "PettyCashExpenseReport", new { Id=item.Id,FromManager=Action=="IndexManager", Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+
+                                                @if (Action == "Index")//solo deberian entrar los tecnicos
+                                                {
+                                                    if (item.Status == ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Created || item.Status==ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Rejected)
+                                                    {
+                                                        <a href="@Url.Action("Edit", "PettyCashExpenseReport", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                    if (item.Status == ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Created || item.Status == ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Requested)
+                                                    {
+                                                        <button type="button" onclick="openModalCancelExpenseReport('@item.Id', '@item.Folio', '@item.PettyCash', '@item.Description', '@item.TotalExpenseReport')" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel @Resource.PettyCash">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    }
+
+                                                }
+                                                else
+                                                {
+
+                                                    if (item.Status == ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Requested)
+                                                    {
+                                                        <a href="@Url.Action("Authorize", "PettyCashExpenseReport", new { item.Id, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+
+                                                }
+
+
+
+
+
+                                            </div>
+                                        </td>
+                                        <td>@item.Folio</td>
+                                        <td>
+
+                                            @switch (item.Status)
+                                            {
+                                                case ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Created:
+                                                    badgeClass = "primary";
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Requested:
+                                                    badgeClass = "info";
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Rejected:
+                                                    badgeClass = "danger";
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Authorized:
+                                                    badgeClass = "success";
+                                                    break;
+                                                case ITNS.ERP.Model.System.enums.Finance.PettyCashRequestExpense_Status.Cancelled:
+                                                    badgeClass = "secondary";
+                                                    break;
+
+                                            }
+
+                                            <span class="badge badge-@badgeClass">@item.StatusText</span>
+                                        </td>
+
+                                        <td>@string.Format("{0:yyyy-MM-dd}", item.CreatedDate)</td>
+                                        <td>@item.PettyCash</td>
+                                        <td>@item.PettyCashRequest</td>
+                                        <td>@string.Format("{0:c2}", item.TotalExpenseReport)</td>
+                                        <td>@item.Description</td>
+
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("_pvModalCancelExpenseReport")
+
+@section Scripts {
+ 
+    <script>
+
+    $('#btnSearch').click(search);
+
+        function search() {
+                showLoading("@Html.Raw(Resource.Processing)");
+                    $('#PettyCashRequestsFrm').submit();
+        }
+
+        function openModalCancelExpenseReport(Id, PrefixFolio, PettyCash, RequestDescription, TotalExpenseReport) {
+            $('#FolioExpenseRequestCancel').html(PrefixFolio);
+            $('#ModalExpenseReport_Folio').val(PrefixFolio);
+            $('#ModalCancelExpenseReport_Amount').val(TotalExpenseReport);
+            $('#ModalCancel_ExpenseReportId').val(Id);
+            $('#ModalCancel_PettyCash').val(PettyCash);
+            $('#ModalCancel_Description').val(RequestDescription);
+
+            $('#modalCancelExpenseReport').appendTo('body').modal('show');
+        }
+
+        function saveCancelExpenseRequest() {
+            let Id = $('#ModalCancel_ExpenseReportId').val();
+
+            if (Id === null || Id === undefined || Id === "")
+                return;
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            let token = $('input[name="__RequestVerificationToken"]').val();
+            var request = $.ajax({
+                url: "@Url.Action("CancelExpenseRequest")"
+                , method: 'POST'
+                , data: {
+                    __RequestVerificationToken: token,
+                    ExpenseReportId: Id,
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.AnUnexpectedError)", 'fas fa-exclamation-circle');
+                    return;
+                }
+                    
+                alertModal("OK", "@Html.Raw(Resource.SuccessfullyProcessed)", 'far fa-check-circle');
+
+                setTimeout(function () {
+
+                    search();
+                }, 500);
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.FailConnectServer)", 'fas fa-exclamation-circle');
+                });
+    }
+    </script>
+
+    
+
+}

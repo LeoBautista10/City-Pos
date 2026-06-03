@@ -1,0 +1,169 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.InventoryPerDayVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.InventoryPerDay;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("InventoryPerDay", "Inventory", FormMethod.Post, new { id = "InventoryPerDayForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvInventoryPerDayFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInventoryPerDay"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtInventoryPerDay"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Lot
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Id
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Reserved
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Total
+                                        <br />
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Average
+                                        <br />
+                                        @Resource.Cost
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Subtotal
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.Lot)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n0}", item.Folio)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Quantity)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.ReservedQuantity)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.TotalQuantity)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c6}", item.AverageCost)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c6}", item.Subtotal)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                @if (Model != null)
+                                {
+                                    <tr>
+                                        <th colspan="4" class="text-right">
+                                            <h5 class="no-padding no-margin">
+                                                <strong>
+                                                    @Resource.Total
+                                                </strong>
+                                            </h5>
+                                        </th>
+                                        <th class="text-right">
+                                            <h5 class="no-padding no-margin">
+                                                <strong>
+                                                    @string.Format("{0:n6}", Model.Sum(a => a.Quantity))
+                                                </strong>
+                                            </h5>
+                                        </th>
+                                        <th class="text-right">
+                                            <h5 class="no-padding no-margin">
+                                                <strong>
+                                                    @string.Format("{0:n6}", Model.Sum(a => a.ReservedQuantity))
+                                                </strong>
+                                            </h5>
+                                        </th>
+                                        <th class="text-right">
+                                            <h5 class="no-padding no-margin">
+                                                <strong>
+                                                    @string.Format("{0:n6}", Model.Sum(a => a.TotalQuantity))
+                                                </strong>
+                                            </h5>
+                                        </th>
+                                        <th></th>
+                                        <th class="text-right">
+                                            <h5 class="no-padding no-margin">
+                                                <strong>
+                                                    @string.Format("{0:c6}", Model.Sum(a => a.Subtotal))
+                                                </strong>
+                                            </h5>
+                                        </th>
+                                    </tr>
+                                }
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#InventoryPerDayForm').submit();
+        });
+    </script>
+}

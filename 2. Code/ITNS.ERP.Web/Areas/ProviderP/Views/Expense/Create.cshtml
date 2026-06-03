@@ -1,0 +1,97 @@
+﻿@model ITNS.ERP.Web.ViewModels.Vales.ValesVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Expense", new { Area = "ProviderP" });
+
+    string Action = ViewBag.Action; 
+
+    ViewBag.btnDowload = true;
+    ViewBag.btnDowloadUrl = Url.Action("DownloadBranchExpensesLayout", "Provider", new { Area = "ProviderP" }); 
+}
+
+@using (Html.BeginForm("Create", "Expense", FormMethod.Post, new { id = "ValeForm", Area = "ProviderP", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.New
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 PanelExt">
+                        <div class="form-group">
+                            <label for="DateStart" class="requiredform">@Resource.Date @Resource.Invoice</label>
+                            <div class="input-group date"> 
+                                @Html.TextBox("Date",DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                                @Html.ValidationMessage("Date")
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label  ">@Resource.Excel</label>
+                            <div class=" input-group">
+                                <input id="FileNameExcel" type="text" class="form-control" readonly>
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span>  @Html.TextBox("Excel", "", new { @type = "file", @style = "width: 210px;" })
+                                </div>
+                            </div>
+                            @Html.ValidationMessage("Excel")
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        var dataValues = {
+            Action: "@Action"
+        }; 
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+         
+        $('#btnSave').click(function () {
+            $('#ValeForm').submit();
+        });
+         
+
+        $('#Excel').change(function (e) {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                return false;
+            } else {
+                var file = this.files[0]
+                if (file) {
+                    $("#FileNameExcel").val(file.name);
+                }
+            }
+        });
+
+    </script>
+}

@@ -1,0 +1,369 @@
+﻿
+@model  IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.ReportMonthVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Reporte de Pre-Inventario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    //ViewBag.BtnNew = true;
+    ViewBag.btnSearch = true;
+    //ViewBag.btnNewUrl = Url.Action("BoxCut", "Closed", new { Area = "Sales" });
+    DateTime DateStart = DateTime.Now;
+    DateTime DateEnd = DateTime.Now;
+}
+
+
+@using (Html.BeginForm("ReportMonth", "PreInventory", FormMethod.Post, new { id = "ClosedForm", Area = "Warehouses", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date month">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @*<div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchOffice</label>
+                            @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Division</label>
+                            @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Zone</label>
+                            @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.State</label>
+                            @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.City</label>
+                            @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchClassification</label>
+                            @Html.DropDownList("BranchClassification", (IEnumerable<SelectListItem>)ViewBag.BranchClassification, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchType</label>
+                            @Html.DropDownList("BranchType", (IEnumerable<SelectListItem>)ViewBag.BranchType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtBC"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <th> Semana @item.MonthWeekNumber - @item.NameMonth</th>
+                                    }
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.FirstOrDefault().Branch)
+                                {
+                                    <tr>
+                                        <td rowspan="1">
+                                            @item.Branch
+                                        </td>
+                                        @foreach (var branch in Model)
+                                        {
+                                            <td class="text-right">
+                                                @{
+                                                    // Agrupar los elementos por InventarioId
+                                                    var branchItems = branch.Items.Where(w => w.BranchId == item.BranchId && w.InventoryId!=null);
+                                                    var branchItemslist  = branch.Items.Where(w => w.BranchId == item.BranchId && w.InventoryId != null).ToList();
+                                                    var itemCount = branchItems.Count();
+                                                    var totalPercentage = branchItems.Sum(s => s.Percentage);
+                                                    decimal averagePercentage = 0;
+
+                                                    // Calcular el promedio de los porcentajes  div es la exclusion de los inv sin stock
+                                                    averagePercentage = itemCount > 0 ? (totalPercentage)/ branchItemslist.First().div : 0;
+
+                                                    // Asegurarse de que el promedio no exceda el 100%
+                                                    if (averagePercentage > 100)
+                                                    {
+                                                        averagePercentage = 100;
+                                                    }
+                                                }
+                                                @string.Format("{0:N2}%", averagePercentage)
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelReportMonth")"
+        
+        };
+
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ClosedForm").submit();
+        });
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#State').change();
+        }
+
+
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                var model = {
+                    StateId: $('#State').val()
+                };
+
+                if (model.StateId !== null && model.StateId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetCityForState")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+        $('#City').change(
+            function () {
+                $('#Plaza').html('');
+
+                var model = {
+                    CityId: $('#City').val()
+                };
+
+                if (model.CityId !== null && model.CityId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetPlazaForCity")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#Plaza').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#Plaza').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#Plaza").val('@ViewBag.PlazaId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+
+            function Delete(Id) {
+                $('#modal_Delete').appendTo('body').modal('show');
+                $('#IdBC').val(Id);
+            }
+
+            $("#btnModal_Delete").click(function () {
+                var model = {
+                    Id: $('#IdBC').val()
+                };
+
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url: "@Url.Action("DeleteBoxCut")"
+                    , method: 'POST'
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                        hideLoading();
+                        return;
+                    }
+                    else { $("#btnSearch").click(); }
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                });
+            });
+
+
+        $(document).ready(function () {
+            let isUpdating = false;
+
+
+            $('.month input').datepicker({
+                format: "yyyy-mm-dd",
+                autoclose: true,
+                minViewMode: 1,
+                todayHighlight: true,
+                language: "es"
+            }).on('changeDate', function (e) {
+
+
+                if (isUpdating) return;
+
+                isUpdating = true;
+
+                if (e.date) {
+                    let year = e.date.getFullYear();
+                    let month = e.date.getMonth() + 1;
+                    month = month < 10 ? '0' + month : month;
+                    let newDate = `${year}-${month}-01`;
+                    $(this).val(newDate);
+                }
+                isUpdating = false;
+            });
+        });
+
+
+    </script>
+}
+
+

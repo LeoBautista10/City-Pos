@@ -1,0 +1,199 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreConvenioComisionConfigVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = @Resource.CommissionRecord;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+}
+
+@using (Html.BeginForm("Index", "Comisiones", FormMethod.Post, new { id = "FormCreComisiones", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Partner</label>
+                            @Html.DropDownList("SocioId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.TypeOperation</label>
+                            @Html.DropDownList("TipoOperacionId", (IEnumerable<SelectListItem>)ViewBag.TypeOperacion, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Type @Resource.Event</label>
+                            @Html.DropDownList("TipoEventoId", (IEnumerable<SelectListItem>)ViewBag.TypeEvento, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Type @Resource.Amount</label>
+                            @Html.DropDownList("TipoMontoId", (IEnumerable<SelectListItem>)ViewBag.TypeMonto, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+
+                        <div style="display: grid; grid-template-columns: 80px auto; gap: 5px;">
+                            <div><strong>@Resource.Agreement</strong></div>
+                            <div>:@ViewBag.NombreConvenio</div>
+
+                            <div><strong>@Resource.Partner</strong></div>
+                            <div>:@ViewBag.NombreSocio</div>
+                        </div>
+
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreComisiones"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true" class="text-center">@Resource.TypeOperation</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Type @Resource.Event</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Description</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Type @Resource.Amount</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Amount</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Active</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="widget-toolbar d-flex" role="menu">
+                                                <a href="#" class="btnEditar btn btn-sm btn-outline-warning btn-xs me-10 " role="button" title="@Resource.Edit" data-id="@item.Id">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>@item.TipoOperacion</td>
+                                        <td>@item.TipoEvento</td>
+                                        <td>@item.Descripcion</td>
+                                        <td>@item.TipoMonto</td>
+                                        <td>@item.Monto</td>
+                                        <td class="text-center">@Html.Raw(item.Activo ? "<i class='fa fa-check text-success'></i>" : "<i class='fa fa-times text-danger'></i>")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    @Html.Partial("pvCreate", ViewBag.CreConvenioComisionConfigVM as ITNS.ERP.Web.ViewModels.Credit.CreConvenioComisionConfigCreateVM)
+
+
+    @section Scripts {
+        <script src="~/js/Areas/Credit/Comisiones/Index.js?v=4"></script>
+        <script>
+
+            var AddCommition = "@Html.Raw(Resource.Add + " " + Resource.Commition)";
+            var CannotBeEmpty = "@Html.Raw(Resource.CannotBeEmpty)";
+            var TypeOperation = "@Html.Raw(Resource.TypeOperation)";
+            var SelectAnOption = "@Html.Raw(Resource.SelectAnOption)";
+            var TypeEvent = "@Html.Raw(Resource.Type + " " + Resource.Event)";
+            var Description = "@Html.Raw(Resource.Description)";
+            var TypeAmount = "@Html.Raw(Resource.Type + " " + Resource.Amount)";
+            var OnlyNumericValuesAreAccepted = "@Html.Raw(Resource.OnlyNumericValuesAreAccepted)";
+            var TheAmountMustBeGreaterThan = "@Html.Raw(Resource.TheAmountMustBeGreaterThan)";
+            var Amount = "@Html.Raw(Resource.Amount)";
+            var MaxStringLength = "@Html.Raw(Resource.MaxStringLength)";
+            var ViewBagConvenioId = @Html.Raw(Json.Encode(ViewBag.ConvenioId));
+            var AnUnexpectedError = "@Html.Raw(Resource.AnUnexpectedError)";
+            var TextSave = "@Html.Raw(Resource.Save)";
+            var TextEdit = "@Html.Raw(Resource.Edit)";
+            var ViewBagNombreConvenio = "@ViewBag.NombreConvenio";
+            var EditCommition = "@Html.Raw(Resource.Edit + " " + Resource.Commition)";
+            var Processing = "@Html.Raw(Resource.Processing)";
+            var Select = "@Html.Raw(Resource.Select)";
+            var ViewBagNombreSocio = "@ViewBag.NombreSocio";
+            var ViewBagSocioId = @Html.Raw(Json.Encode(ViewBag.SocioId));
+
+            var urls = {
+                ChargeDataEdit: "@Url.Action("ChargeDataEdit", "Comisiones", new { Area = "Credit" })",
+                Create: "@Url.Action("Create", "Comisiones", new { Area = "Credit" })",
+                Edit: "@Url.Action("Edit", "Comisiones", new { Area = "Credit" })",
+                GetSociosForConvenio: "@Url.Action("GetSociosForConvenio", "Comisiones", new { Area = "Credit" })",
+            };
+
+
+
+           $(function () {
+               $("#btnSearch").click(function () {
+                   showLoading("@Html.Raw(Resource.Processing)");
+                   $("#btnSearch").hide();
+                   $("#FormCreComisiones").submit();
+               });
+           });
+
+            function SwalError() {
+                @Html.SwalError(Resource.AnUnexpectedError, Resource.CommissionRecord);
+            }
+            function SwalErrorSelectConvenio() {
+            @Html.SwalError(Resource.SelectAgreementPartner, Resource.CommissionRecord);
+            }
+            function SwalErrorSearchAgreementPartner() {
+            @Html.SwalError(Resource.SearchAgreementPartner, Resource.CommissionRecord);
+            }
+
+
+        @if (TempData["Error"] != null)
+        {
+            <text>
+                @Html.SwalError(@TempData["Error"] as string, Resource.CommissionRecord);
+            </text>
+        }
+        </script>
+    }
+}
+
+

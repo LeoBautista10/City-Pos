@@ -1,0 +1,169 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Thicknesses.Warehouse_ThicknessesVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + Resource.Thicknesses;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Thicknesses", "Thicknesses", FormMethod.Post, new { id = "ThicknessesForm", Area = "Warehouses", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtThicknesses"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtThicknesses"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.Lot
+                                    </th>
+                                    <th>
+                                        @Resource.Id
+                                    </th>
+                                    <th>
+                                        @Resource.Tolerance A
+                                    </th>
+                                    <th>
+                                        @Resource.Tolerance B
+                                    </th>
+                                    <th>
+                                        # @Resource.Plate
+                                    </th>
+                                    <th>
+                                        # @Resource.Reading
+                                    </th>
+                                    <th>
+                                        @Resource.Reading A
+                                    </th>
+                                    <th>
+                                        @Resource.Reading B
+                                    </th>
+                                    <th>
+                                        @Resource.Reading C
+                                    </th>
+                                    <th>@Resource.Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var DW in Model.GroupBy(a => new { a.DocumentWarehouseId, a.DocumentWarehouse, a.MachineName }))
+                                    {
+                                        <tr>
+                                            <td colspan="3" >
+                                                <h4 class="no-padding no-margin">
+                                                    <strong>
+                                                        @Resource.DocumentWarehouse:
+                                                    </strong>
+                                                    @DW.Key.DocumentWarehouse
+                                                </h4>
+                                                
+                                            </td>
+                                            <td colspan="8">
+                                                <h4>
+                                                    <strong>
+                                                        @Resource.Machine:
+                                                    </strong>
+                                                    @DW.Key.MachineName
+                                                </h4>
+                                            </td>
+                                        </tr>
+
+
+                                        foreach (var item in Model.Where(a => a.DocumentWarehouseId == DW.Key.DocumentWarehouseId))
+                                        {
+                                            foreach (var item2 in item.Item)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @item.Article
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.Lot
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item.LotItemFolio
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @string.Format("{0:n6}", item.ToleranceA)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @string.Format("{0:n6}", item.ToleranceB)
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item2.Plate
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item2.Index
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item2.Reading_A
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item2.Reading_B
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @item2.Reading_C
+                                                    </td>
+                                                    <td>
+                                                        @string.Format("{0:yyyy-MM-dd}", item2.Date)
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+    "use strict";
+    $(start);
+    function start() {
+        $('#btnSearch').click(search);
+    }
+    function search() {
+        showLoading("@Html.Raw(Resource.Processing)");
+        $('#btnSearch').hide();
+        $('#ThicknessesForm').submit();
+    }
+    var urls = {
+              DownLoadReportIndex: "@Url.Action("GetExcelThicknesses")"
+    };
+
+    </script>
+}

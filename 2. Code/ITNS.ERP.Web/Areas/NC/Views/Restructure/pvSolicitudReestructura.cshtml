@@ -1,0 +1,208 @@
+﻿@using ITNS.ERP.Web.Helpers
+@{
+    Layout = null;
+    var _SemanasPagadas = "color:inherit;";
+}
+
+<style>
+    .bold {font-weight:700;}
+    .btn-reestructura {
+        width: 150px;
+        margin-right: 15px;
+        margin-top: 7px;
+        margin-bottom: 7px;
+    }
+    .semanas-pagadas {
+        @_SemanasPagadas
+    }
+</style>
+
+<div class="card card-collapse mt-3" id="card-datos-credito">
+
+    <div class="card card-header">
+        Cliente: <span display-innerHTML="Cliente_Nombre"></span>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-sm table-condensed">
+            <tbody>
+                <tr>
+                    <td>Crédito</td>
+                    <td class="text-right text-end" display="CreditoId_FK">Model.CreditoId_FK.Value.ToString("D8")</td>
+                </tr>
+                <tr>
+                    <td>Estatus</td>
+                    <td class="text-right text-end" display="EstatusCredito">Model.Estatus.ToString()</td>
+                </tr>
+                <tr>
+                    <td>Fecha Otorgación Crédito</td>
+                    <td class="text-right text-end" display="FechaCredito">Model.FechaCredito.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td>Fecha Activación Crédito</td>
+                    <td class="text-right text-end" display="FechaActivacionCredito">
+                    </td>
+                </tr>
+                <tr class="bg-light bold">
+                    <td>Plazos actuales</td>
+                    <td class="text-right text-end" display="Plazos">Model.Plazos semanas</td>
+                </tr>
+                <tr class="bg-light bold">
+                    <td>Pago semanal</td>
+                    <td class="text-right text-end" display="PagoSemanal" as="currency">Model.PagoSemanal.ToString("C")</td>
+                </tr>
+                <tr class="bg-light bold">
+                    <td>Fecha último pago </td>
+                    <td class="text-right text-end" display="FechaUltimoPago">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="semanas-pagadas">Semanas pagadas</td>
+                    <td class="text-right text-end semanas-pagadas" display="SemanasPagadas">Model.SemanasPagadas</td>
+                </tr>
+                <tr>
+                    <td>Semanas pendientes pago</td>
+                    <td class="text-right text-end" display="SemanasPendientes">Model.SemanasPendientes</td>
+                </tr>
+                <tr>
+                    <td>Monto pendiente pago</td>
+                    <td class="text-right text-end" display="MontoPendientePago" as="currency">Model.MontoPendientePago.ToString("C")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+</div>
+
+<table class="table table-bordered table-sm table-condensed mt-3" id="TablaOpcionesReestructuracion">
+    <thead class="bg-light">
+        <tr>
+            <th colspan="2" class="text-center">Reestructurar</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="width:50%;" class="text-center">Monto Semanal Actual <br /> <span display="PagoSemanal" as="currency"></span></td>
+            <td style="width:50%;" class="text-center">Plazo Actual <br /> <span display="Plazos"></span> semanas</td>
+        </tr>
+        <tr>
+            <td style="width:50%;" class="text-center">
+                @Html.Partial("pvModificarMonto")
+            </td>
+            <td style="width:50%;" class="text-center">
+                @Html.Partial("pvModificarPlazo")
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+
+    let parametros_ahorro_costo = {
+        tipo: "",
+        aumento_decremento : "",
+        valor : "",
+        pago_semanal : "",
+        plazos : ""
+    }
+
+    let FormatoMoneda = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    });
+
+    function ocultar_datos_credito() {
+        $("#card-datos-credito").slideUp();
+    }
+
+    function mostrar_ahorro_costo(tipo, aumento_decremento, valor, cantidad) {
+
+        let ahorro_costo;
+        switch (parametros_ahorro_costo.tipo) {
+            case "monto":
+                switch (parametros_ahorro_costo.aumento_decremento) {
+                    case "aumento":
+                        ahorro_costo = "Ahorro";
+                        parametros_ahorro_costo.aumento_decremento = "Aumento Monto Pago";
+                        break;
+                    case "decremento":
+                        ahorro_costo = "Costo adicional";
+                        parametros_ahorro_costo.aumento_decremento = "Disminución Monto Pago";
+                        break;
+                }
+                break;
+            case "plazo":
+                switch (parametros_ahorro_costo.aumento_decremento) {
+                    case "aumento":
+                        ahorro_costo = "Costo adicional";
+                        parametros_ahorro_costo.aumento_decremento = "Aumento Plazo";
+                        break;
+                    case "decremento":
+                        ahorro_costo = "Ahorro";
+                        parametros_ahorro_costo.aumento_decremento = "Disminución Plazo";
+                        break;
+                }
+                break;
+        }
+
+        let pago_semanal = FormatoMoneda.format(parametros_ahorro_costo.pago_semanal);
+
+        $(".AumentoDecremento").html(`${parametros_ahorro_costo.aumento_decremento} <br/> Nuevo Pago Semanal: ${pago_semanal} <br/> Plazos totales: ${parametros_ahorro_costo.plazos}`);
+        $(".AhorroCosto").html(`${ahorro_costo} ${parametros_ahorro_costo.valor}`);
+
+        $("#btnFotoCliente").show();
+
+    }
+
+    function foto_cliente() {
+        $("#bloque_plan_pagos").slideUp();
+        $("#FotoCliente").slideDown();
+    }
+
+    function preparar_tabla_pagos() {
+        $("#bloque_plan_pagos").slideDown();
+        $("#FotoCliente").slideUp();
+    }
+
+    function ValidarDatosSolicitud() {
+        var img = document.querySelector(`div[id="f1_image"] img`);
+        if (img == undefined) {
+            @Html.SwalError("Se requiere la fotografía del cliente.")
+            return false;
+        }
+        RegistrarSolicitud();
+    }
+
+
+    function RegistrarSolicitud() {
+
+        let valor = 0;
+        let tipo = 0;
+        switch (parametros_ahorro_costo.tipo) {
+            case "monto":
+                tipo = 1;
+                valor = parametros_ahorro_costo.pago_semanal;
+                break;
+            case "plazo":
+                tipo = 2;
+                valor = parametros_ahorro_costo.plazos;
+                break;
+        }
+        var img = document.querySelector(`div[id="f1_image"] img`).src;
+        img = img.replace('data:', '').replace(/^.+,/, '');
+
+        let formData = new FormData();
+        formData.append("Valor", valor);
+        formData.append("CreditoId", CreditoId_FK);
+        formData.append("TipoReestructura", tipo);
+        formData.append("ImagenBase64", img);
+        var response = await CRE_Request_Data_POS(formData, "/NC/Restructure/RegistrarSolicitud");
+
+        console.log(response);
+
+    }
+
+
+</script>

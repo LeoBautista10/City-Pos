@@ -1,0 +1,149 @@
+﻿@model List<ITNS.ERP.Web.Areas.Credit.Controllers.DeviceController.DatosCredito>
+    @using ITNS.ERP.Localization
+@{
+    ViewBag.Title = "LockUnlock";
+    ViewBag.btnGeneric = true;
+}
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm("LockUnlock", "Device", FormMethod.Post, new { id = "xlForm", Area = "Credit", @enctype = "multipart/form-data" }))
+        {
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group form-group-sm">
+                    <label class="control-label">@Resource.File @Resource.Excel</label>
+                    <input name="xlFile" type="file" class="form-control">
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<div class="card mt-3 ">
+    <div class="card-header bg-dark text-white">
+        Créditos
+    </div>
+    <div class="card-body">
+        <table
+            id="dtCreditItems"
+            data-pagination="true"
+            data-page-size="100"
+            data-page-list="[5, 10, 25, 50, 100, 200]"
+            data-show-export="true"
+            data-show-columns="true"
+            data-cookie="true"
+            data-cookie-id-table="dtCreditItems"
+            data-row-style="rowStyle"
+            data-toggle="table"
+            data-click-to-select="true"
+            data-select-item-name="state"
+            data-search="true"
+            class="bootstrapTable"
+        >
+            <thead>
+                <tr>
+                    <th>Crédito</th>
+                    <th>IMEI</th>
+                    <th>Status</th>
+                    <th>&nbsp;</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.CreditId_FK.ToString()</td>
+                            <td>@item.IMEI</td>
+                            <td>@item.Status.ToString()</td>
+                            <td id="item-@item.CreditId_FK"></td>
+                            <td class="text-center"><button type="button" class="btn btn-primary btn-xs" data-ref-credit="@item.CreditId_FK" data-ref-status="@item.Status" data-ref-imei="@item.IMEI" title="procesar" onclick="Validar(this)">Procesar</button></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script>
+
+        $(function () {
+            $("#btnGeneric").addClass("mr-2 ml-2").text("Upload").show().on("click", function () {
+                showLoading("Procesando...");
+                $("#xlForm").submit();
+            });
+        });
+
+        var _item = null;
+
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                callback(result);
+            } catch (error) {
+                callback({ Error: error });
+            }
+        }
+
+
+        function Procesar() {
+            $(_item).text("Procesando...");
+            var formData = new FormData();
+            formData.append("CreditId_FK", _item.getAttribute("data-ref-credit") );
+            formData.append("IMEI", _item.getAttribute("data-ref-imei"));
+            formData.append("Status", _item.getAttribute("data-ref-status"));
+
+            CRE_POS_RequestData(formData, "/Credit/Device/LockUnlockDevice", function (result) {
+                console.log(result);
+                $("#item-" + _item.getAttribute("data-ref-credit")).text(result.message);
+                if (result.result) {
+                    $(_item).text("Procesado");
+                    $(_item).addClass('btn-success');
+                } else {
+                    $(_item).text("Procesar");
+                    $(_item).addClass('btn-danger');
+                }
+            });
+
+        }
+
+        function Validar(e) {
+            _item = e;
+            Swal.fire({
+                icon: "question",
+                title: "Confirmación.",
+                html: "El número IMEI " + e.getAttribute("data-ref-imei") + " será procesado.",
+                showCancelButton: true,
+                confirmButtonColor: "green",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Procesar",
+                cancelButtonText: "Cerrar",
+                reverseButtons: false,
+                animation: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Procesar();
+                } else {
+                    _item = null;
+                }
+            });
+        }
+    </script>
+
+
+}

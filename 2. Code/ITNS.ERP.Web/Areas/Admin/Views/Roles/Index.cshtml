@@ -1,0 +1,147 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.RolesVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Catalog + " " + Resource.Roles;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Roles", new { Area = "Admin" });
+    ViewBag.btnSearch = true;
+
+}
+
+@using (Html.BeginForm("Index", "Roles", FormMethod.Post, new { id = "roleSearch", Area = "" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Companies)
+                        @Html.DropDownList("CompanyId", (IEnumerable<SelectListItem>)ViewBag.Company, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    @Html.Label("System", Resource.IsThisRoleASystemRole)
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("System", true, new { id = "Si", name = "Si", @class = "rSystem r1" })
+                            <label for="Si">@Resource.Yes</label>
+                            @Html.RadioButton("System", false, new { id = "No", name = "No", @class = "rSystem r2" })
+                            <label for="No">@Resource.No</label>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <table id="dtRoles"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtRoles"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th data-sortable="true">
+                                @Resource.Companies
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Name
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Observations
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="center">
+                                @Resource.System
+                            </th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                        <tr>
+
+                            <td>
+                                <div class="btn-group" role="group">
+                                    @if (!item.System || (ViewBag.ThisUserisAnAdmin == true))
+                                    {
+
+                                        <a href="@Url.Action("Edit", "Roles", new { item.Id, Area = "Admin" }) " class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                            <i class="fa fa-edit"></i>
+
+                                        </a>
+
+
+
+                                    }
+                                    <a href="@Url.Action("RoleMenu", "Roles", new { item.Id,Admin=true, Area = "Admin" }) " class="btn btn-outline-primary btn-xs" role="button" title="@Resource.Menu">
+                                        <i class="fa fa-list"></i>
+
+                                    </a>
+                                </div>
+                            </td>
+                            <td>
+                                @Html.DisplayFor(m => item.Company.Name)
+                            </td>
+                            <td>
+                                @item.Name
+                            </td>
+                            <td>
+                                @item.Observation
+                            </td>
+                            <td>
+                                @Html.DisplayFor(m => item.System)
+                            </td>
+                        </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts {
+    <script>
+        
+
+        
+
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#roleSearch').submit();
+        });
+    </script>
+}

@@ -1,0 +1,234 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Bank.BankTranDetailVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.DetailOf + " " + Resource.Movement;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true; 
+    ViewBag.btnExitUrl = Url.Action("IndexBC", "Closed", new { Area = "Sales" });
+}
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        @Resource.BankTran
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.Folio, Resource.Folio)
+                    @Html.TextBoxFor(m => m.BT.Folio, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.Folio)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.CPFolio, Resource.Folio + " " + Resource.Complement)
+                    @Html.TextBoxFor(m => m.BT.CPFolio, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.CPFolio)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.DateBank, Resource.DateOf + " " + Resource.Movement)
+                    @Html.TextBoxFor(m => m.BT.DateBank, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.DateBank)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.Deposit, Resource.Amount3)
+                    @Html.TextBoxFor(m => m.BT.Deposit, "{0:c2}", new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.Deposit)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.Concept, Resource.Concept)
+                    @Html.TextBoxFor(m => m.BT.Concept, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.Concept)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.OperationNumber, Resource.OperationNumber)
+                    @Html.TextBoxFor(m => m.BT.OperationNumber, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.OperationNumber)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.BankReferent, Resource.Reference)
+                    @Html.TextBoxFor(m => m.BT.BankReferent, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.BankReferent)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BT.ExchangeRate, Resource.ExchangeRate)
+                    @Html.TextBoxFor(m => m.BT.ExchangeRate, new { @class = "form-control", readOnly = "readOnly" })
+                    @Html.ValidationMessageFor(m => m.BT.ExchangeRate)
+                </div>
+            </div>
+        </div>
+        @if (Model.BT.Files.Count() != 0)
+        {
+             if (Model.BT.Files != null)
+            {
+                <br />
+                <br />
+                <div class="row">
+                    @foreach (var lf in Model.BT.Files)
+                    {
+                        <div class=" col-md-3 margin-bottom">
+                            <div class="card">
+                                <div class="card-header bg-light text-dark w-100">
+                                    @Resource.Name @Resource.File: @lf.Name
+                                </div>
+                                <div class="card-body ">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            @if (lf.PDF)
+                                            {
+                                                <i class="fa fa-file-pdf fa-5x text-danger card-img-top"></i>
+
+                                            }
+                                            else if (lf.IMAGEN)
+                                            {
+                                                <img class="card-img-top" src="@Url.Content(lf.URL)" />
+
+                                            }
+                                            else
+                                            {
+                                                <i class="fa fa-file-alt fa-5x text-dark card-img-top"></i>
+                                            }
+                                        </div>
+                                        <div class="col-md-12">
+                                            <br />
+                                            <br />
+                                            <a target="_blank" class="btn btn-outline-dark btn-xs pull-right" href="@Url.Content(lf.URL)">@Resource.Download <i class="fa fa-download text-success"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            }
+        }
+
+    </div>
+</div> 
+@section Scripts {
+    <script src="~/Content/Plugins/PDF/pdf.js"></script>
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+        };
+    </script>
+
+    @if (Model.BT.Files != null)
+    {
+        <script>
+            var pdfDoc = null,
+                pageNum = 1,
+                pageRendering = false,
+                pageNumPending = null,
+                scale = 1.5,
+                canvas = document.getElementById('pdf'),
+                ctx = canvas.getContext('2d');
+
+            function LoadURL(URL) {
+                $('#dowloadFile').show();
+                var hostname = window.location.origin;
+
+                $('#IMG').hide();
+                $('#pdf').show();
+                $('.pdfSee').show();
+                pdfDoc = null;
+                pageNum = 1;
+                pageRendering = false;
+                pageNumPending = null;
+                showLoading(labels.processing);
+                document.getElementById('dowloadFile').href = hostname + URL.replace('~', '');
+
+                pdfjsLib.getDocument(hostname + URL.replace('~', '')).promise.then(function (pdfDoc_) {
+                    pdfDoc = pdfDoc_;
+                    document.getElementById('page_count').textContent = pdfDoc.numPages;
+                    renderPage(pageNum);
+                }).then(function (pdf_doc) {
+                    hideLoading();
+                }).catch(function (error) {
+                    // error
+                });
+            };
+            function renderPage(num) {
+                showLoading(labels.processing);
+                pageRendering = true;
+                pdfDoc.getPage(num).then(function (page) {
+                    var viewport = page.getViewport({ scale: scale });
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    var renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    var renderTask = page.render(renderContext);
+
+                    renderTask.promise.then(function () {
+                        pageRendering = false;
+                        if (pageNumPending !== null) {
+                            renderPage(pageNumPending);
+                            pageNumPending = null;
+                        }
+                    });
+                });
+                hideLoading();
+
+                document.getElementById('page_num').textContent = num;
+            }
+
+            function queueRenderPage(num) {
+                showLoading(labels.processing);
+                if (pageRendering) {
+                    pageNumPending = num;
+                }
+                else {
+                    renderPage(num);
+                }
+                hideLoading();
+            }
+
+            function onPrevPage() {
+                if (pageNum <= 1) {
+                    return;
+                }
+                pageNum--;
+                queueRenderPage(pageNum);
+            }
+            document.getElementById('prev').addEventListener('click', onPrevPage);
+
+            function onNextPage() {
+                if (pageNum >= pdfDoc.numPages) {
+                    return;
+                }
+                pageNum++;
+                queueRenderPage(pageNum);
+            }
+            document.getElementById('next').addEventListener('click', onNextPage);
+
+        </script>
+
+    }
+}

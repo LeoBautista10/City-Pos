@@ -1,0 +1,198 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreArticuloVM>
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Crédito / Asignación de candado a modelo";
+
+    //ViewBag.btnExit = true;
+    //ViewBag.btnExitUrl = "/NC/AC";
+
+    var Candados_Android = new List<ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM>();
+    var Candados_iOS = new List<ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM>();
+
+    int CandadosColSpan = 1;
+
+    List<ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM> Candados = new List<ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM>();
+    if (ViewBag.Candados != null)
+    {
+        Candados = (List<ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM>)ViewBag.Candados;
+        Candados_Android = Candados.Where(a => a.SistemaOperativo == ITNS.ERP.Model.TipoCel.Android).ToList();
+        Candados_iOS = Candados.Where(a => a.SistemaOperativo == ITNS.ERP.Model.TipoCel.iOS).ToList();
+
+        CandadosColSpan = Candados.Count();
+
+    }
+
+    var Equipos_Android = new List<ITNS.ERP.Web.ViewModels.Credit.CreArticuloVM>();
+    var Equipos_iOS = new List<ITNS.ERP.Web.ViewModels.Credit.CreArticuloVM>();
+
+
+    if (Model != null)
+    {
+        Equipos_Android = Model.Where(a => a.SistemaOperativo == ITNS.ERP.Model.TipoCel.Android).ToList();
+        Equipos_iOS = Model.Where(a => a.SistemaOperativo == ITNS.ERP.Model.TipoCel.iOS).ToList();
+    }
+
+    if (!string.IsNullOrEmpty(ViewBag.Id))
+    {
+        if (Convert.ToInt32(ViewBag.Id) > 0)
+        {
+            ViewBag.btnSave = true;
+        }
+    }
+
+}
+
+<style>
+    .bold {
+        font-weight: bold;
+    }
+</style>
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+        <form action="/Credit/Article/GuardarArticuloCandado" method="post" id="frmGuardar" onsubmit="showLoading('Procesando...')">
+            <input type="hidden" name="items" id="items" value="" />
+            <input type="submit" style="display:none;" id="btnGuardar" />
+            <h4><label for="Id" class="form-label">Por marca</label></h4>
+            @Html.DropDownList("Id", (IEnumerable<SelectListItem>)ViewBag.Marcas, "Seleccione una marca", new { @class = "form-control comboBox", @required = "required" })
+        </form>
+
+        <hr />
+
+        @if (Model != null)
+        {
+
+            <table class="table table-condensed table-bordered table-hover table-striped">
+                <thead>
+                    <tr>
+                        <td class="bold bg-secondary text-white">Código</td>
+                        <td class="bold bg-secondary text-white">Modelo</td>
+                        <td colspan="@Candados.Count" class="text-center bold bg-success text-white">Candados compatibles (asigne uno)</td>
+                    </tr>
+                </thead>
+                @if (Equipos_Android.Count() > 0)
+                {
+                    <tr>
+                        <td colspan="2">&nbsp;</td>
+                        <td colspan="@Candados.Count" class="text-center bold">Android</td>
+                    </tr>
+                    foreach (var item in Equipos_Android)
+                    {
+                        var CandadoId = item.Codigo;
+                        <tr>
+                            <td>@item.Codigo</td>
+                            <td>@item.Modelo</td>
+                            @foreach (var candado in Candados_Android)
+                            {
+                                var IsChecked = item.Candados.Contains(candado.Id);
+                                var IsDefault = candado.Id == item.CandadoId_FK ? "checked" : string.Empty;
+                                <td class="text-center">
+                                    @if (IsChecked)
+                                    {
+                                        <label>
+                                            <input type="radio" name="@item.Codigo" data-ref="@item.Id" value="@candado.Id" class="candado" @IsDefault />
+                                            <br />
+                                            @candado.Descripcion
+                                        </label>
+
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+
+                @if (Equipos_iOS.Count() > 0)
+                {
+                    <tr>
+                        <td colspan="2">&nbsp;</td>
+                        <td colspan="@Candados.Count" class="text-center bold">iOS</td>
+                    </tr>
+                    foreach (var item in Equipos_iOS)
+                    {
+                        var CandadoId = item.Codigo;
+                        <tr>
+                            <td>@item.Codigo</td>
+                            <td>@item.Modelo</td>
+                            @foreach (var candado in Candados_iOS)
+                            {
+                                var IsChecked = item.Candados.Contains(candado.Id);
+                                var IsDefault = candado.Id == item.CandadoId_FK ? "checked" : string.Empty;
+                                <td class="text-center">
+                                    @if (IsChecked)
+                                    {
+                                        <label>
+                                            <input type="radio" name="@item.Codigo" data-ref="@item.Id" value="@candado.Id" class="candado" @IsDefault />
+                                            <br />
+                                            @candado.Descripcion
+                                        </label>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+
+                }
+            </table>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        var _items = 0;
+
+        function getItems() {
+            arr_root = new Array();
+
+            $(".candado").each(function () {
+                if ($(this).prop("checked")) {
+                    arr_root.push({ ArticuloId: $(this).attr("data-ref"), CandadoId: $(this).val() });
+                };
+            });
+            _items = arr_root.length;
+            $("#items").val(JSON.stringify(arr_root));
+        }
+
+        $(function () {
+
+            
+
+            $("#Id").on("change", function () {
+                document.location = "/Credit/Article?Id=" + $(this).val();
+            });
+
+            $(".candado").on("click", function () {
+                getItems();
+            });
+
+
+           $("#btnSave").on("click", function () {
+                if ($("#Id").val() == '') {
+                    @Html.SwalError("Seleccione una marca.");
+                    return;
+                }
+                if (_items < 1) {
+                    @Html.SwalConfirm("No hay modelos seleccionados. ¿Continuar?", "Guardar()");
+                    return;
+                }
+                Guardar();
+            });
+
+            function Guardar() {
+                $("#btnGuardar").click();
+            }
+
+            getItems();
+
+        });
+    </script>
+
+}

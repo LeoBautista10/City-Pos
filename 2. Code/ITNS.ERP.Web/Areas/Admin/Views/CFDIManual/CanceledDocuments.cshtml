@@ -1,0 +1,234 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.CFDIManualVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Cancelled + " " + Resource.Manual;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("CancelCFDIFromXls", "CFDIManual", new { Area = "Admin" });
+    ViewBag.btnGeneric = true;
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+
+@using (Html.BeginForm("CanceledDocuments", "CFDIManual", FormMethod.Post, new { id = "Form_CFDIManual", Area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+ 
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group ">
+                    @Html.Label(Resource.DateStart, new { @class = "" })
+                    <div class="input-group date todayConfig">
+                        @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group ">
+                    @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                    <div class="input-group date todayConfig">
+                        @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    @Html.Label(Resource.Customer, new { @class = "control-label" })
+                    @Html.DropDownList("CustomerId", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    @Html.Label(Resource.TypeInvoice, new { @class = "control-label" })
+                    @Html.DropDownList("TypeCFDI", (IEnumerable<SelectListItem>)ViewBag.TypeCFDI, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    @Html.Label(Resource.Status, new { @class = "control-label" })
+                    @Html.DropDownList("StatusCFDI", (IEnumerable<SelectListItem>)ViewBag.StatusCFDI, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">
+
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    UUID @Resource.Cancelled*
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Folio CFDI<br /> @Resource.Old
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.TypeInvoice
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.RFC
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Subtotal
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedDate
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="@Url.Action("DowloadXML", "CFDIManual", new { item.Id, Area = "Admin" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML" target="_blank">
+                                                <i class="fas fa-file-code"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @item.Status
+                                        </td>
+                                        <td>
+                                            @item.UUID_OLD
+                                        </td>
+                                        <td>
+                                            @item.Folio_CFDI_Old
+                                        </td>
+                                        <td>
+                                            @item.TypeInvoice
+                                        </td>
+                                        <td>
+                                            @item.Customer
+                                        </td>
+                                        <td>
+                                            @item.RFC_Customer
+                                        </td>
+                                        <td>
+                                            @item.Currency
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Subtotal
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Total
+                                        </td>
+                                        <td>
+                                            @item.Created_Date
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+
+        function start() {
+            $('#btnGeneric').html('<i class="fas fa-sync"></i> @Resource.Synchronize')
+            $('#btnGeneric').click(Sync);
+            $('#btnSearch').click(Seach);
+        }
+
+        function Sync() {
+
+            showLoading("@Html.Raw(Resource.Processing)");
+
+            var request = $.ajax({
+                url: "@Url.Action("SyncSATCancel")"
+                , method: 'POST'
+                , cache: false
+            });
+
+            request.done(function (data) {
+
+                hideLoading();
+
+                if (data == 0)
+                    alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.AnUnexpectedError)", 'fa fa-times-circle');
+                 else
+                    Seach();
+
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.FailConnectServer)", 'fa fa-times-circle');
+            });
+        }
+
+        function Seach() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#Form_CFDIManual').submit();
+        }
+    </script>
+}

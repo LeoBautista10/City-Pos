@@ -1,0 +1,168 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Cost.CXCProfitAndLossVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "CXC " + Resource.Profit2 + "-" + Resource.Lost + " " + Resource.Report;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("CXCProfitAndLoss", "CXC", FormMethod.Post, new { Id = "ProfitLossForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFiltersCXCProfitLoss")
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtProfitLoss"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtProfitLoss"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th>
+                                @Resource.Customer
+                            </th>
+                            <th>
+                                @Resource.Invoice<br />@Resource.Folio
+                            </th>
+                            <th>
+                                @Resource.Invoice<br />@Resource.Date
+                            </th>
+                            <th>
+                                @Resource.Invoice<br />@Resource.ExchangeRate
+                            </th>
+                            <th>
+                                USD<br />@Resource.Amount3
+                            </th>
+                            <th>
+                                @Resource.Pay<br />@Resource.Folio
+                            </th>
+                            <th>
+                                @Resource.Pay<br />@Resource.Date
+                            </th>
+                            <th>
+                                @Resource.Pay<br />@Resource.ExchangeRate
+                            </th>
+                            <th>
+                                @Resource.Pay MXN
+                            </th>
+                            <th>
+                                @Resource.Invoice MXN
+                            </th>
+                            <th>
+                                @Resource.Profit2-@Resource.Lost
+                            </th>
+                            <th>
+                                @Resource.Days
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @item.CustomerName
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("Detail", "Invoices", new { Id = item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                        @item.InvoiceFolio
+                                    </a>
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.InvoiceDate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.InvoiceExchangeRate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.AmountUSD)
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("TransactionDetail", "Bank", new { Id = item.PaymentId, Area = "Bank" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                        @item.PaymentFolio
+                                    </a>
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.PaymentDate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.BankExchangeRate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.PaymentMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.InvoiceMXN)
+                                </td>
+                                <td class="text-right">
+                                    @if (item.ProfitLoss > 0)
+                                    {
+                                        <label class="text-success"> @string.Format("{0:c2}", item.ProfitLoss)</label>
+                                    }
+                                    else
+                                    {
+                                        <label class="text-danger"> @string.Format("{0:c2}", item.ProfitLoss)</label>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:n2}", item.DateDifference)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="8" class="text-right">
+                                <strong>
+                                    @Resource.Total
+                                </strong>
+                            </th>
+                            <th class="text-right">
+                                <strong>
+                                    @string.Format("{0:c2}", Model.Sum(a => a.PaymentMXN))
+                                </strong>
+                            </th>
+                            <th class="text-right">
+                                <strong>
+                                    @string.Format("{0:c2}", Model.Sum(a => a.InvoiceMXN))
+                                </strong>
+                            </th>
+                            <th class="text-right">
+                                <strong>
+                                    @string.Format("{0:c2}", Model.Sum(a => a.ProfitLoss))
+                                </strong>
+                            </th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts
+{
+    <script>
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ProfitLossForm').submit();
+        });
+    </script>
+}

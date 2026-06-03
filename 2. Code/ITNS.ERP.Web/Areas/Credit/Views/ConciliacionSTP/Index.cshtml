@@ -1,0 +1,120 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreSTPConciliacionVM >
+@using ITNS.ERP.Localization
+
+@{ ViewBag.Title = "Conciliacion STP";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+
+}
+
+@using (Html.BeginForm("Index", "ConciliacionSTP", FormMethod.Post, new { id = "FormConciliacionSTP", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+    <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+        @Resource.Filters
+    </div>
+    <div class="collapse" id="CollapseFilters">
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append">
+                                <div class="input-group-text btn btn-primary btn-file">
+                                    <span class="fa fa-calendar"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append">
+                                <div class="input-group-text btn btn-primary btn-file">
+                                    <span class="fa fa-calendar"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtConciliacionSTP"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true" class="text-center">@Resource.TransactionDate</th>
+                                <th data-sortable="true" class="text-center">@Resource.Id @Resource.Credit</th>
+                                <th data-sortable="true">@Resource.TrackingKey</th>
+                                <th data-sortable="true" class="text-center">@Resource.Amount @Resource.Received @Resource.Transaction2</th>
+                                <th data-sortable="true" class="text-center">@Resource.Amount @Resource.Received STP</th>
+                                <th data-sortable="true" class="text-center">@Resource.Status @Resource.Concilation</th>
+                                <th data-sortable="true" class="text-center">@Resource.Difference</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                             {
+                                <tr>
+                                    <td class="text-center">@item.FechaTransaccion</td>
+                                    <td class="text-center">@item.CreditoId</td>
+                                    <td>@item.ClaveRastreo</td>
+                                    <td class="text-center">@item.MontoRecibidoTransaccion</td>
+                                    <td class="text-center">@item.MontoRecibidoConciliacionSTP</td>
+                                    <td class="text-center">@System.Text.RegularExpressions.Regex.Replace(item.TipoConciliacion, "([a-z])([A-Z])", "$1 $2")</td>
+                                    <td class="text-center">@item.Diferencia</td>
+                                </tr>
+                             }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormConciliacionSTP").submit();
+        });
+    </script>
+
+}
+
+}

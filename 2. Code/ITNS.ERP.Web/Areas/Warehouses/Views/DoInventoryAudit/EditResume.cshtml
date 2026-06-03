@@ -1,0 +1,320 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+
+@using ITNS.ERP.Localization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int Colspan = 1;
+    string Action = "";
+    if (ViewBag.Action != null)
+    {
+        Action = ViewBag.Action;
+    }
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "DoInventoryAudit", new { Area = "Warehouses" });
+
+
+    decimal Limit = ViewBag.Limit;
+    bool Admin = ViewBag.Admin;
+    bool Auditor = ViewBag.Auditor;
+
+}
+
+
+@using (Html.BeginForm("EditResume", "DoInventoryAudit", FormMethod.Post, new { id = "InventoryForm", Area = "Warehouses" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.ToPayInventory)
+    @Html.HiddenFor(m => m.MaximumAdjust_Audit)
+    for (int i = 0; i < Model.LstInventorySellerVM.Count; i++)
+    {
+
+        @Html.HiddenFor(m => m.LstInventorySellerVM[i].FullName)
+    }
+
+
+    @Html.Partial("pvHeader")
+    <br />
+    @*<div id="missingAlert" style="background-color: red; color: white; font-weight: bold; padding: 10px; border-radius: 5px; text-align: center;">
+        **Los faltantes deben tener el símbolo negativo al inicio.**
+    </div>*@
+    <br />
+    <div class="col-md-3">
+        <div class="form-group">
+            <label>Valor Original de Total de Inventario</label>
+            @Html.TextBoxFor(m => m.PriceTotalOriginal, "{0:F2}", new { @class = "form-control integer text-right", @readonly = "readonly", step = "0.01" })
+
+        </div>
+    </div>
+    <br />
+
+    <table id="dtControlDesk"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtControlDesk"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable">
+        <thead>
+            <tr>
+                <th>LINEA</th>
+                @if (Model.TypeInventoryId != 5)
+                {
+                    <th>FALTANTE</th>
+                    <th>SOBRANTE</th>
+                    <th>DIFERENCIA</th>
+                    <th>Comentario (MOTIVO)</th>
+                }
+                else
+                {
+                    <th>Conteo por Grupo</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.LstInventoryDifferenceVM.Count; i++)
+            {
+                var item = Model.LstInventoryDifferenceVM[i];
+
+
+
+            <tr>
+                @if (!string.IsNullOrEmpty(item.Group) || !string.IsNullOrEmpty(item.Subgroup))
+                {
+                    <td class="text-left">
+                        @item.Group  @item.Subgroup
+                    </td>
+                    if (Model.TypeInventoryId != 5)
+                    {
+                        <td class="text-right">
+
+                            <input type="number" class="form-control text-right numeric missing" name="LstInventoryDifferenceVM[@i].MissingMoney" step="0.01" value="@item.MissingMoney" data-id="@item.Id" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].Id" value="@item.Id" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].GroupId" value="@item.GroupId" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].SubgroupId" value="@item.SubgroupId" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].Group" value="@item.Group" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].Subgroup" value="@item.Subgroup" />
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].TypeInventoryId" value="@item.TypeInventoryId" />
+                        </td>
+                        <td class="text-right">
+
+                            <input type="number" class="form-control text-right numeric spare" name="LstInventoryDifferenceVM[@i].SpareMoney" value="@item.SpareMoney" data-id="@item.Id" />
+                        </td>
+                        <td class="text-right">
+
+                            <input type="hidden" name="LstInventoryDifferenceVM[@i].ToPay" value="@item.ToPay" data-id="@item.Id" />
+                            <span class="difference" data-id="@item.Id">
+
+                                @String.Format("${0:N2}", item.ToPay)
+                            </span>
+                        </td>
+
+
+                        <td class="text-left">
+
+                            <textarea class="form-control text-left" name="LstInventoryDifferenceVM[@i].Comments" data-id="@item.Id" rows="3" cols="30">@item.Comments</textarea>
+
+                        </td>
+
+                    }
+                    else
+                    {
+                        <td class="text-right">
+                            @String.Format("{0:N0}", item.CountByGroup)
+                        </td>
+                    }
+                }
+
+
+            </tr>
+            }
+
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script>
+
+
+        var limit = parseFloat(@Html.Raw(ViewBag.Limit));
+
+        var dataValues = {
+              Admin: "@Html.Raw(Admin)"
+            , Auditor: "@Html.Raw(Auditor)"
+
+
+        };
+
+        var LimitAuditoria = $('#MaximumAdjust_Audit').val();
+
+        $('#btnSave').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#InventoryForm').submit();
+        });
+
+
+
+
+        $(document).on('blur', 'input.missing', function () {
+            // Obtener el valor actual del campo
+            var value = parseFloat($(this).val()) || 0;
+
+            // Asegurarse de que el valor sea negativo
+            if (value > 0) {
+                value = value * -1; // Convertir a negativo si es positivo
+            }
+
+            // Establecer el valor modificado en el campo
+            $(this).val(value.toFixed(2)); // Mantener dos decimales
+        });
+
+
+
+        
+        var originalValues = {};
+
+        $(document).ready(function () {
+            // Almacenar los valores originales al cargar la página
+            $('input.missing, input.spare').each(function () {
+                var rowId = $(this).data('id');
+                originalValues[rowId] = originalValues[rowId] || {};
+                originalValues[rowId][$(this).hasClass('missing') ? 'missing' : 'spare'] = parseFloat($(this).val()) || 0;
+            });
+        });
+
+
+        function updateDifference(rowId, rowIndex) {
+            
+            if (LimitAuditoria === limit && dataValues.Auditor==='True') {
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Oops...",
+                    html: `El Límite se ha excedido, Si requiere un Ajuste Favor de contactar a Adminitración`,
+                    timer: 3000,
+                });
+                return;
+            }
+
+            var originalMissing = Math.abs(originalValues[rowId].missing || 0);
+            var originalSpare = Math.abs(originalValues[rowId].spare || 0);
+
+
+
+            var currentMissing = Math.abs(parseFloat($(`input.missing[data-id='${rowId}']`).val()) || 0);
+            var currentSpare = parseFloat($(`input.spare[data-id='${rowId}']`).val()) || 0;
+
+
+            var deltaMissing = originalMissing - currentMissing;
+            var deltaSpare = originalSpare - currentSpare;
+
+
+            var sum = Math.abs(deltaMissing) + Math.abs(deltaSpare);
+            var newLinmit = limit - LimitAuditoria
+
+            var totalChange = calculateTotalChange(deltaMissing, deltaSpare, rowId);
+            totalChange = Math.abs(totalChange)
+
+            if (sum > newLinmit && dataValues.Auditor === 'True') {
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Oops...",
+                    html: `El Límite se ha excedido, Si requiere un Ajuste Favor de contactar a Adminitración`,
+                    timer: 3000,
+                });
+                return;
+            }
+
+            // Validar si el cambio total excede el límite
+            if (totalChange > limit && dataValues.Auditor === 'True') {
+
+                //alert(`El cambio total (${totalChange}) excede el límite permitido (${limit}).`);
+
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Oops...",
+                    html: `El cambio total (${totalChange}) excede el límite permitido (${limit}).`,
+                    timer: 3000,
+                });
+
+                // Revertir los valores a los originales
+                originalMissing = originalMissing * -1;
+                $(`input.missing[data-id='${rowId}']`).val(originalMissing.toFixed(2));
+                $(`input.spare[data-id='${rowId}']`).val(originalSpare.toFixed(2));
+                return;
+            }
+            
+            if (totalChange > newLinmit && dataValues.Auditor === 'True') {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Oops...",
+                    html: `El Límite se ha excedido, Si requiere un Ajuste Favor de contactar a Adminitración,  Solo queda permitido (${newLinmit})`,
+                    timer: 3000,
+                });
+                originalMissing = originalMissing * -1;
+                $(`input.missing[data-id='${rowId}']`).val(originalMissing.toFixed(2));
+                $(`input.spare[data-id='${rowId}']`).val(originalSpare.toFixed(2));
+                return;
+            }
+
+            var difference = currentSpare - currentMissing;
+            // Actualiza el valor del campo oculto correspondiente
+
+            $(`input[name='LstInventoryDifferenceVM[${rowIndex}].ToPay'][data-id='${rowId}']`).val(difference.toFixed(2));
+
+
+            $(`span.difference[data-id='${rowId}']`).text(`$${difference.toFixed(2)}`);
+
+            $('#MaximumAdjust_Audit').val(totalChange);
+        }
+
+
+        function calculateTotalChange(deltaMissing, deltaSpare, rowId) {
+            var totalChange = 0;
+
+
+            $('input.missing, input.spare').each(function () {
+                var id = $(this).data('id');
+                var type = $(this).hasClass('missing') ? 'missing' : 'spare';
+
+
+                if (id === rowId) {
+                    totalChange += type === 'missing' ? Math.abs(deltaMissing) : deltaSpare;
+                } else {
+
+                    var originalValue = originalValues[id][type] || 0;
+                    var currentValue = parseFloat($(this).val()) || 0;
+                    totalChange += Math.abs(currentValue - originalValue);
+                }
+            });
+
+            return totalChange;
+        }
+
+
+        $(document).on('blur', 'input.missing, input.spare', function () {
+            var rowId = $(this).data('id');
+            var rowIndex = $(this).closest('tr').index();
+            updateDifference(rowId, rowIndex);
+        });
+
+
+
+
+
+
+    </script>
+}
+

@@ -1,0 +1,108 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreClienteVM>
+@{
+    Layout = null;
+}
+
+@{
+    if (Model == null || Model.Count() == 0)
+    {
+        <div class="alert alert-info text-center">Sin información para mostrar.</div>
+        return;
+    }
+
+}
+
+<style>
+    #tabla-clientes-credito thead tr th {
+        background-color: black;
+        color: white;
+        padding: 7px !important;
+    }
+    #tabla-clientes-credito tbody tr td {
+        padding: 7px !important;
+    }
+</style>
+<table id="tabla-clientes-credito" class="table">
+    <thead>
+        <tr>
+            <th>&nbsp;</th>
+            <th data-sortable="false">Nombre</th>
+            <th data-sortable="false">Teléfono</th>
+            <th data-sortable="false" colspan="4">Dirección</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            foreach (ITNS.ERP.Web.ViewModels.Credit.CreClienteVM dato in Model)
+            {
+                <tr>
+                    <td class="text-center"><a class="btn btn-info btn-sm" href="javascript:row_selector('@dato.Id');">+</a></td>
+                    <td>@dato.NombreCompleto</td>
+                    <td>@dato.Telefono</td>
+                    <td>@dato.DireccionCompleta</td>
+                </tr>
+                <tr style="display:none" class="parent-id-@dato.Id">
+                    <td></td>
+                    <td class="bg-info text-white text-center">Créditos</td>
+                    <td class="bg-info text-white"># Crédito</td>
+                    <td class="bg-info text-white">Producto</td>
+                    <td class="bg-info text-white">Tipo producto</td>
+                    <td class="bg-info text-white">Status</td>
+                    <td class="bg-info text-white">Monto</td>
+                </tr>
+                foreach (var detalle in dato.Creditos)
+                {
+                    if (detalle.EstatusCredito == ITNS.ERP.Model.EstatusCredito.PreAutorizado)
+                    {
+                        <tr style="display:none" class="parent-id-@dato.Id">
+                            <td></td>
+                            <td class="text-center">
+                                <a href="javascript:;" onclick="credit_selectItem(@detalle.Id, @dato.Id, '@dato.CreditoSqid');" class="row-item" data-ref="row-item-@detalle.Id">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-square"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 3m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /></svg>
+                                </a>
+                                <a href="javascript:;" onclick="credit_unSelectItem(@detalle.Id);" class="row-item-selected" data-ref="row-item-selected-@detalle.Id" style="display:none;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-checkbox"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 11l3 3l8 -8" /><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9" /></svg>
+                                </a>
+                            </td>
+                            <td>@detalle.Id.ToString("D8")</td>
+                            <td>@detalle.NombreProducto</td>
+                            <td>@detalle.TipoCredito (@detalle.TipoAdquisicion)</td>
+                            <td>@detalle.EstatusCredito</td>
+                            <td>@detalle.MontoPreAutorizado.ToString("C")</td>
+                        </tr>
+
+                    }
+                    @*if (detalle.Amortizaciones != null)
+                    {
+                        var c= 0;
+                        <tr style="display:none" class="detalle-id-@detalle.Id">
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td colspan="5" class="text-center"><strong>PLAN DE PAGOS</strong></td>
+                        </tr>
+                        <tr style="display:none" class="detalle-id-@detalle.Id">
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td class="bg-info text-white">#</td>
+                            <td class="bg-info text-white">Vencimiento</td>
+                            <td class="bg-info text-white text-right">Cantidad</td>
+                            <td class="bg-info text-white" colspan="2">&nbsp;</td>
+                        </tr>
+                            foreach (var am in detalle.Amortizaciones)
+                            {
+                                c++;
+                            <tr style="display:none" class="detalle-id-@detalle.Id">
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>@c</td>
+                                <td>@am.FechaVencim.ToString("dd/MM/yyyy")</td>
+                                <td class="text-right">@am.MontoTotal.ToString("C")</td>
+                                <td colspan="2">&nbsp;</td>
+                            </tr>
+                        }
+                    }*@
+                }
+            }
+        }
+    </tbody>
+</table>

@@ -1,0 +1,621 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.PurchaseDirectVM
+@using ITNS.ERP.Localization
+@{
+
+    bool ExternalFolio = ViewBag.ExternalFolio;
+    string Action = ViewBag.Action;
+    //ViewBag.PO_external
+
+
+
+    bool DateConfig = false;
+
+    if (ViewBag.DateConfig != null)
+    { DateConfig = ViewBag.DateConfig; }
+}
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        @Resource.Information
+
+        @if (Model.LogisticId != 0)
+        {
+        <a class="btn btn-outline-light btn-xs float-right" target="_blank" href="@Url.Action("Detail", "Logistics", new { Id = Model.LogisticId, Area = "Logistics" })" > @Resource.Detail @Resource.Logistic</a>
+        }
+    </div>
+    <div class="card-body infoReadOnly">
+         
+        @Html.HiddenFor(m => m.PO_ProjectEnabled)
+
+        <div class="row">
+            <div class="col-md-3">
+                @Html.LabelFor(m => m.TypePurchase, Resource.Type + " " + Resource.Purchase, new { @class = "requireform" })
+                <div class="RadioCheckboxStyle">
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.TypePurchase, true, new { @class = "rbt_TypePurchase", id = "TypePurchase_1" })
+                        <label for="TypePurchase_1">@Resource.Product</label>
+                        @Html.RadioButtonFor(m => m.TypePurchase, false, new { @class = "rbt_TypePurchase", id = "TypePurchase_2" })
+                        <label for="TypePurchase_2">@Resource.Service</label>
+
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(a => a.TypePurchase)
+            </div>
+            @if (ExternalFolio == true)
+            {
+                <div class="col-md-3 ">
+                    @Html.LabelFor(m => m.PO_External, Resource.PurchaseOrder + " " + Resource.External, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.PO_External, true, new { @class = "PO_External", id = "PO_External_true" })
+                            <label for="PO_External_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.PO_External, false, new { @class = "PO_External", id = "PO_External_false" })
+                            <label for="PO_External_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.PO_External)
+                </div>
+                <div class="col-md-3 div_PurchaseOrderExternalId">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PurchaseOrderExternalId, Resource.Folio + " " + Resource.External, new { @class = "requiredform" })
+                        @if (Action == "CreatePurchase")
+                        {
+                            @Html.DropDownListFor(m => m.PurchaseOrderExternalId, (IEnumerable<SelectListItem>)ViewBag.PO_external, Resource.Select, new { @class = "form-control comboBox" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(m => m.Folio, new { @class = "form-control " })
+                            @Html.HiddenFor(m => m.PurchaseOrderExternalId)
+                        }
+                        @Html.ValidationMessageFor(a => a.PurchaseOrderExternalId)
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                @Html.HiddenFor(m => m.PO_External)
+                @Html.ValidationMessageFor(a => a.PO_External)
+            }
+
+            @if (Model.PO_ProjectEnabled)
+            {
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.PO_Project, string.Format("{0} ({1})", Resource.PurchaseOrder, Resource.Project), new { @class = "requireform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.PO_Project, true, new { @class = "rbt_POProject", id = "rbt_POProjectTrue" })
+                            <label for="rbt_POProjectTrue">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.PO_Project, false, new { @class = "rbt_POProject", id = "rbt_POProjectFalse" })
+                            <label for="rbt_POProjectFalse">@Resource.No</label>
+
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.PO_Project)
+                </div>
+            }
+            else
+            {
+                <div class="RadioCheckboxStyle" hidden>
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.PO_Project, true, new { @class = "rbt_POProject", id = "rbt_POProjectTrue" })
+                        <label for="rbt_POProjectTrue">@Resource.Yes</label>
+                        @Html.RadioButtonFor(m => m.PO_Project, false, new { @class = "rbt_POProject", id = "rbt_POProjectFalse" })
+                        <label for="rbt_POProjectFalse">@Resource.No</label>
+
+                    </div>
+                </div>
+            }
+            <div class="col-md-3 TypeInvoice_Id">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.TypeInvoice_Id, Resource.TypeInvoice, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.TypeInvoice_Id, (IEnumerable<SelectListItem>)ViewBag.Typeinvoice, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.TypeInvoice_Id)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.LocationId, Resource.Location, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.LocationId, (IEnumerable<SelectListItem>)ViewBag.Location, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.LocationId)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.DepartmentId, Resource.Department, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.DepartmentId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.DepartmentId)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.GroupId, Resource.Group, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.GroupId, (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.GroupId)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.ProviderId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.ProviderId)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.WarehouseId, Resource.Warehouse, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.WarehouseId, new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.WarehouseId)
+                </div>
+            </div>
+
+            <div class="col-md-3 no-display ProviderForeign">
+                @Html.LabelFor(m => m.ImportType, Resource.ImportType, new { @class = "requiredform" })
+                <div class="RadioCheckboxStyle">
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.ImportType, true, new { id = "ImportType_true" })
+                        <label for="ImportType_true">@Resource.Temporary</label>
+                        @Html.RadioButtonFor(m => m.ImportType, false, new { id = "ImportType_false" })
+                        <label for="ImportType_false">@Resource.Definitive</label>
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(a => a.ImportType)
+            </div>
+
+            <div class="col-md-3 no-display ProviderForeign">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CustomAgentId, Resource.CustomAgent, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.CustomAgentId, (IEnumerable<SelectListItem>)ViewBag.CustomAgent, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.CustomAgentId)
+                </div>
+            </div>
+
+            <div class="col-md-3 ">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.PaymentTermsId, Resource.PaymentTerm, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.PaymentTermsId, (IEnumerable<SelectListItem>)ViewBag.PaymentTerms, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.PaymentTermsId)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                    @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.currendy, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.CurrencyId)
+                    <span class="field-validation-error" id="ErrorCurrency">@Resource.Required</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 no-display ProviderReciveFrom">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ProviderReciveFromId, Resource.RecivedFrom, new { @class = "" })
+                    @Html.DropDownListFor(m => m.ProviderReciveFromId, new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.ProviderReciveFromId)
+                </div>
+            </div>
+
+            @if (ViewBag.Logistic == false)
+            {
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.RequiredDate, Resource.RequiredDate, new { @class = "requiredform" })
+                        <div class="input-group date today">
+                            @Html.TextBoxFor(m => m.RequiredDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.RequiredDate)
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @*@Html.LabelFor(m => m.IncotermId, Resource.Incoterm, new { @class = "control-label requiredform " })*@
+
+                    @Html.LabelFor(
+         m => m.IncotermId,
+         Model.InEnglish ? Resource.PriceTerms : Resource.Incoterm,
+         new { @class = "control-label requiredform" }
+     )
+
+                    @Html.DropDownListFor(m => m.IncotermId, (IEnumerable<SelectListItem>)ViewBag.Incoterm, Resource.Select, new { @class = "form-control comboBox" })
+                    @Html.ValidationMessageFor(a => a.IncotermId)
+                </div>
+            </div>
+
+            @if (Model.LogisticCompany == true && !ViewBag.InEnglish)
+            {
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.CountryId, Resource.Country, new { @class = "control-label requiredform " })
+                        @Html.DropDownListFor(m => m.CountryId, (IEnumerable<SelectListItem>)ViewBag.Country, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.CountryId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.StateId, Resource.State, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.StateId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.StateId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.CityId, Resource.City, new { @class = "control-label requiredform" })
+                        @Html.DropDownListFor(m => m.CityId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.CityId)
+                    </div>
+                </div>
+            }
+
+            @if (!ViewBag.InEnglish)
+            {
+                <div class="col-md-3" id="div_OrderReference">
+
+                    @Html.LabelFor(m => m.OrderReference, Resource.OrderReference, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.OrderReference, true, new { id = "OrderReference_true", @class = "rbtOrderReference" })
+                            <label for="OrderReference_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.OrderReference, false, new { id = "OrderReference_false", @class = "rbtOrderReference" })
+                            <label for="OrderReference_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.OrderReference)
+                </div>
+            }
+
+
+
+            <div class="col-md-3 no-display divReference">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "requiredform" })
+                    @if (Action == "DetailPODirect" || Action == "Authorization" || Action == "AuthorizationPODirect")
+                    {
+                        @Html.HiddenFor(m => m.CustomerId)
+                        @Html.TextBoxFor(m => m.Customer, new { @class = "form-control", @disabled = "" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select, new { @class = "form-control comboBox" })
+                    }
+
+
+
+                    @Html.ValidationMessageFor(a => a.CustomerId)
+                </div>
+            </div>
+
+            <div class="col-md-3 no-display divReference">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ReferenceId, Resource.Reference, new { @class = "requiredform" })
+                    @*@Html.DropDownListFor(m => m.ReferenceId, (IEnumerable<SelectListItem>)ViewBag.Reference, Resource.Select , new { @class = "form-control comboBox" })*@
+
+                    @if (Action == "DetailPODirect" || Action == "Authorization" || Action == "AuthorizationPODirect")
+                    {
+                        @Html.HiddenFor(m => m.ReferenceId)
+                        @Html.TextBoxFor(m => m.SaleReference, new { @class = "form-control", @disabled = "" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.ReferenceId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                    }
+
+                    @Html.ValidationMessageFor(m => m.ReferenceId)
+                </div>
+            </div>
+
+            @if (!ViewBag.InEnglish)
+            {
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.OpenPurchaseOrder, Resource.PurchaseOrderOpen, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.OpenPurchaseOrder, true, new { id = "OpenPurchaseOrder_true" })
+                            <label for="OpenPurchaseOrder_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.OpenPurchaseOrder, false, new { id = "OpenPurchaseOrder_false" })
+                            <label for="OpenPurchaseOrder_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.OpenPurchaseOrder)
+                </div>
+
+
+
+                <div class="col-md-3 no-display IntegratedCostDiv">
+                    @Html.LabelFor(m => m.IntegratedCost, Resource.IntegratedCost, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.IntegratedCost, true, new { id = "IntegratedCost_true" })
+                            <label for="IntegratedCost_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.IntegratedCost, false, new { id = "IntegratedCost_false" })
+                            <label for="IntegratedCost_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.IntegratedCost)
+                </div>
+            }
+
+
+
+
+            @if ((ViewBag.Compras_Admin == true || ViewBag.Admin == true) && (ViewBag.Action == "CreatePurchase" || ViewBag.Action == "EditPODraft"))
+            {
+                <div class="col-md-3 ">
+                    @Html.LabelFor(m => m.BornAuthorized, Resource.BornAuthorized, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.BornAuthorized, true, new { id = "BornAuthorized_true" })
+                            <label for="BornAuthorized_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.BornAuthorized, false, new { id = "BornAuthorized_false" })
+                            <label for="BornAuthorized_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.BornAuthorized)
+                </div>
+            }
+
+
+            @if (ViewBag.IsManifiestoCompany)
+            {
+                <div class="col-md-3 ">
+                    @Html.LabelFor(m => m.IsManifiesto, Resource.Manifest, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.IsManifiesto, true, new { @class = "Manifiesto", id = "IsManifiesto_true" })
+                            <label for="IsManifiesto_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.IsManifiesto, false, new { @class = "Manifiesto", id = "IsManifiesto_false" })
+                            <label for="IsManifiesto_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.IsManifiesto)
+                </div>
+
+                <div class="col-md-3 divReferenceLinkPO">
+                    @Html.LabelFor(m => m.POLinkToAnotherPO, Resource.OrderReferencePO, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.POLinkToAnotherPO, true, new { @class = "POLinkToAnotherPO", id = "POLinkToAnotherPO_T" })
+                            <label for="POLinkToAnotherPO_T">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.POLinkToAnotherPO, false, new { @class = "POLinkToAnotherPO", id = "POLinkToAnotherPO_F" })
+                            <label for="POLinkToAnotherPO_F">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.POLinkToAnotherPO)
+                </div>
+
+                <div class="col-md-3  divReferenceLinkPO_PO">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ReferenceId, Resource.PO, new { @class = "requiredform" })
+                        @if (Action == "DetailPODirect" || Action == "Authorization" || Action == "AuthorizationPODirect")
+                        {
+                            @Html.HiddenFor(m => m.PO_ParentId)
+                            @Html.TextBoxFor(m => m.p_ParentFolio, new { @class = "form-control", @disabled = "" })
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(m => m.PO_ParentId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        }
+                        @Html.ValidationMessageFor(a => a.PO_ParentId)
+
+                    </div>
+                </div>
+            }
+
+
+
+
+            <div class="col-md-3  div_retention">
+                @Html.LabelFor(m => m.Retention, Resource.Retention, new { @class = "requiredform" })
+                <div class="RadioCheckboxStyle">
+                    <div class="radio">
+                        @Html.RadioButtonFor(m => m.Retention, true, new { id = "RetentionYes", @class = "Retention" })
+                        <label for="RetentionYes">@Resource.Yes</label>
+                        @Html.RadioButtonFor(m => m.Retention, false, new { id = "RetentionNo", @class = "Retention" })
+                        <label for="RetentionNo">@Resource.No</label>
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(a => a.Retention)
+            </div>
+
+            <div class="col-md-3 retention_value ">
+                <div class="form-group form-group-sm">
+
+                    @Html.LabelFor(m => m.TaxesId, Resource.Tax, new { @class = "control-label requiredform" })
+                    @*@if (ViewBag.Action == "CreatePurchase" || ViewBag.Action == "EditPODraft")
+                {*@
+                    @Html.DropDownListFor(m => m.TaxesId, (IEnumerable<SelectListItem>)ViewBag.Taxes, Resource.Select, new { @class = "form-control comboBox", @multiple = "multiple", @readonly = "readonly" })
+                    @*}
+                else
+                {
+                    <div class="input-group">
+                        @Html.TextBoxFor(a => a.RetentionRate, new { @class = "form-control numeric  text-right", @readonly = "readonly" })
+                        <div class="input-group-append ">
+
+                            <button class="btn btn-outline-secondary btn-group-xs btn-xs " type="button">
+                                %
+                            </button>
+                        </div>
+                    </div>
+
+                }*@
+                    @Html.ValidationMessageFor(m => m.TaxesId)
+                </div>
+            </div>
+
+            @if (ViewBag.ZeroRateCompany)
+            {
+                <div class="col-md-3 ZeroRateCompany">
+                    @Html.LabelFor(m => m.ZeroRate, Resource.ZeroRate, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.ZeroRate, true, new { @class = "ZeroRate", id = "ZeroRateYes" })
+                            <label for="ZeroRateYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.ZeroRate, false, new { @class = "ZeroRate", id = "ZeroRateNO" })
+                            <label for="ZeroRateNO">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.ZeroRate)
+                </div>
+            }
+            else
+            {
+                @Html.HiddenFor(a => a.ZeroRate)
+            }
+
+            <div class="col-md-3 withIVA_Select">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ValueTaxesId, Resource.Tax, new { @class = "" })
+
+                    @if (ViewBag.ValueTaxes != null && Action == "CreatePurchase" && Model.ValueTaxesId == null)
+                    {
+                        <select class="form-control comboBox" name="ValueTaxesId" id="ValueTaxesId">
+                            @foreach (SelectListItem tax in ViewBag.ValueTaxes)
+                            {
+                                <option value="@tax.Value" selected="@tax.Selected">@tax.Text</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.ValueTaxesId, (IEnumerable<SelectListItem>)ViewBag.ValueTaxes, Resource.Select, new { @class = "form-control comboBox" })
+                    }
+
+
+                    @Html.ValidationMessageFor(a => a.ValueTaxesId)
+                </div>
+            </div>
+            @if (Action == "CreatePurchase" && ExternalFolio)
+            {
+                <div class="col-md-3 div_PurchaseOrderExternalId">
+                    @Html.LabelFor(m => m.MultipleLoad, Resource.MultipleLoad, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.MultipleLoad, true, new { id = "MultipleLoad_true", @class = "MultipleLoad" })
+                            <label for="MultipleLoad_true">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.MultipleLoad, false, new { id = "MultipleLoad_false", @class = "MultipleLoad" })
+                            <label for="MultipleLoad_false">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.BornAuthorized)
+                </div>
+                <div class="col-md-3 QuantityLoad ">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.QuantityLoad, Resource.Quantity, new { @class = "" })
+                        @Html.TextBoxFor(m => m.QuantityLoad, new { @class = "form-control integer text-right", type = "number", max = "99" })
+                        @Html.ValidationMessageFor(m => m.QuantityLoad)
+                    </div>
+                </div>
+            }
+
+            @if (Model.PO_External)
+            {
+                <div class="col-md-3 ">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.IncPO, Resource.Reference + " INC PO", new { @class = "control-label" })
+                        @Html.TextBoxFor(m => m.IncPO, new { @class = "form-control integer text-right", type = "number" })
+                        @Html.ValidationMessageFor(m => m.IncPO)
+                        @*@Html.LabelFor(m => m.PO_PurchaseOrderExternalIncId, Resource.Reference + " INC PO", new { @class = "control-label" })
+                    @if (ViewBag.Action == "CreatePurchase" || ViewBag.Action == "EditPODirectAfterAutorization")
+                    {
+                        @Html.DropDownListFor(m => m.PO_PurchaseOrderExternalIncId, (IEnumerable<SelectListItem>)ViewBag.IncPos, Resource.Select , new { @class = "form-control comboBox", @readonly = "readonly" })
+                    }
+                    else
+                    {
+                        <div class="input-group">
+                            @Html.TextBoxFor(a => a.PO_Inc, new { @class = "form-control  ", @readonly = "readonly" })
+                        </div>
+
+                    }
+                    @Html.ValidationMessageFor(m => m.TaxeId)*@
+                    </div>
+                </div>
+                @*<div class="col-md-3 ">   SOLO LO USA LAMEX RENE 27/11/2025 YA NO SE MOSTARAR SE REMPLAZA POR  RegionDestination
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.EstimatedProfit, Resource.EstimatedProfit, new { @id = "lbl_EstimatedProfit", @class = "control-label" })
+                    <div class="input-group">
+                        @Html.TextBoxFor(a => a.EstimatedProfit, new { @class = "form-control text-right numeric ", @type = "number" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.TaxeId)
+                </div>
+            </div>*@
+
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.RegionDestinationId, Resource.Region + " " + Resource.Destination, new { @class = "control-label requiredform " })
+                        @Html.DropDownListFor(m => m.RegionDestinationId, (IEnumerable<SelectListItem>)ViewBag.RegionDestination, Resource.Select, new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.RegionDestinationId)
+                    </div>
+                </div>
+
+            }
+
+
+            @if (ViewBag.EnableConsignmentPurchases == true)
+            {
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.IsThisPurchaseOnConsignment, Resource.Consigned, new { @class = "requiredform" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButtonFor(m => m.IsThisPurchaseOnConsignment, true, new { id = "IsThisPurchaseOnConsignmentYes" })
+                            <label for="IsThisPurchaseOnConsignmentYes">@Resource.Yes</label>
+                            @Html.RadioButtonFor(m => m.IsThisPurchaseOnConsignment, false, new { id = "IsThisPurchaseOnConsignmentNo" })
+                            <label for="IsThisPurchaseOnConsignmentNo">@Resource.No</label>
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(a => a.IsThisPurchaseOnConsignment)
+                </div>
+            }
+            else
+            {
+                @Html.HiddenFor(a => a.IsThisPurchaseOnConsignment)
+            }
+            @if (ViewBag.InEnglish)
+            {
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.References, Resource.Reference, new { @class = "" })
+                        @Html.TextBoxFor(m => m.References, new { @class = "form-control", maxlength = 200})
+                        @Html.ValidationMessageFor(m => m.References)
+                    </div>
+                </div>
+            }
+
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Observations, Resource.Remarks, new { @class = "" })
+                    @Html.TextAreaFor(m => m.Observations, 3, 3, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Observations)
+                </div>
+            </div>
+
+            @if (DateConfig && (Action == "EditPODirectAfterAutorization" || Action == "EditPODraft"))
+            {
+                <div class="col-md-3 div_AWeek">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Date, Resource.CreatedDate, new { @class = "requiredform " })
+                        <div class="input-group date week">
+                            @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.Date)
+                    </div>
+                </div>
+            }
+
+        </div>
+        </div>
+</div>

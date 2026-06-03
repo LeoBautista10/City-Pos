@@ -1,0 +1,96 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreServicesStatusVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = @Resource.Status + " " + @Resource.Services;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm("Index", "ServiceStatus", FormMethod.Post, new { id = "FormServiceStatus", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+}
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtCreServiceStatus"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="nameService">@Resource.Service</th>
+                                <th data-field="estatusService" class="text-center">@Resource.Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in Model)
+                            {
+
+                                <tr>
+                                    <td><span>@service.NameService@service.Descripcion</span></td>
+                                    <td><span class="badge badge-secondary">@service.EstatusService</span></td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+
+        $(document).ready(function () {
+            $('#dtBC tbody tr').each(function () {
+                var nameService = $(this).find('td:first').text().trim();
+                var statusCell = $(this).find('td:last');
+
+                $.ajax({
+                url: '@Url.Action("GetServiceStatus", "ServicesStatus", new { Area = "Credit" })',
+                type: 'GET',
+                data: { nameService: nameService },
+                success: function (response) {
+                    if (response.success) {
+                    var statusClass = '';
+                        switch (response.estatusService) {
+
+                            case 'Pendiente':
+                            statusClass = 'badge badge-secondary';
+                            break;
+                            case 'Activa':
+                            statusClass = 'badge badge-success';
+                            break;
+                            case 'NoActiva':
+                            statusClass = 'badge badge-danger';
+                            break;
+                            default:
+                            statusClass = 'badge badge-primary';
+                            break;
+                        }
+                            statusCell.html(`<span class="${statusClass}" data-status="${response.estatusService}">${response.estatusService}</span>`);
+                        }
+                    },
+                });
+            });
+        });
+
+    </script>
+}
+
+
+

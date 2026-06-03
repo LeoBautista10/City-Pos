@@ -1,0 +1,142 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM>
+@using ITNS.ERP.Localization
+
+
+@{
+
+    bool Admin = ViewBag.Admin;
+
+}
+
+@if (Model != null)
+{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td style="width: 50px">
+                <div class="btn-group" role="group">
+
+                    @if ((item.StatusId >= 7 || item.StatusId == 5)&&(item.IsMine || Admin))
+                    {
+                        <a href="@Url.Action("Articles", "DoInventoryAudit", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary  btn-xs" target="_blank" title="@Resource.Articles">
+                            <i class="fas fa-user-check"></i>
+                        </a>
+                    }
+
+                    @if ((item.StatusId == 1 || item.StatusId == 2) && (item.IsMine || Admin))
+                    {
+                        <a href="@Url.Action("ControlDesk", "DoInventoryAudit", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary  btn-xs" title="@Resource.Count">
+                            <i class="fas fa-user-check"></i>
+
+                        </a>
+                    }
+
+
+
+                    @*<a href="@Url.Action("ControlDesk", "DoInventoryAudit", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-primary text-primary btn-xs" title="@Resource.ControlTable">
+            <i class="fas fa-user-check "></i>
+        </a>
+
+        @if (item.StatusId < 5)
+        {
+            <a href="@Url.Action("Count", "DoInventoryAudit", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-warning text-dark btn-xs" title="@Resource.Count2">
+                <i class="fas fa-clipboard-check fa-lg"></i>
+            </a>
+        }*@
+
+                    @if (item.StatusId == 5)
+                    {
+                        <a href="@Url.Action("Reconcile", "DoInventoryAudit", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-success text-success btn-xs" title="@Resource.Conciliate">
+                            <i class="fas fa-check-double "></i>
+                        </a>
+                    }
+                    @if (Admin)
+                    {
+                        if (item.StatusId != 5 && item.StatusId != 10)
+                        {
+                            <button class="btn btn-outline-danger text-danger btn-xs" onclick="CancelInventory(@item.Id)" title="@Resource.Cancel">
+                                <i class="far fa-trash-alt "></i>
+                            </button>
+                        }
+                    }
+
+                    @*///test*@
+
+                    @if (item.IsMissing || (item.TypeInventoryId == 5 && (item.StatusId >= 7 || item.StatusId == 5)))
+                    {
+                        <a href="@Url.Action("Resume_PDF", "DoInventoryAudit", new { Id = item.Id, Area = "Warehouses" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Resume">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                    }
+
+
+
+                </div>
+            </td>
+            <td>
+                @item.FolioS
+            </td>
+            <td>
+                <h6 style="margin: 0px !important; padding: 0px !important;">
+                    @switch (item.StatusId)
+                    {
+                        case 1:
+                            <span class="badge badge-info">@item.Status</span>
+                            break;
+                        case 2:
+                        case 3:
+                        case 4:
+                            <span class="badge badge-primary">Conteo</span>
+                            break;
+                        case 5:
+                            <span class="badge badge-success">@Resource.Conciliate</span>
+                            break;
+                        case 6:
+                            <span class="badge badge-danger">@item.Status</span>
+                            break;
+                        case 7:
+                            <span class="badge badge-primary">@Resource.Resume</span>
+                            break;
+                        case 8:
+                            <span class="badge badge-primary">@Resource.Authorize</span>
+                            break;
+                        case 9:
+                            <span class="badge badge-primary">@Resource.UploadFiles</span>
+                            break;
+                        case 10:
+                            <span class="badge badge-primary">@Resource.Finalized</span>
+                            break;
+                    }
+                </h6>
+            </td>
+            <td class="text-center">
+                @Html.DisplayFor(m => item.TypeInventory)
+            </td>
+            <td>
+                @item.Warehouse
+            </td>
+            <td>
+                @item.Division
+            </td>
+            
+            <td>
+                @item.State
+            </td>
+            <td>
+                @item.City
+            </td>
+            <td>
+                @item.Plaza
+            </td>
+            <td>
+                @string.Format("{0:yyyy-MM-dd}", item.Date)
+            </td>
+
+            <td>
+                @item.User_Created
+            </td>
+
+        </tr>
+    }
+}
+

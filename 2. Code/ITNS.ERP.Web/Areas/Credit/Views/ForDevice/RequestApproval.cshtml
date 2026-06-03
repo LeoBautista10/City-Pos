@@ -1,0 +1,116 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = Resource.Credit + " / " + Resource.Devices;
+    ViewBag.btnSave = true;
+    var Folio = ViewBag.Id;
+    var Correo = ViewBag.Correo;
+    var DetalleCredito = ViewBag.DetalleCredito;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "ForDevice", new { Area = "Credit" });
+
+}
+
+<style>
+    #detalle-credito table {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+        #detalle-credito table td {
+            vertical-align: top;
+            padding: 10px;
+            border: solid 1px #ccc;
+            text-align: left;
+        }
+
+            #detalle-credito table td:nth-child(1) {
+                font-weight: bold;
+                width: 250px;
+            }
+
+        #detalle-credito table tr:nth-child(odd) {
+            background: var(--light);
+        }
+</style>
+
+@using (Html.BeginForm("CreditoAsignado", "ForDevice", FormMethod.Post, new { id = "ApprovalForm", Area = "Credit", role = "form", @autocomplete = "off" }))
+{
+
+    <input type="hidden" id="CreClienteId" name="CreClienteId" value="@ViewBag.CreClienteId" />
+    <input type="hidden" id="CreProductoId" name="CreProductoId" value="@ViewBag.CreProductoId" />
+    <input type="hidden" id="CreMontoCreditoPreAutorizado" name="CreMontoCreditoPreAutorizado" value="@ViewBag.CreMontoCreditoPreAutorizado" />
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            Evaluación de crédito - Crédito preautorizado
+        </div>
+        <div class="card-body">
+            <div class="row" id="mensaje_credito_pre_autorizado">
+                <div class="col-md-12 text-center">
+                </div>
+                <div class="col-md-12 text-center">
+                    <div id="detalle-credito" class="mt-3">
+                        @Html.Raw(DetalleCredito)
+                    </div>
+                </div>
+                <div class="col-md-12 text-center mt-5">
+                    <button type="button" class="btn btn-primary" id="btnConfirmarAceptacion">Confirmar que el cliente acepta el crédito pre-autorizado.</button>
+                </div>
+
+            </div>
+        </div>
+        <div class="row mt-5">
+            <div class="col-md-12 text-center">
+                <p><a href="/">Ir a página principal</a></p>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").hide();
+        //$("#btnSave").prop("disabled", true);
+
+        //$("#chkCredito").on("click", function () {
+        //    $("#btnSave").prop("disabled", !$(this).is(":checked"));
+        //});
+
+        //$("#btnSave").on("click", function () {
+        //    $("#ApprovalForm").submit();
+        //});
+
+        $("#btnConfirmarAceptacion").on("click", function () {
+            $(this).prop("disabled", true);
+            Swal.fire({
+                title: "Confirmación",
+                html: "El cliente acepta el crédito preautorizado.",
+                showCancelButton: true,
+                showConfirmButton: true,
+            }).then((result) => {
+                console.log(result);
+                if (result.isConfirmed) {
+                    showLoading("Procesando...");
+                    $("#ApprovalForm").submit();
+                } else if (result.isDismissed) {
+                    showLoading("Cancelando proceso...");
+                    document.location = "/Credit/ForDevice";
+                }
+            });
+
+        });
+
+
+    </script>
+}
+
+
+
+
+

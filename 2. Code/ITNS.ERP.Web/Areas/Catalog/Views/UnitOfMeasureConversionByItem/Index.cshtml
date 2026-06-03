@@ -1,0 +1,286 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.UnitOfMeasureConversionByItemVM>
+@using ITNS.ERP.Localization
+@{
+
+    ViewBag.Title = "UOM";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "UnitOfMeasureConversionByItem", new { Area = "Catalog" });
+
+    ViewBag.btnSearch = true;
+}
+@using (Html.BeginForm("Index", "UnitOfMeasureConversionByItem", FormMethod.Post, new { id = "Um_conversions", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+           
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="Warehouse">@Resource.Article</label>
+                        
+                        @Html.DropDownList("ItemId", (IEnumerable<SelectListItem>)ViewBag.CmbItems, Resource.Select, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+       
+            </div>
+        </div>
+    </div>
+    <br />
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCompany"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtArticleType"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.UM
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.UMConverted
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Equivalent
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Active
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                
+                                                <button onclick="edit('@item.Id','@item.CodeUnitMeasureBase','@item.CodeUnitMeasureConvert','@item.Equivalent')" class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button onclick="questionToDelete(@item.Id)" class="btn btn-outline-danger btn-xs" role="button" title="@Resource.Delete">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+
+
+                                        </td>
+                                        <td>
+                                            @item.Item
+                                        </td>
+                                        <td>
+                                            @item.CodeUnitMeasureBase
+                                        </td>
+                                        <td>
+                                            @item.CodeUnitMeasureConvert
+                                        </td>
+                                        <td>
+                                            @item.Equivalent
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            @if (item.Active)
+                                            {
+                                                @Resource.Yes
+                                            }
+                                            else
+                                            {
+                                                @Resource.No
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+        $('#btnSearch').click(search);
+        function questionToDelete(Id) {
+            Swal.fire({
+                title: "@Html.Raw(Resource.AreYouSureToDeleteThisInformation)",
+                icon: "question",
+                showDenyButton: true,
+                denyButtonText: '@Html.Raw(Resource.Cancel)',
+                showCancelButton: false,
+                confirmButtonText: '@Html.Raw(Resource.Delete)',
+                showLoaderOnConfirm: true,
+                allowOutsideClick: false,
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    saveDelete(Id);
+                }
+            });
+        }
+
+        function saveDelete(id) {
+            showLoading( '@Html.Raw(Resource.Processing)',)
+            let request = $.ajax({
+                url: '@Url.Action("Delete")'
+                , method: 'POST'
+                , data: {
+                    Id: id,
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: '@Html.Raw(Resource.AnUnexpectedError)',
+                        timer: 2000,
+                    });
+
+                    return;
+                }
+                Swal.fire({
+                    icon: "success",
+                    title: '@Html.Raw(Resource.SuccessfullyProcessed)',
+                    //html: labels.failConnectServer,
+                    timer: 2000,
+                }).then((res) => {
+                    search();
+                });
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html:  '@Html.Raw(Resource.FailConnectServer)',
+                    timer: 2000,
+                });
+            });
+        }
+
+        function search() {
+            showLoading('@Html.Raw(Resource.Processing)')
+            $('#Um_conversions').submit();
+        }
+
+        function edit(Id,Um_base, Um_Convertido, CurrenValue) {
+            Swal.fire({
+                title: "@Html.Raw(Resource.Edit) @Html.Raw(Resource.UnitOfMeasure)",
+                text: `${Um_base}-${Um_Convertido}: ${CurrenValue}`,
+                input: "number",
+                showCancelButton: true,
+                confirmButtonText: '@Html.Raw(Resource.Save)',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return "@Html.Raw(Resource.Required)";
+                    }
+                }
+            }).then((result) => {
+                
+                if (result.isConfirmed) {
+                    saveEdit(Id, result.value)
+                }
+            });
+
+            $('#swal2-input').addClass('numeric');
+            $('#swal2-input').addClass('text-right');
+            $('#swal2-input').change(function () {
+                let val = $(this).val();
+                if (val) {
+                    if (parseFloat(val) <= 0) {
+                        $(this).val(1);
+                    }
+                }
+            })
+            numeric();
+        }
+
+        function saveEdit(Id, newValue) {
+              showLoading( '@Html.Raw(Resource.Processing)',)
+            let request = $.ajax({
+                url: '@Url.Action("Edit")'
+                , method: 'POST'
+                , data: {
+                    Id,
+                    NewValue: newValue
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: '@Html.Raw(Resource.AnUnexpectedError)',
+                        timer: 2000,
+                    });
+
+                    return;
+                }
+                Swal.fire({
+                    icon: "success",
+                    title: '@Html.Raw(Resource.SuccessfullyProcessed)',
+                    //html: labels.failConnectServer,
+                    timer: 2000,
+                }).then((res) => {
+                    search();
+                });
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html:  '@Html.Raw(Resource.FailConnectServer)',
+                    timer: 2000,
+                });
+            });
+        }
+
+    </script>
+}
+

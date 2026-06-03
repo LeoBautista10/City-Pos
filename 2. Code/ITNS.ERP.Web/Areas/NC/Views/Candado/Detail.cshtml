@@ -1,0 +1,231 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCandadoVM
+
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Candados";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/Candado";
+
+    var Enum_TipoCel = from ITNS.ERP.Model.TipoCel e in Enum.GetValues(typeof(ITNS.ERP.Model.TipoCel))
+                       select new
+                       {
+                           ID = (int)e,
+                           Name = e.ToString()
+                       };
+
+    var Tipo_Cel = new SelectList(Enum_TipoCel, "ID", "Name");
+    IEnumerable<SelectListItem> TipoCel = (IEnumerable<SelectListItem>)Tipo_Cel;
+
+
+    var Enum_Vinculacion = from ITNS.ERP.Model.VinculacionCandado e in Enum.GetValues(typeof(ITNS.ERP.Model.VinculacionCandado))
+                           select new
+                           {
+                               ID = (int)e,
+                               Name = e.ToString()
+                           };
+
+    var Tipo_Vinculacion = new SelectList(Enum_Vinculacion, "ID", "Name");
+    IEnumerable<SelectListItem> TipoVinculacion = (IEnumerable<SelectListItem>)Tipo_Vinculacion;
+
+
+    if (User.IsInRole("CRE_Admin"))
+    {
+        ViewBag.Action = "Detail";
+    }
+
+
+}
+
+
+@{
+    var imagenes = new List<string>();
+    imagenes.Add("Imagen");
+}
+
+
+@Html.Partial("~/Areas/Credit/Views/Shared/_CssImagenes.cshtml", imagenes)
+
+
+<style>
+    #frmCandado .col-md-2 {
+        margin-bottom: 20px;
+    }
+
+    #frmCandado .col-md-3 {
+        margin-bottom: 20px;
+    }
+</style>
+
+
+<form id="frmCandado" method="post" action="@ViewBag.Action" autocomplete="off" onsubmit="showLoading('Procesando...')">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.QR)
+    @Html.HiddenFor(a => a.API)
+
+    <input type="submit" style="display:none" id="btnSubmitForm" value="Guardar" />
+
+    <div class="card mt-3">
+        <div class="card-header bg-dark text-white">
+            Especificación de candado
+        </div>
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-3">
+                    @Html.LabelFor(a => a.Nombre, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(a => a.Nombre, new { @class = "form-control", @required = "" })
+                    @Html.ValidationMessageFor(a => a.Nombre)
+                </div>
+                <div class="col-md-3">
+                    @Html.LabelFor(a => a.Descripcion, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(a => a.Descripcion, new { @class = "form-control", @required = "" })
+                    @Html.ValidationMessageFor(a => a.Descripcion)
+                </div>
+                <div class="col-md-2">
+                    @Html.LabelFor(a => a.SistemaOperativo, "Sistema Operativo", new { @class = "form-label requiredform" })
+                    @Html.DropDownList("SistemaOperativo", TipoCel, Resource.SelectAnOption, new { @class = "form-control comboBox", @required = "" })
+                    @Html.ValidationMessageFor(a => a.SistemaOperativo)
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    @Html.LabelFor(a => a.Vinculacion, "Vinculación", new { @class = "form-label requiredform" })
+                    @if (Model.QR || Model.API)
+                    {
+                        <select name="Vinculacion" id="Vinculacion" class="form-control" required>
+                            <option value="0">Seleccione una opción</option>
+                            @if (Model.QR)
+                            {
+                                if (Model.Vinculacion == ITNS.ERP.Model.VinculacionCandado.QR)
+                                {
+                                    <option value="@ITNS.ERP.Model.VinculacionCandado.QR" selected>@ITNS.ERP.Model.VinculacionCandado.QR.ToString()</option>
+
+                                }
+                                else
+                                {
+                                    <option value="@ITNS.ERP.Model.VinculacionCandado.QR">@ITNS.ERP.Model.VinculacionCandado.QR.ToString()</option>
+                                }
+                            }
+                            @if (Model.API)
+                            {
+                                if (Model.Vinculacion == ITNS.ERP.Model.VinculacionCandado.API)
+                                {
+                                    <option value="@ITNS.ERP.Model.VinculacionCandado.API" selected>@ITNS.ERP.Model.VinculacionCandado.API.ToString()</option>
+                                }
+                                else
+                                {
+                                    <option value="@ITNS.ERP.Model.VinculacionCandado.API">@ITNS.ERP.Model.VinculacionCandado.API.ToString()</option>
+                                }
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning text-center">Sin capacidades definidas.</div>
+                    }
+                    @Html.ValidationMessageFor(a => a.Vinculacion)
+                </div>
+                <div class="col-md-2">
+                    @Html.LabelFor(a => a.Activo, new { @class = "control-label mb-3" })
+                    <br/>
+                    @Html.CheckBoxFor(a => a.Activo, new { @class = "form-control custom-switch" })
+                </div>
+                @*<div class="col-md-2">
+                        @Html.LabelFor(a => a.QR, new { @class = "control-label" })
+                        @Html.CheckBoxFor(a => a.QR, new { @class = "form-control" })
+                    </div>*@
+
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-6">
+                    <br />
+                    @*<label class="label-form btn btn-outline-primary" style="cursor:pointer;display:none;" for="Imagen">Imagen QR...</label>
+                        <input type="file" name="Imagen" class="form-control-file required" id="Imagen" accept="image/jpeg;capture=camera" />
+                        <span data-valmsg-for="Imagen"></span>*@
+                    <div id="Imagen_image">
+                        @if (!string.IsNullOrEmpty(Model.QRImagen))
+                        {
+                            <br />
+                            <img src="@Model.QRImagen" style="width:50%;height:auto;" />
+                        }
+                    </div>
+                    @*<input type="hidden" name="QRImagen" id="ImagenBase64" value="@Model.QRImagen" />*@
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+
+
+
+</form>
+
+@Html.Partial("~/Areas/Credit/Views/Shared/_ScriptImagenes.cshtml", imagenes)
+
+@section Scripts {
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+
+    <script>
+        $(function () {
+
+            var Action = "@ViewBag.Action";
+
+            $("#QR").on("change", function () {
+                if ($(this).is(':checked')) {
+                    $(`label[for="Imagen"]`).show();
+                } else {
+                    $("#Imagen").val('');
+                    $("#Imagen_image").html('');
+                    $(`label[for="Imagen"]`).hide();
+                }
+            })
+
+            $("#Vinculacion").on("change", function () {
+                if ($(this).val()=='@ITNS.ERP.Model.VinculacionCandado.QR.ToString()') {
+                    $(`label[for="Imagen"]`).show();
+                } else {
+                    $("#Imagen").val('');
+                    $("#Imagen_image").html('');
+                    $(`label[for="Imagen"]`).hide();
+                }
+            })
+
+            $("#btnSave").on("click", function () {
+                $("#btnSubmitForm").click();
+            })
+
+
+            switch (Action) {
+                case 'Detail':
+                    $("input").prop("disabled", true);
+                    $("select").prop("disabled", true);
+                    $("#Activo").prop("disabled", false);
+                    break;
+                case 'Edit':
+                    if ($("#ImagenBase64").val() != '') {
+                        $(`label[for="Imagen"]`).show();
+                    }
+                    break;
+            }
+
+            function ValidarQR() {
+                if ($("#QR").is(':checked') && $("#ImagenBase64").val() == '') {
+                    @Html.SwalError("Se requiere la imagen del código QR.")
+                }
+            }
+
+        });
+    </script>
+    <script src="https://eldoc.dev/components/custom-switch/for-itns-erp/v1.js"></script>
+
+}

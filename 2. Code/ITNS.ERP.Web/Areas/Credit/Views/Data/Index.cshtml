@@ -1,0 +1,109 @@
+﻿@model List<string>
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Tablas base de datos";
+
+    ViewBag.btnSearch = true;
+
+    var Tabla = string.Empty;
+    if (!string.IsNullOrEmpty(ViewBag.Tabla))
+    {
+        Tabla = ViewBag.Tabla;
+        ViewBag.Title = Tabla + " - Tablas base de datos";
+    }
+
+    string att = "id='dt" + Tabla + "' data-pagination='true' data-page-size='10' data-page-list='[5, 10, 25, 50, 100, 200]' data-show-export='true' data-show-columns='true' data-cookie='true' data-cookie-id-table='dt" + Tabla + "' data-row-style='rowStyle' data-toggle='table' data-click-to-select='true' data-select-item-name='state' data-search='true' data-show-jump-to='true' data-url='/Credit/Data/Query/" + Tabla + "' data-side-pagination='server' class='bootstrapTable table-sm'";
+
+
+    string Datos = string.Empty;
+    if (!string.IsNullOrEmpty(ViewBag.Html))
+    {
+        Datos = ViewBag.Html;
+        Datos = Datos.Replace("<table", "<table " + att);
+    }
+}
+
+
+
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+        @if (Model.Count() > 0)
+        {
+            <form id="frmTabla">
+                <select class="form-control comboBox" id="tabla" name="Id">
+                    <option value="">Seleccione una tabla</option>
+                    @foreach (var item in Model)
+                    {
+                        if (item == Tabla)
+                        {
+                            <option value="@item" selected>@item</option>
+                        }
+                        else
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    }
+                </select>
+            </form>
+            if (!string.IsNullOrEmpty(ViewBag.Html))
+            {
+                <div class="table-responsive">
+                    @Html.Raw(Datos)
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+
+
+    <script>
+
+
+        $(function () {
+
+            $(`#btnSearch`).on("click", function () {
+                showLoading("Procesando...");
+                $("#frmTabla").submit();
+            });
+
+        })
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/mark.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var context = document.querySelector(".bootstrapTable");
+            if (context != null) {
+                let attributes = context.attributes;
+                for (const attribute of attributes) {
+                    if (attribute.name == `data-side-pagination` && attribute.value == `server`) {
+                        var instance = new Mark(context);
+                        $(".bootstrapTable").bootstrapTable({
+                            onLoadSuccess: function (data, status, jqXHR) {
+                                if (data != null) {
+                                    let obj = document.querySelector(`input[placeholder="Buscar"]`);
+                                    if (obj) {
+                                        instance.mark(obj.value);
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        });
+
+    </script>
+
+
+}

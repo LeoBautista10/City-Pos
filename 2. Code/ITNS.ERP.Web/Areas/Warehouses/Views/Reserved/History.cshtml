@@ -1,0 +1,147 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.HistoryVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Reserved + " " + Resource.Historical;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+}
+
+@using (Html.BeginForm("History", "Reserved", FormMethod.Post, new { id = "ReservedForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvHistoryFilters")
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtHistory"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtHistory"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th>
+                                        @Resource.Article
+                                    </th>
+                                    <th>
+                                        @Resource.UnitOf
+                                        <br />
+                                        @Resource.Measure
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeOf2
+                                        <br />
+                                        @Resource.Movement
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Id
+                                    </th>
+                                    <th data-halign="center" data-align="right">
+                                        @Resource.Lot
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-halign="center" data-align="right" data-sortable="true">
+                                        @Resource.Initial
+                                    </th>
+                                    <th data-halign="center" data-align="right" data-sortable="true">
+                                        @Resource.Movement
+                                    </th>
+                                    <th data-halign="center" data-align="right" data-sortable="true">
+                                        @Resource.Balance
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Serie
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td>
+                                                @item.UnitOfMeasure
+                                            </td>
+                                            <td>
+                                                @item.TypeMovement
+                                            </td>
+                                            <td>
+                                                @item.Folio
+                                            </td>
+                                            <td>
+                                                @item.Lot
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd hh:mm tt}", item.Date)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Inicial)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Movement)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n6}", item.Balance)
+                                            </td>
+                                             <td>
+                                                @item.NoSerie
+                                            </td>
+                                            <td>
+                                                @item.DateAlta
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ReservedForm").submit();
+        });
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelReserved")"
+        };
+    </script>
+}

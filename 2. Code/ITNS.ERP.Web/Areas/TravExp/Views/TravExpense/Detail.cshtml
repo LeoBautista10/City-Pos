@@ -1,0 +1,620 @@
+﻿@model ITNS.ERP.Web.ViewModels.TravExp.Trav_ItemVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (Model.Status != ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Created && ViewBag.Contralor)
+    {
+        ViewBag.BtnSave = true;
+    }
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "TravExpense", new { Area = "TravExp" });
+    string Color = "";
+    string ColorInv = "";
+
+
+}
+
+@using (Html.BeginForm("Detail", "TravExpense", FormMethod.Post, new { id = "TravExpItemForm", Area = "TravExp", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+
+    <h1 class="no-margin no-padding">
+        <span class="badge @Model.StatusColor">@Model.StatusName</span>
+    </h1>
+    <br />
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link show active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                @Resource.General
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="invoices-tab" data-toggle="tab" href="#invoices" role="tab" aria-controls="invoices" aria-selected="true">
+                @Resource.Invoices
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="Log-tab" data-toggle="tab" href="#Log" role="tab" aria-controls="Log" aria-selected="true">
+                @Resource.Log
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade  show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.StatusName, Resource.Status, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.StatusName, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.StatusName)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.NoAccount, Resource.AccountNumber, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.NoAccount, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.NoAccount)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CardName, Resource.Card, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.CardName, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.CardName)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CardUser, Resource.User, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.CardUser, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.CardUser)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Concept, Resource.Concept, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.Concept, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.Concept)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.TotalS, Resource.Total, new { @readonly = "readonly" })
+                                @Html.TextBoxFor(m => m.TotalS, new { @class = "form-control  text-right", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.TotalS)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Comments, Resource.Comments, new { @readonly = "readonly" })
+                                @Html.TextAreaFor(m => m.Comments, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.Comments)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CommentsManager, Resource.Comments + " " + Resource.Manages, new { @readonly = "readonly" })
+                                @Html.TextAreaFor(m => m.CommentsManager, new { @class = "form-control", @readonly = true })
+                                @Html.ValidationMessageFor(m => m.CommentsManager)
+                            </div>
+                        </div> 
+                        @if (ViewBag.Contralor)
+                        {
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                <br />
+                                <div class="RadioCheckboxStyle">
+                                    <div class="radio">
+                                        @Html.RadioButtonFor(m => m.ALL_CC, false, new { id = "ALL_CC_false" })
+                                        <label for="ALL_CC_false">@Resource.Unique @Resource.Expense</label>
+                                        @Html.RadioButtonFor(m => m.ALL_CC, true, new { id = "ALL_CC_true" })
+                                        <label for="ALL_CC_true">@Resource.businessExpenses</label>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.ALL_CC)
+                            </div>
+                        </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class=" col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class=" row">
+                                        <div class="col-md-12">
+                                            <b style="font-size:medium;"> @Resource.Users</b>
+                                            @if (Model.Status == ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Created)
+                                            {
+                                            <button id="btnUserAdd" class="btn btn-success btn-xs float-right" type="button">@Resource.Add</button>
+                                            }
+                                        </div>
+                                    </div>
+                                    <br />
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="table-responsive">
+                                                <table id="dtTrav_ItemUser"
+                                                       class="bootstrapTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th></th>
+                                                            <th>
+                                                                @Resource.Status
+                                                            </th>
+                                                            <th>
+                                                                @Resource.User
+                                                            </th>
+                                                            <th>
+                                                                @Resource.Total
+                                                            </th>
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model != null)
+                                                        {
+                                                            foreach (var item in Model.ItemUser)
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                        @if (item.cancel)
+                                                                        {
+                                                                            <button type="button" onclick="DeleteD(@item.UserId)" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">  <i class="fa fa-trash"></i></button>
+                                                                        }
+                                                                        @if (item.Status == ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Pendding && item.Aut)
+                                                                        {
+                                                                            <button type="button" onclick="AutInvoice(@item.UserId)" class="btn btn-outline-success btn-xs" title="@Resource.Authorize">
+                                                                                <i class="fas fa-check"></i>
+                                                                            </button>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @switch (item.Status)
+                                                                        {
+                                                                            case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Pendding:
+                                                                                Color = "badge-warning";
+                                                                                break;
+                                                                            case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Authorized:
+                                                                                Color = "badge-success";
+                                                                                break;
+                                                                            case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Rejected:
+                                                                                Color = "badge-danger";
+                                                                                break;
+
+                                                                        }
+                                                                        <h6 class="no-margin no-padding">
+                                                                            <span class="badge @Color">@item.StatusName</span>
+                                                                        </h6>
+                                                                    </td>
+                                                                    <td>
+                                                                        @item.User
+                                                                    </td>
+                                                                    <td>
+                                                                        @string.Format("{0:c2}", item.Total)
+                                                                    </td>
+
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade " id="invoices" role="tabpanel" aria-labelledby="invoices-tab">
+            <div class="row">
+                <div class=" col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    @if (Model != null)
+                                    {
+                                        if (Model.ItemInvoices.Where(w=> w.Status != ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Rejected).Count() ==0 )
+                                        {<button id="btnInvoicesAdd" class="btn btn-success btn-xs float-right" type="button">@Resource.Add</button> }
+
+                                }
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table id="dtTrav_invoices"
+                                               class="bootstrapTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th></th>
+                                                    <th>
+                                                        @Resource.Status
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Region
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Folio
+                                                    </th>
+                                                    <th>
+                                                        UUID
+                                                    </th>
+                                                    <th>
+                                                        RFC
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Provider
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Date
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Currency
+                                                    </th>
+                                                    <th>
+                                                        @Resource.ExchangeRate
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Subtotal
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Total
+                                                    </th>
+                                                    <th>
+                                                        @Resource.Total @Resource.Assigned
+                                                    </th>
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Model != null)
+                                                {
+                                                    foreach (var item in Model.ItemInvoices)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @if (item.Status == ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Authorized)
+                                                                {
+                                                                <button type="button" onclick="RejectInv(@item.InvID)" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">  <i class="fa fa-trash"></i></button>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                <div style="width:60px">
+                                                                    @foreach (var file in item.Files)
+                                                                    {
+                                                                        if (file.Name.Contains(".xml") || file.Name.Contains(".XML"))
+                                                                        {
+                                                                            <a href="@Url.Content(file.URL)" target="_blank" class=" btn btn-outline-info btn-xs margin-left" title="XML">
+                                                                                <i class="fa fa-file-code"></i>
+                                                                            </a>
+                                                                        }
+                                                                        else if (file.Name.Contains(".pdf") || file.Name.Contains(".PDF"))
+                                                                        {
+                                                                            <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " title="PDF" onclick="LoadURL('@file.URL','False')">
+                                                                                <i class="fa fa-file-pdf"></i>
+                                                                            </button>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a href="@file.URL" target="_blank" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" title="@Resource.Other">
+                                                                                <i class="fa fa-file"></i>
+                                                                            </a>
+                                                                        }
+                                                                    }
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                @switch (item.Status)
+                                                                {
+                                                                    case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Pendding:
+                                                                        ColorInv = "badge-warning";
+                                                                        break;
+                                                                    case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Authorized:
+                                                                        ColorInv = "badge-success";
+                                                                        break;
+                                                                    case ITNS.ERP.Model.System.enums.TravelExP.TravItemReject.Rejected:
+                                                                        ColorInv = "badge-danger";
+                                                                        break;
+
+                                                                }
+                                                                <h6 class="no-margin no-padding">
+                                                                    <span class="badge @ColorInv">@item.StatusName</span>
+                                                                </h6>
+                                                                @*@item.TravItemReject*@
+                                                            </td>
+                                                            <td>
+                                                                @item.TypeRegion
+                                                            </td>
+                                                            <td>
+                                                                @item.Folio
+                                                            </td>
+                                                            <td>
+                                                                @item.UUID
+                                                            </td>
+                                                            <td>
+                                                                @item.ProviderRFC
+                                                            </td>
+                                                            <td>
+                                                                @item.ProviderName
+                                                            </td>
+                                                            <td>
+                                                                @item.InvoiceDate
+                                                            </td>
+                                                            <td>
+                                                                @item.Currency
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.ExchangeRate)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.Subtotal)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.TotalInv)
+                                                            </td>
+                                                            <td>
+                                                                @string.Format("{0:c2}", item.Total)
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class=" col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row margin-top-25px">
+                                        <div class="col-md-12 bg-dark padding">
+                                            <button class="pdfSee btn btn-outline-light btn-xs margin-right" type="button" id="prev">Previous</button>
+                                            <button class="pdfSee btn btn-outline-light btn-xs  margin-right" type="button" id="next">Next</button>
+                                            <span class="pdfSee text-white">Page: <span id="page_num"></span> / <span id="page_count"></span></span>
+                                            <a target="_blank" class="btn btn-outline-light btn-xs pull-right" href="" id="dowloadFile">@Resource.Download <i class="fa fa-download text-success"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin:2%; overflow-y:auto;">
+                                        <canvas id="pdfCanvas" style="max-height: 700px; margin: 0 auto;"></canvas>
+                                        <img id="IMG" style="max-height: 700px; max-width:700px; margin: 0 auto;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade  " id="Log" role="tabpanel" aria-labelledby="Log-tab">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table id="dtTrav_ItemUser"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                @Resource.Status
+                                            </th>
+                                            <th>
+                                                @Resource.User
+                                            </th>
+                                            <th>
+                                                @Resource.Date
+                                            </th>
+                                            <th>
+                                                @Resource.Comments
+                                            </th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var item in Model.ItemLog)
+                                            {
+                                                <tr>
+                                                    <td>
+
+                                                        @switch (item.Status)
+                                                        {
+                                                            case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Created:
+                                                                Color = "badge-warning";
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Authorized:
+                                                                Color = "badge-success";
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.NoDeducible:
+                                                                Color = "badge-danger";
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.DeudoresDiversos:
+                                                                Color = "badge-danger";
+                                                                break;
+                                                            case ITNS.ERP.Model.System.enums.TravelExP.StatusTravelExP.Complete:
+                                                                Color = "badge-primary";
+                                                                break;
+
+                                                        }
+                                                        <h6 class="no-margin no-padding">
+                                                            <span class="badge @Color">@item.StatusName</span>
+                                                        </h6>
+                                                    </td>
+                                                    <td>
+                                                        @item.User
+                                                    </td>
+                                                    <td>
+                                                        @item.Date.ToString()
+                                                    </td>
+                                                    <td>
+                                                        @item.Comments
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@Html.Partial("_pvModalAddUser")
+@Html.Partial("_pvModalAddInvoice")
+@section Scripts {
+    <script src="~/js/Areas/TravExp/TravExpDetail.js?v=4"></script>
+    <script src="~/Content/Plugins/PDF/pdf.js"></script>
+    <script>
+
+        var urls = {
+            DeleteUser: "@Url.Action("DeleteUser")",
+            AddUser: "@Url.Action("AddUser")",
+            AuthorizeUser: "@Url.Action("AuthorizeUser")",
+            ValidCFDI: "@Url.Action("ValidCFDI")",
+            AddInvoice: "@Url.Action("AddInvoice")",
+            RejectInv: "@Url.Action("RejectInv")",
+            LoadTravExpense: "@Url.Action("LoadTravExpense")",
+            SaveStatus: "@Url.Action("SaveStatus")",
+            
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+
+    </script>
+
+    <script>
+        var pdfDoc = null,
+            pageNum = 1,
+            pageRendering = false,
+            pageNumPending = null,
+            scale = 1.5,
+            canvas = document.getElementById('pdfCanvas'),
+            ctx = canvas.getContext('2d');
+
+        function LoadURL(URL, IMG) {
+            $('#dowloadFile').show();
+            var hostname = window.location.origin;
+
+            if (IMG != 'False') {
+                $('#IMG').show();
+                $('#pdfCanvas').hide();
+                $('.pdfSee').hide();
+                document.getElementById('dowloadFile').href = hostname + URL.replace('~', '');
+                $('#IMG').attr('src', hostname + URL.replace('~', ''));
+            }
+            else {
+
+                $('#IMG').hide();
+                $('#pdfCanvas').show();
+                $('.pdfSee').show();
+                pdfDoc = null;
+                pageNum = 1;
+                pageRendering = false;
+                pageNumPending = null;
+                showLoading(labels.processing);
+                document.getElementById('dowloadFile').href = hostname + URL.replace('~', '');
+
+                pdfjsLib.getDocument(hostname + URL.replace('~', '')).promise.then(function (pdfDoc_) {
+                    pdfDoc = pdfDoc_;
+                    document.getElementById('page_count').textContent = pdfDoc.numPages;
+                    renderPage(pageNum);
+                }).then(function (pdf_doc) {
+                    hideLoading();
+                }).catch(function (error) {
+                    // error
+                });
+            }
+        };
+        function renderPage(num) {
+            showLoading(labels.processing);
+            pageRendering = true;
+            pdfDoc.getPage(num).then(function (page) {
+                var viewport = page.getViewport({ scale: scale });
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                var renderContext = {
+                    canvasContext: ctx,
+                    viewport: viewport
+                };
+                var renderTask = page.render(renderContext);
+
+                renderTask.promise.then(function () {
+                    pageRendering = false;
+                    if (pageNumPending !== null) {
+                        renderPage(pageNumPending);
+                        pageNumPending = null;
+                    }
+                });
+            });
+            hideLoading();
+
+            document.getElementById('page_num').textContent = num;
+        }
+
+        function queueRenderPage(num) {
+            showLoading(labels.processing);
+            if (pageRendering) {
+                pageNumPending = num;
+            }
+            else {
+                renderPage(num);
+            }
+            hideLoading();
+        }
+
+        function onPrevPage() {
+            if (pageNum <= 1) {
+                return;
+            }
+            pageNum--;
+            queueRenderPage(pageNum);
+        }
+        document.getElementById('prev').addEventListener('click', onPrevPage);
+
+        function onNextPage() {
+            if (pageNum >= pdfDoc.numPages) {
+                return;
+            }
+            pageNum++;
+            queueRenderPage(pageNum);
+        }
+        document.getElementById('next').addEventListener('click', onNextPage);
+
+    </script>
+}

@@ -1,0 +1,375 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Admin.RegisterViewModel
+@using ITNS.ERP.Localization
+
+@{
+    /**/
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Seller", new { Area = "Admin" });
+    string Action = ViewBag.Action;
+    bool Admin = ViewBag.IsAdmin;
+    int WHId = 0;
+
+
+    if (Model != null)
+    {
+        if (Model.WarehouseId != null)
+        {
+            WHId = Model.WarehouseId.Value;
+        }
+
+
+    }
+}
+
+@section Styles {
+    <style>
+        .select2-container .select2-selection--multiple {
+            height: 60px;
+            overflow: scroll;
+        }
+    </style>
+}
+@using (Html.BeginForm(Action, "Seller", FormMethod.Post, new { id = "userForm", Area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+    }
+
+    @Html.HiddenFor(m => m.JsonFinancial)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.UserInfo
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Name, Resource.Name, new { @class = "requiredform", @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.Name)
+                    </div>
+
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.LastName, Resource.LastName, new { @class = "requiredform", @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.LastName)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.CURP, "CURP", new { @class = "" })
+                        @Html.TextBoxFor(m => m.CURP, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.CURP)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Email, Resource.Email, new { @class = "requiredform", @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+                </div><div class="col-md-3" id="Plaza">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Cat_PlazaId_FK, Resource.Plaza, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.Cat_PlazaId_FK, (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control  comboBox", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(m => m.Cat_PlazaId_FK)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.WarehouseId, Resource.BranchOffice, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(m => m.WarehouseId)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Locked, Resource.Locked, new { @class = "control-label" })
+                        @Html.CheckBoxFor(m => m.Locked, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Locked)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>@Resource.Financial <button id="btnFinancial" type="button" class="btn btn-success btn-xs float-right">@Resource.Add</button></h6>
+                    <div class="table-responsive">
+                        <table id="dtWarehouseFinancial"
+                               data-unique-id="Cat_FinancialId_FK"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="ButtonSelectF"></th>
+                                    <th data-field="Id" data-visible="false">
+                                    <th data-field="Cat_FinancialId_FK" data-visible="false">
+                                    </th>
+                                    <th data-sortable="true" data-field="Financial">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true" data-field="Credential">
+                                        @Resource.Crencial
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+
+}
+
+
+@* Agregar financiera *@
+<div class="modal fade" id="MAddFinancial" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.Financial</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.FinancialId, Resource.Financial, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.FinancialId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(a => a.FinancialId)
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.FinancialCrencial, Resource.Crencial, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.FinancialCrencial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(a => a.FinancialCrencial)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnSaveMFinancial" type="button" class="btn btn-outline-success btn-xs">@Resource.Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+
+        'use strict';
+        $(start);
+
+        var dataValues = {
+            Action: "@Action",
+            Admin: "@Admin"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+        var urls = {
+             GetFinances: "@Url.Action("GetFinances")"
+            , GetDataFinances: "@Url.Action("GetDataFinances")"
+        };
+
+
+        $('#btnSave').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#userForm').submit();
+        });
+
+
+        $('#Cat_PlazaId_FK').change(function () {
+            GetWHXPlaza($('#Cat_PlazaId_FK').val());
+        });
+
+        function GetWHXPlaza(Plazaid  ) {
+
+            showLoading('@Resource.Processing');
+            var request = $.ajax({
+                url: '@Url.Action("GetWHXPlaza")'
+                , method: 'POST'
+                , data: { Plazaid: Plazaid }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                $('#WarehouseId').html('');
+                $.each(data, function (index, value) {
+                    $('#WarehouseId').append('<option value="' + value.Value + '">' + value.Text + '</option>');
+                });
+
+                if ('@WHId' != 0)
+                    $("#WarehouseId").val('@WHId').change();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+        function start() {
+            $('#Cat_PlazaId_FK').change();
+            LoadFinances();
+            if (dataValues.Admin === false || dataValues.Admin === 'false' || dataValues.Admin === 'False') {
+                $('#Cat_PlazaId_FK').prop('disabled', true).trigger('change');
+            } 
+
+            
+        }
+
+
+        $('#btnFinancial').click(function (e) {
+
+            $('#MAddFinancial').appendTo("body").modal("show");
+            $('#FinancialCrencial').val('');
+            LoadCmdFinances();
+        });
+
+        function LoadCmdFinances() {
+            $('#FinancialId').html('');
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.GetFinances
+                , method: 'POST'
+                , cache: false
+            });
+
+            request.done(function (data) {
+
+
+                $('#FinancialId').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#FinancialId').append($('<option>', {
+                        value: item.Value
+                        , text: item.Text
+                    }));
+                });
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+        function LoadFinances() {
+
+            var model = {
+                Id: $('#Id').val()
+            };
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.GetDataFinances
+                , method: 'POST'
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+
+                $("#dtWarehouseFinancial").bootstrapTable('load', data);
+                SetJsonF();
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+        function ButtonSelectF(value, row) {
+            return '<button type="button" onclick="DeleteF(' + row.Cat_FinancialId_FK + ')" class="btn btn-outline-danger btn-xs" >  Eliminar  </button >';
+        }
+
+        function DeleteF(Id) {
+            $("#dtWarehouseFinancial").bootstrapTable('removeByUniqueId', Id);
+            SetJsonF();
+        }
+
+        function exitsJSON(obj, key, value) {
+            for (var i = 0; i < obj.length; i++) {
+                var row = obj[i];
+                if (row[key] === value)
+                    return true;
+            }
+            return false;
+        }
+
+        $('#btnSaveMFinancial').click(function (e) {
+            var length = $("#dtWarehouseFinancial").bootstrapTable('getData').length;
+            var index = length + 1;
+
+            var row = {
+                Id: 0,
+                Financial: $("#FinancialId option:selected").text(),
+                Cat_FinancialId_FK: $('#FinancialId').val(),
+                Credential: $('#FinancialCrencial').val()
+            };
+
+            if ($('#FinancialId').val() != '') {
+
+                var data = $('#dtWarehouseFinancial').bootstrapTable('getData');
+
+                if (!exitsJSON(data, 'Cat_FinancialId_FK', row.Cat_FinancialId_FK) && !exitsJSON(data, 'Credential', row.Credential)) {
+
+                    $("#dtWarehouseFinancial").bootstrapTable('insertRow', {
+                        index: index,
+                        row: row
+                    });
+                    $('#MAddFinancial').modal("hide");
+
+                    SetJsonF();
+                }
+                else {
+                    alertModal(labels.information, 'Ya existe en la lista', 'fa fa-times-circle')
+                }
+            }
+        });
+
+        function SetJsonF() {
+            var data = $('#dtWarehouseFinancial').bootstrapTable('getData');
+            $('#JsonFinancial').val("");
+            if (data != null && data != "") {
+                $('#JsonFinancial').val(JSON.stringify(data));
+            }
+        }
+
+    </script>
+}

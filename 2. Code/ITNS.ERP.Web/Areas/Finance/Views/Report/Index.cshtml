@@ -1,0 +1,511 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.ReportWLFilter
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Win_Losses;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;  
+}
+
+<div id="WinLoss" ng-controller="WinLoss">
+
+    @Html.Partial("pvConfirmPolicies")
+     
+    @using (Html.BeginForm("Index", "Report", FormMethod.Post, new { id = "CXCForm", Area = "Finance" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card">
+            <div class="card-header text-white bg-dark">
+                @Resource.Filters
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.Label(Resource.ExchangeRate)
+                            @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control ", @type = "number", @step = "0.01" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div claas="row">
+            <button type="button" style="float:right;" class="btn btn-outline-primary btn-xs" disabled="disabled" ng-disabled="!DataComplete()" ng-click="ShowConfirmDialog()"><i class="fa fa-pencil-alt"></i> @Resource.GenerateAccountinEntries </button>
+            <div class="col-md-6">
+                <ul class="nav nav-tabs">
+                    <li class=" nav-item "><a class="nav-link active" data-toggle="tab" href="#Customer">@Resource.Customer</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Provider">@Resource.Provider</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Bank">@Resource.Bank</a></li>
+                </ul>
+            </div>
+        </div>
+        <br />
+        <div class="tab-content">
+            <div id="Customer" class="tab-pane fade show active">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <h3>@Resource.Profit2</h3>
+                                <div class="alert alert-success" role="alert">
+                                    @if (Model.ReportWL.Count > 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.ReportWL.Sum(s => s.Win))
+                                        @Html.Hidden("Win_C", string.Format("{0:0.0000}", Model.ReportWL.Where(w => w.Foreign).Sum(s => s.Win)))
+                                        @Html.Hidden("NWin_C", string.Format("{0:0.0000}", Model.ReportWL.Where(w => !w.Foreign).Sum(s => s.Win)))
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                            </div>
+                            <div class="col-md-3">
+                                <h3>@Resource.Lost</h3>
+                                <div class="alert alert-danger" role="alert">
+                                    @if (Model.ReportWL.Count > 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.ReportWL.Sum(s => s.Lost * -1))
+                                        @Html.Hidden("Lost_C", string.Format("{0:0.0000}", Model.ReportWL.Where(w=> w.Foreign).Sum(s => s.Lost)))
+                                        @Html.Hidden("NLost_C", string.Format("{0:0.0000}", Model.ReportWL.Where(w => !w.Foreign).Sum(s => s.Lost)))
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="table-responsive">
+                                    <table id="dtInvoiceP"
+                                           data-show-export="true"
+                                           data-row-style="rowStyle"
+                                           data-toggle="table"
+                                           class="bootstrapTable">
+                                        <thead>
+                                            <tr>
+                                                <th data-visible="false" data-field="Id">
+                                                </th>
+                                                <th>
+                                                    @Resource.Customer
+                                                </th>
+                                                <th>
+                                                    @Resource.Folio <br /> @Resource.Invoice
+                                                </th>
+                                                <th>
+                                                    @Resource.Observations
+                                                </th>
+                                                <th>
+                                                    @Resource.BillingDate
+                                                </th>
+                                                <th data-align="right" data-field="Amount">
+                                                    @Resource.Total
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Currency
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.ExchangeRate <br /> @Resource.Invoice
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Total MXN <br /> @Resource.Invoice
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.ExchangeRate @Resource.UpTo <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Total MXN <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Difference
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model != null)
+                                            {
+                                                foreach (var client in Model.ReportWL.Select(s => s.Custumer).Distinct())
+                                                {
+                                                    foreach (var item in Model.ReportWL.Where(w => w.Custumer == client))
+                                                    {
+                                                        <tr>
+                                                            <td>@item.Id</td>
+                                                            <td>
+                                                                @item.Custumer
+                                                            </td>
+                                                            <td>
+                                                                @item.Folio
+                                                            </td>
+                                                            <td>
+                                                                @item.Observation
+                                                            </td>
+                                                            <td>
+                                                                @item.BillDate.ToShortDateString()
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td>
+                                                                @item.Currency
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXN)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRateToDay)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXNToDay)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Win > 0)
+                                                                {
+                                                                    <label class="text-success">
+                                                                        @string.Format("{0:c4}", item.Win)
+                                                                    </label>
+                                                                }
+                                                                else if (item.Lost < 0)
+                                                                {
+                                                                    <label class="text-danger">
+                                                                        @string.Format("{0:c4}", item.Lost)
+                                                                    </label>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="Provider" class="tab-pane fade ">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <h3>@Resource.Profit2</h3>
+                                <div class="alert alert-success" role="alert">
+                                    @if (Model.ReportWLPP.Count > 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.ReportWLPP.Sum(s => s.Win))
+                                        @Html.Hidden("Win_P", string.Format("{0:0.0000}", Model.ReportWLPP.Where(w => w.Foreign).Sum(s => s.Win)))
+                                        @Html.Hidden("NWin_P", string.Format("{0:0.0000}", Model.ReportWLPP.Where(w=> !w.Foreign).Sum(s => s.Win)))
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                            </div>
+                            <div class="col-md-3">
+                                <h3>@Resource.Lost</h3>
+                                <div class="alert alert-danger" role="alert">
+                                    @if (Model.ReportWLPP.Count > 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.ReportWLPP.Sum(s => s.Lost * -1))
+                                        @Html.Hidden("Lost_P", string.Format("{0:0.0000}", Model.ReportWLPP.Where(w => w.Foreign).Sum(s => s.Lost)))
+                                        @Html.Hidden("NLost_P", string.Format("{0:0.0000}", Model.ReportWLPP.Where(w => !w.Foreign).Sum(s => s.Lost)))
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="table-responsive">
+                                    <table id="dtInvoiceP"
+                                           data-show-export="true"
+                                           data-row-style="rowStyle"
+                                           data-toggle="table"
+                                           class="bootstrapTable">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    @Resource.Provider
+                                                </th>
+                                                <th>
+                                                    @Resource.Folio <br /> @Resource.Invoice
+                                                </th>
+                                                <th>
+                                                    @Resource.Observations
+                                                </th>
+                                                <th>
+                                                    @Resource.BillingDate
+                                                </th>
+                                                <th data-align="right" data-field="Amount">
+                                                    @Resource.Total
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Currency
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.ExchangeRate <br /> @Resource.Invoice
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Total MXN <br /> @Resource.Invoice
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.ExchangeRate @Resource.UpTo <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Total MXN <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Difference
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model != null)
+                                            {
+                                                foreach (var client in Model.ReportWLPP.Select(s => s.Custumer).Distinct())
+                                                {
+                                                    foreach (var item in Model.ReportWLPP.Where(w => w.Custumer == client))
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @item.Custumer
+                                                            </td>
+                                                            <td>
+                                                                @item.Folio
+                                                            </td>
+                                                            <td>
+                                                                @item.Observation
+                                                            </td>
+                                                            <td>
+                                                                @item.BillDate.ToShortDateString()
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td>
+                                                                @item.Currency
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRate)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXN)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRateToDay)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXNToDay)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @if (item.Win > 0)
+                                                                {
+                                                                    <label class="text-success">
+                                                                        @string.Format("{0:c4}", item.Win)
+                                                                    </label>
+                                                                }
+                                                                else if (item.Lost < 0)
+                                                                {
+                                                                    <label class="text-danger">
+                                                                        @string.Format("{0:c4}", item.Lost)
+                                                                    </label>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="Bank" class="tab-pane fade ">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="table-responsive">
+                                    <table id="dtBank_WL"
+                                           data-show-export="true"
+                                           data-row-style="rowStyle"
+                                           data-toggle="table"
+                                           class="bootstrapTable">
+                                        <thead>
+                                            <tr>
+                                                <th data-visible="false" data-field="Id">
+                                                </th>
+                                                <th></th>
+                                                <th data-field="Custumer">
+                                                    @Resource.Bank
+                                                </th>
+                                                <th data-align="right" data-field="Currency">
+                                                    @Resource.Currency
+                                                </th>
+                                                <th data-align="right" data-field="ExchangeRateToDay">
+                                                    @Resource.ExchangeRate @Resource.UpTo <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right" data-field="Total">
+                                                    @Resource.Total
+                                                </th>
+                                                <th data-align="right">
+                                                    @Resource.Total MXN <br /> @Resource.Day
+                                                </th>
+                                                <th data-align="right" data-field="TotalMXN" data-editable="true">
+                                                    @Resource.Total MXN
+                                                </th>
+                                                <th data-align="right" data-field="Win" data-formatter="FormatDiff">
+                                                    @Resource.Difference
+                                                </th>
+                                                <th data-visible="false" data-field="TotalMXN_ToDay">
+                                                </th>
+                                                <th data-visible="false" data-field="Diff">
+                                                </th>
+                                                <th data-visible="false" data-field="Total_USD">
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model != null)
+                                            {
+                                                foreach (var client in Model.ReportWLBank.Select(s => s.Custumer).Distinct())
+                                                {
+                                                    foreach (var item in Model.ReportWLBank.Where(w => w.Custumer == client))
+                                                    {
+                                                        <tr>
+                                                            <td>@item.Id</td>
+                                                            <td><a class="btn btn-outline-info btn-xs"  onclick="BankDetail('@item.Id')"><i class="fas fa-search-plus"></i></a></td>
+                                                            <td>
+                                                                @item.Custumer
+                                                            </td>
+                                                            <td>
+                                                                @item.Currency
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.ExchangeRateToDay)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.Total)
+                                                            </td>
+                                                            <td class="text-right">
+                                                                @string.Format("{0:c4}", item.TotalMXNToDay)
+                                                            </td>
+                                                            <td class="text-right">@string.Format("{0:#.0000}", item.TotalMXN)</td>
+                                                            <td class="text-right"> @if (item.Win > 0)
+                                                                { @:@string.Format("{0:#.0000}", item.Win) 
+                                                                }
+                                                                else if (item.Lost < 0)
+                                                                { @:@string.Format("{0:#.0000}", item.Lost) 
+                                                                } </td>
+                                                            <td>@item.TotalMXNToDay</td>
+                                                            <td>@item.Diff</td>
+                                                            <td>@item.Total</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+</div>
+@using (Html.BeginForm("BankDetail", "Report", FormMethod.Post, new { id = "BankDetailForm", Area = "Finance", role = "form", autocomplete = "off", target = "_blank", action = Url.Action("BankDetail", "Report", new { Area = "Finance" }) }))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("BankId") 
+    @Html.Hidden("DateEnd")
+}
+
+@section Scripts {
+
+    <script>
+
+    $.fn.editable.defaults.mode = 'inline';
+
+        $("#ExchangeRate").val("@Html.Raw(ViewBag.ExchangeRate)");
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+         $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#CXCForm').submit();
+        });
+
+         function BankDetail(BankId) {
+             $("#BankId").val(BankId); 
+             $("#DateEnd").val($("#EndDate").val());
+             $("#BankDetailForm").submit();
+         }
+         function totalTextFormatter(data) {
+             return '<h6><b>Total</b><h6>';
+         }
+
+         function sumFormatter(data) {
+             field = this.field;
+             var total_sum = data.reduce(function (sum, row) {
+                 var val = row[field].replace("$", "")
+                 return (sum) + (parseFloat(val.replace(/,/g, "")) || 0);
+             }, 0);
+             return "<b>$" + total_sum.toFixed(4).replace(/(\d)(?=(\d{3})+\.)/g, "$1,").toString() + "</b>";
+         }
+
+         function FormatDiff(r) {
+             var result =r; 
+             if (result != "") {
+                 if (r > 0) {
+                     return '<label class="text-success">$' + result+ '</label>';
+                 }
+                 else {
+                     return '<label class="text-danger">$' + result+ '</label>';
+                 }
+             }
+             return '';
+         }
+
+         $('#dtBank_WL').on('editable-save.bs.table', function ($el, field, row, index) {
+             var r =  parseFloat(row.TotalMXN)-parseFloat(row.TotalMXN_ToDay);
+             row.Win = r;
+             row.Diff = r;
+             $('#dtBank_WL').bootstrapTable('updateRow', { index: index, row: row })
+         });
+    </script>
+
+    <!--Para generación de póliza-->
+    <script src="~/Content/libs/angular/angular.min.js"></script>
+    <script src="~/Content/libs/angular/ng.js"></script>
+    <script src="~/js/Areas/Finance/WinLossPolicy.js"></script>
+}
+
+
+
+

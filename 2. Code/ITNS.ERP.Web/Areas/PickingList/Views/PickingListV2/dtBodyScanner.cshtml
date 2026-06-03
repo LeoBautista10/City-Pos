@@ -1,0 +1,147 @@
+﻿@model ITNS.ERP.Web.ViewModels.PickingList.PDFPickingListProduct
+@using ITNS.ERP.Localization
+@{
+    decimal totalCases = 0;
+    decimal totalWeight = 0;
+    decimal totalCantidad = 0;
+    int lineIndex = 1;
+
+    var pallets = Model.Lst_PickingListItem
+              .Where(x => x.Lst_DataLabelVM != null)
+              .SelectMany(x => x.Lst_DataLabelVM)
+              .GroupBy(x => x.Pallet)
+              .OrderBy(x => x.Key == null ? 0 : 1)
+              .ThenBy(x => x.Key);
+}
+<tbody>
+    @foreach (var palletGroup in pallets)
+    {
+        string palletName = !string.IsNullOrWhiteSpace(Convert.ToString(palletGroup.Key))
+        ? palletGroup.Key.ToString()
+        : "NO PALLET";
+
+        var itemsByPallet = Model.Lst_PickingListItem
+        .Where(i =>
+        i.Lst_DataLabelVM != null &&
+        i.Lst_DataLabelVM.Any(d => d.Pallet == palletGroup.Key))
+        .ToList();
+
+        decimal palletCases = 0;
+        decimal palletWeight = 0;
+
+        foreach (var itemTotal in itemsByPallet)
+        {
+            var labelsPallet = itemTotal.Lst_DataLabelVM
+            .Where(x => x.Pallet == palletGroup.Key)
+            .ToList();
+
+            palletCases += labelsPallet.Count;
+            palletWeight += labelsPallet.Sum(x => x.Weight);
+        }<!-- HEADER  -->
+        <tr>
+            <td colspan="7" style="background:#efefef;font-weight:bold;font-size:13px;padding:6px;">
+                @Resource.Pallet.ToUpper(): @palletName
+
+                @if (palletGroup.Key != null)
+                {
+                    <text>
+                        | CASES: @string.Format("{0:0}", palletCases)
+                        | @Resource.Weight: @string.Format("{0:0.00}", palletWeight)
+                    </text>}
+            </td>
+        </tr>
+        foreach (var item in itemsByPallet)
+        {
+            var labels = item.Lst_DataLabelVM
+            .Where(x => x.Pallet == palletGroup.Key)
+            .ToList();
+
+            decimal casesByPallet = labels.Any() ? labels.Count : (item.Cases ?? 0);
+            decimal weightByPallet = labels.Any() ? labels.Sum(x => x.Weight) : (item.Wheigth ?? 0);
+
+            totalCases += casesByPallet;
+            totalWeight += weightByPallet;
+
+            <tr class="alt">
+                <td>@lineIndex</td>
+                <td>@item.CodeArticle</td>
+
+                <td style="font-size:12px;">
+                    @item.NameArticle.ToUpper()
+                    <br />
+                    @(item.Observation != null ? item.Observation.ToUpper() : "")
+                </td>
+
+                <td>@item.UnitOfMeasure</td>
+
+                <td style="text-align:right">@string.Format("{0:0}", casesByPallet)</td>
+
+                <td style="text-align:right">@string.Format("{0:0.00}", weightByPallet)</td>
+
+                <td style="text-align:left">
+                    @(item.Observations != null ? item.Observations.ToUpper() : "")
+                </td>
+            </tr>
+
+
+            if (labels != null && labels.Any())
+            {
+                int totalCols = 7;
+                int index = 1;
+
+                <tr>
+                    <td></td>
+
+                    <td colspan="6">
+
+                        <table style="
+                            width:100%;
+                            table-layout:fixed;
+                            border-collapse:collapse;
+                            border-spacing:0;
+                            font-family:monospace;
+                            font-size:10px;
+                            line-height:7px;">
+
+                            @for (int i = 0; i < labels.Count; i += totalCols)
+                            {
+                            <tr>
+
+                                @for (int j = 0; j < totalCols; j++)
+                                {
+                                    var pos = i + j;
+
+                                    <td style="
+                            width:14%;
+                            padding:0 !important;
+                            margin:0 !important;
+                            height:7px;
+                            line-height:7px;
+                            font-size:10px;
+                            vertical-align:top;
+                            white-space:nowrap;">
+
+                                        @if (pos < labels.Count)
+                                        {
+                                            @(index + ") " + labels[pos].Weight.ToString("0.00"))
+                                            index++;
+                                        }
+
+                                    </td>
+                                }
+
+                            </tr>
+                            }
+
+                        </table>
+
+                    </td>
+                </tr>
+            }
+            lineIndex++;
+        }
+    }
+
+    }
+</tbody>
+

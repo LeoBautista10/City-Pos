@@ -1,0 +1,599 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.PickingList.PickingListVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PickingList;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+    if (ViewBag.InEnglish)
+    {
+        ViewBag.btnGenericUrl = Url.Action("NewPickingListWithScannerV2", "PickingListV2", new { Area = "PickingList" });
+
+    }
+    else
+    {
+        ViewBag.btnGenericUrl = Url.Action("NewPickingListWithScanner", "PickingListV2", new { Area = "PickingList" });
+    }
+
+
+
+    bool UserWarehouse = ViewBag.UserWarehouse, UserSales = ViewBag.UserSales;
+    //if (UserSales)
+    //{
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Index", "Sale", new { Area = "Sales" });
+    //}
+
+    bool SendMail = false, InventoryExitByManualInvoice = false;
+    int InvoiceId = 0;
+
+    SendMail = ViewBag.SendMail;
+    InvoiceId = ViewBag.InvoiceId ?? 0;
+    InventoryExitByManualInvoice = ViewBag.InventoryExitByManualInvoice;
+
+
+    bool DateConfig = false;
+
+    if (ViewBag.DateConfig != null)
+    { DateConfig = ViewBag.DateConfig; }
+
+}
+<style>
+    #Sp > p {
+        margin-bottom: 0px;
+        text-align: left !important;
+    }
+</style>
+@using (Html.BeginForm("Index", "PickingListV2", FormMethod.Post, new { id = "FormPickingList", Area = "PickingList", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("pvDataFilters")
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCustomerRequest"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="false"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Folio @Resource.PickingList
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Seller
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Applicant
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Order2
+                                </th>
+                                <th data-sortable="true">
+                                    <i class="fa fa-calendar"></i>
+                                    @Resource.PickingDate
+                                </th>
+                                <th data-sortable="true">
+                                    <i class="fa fa-calendar"></i>
+                                    @Resource.Required2
+                                </th>
+                                <th>
+                                    @Resource.Observations
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PaymentTerm
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Sale
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Invoice
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Pay
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+
+
+                                                @if (item.ShowBtnChangeStatus)
+                                                {
+                                                    <button type="button" class="btn btn-outline-warning btn-xs" title="Cambiar status" onclick="changeStatusInvoiced('@item.Id')">
+                                                        <i class="fas fa-sync"></i>
+                                                    </button>
+                                                }
+                                                @if (ViewBag.PICK_automatico)
+                                                {
+                                                    <a href="@Url.Action("GetPdfPickingAuto", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.PickingList PDF" target="_blank">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                }
+                                                @switch (item.Sys_TypeSaleId)
+                                                {
+                                                    case 1://Articulos
+                                                    case 4://Nota de salida
+                                                        <a href="@Url.Action("Detail", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                            <i class="fas fa-search-plus"></i>
+                                                        </a>
+                                                        if (item.StatusId.Value != 100)
+                                                        {
+
+                                                            if (ViewBag.InEnglish || ViewBag.Isbranch || ViewBag.IsSerie)
+                                                            {
+                                                                <a href="@Url.Action("GetPdfPickingV2", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.PickingList PDF" target="_blank">
+                                                                    <i class="fas fa-file-pdf"></i>
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {//este es el que se tenia original
+                                                                <a href="@Url.Action("GetPdfPicking", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.PickingList PDF" target="_blank">
+                                                                    <i class="fas fa-file-pdf"></i>
+                                                                </a>
+                                                            }
+
+
+                                                        }
+
+                                                        switch (item.StatusId.Value)
+                                                        {
+                                                            case 100:
+                                                                if (item.ItsADraft)
+                                                                {
+                                                                    <a href="@Url.Action("EditPickingListWithScannerV2", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (UserWarehouse)
+                                                                    {
+                                                                        if (ViewBag.PICK_automatico)
+                                                                        {
+                                                                            <a href="@Url.Action("SupplyPickingListWithScannerHH", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supply">
+                                                                                <i class="fas fa-cubes"></i>
+                                                                            </a>}
+                                                                        else
+                                                                        {
+                                                                            <a href="@Url.Action("SupplyPickingListWithScanner", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supply">
+                                                                                <i class="fas fa-cubes"></i>
+                                                                            </a>
+                                                                        }
+
+                                                                    }
+                                                                }
+
+
+                                                                if (item.Invoiced != true && UserSales && item.Box != true)
+                                                                {
+                                                                    <a href="@Url.Action("CancelPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+                                                                break;
+                                                            case 110:
+                                                                if (item.Invoiced != true && UserWarehouse && item.Box != true)
+                                                                {
+                                                                    <a href="@Url.Action("CancelPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" target="_blank" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+                                                                if (InventoryExitByManualInvoice == true)
+                                                                {
+                                                                    if (item.Invoiced != true && item.ExitNote_Company != true)
+                                                                    {
+                                                                        <button type="button" class="btn btn-outline-warning btn-xs" title="@Resource.InventoryExitByManualInvoice" onclick="openModalExitInventory('@item.Id')">
+                                                                            <i class="fas fa-file-invoice-dollar"></i>
+                                                                        </button>
+                                                                    }
+                                                                }
+
+
+                                                                break;
+                                                            case 120:
+                                                                if (UserSales)
+                                                                {
+                                                                    <a href="@Url.Action("EditPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.PickingList">
+                                                                        <i class="fas fa-pencil-alt"></i>
+                                                                    </a>
+                                                                    <a href="@Url.Action("CancelPickingReject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+                                                                break;
+                                                            case 140:
+                                                                if (UserSales)
+                                                                {
+                                                                    <a href="@Url.Action("EditPickingList", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.PickingList">
+                                                                        <i class="fas fa-pencil-alt"></i>
+                                                                    </a>
+                                                                    <a href="@Url.Action("CancelPickingReject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+
+                                                                }
+                                                                if (UserWarehouse)
+                                                                {
+                                                                    if (ViewBag.PICK_automatico)
+                                                                    {
+                                                                        <a href="@Url.Action("SupplyPickingListWithScannerHH", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supply">
+                                                                            <i class="fas fa-cubes"></i>
+                                                                        </a>}
+                                                                    else
+                                                                    {
+                                                                        <a href="@Url.Action("SupplyPickingListWithScanner", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Supply">
+                                                                            <i class="fas fa-cubes"></i>
+                                                                        </a>
+                                                                    }
+                                                                }
+                                                                break;
+                                                        }
+
+                                                        break;
+                                                    case 2://Proyectos
+                                                        <a href="@Url.Action("DetailPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                            <i class="fas fa-search-plus"></i>
+                                                        </a>
+
+                                                        <a href="@Url.Action("PDF_Estimate", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-secondary btn-xs" title="Estimación" target="_blank">
+                                                            <i class="far fa-file-pdf"></i>
+                                                        </a>
+
+                                                        <a href="@Url.Action("PDF_PreInvoice", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="Pre-Factura" target="_blank">
+                                                            <i class="far fa-file-pdf"></i>
+                                                        </a>
+
+                                                        if (item.CancelInvoice == true)
+                                                        {
+                                                            <a href="@Url.Action("ClonePickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="Pre-Factura" target="_blank">
+                                                                <i class="far fa-clone"></i>
+                                                            </a>
+                                                        }
+
+                                                        switch (item.StatusId.Value)
+                                                        {
+                                                            case 100:
+                                                                if (item.Invoiced != true)
+                                                                {
+                                                                    <a href="@Url.Action("AuthorizationProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                                        <i class="fas fa-lock-open"></i>
+                                                                    </a>
+                                                                    <a href="@Url.Action("EditPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                                break;
+                                                            case 110:
+                                                                if (item.Invoiced != true)
+                                                                {
+                                                                    <a href="@Url.Action("CancelEstimate", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+                                                                break;
+                                                            case 120:
+                                                                if (UserSales)
+                                                                {
+                                                                    <a href="@Url.Action("EditPickingProject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                    <a href="@Url.Action("CancelEstimateReject", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+
+                                                                break;
+                                                        }
+                                                        break;
+                                                    case 5://manifiesto de salida
+                                                        <a href="@Url.Action("Detail", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                            <i class="fas fa-search-plus"></i>
+                                                        </a>
+                                                        switch (item.StatusId)
+                                                        {
+                                                            case 100:
+                                                                <a href="@Url.Action("Edit", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                                    <i class="fa fa-edit"></i>
+                                                                </a>
+
+
+                                                                if (item.Invoiced != true && UserSales)
+                                                                {
+                                                                    <a href="@Url.Action("Cancel", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+
+
+
+
+                                                                break;
+                                                            case 110:
+
+
+
+
+                                                                if (InventoryExitByManualInvoice == true)
+                                                                {
+                                                                    if (item.Invoiced != true && item.ExitNote_Company != true)
+                                                                    {
+                                                                        <button type="button" class="btn btn-outline-warning btn-xs" title="@Resource.InventoryExitByManualInvoice" onclick="openModalExitInventory('@item.Id')">
+                                                                            <i class="fas fa-file-invoice-dollar"></i>
+                                                                        </button>
+                                                                    }
+                                                                }
+                                                                if (item.Invoiced != true && UserWarehouse)
+                                                                {
+                                                                    <a href="@Url.Action("Cancel", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel">
+                                                                        <i class="fas fa-ban"></i>
+                                                                    </a>
+                                                                }
+
+                                                                <a href="@Url.Action("GetManifiestoPDF", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-success btn-xs" title="@Resource.Cancel">
+                                                                    <i class="fas fa-file-pdf"></i>
+                                                                </a>
+                                                                break;
+                                                        }
+                                                        break;
+                                                }
+                                                @if (DateConfig && item.Invoiced != true)
+                                                {
+                                                    <button type="button" class="btn btn-outline-warning btn-xs" title="Change Date Picking" onclick="OpenModalDate('@item.Id', '@item.DateOrder', '@item.Pil_Folio')">
+                                                        <i class="fas fa-calendar"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <h6 class="no-margin no-padding">
+                                                @switch (item.StatusId.Value)
+                                                {
+                                                    case 100:
+                                                        if (item.ItsADraft)
+                                                        {
+                                                            <span class="badge badge-info">@Resource.Draft</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge badge-info">@Resource.Created</span>
+                                                        }
+
+                                                        break;
+                                                    case 110:
+
+                                                        if (item.Invoiced == true)
+                                                        {
+                                                            if (item.Sys_TypeSaleId == 4)
+                                                            {
+                                                                if (item.ExitInventoryManual == true)
+                                                                {
+                                                                    <span class="badge badge-primary">@Resource.Invoiced @Resource.Manual</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (item.AutomaticInvoiced)
+                                                                    {
+                                                                        <span class="badge badge-primary">@Resource.AutomaticallyInvoiced</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="badge badge-primary">@Resource.Invoiced</span>
+                                                                    }
+
+                                                                }
+
+                                                            }
+                                                            else
+                                                            {
+                                                                if (item.AutomaticInvoiced)
+                                                                {
+                                                                    <span class="badge badge-primary">@Resource.AutomaticallyInvoiced</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge badge-primary">@Resource.Invoiced</span>
+                                                                }
+                                                            }
+
+                                                        }
+                                                        else
+                                                        {
+                                                            switch (item.Sys_TypeSaleId)
+                                                            {
+                                                                case 1:
+                                                                    <span class="badge badge-success">@Resource.Supplied</span>
+                                                                    break;
+                                                                case 2:
+                                                                    <span class="badge badge-success">@Resource.Authorized</span>
+                                                                    break;
+                                                            }
+
+                                                            <span class="badge badge-warning">@Resource.PendingInvoice</span>
+                                                        }
+                                                        @*if (item.boxStatus != "")
+                {
+                    <span class="badge w3-purple text-white">@item.boxStatus</span>
+                }*@
+
+                                                        break;
+                                                    case 120:
+                                                        <span class="badge badge-danger">@Resource.Rejected</span>
+                                                        break;
+                                                    case 130:
+                                                        <span class="badge badge-danger">@Resource.Cancelled</span>
+                                                        break;
+                                                    case 140:
+                                                        <span class="badge" style="background-color:purple; color:white;">@Resource.Partial</span>
+                                                        break;
+                                                }
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            @item.Pil_Folio
+                                        </td>
+                                        <td>
+                                            @item.Seller
+                                        </td>
+                                        <td>
+                                            @item.User
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "Customer", new { Id = item.CustomerId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                                @item.Customer
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @item.PurchaseOrder
+
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.DateOrder)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.DateRequired)
+                                        </td>
+                                        <td>
+                                            <small>
+                                                @Html.Raw(item.PiL_Observations)<br />
+                                                @if (item.ExitInventoryManual == true)
+                                                {
+                                                    <span>@Resource.InventoryExitByManualInvoice</span>
+                                                }
+
+                                            </small>
+
+
+                                        </td>
+                                        <td>
+                                            @item.PaymentTerm
+                                        </td>
+                                        <td>
+                                            @if (item.FolioNomenclatura != "" && item.FolioNomenclatura != null)
+                                            {
+                                                <a href="@Url.Action("Detail", "Sale", new { Id = item.SA_SaleId, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                    @item.FolioNomenclatura
+                                                </a>
+                                            }
+
+                                        </td>
+                                        <td>
+                                            @if (item.ExitInventoryManual == true)
+                                            {
+                                                <span>N/A</span>
+                                            }
+                                            else
+                                            {
+                                                if (item.FolioInvoice != "" && item.FolioInvoice != null && item.InvoiceId > 0)
+                                                {
+                                                    <a href="@Url.Action("Detail", "Invoices", new { Id = item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                        @item.FolioInvoice
+                                                    </a>
+                                                }
+                                            }
+
+                                        </td>
+
+                                        <td class="text-center">
+                                            @if (item.InvoicedCXC)
+                                            {
+                                                @Resource.Yes
+                                            }
+                                            else
+                                            {
+                                                @Resource.No}
+                                            @*@Html.DisplayFor(m => item.Active)*@
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Partial("pvOpenModalDate")
+
+@section Scripts {
+    <script src="~/js/Areas/PickingList/Index_PickingList.js?v=146"></script>
+    <script>
+
+
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelInfo")",
+            ExitInventoryByManualInvoice: "@Url.Action("ExitInventoryByManualInvoice")",
+            sendInvoiceToEmail: "@Url.Action("SendMailByInvoice", "Invoices", new {Area= "Sales" })",
+            changeInvoiced: '@Url.Action("ChangeInvoiced")',
+            ChangeDate: '@Url.Action("ChangeDate")'
+
+
+        };
+        //"Url.Action("AJAXSendInvoice","Invoice", "Sales")"
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , errorSendMail: "@Html.Raw(Resource.AnErrorOccurredWhileSendingTheMail)"
+            , AreYouSure: "@Html.Raw(Resource.AreYouSure)"
+            , Give: "@Html.Raw(Resource.Give)"
+            , InventoryExitByManualInvoice: "@Html.Raw( Resource.InventoryExitByManualInvoice)"
+            , yes: "@Html.Raw(Resource.Yes)"
+            , save: "@Html.Raw(Resource.Save)"
+            , cancel: "@Html.Raw(Resource.Cancel)"
+            , PickingDate: "@Html.Raw(Resource.PickingDate)"
+            , ChangeDateFolio: "@Html.Raw(Resource.ChangeDateFolio)"
+            
+
+        };
+
+
+        var dataValues = {
+            SendEmail: "@SendMail"
+            , InvoiceId: "@InvoiceId"
+
+
+            };
+
+
+
+    </script>
+}

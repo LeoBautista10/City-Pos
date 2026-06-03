@@ -1,0 +1,166 @@
+﻿@model ITNS.ERP.Web.ViewModels.ProviderP.PPInvoiceVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Portal" + "-" + Resource.Invoices + " : " + Resource.PickingList;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Invoice", "Provider", new { Area = "ProviderP" });
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("AddPicking", "Provider", FormMethod.Post, new { id = "InvoiceForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(s => s.ID)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Invoice
+        </div>
+        <div class="card-body">
+            <div class="row"> 
+                <div class="col-md-3 Third">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Invoice, Resource.Folio )
+                        @Html.TextBoxFor(m => m.Invoice, new { @class = "form-control", @readonly = true, })
+                        @Html.ValidationMessageFor(m => m.Invoice)
+                    </div>
+                </div> 
+                <div class="col-md-3 Third">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ProviderName, Resource.Provider )
+                        @Html.TextBoxFor(m => m.ProviderName, new { @class = "form-control",  @readonly = true, })
+                        @Html.ValidationMessageFor(m => m.ProviderName)
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.PickId, Resource.PickingList+" "+ Resource.Assigned)
+                    <br />
+                    @if (Model.PickId.Count != 0)
+                    {
+                        foreach (var p in Model.PickId)
+                        {
+                            <a href="@Url.Action("Detail", "PickingListV2", new { Id = p.Value, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                @p.Text
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.PickingList
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPickingLoad"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               data-checkbox-header="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-checkbox="true"></th>
+                                    @*<th data-formatter="ButtonSelect"> </th>*@
+                                    <th data-sortable="true" data-field="Pil_Folio">
+                                        @Resource.Folio
+                                    </th> 
+                                    <th data-sortable="true" data-field="Customer">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true" data-field="Seller">
+                                        @Resource.Seller
+                                    </th>
+                                    <th data-sortable="true" data-field="Text_Required">
+                                        @Resource.RequiredDate
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+@section Scripts {
+    <script src="~/js/Areas/ProviderP/AddPicking.js?v=5"></script>
+    <script>
+        var urls = {
+            LoadPIcking: "@Url.Action("LoadPIcking")",
+            SelectPIcking: "@Url.Action("SelectPIcking")"
+        };
+
+        var option = {
+            National: "True",
+            ExpensesPurchaseOrder: "@Html.Raw(ViewBag.ExpensesPurchaseOrder)"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            ,RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+        };
+
+      /*  optionEx();*/
+    </script>
+}

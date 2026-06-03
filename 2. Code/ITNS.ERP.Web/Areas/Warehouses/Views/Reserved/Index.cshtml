@@ -1,0 +1,134 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.ReservedVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Reserved;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    bool Admin = User.IsInRole("Admin");
+}
+
+@using (Html.BeginForm("Index", "Reserved", FormMethod.Post, new { id = "ReservedForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtArticle"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtArticle"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    @if (Admin)
+                                    {
+                                        <th data-sortable="true">
+                                            Lot Id
+                                        </th>
+                                    }
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitOfMeasure
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Lot
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Id
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Serie
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="right">
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    @if (Admin)
+                                    {
+                                        <td>
+                                            @item.WarehouseLotItemId
+                                        </td>
+                                    }
+                                    <td>
+                                        @item.Warehouse
+                                    </td>
+                                    <td>
+                                        @item.Article
+                                    </td>
+                                    <td>
+                                        @item.UnitOfMeasure
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Lot
+                                    </td>
+                                    <td class="text-right">
+                                        @item.LotItemFolio
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n6}", item.Quantity)
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Serie
+                                    </td>
+                                    <td class="text-right">
+                                        @item.Date
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>                            
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ReservedForm").submit();
+        });
+        var urls = {
+              
+                 DownLoadReportIndex: "@Url.Action("ReservedToExcel")"
+              
+            };
+    </script>
+}

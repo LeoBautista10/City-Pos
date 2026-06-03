@@ -1,0 +1,386 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+
+    bool HandlesScanning = false;
+    if (ViewBag.HandlesScanning != null)
+    {
+        HandlesScanning = ViewBag.HandlesScanning;
+    }
+
+}
+
+
+
+
+
+<!-- Mobile stacked layout -->
+@if (Model != null && Model.Item != null && Model.Item.Count > 0)
+{
+    <div class="card mb-3 d-block d-sm-none shadow-sm bg-light">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between">
+                <strong>@Resource.TotalRows:</strong>
+                <span>@Model.Item.Count</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <strong>@Resource.TotalRecived:</strong>
+                <span>@Model.Item.Sum(a => a.ToReceive)</span>
+            </div>
+        </div>
+    </div>}
+
+
+@for (int i = 0; i < Model.Item.Count; i++)
+{
+    int QtyBoxScaning = 0;
+    @Html.HiddenFor(a => a.Item[i].Expire)
+    @Html.HiddenFor(a => a.Item[i].Packaging)
+    @Html.HiddenFor(a => a.Item[i].PurchaseOrderItemId)
+    @Html.HiddenFor(a => a.Item[i].UnitCost)
+    @Html.HiddenFor(a => a.Item[i].ArticleService)
+    @Html.HiddenFor(a => a.Item[i].ExpitrationDay)
+    @Html.HiddenFor(a => a.Item[i].TypeLabel)
+
+
+    <div class="card mb-3 p-3 d-block d-sm-none shadow-sm">
+
+        @* Item, UOM, Quantity, Delivered, ToDeliver *@
+        @if (Action == "Detail" || Action == "EditPallet")
+        {
+            <div class="mb-2 card GS1-128 @Model.Item[i].TypeLabel @Model.Item[i].ItemBarCode" data-index="@i">
+                <!-- Hidden values from web view -->
+                @Html.HiddenFor(a => a.Item[i].Expire)
+                @Html.HiddenFor(a => a.Item[i].Packaging)
+                @Html.HiddenFor(a => a.Item[i].PurchaseOrderItemId)
+                @Html.HiddenFor(a => a.Item[i].UnitCost)
+                @Html.HiddenFor(a => a.Item[i].ArticleService)
+                @Html.HiddenFor(a => a.Item[i].ExpitrationDay)
+                @Html.HiddenFor(a => a.Item[i].TypeLabel)
+
+                <!-- Item -->
+                <div class="mb-2">
+                    <strong>@Resource.Article:</strong><br />
+                    @Html.HiddenFor(a => a.Item[i].ArticleId)
+                    @Html.HiddenFor(a => a.Item[i].Article)
+                    <a href="@Url.Action("Detail", "Article", new { Id = Model.Item[i].ArticleId, Area = "Catalog" })">
+                        @Html.DisplayFor(a => a.Item[i].Article)
+                    </a>
+                    <br />
+                    @Html.HiddenFor(a => a.Item[i].ItemBarCode, new { @class = "ItemBarCode" })
+                    <small class="text-muted">@*@Html.DisplayFor(a => a.Item[i].ItemBarCode)*@</small>
+                </div>
+
+                <!-- UOM, Quantity, Delivered, ToDeliver -->
+                <div class="d-flex flex-wrap justify-content-between">
+                    <!-- UOM -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.UM:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].UnitOfMeasureConversionId)
+                        @Html.DisplayFor(a => a.Item[i].UnitOfMeasureConversion)
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.Quantity:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].Quantity)
+                        @string.Format("{0:n2}", Model.Item[i].Quantity)
+                    </div>
+
+                    <!-- Received -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.Received:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].Delivered)
+                        @string.Format("{0:n2}", Model.Item[i].Delivered)
+                    </div>
+
+                    <!-- ToReceive -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.ToReceive:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].ToDeliver, new { data_ToDeliver = "" })
+                        @string.Format("{0:n2}", Model.Item[i].ToDeliver)
+                    </div>
+                </div>
+
+
+
+                <!-- Label tag icon -->
+                <div class="mt-1">
+                    <a href="@Url.Action("GetLabelReceptionByItem", new { ReceptionItemId = Model.Item[i].ReceptionItemId, area = "Warehouses", controller = "Labels" })" target="_blank" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-tag"></i>
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="mb-2">
+                <!-- Item -->
+                <div class="mb-2">
+                    <strong>@Resource.Article:</strong><br />
+                    @Html.HiddenFor(a => a.Item[i].ArticleId)
+                    @Html.HiddenFor(a => a.Item[i].Article)
+                    <a href="@Url.Action("Detail", "Article", new { Id = Model.Item[i].ArticleId, Area = "Catalog" })">
+                        @Html.DisplayFor(a => a.Item[i].Article)
+                    </a><br />
+                    @Html.HiddenFor(a => a.Item[i].ItemBarCode, new { @class = "ItemBarCode" })
+                    <small class="text-muted">@Html.DisplayFor(a => a.Item[i].ItemBarCode)</small>
+                </div>
+
+                <!-- UOM, Quantity, Delivered, ToDeliver -->
+                <div class="d-flex flex-wrap justify-content-between">
+                    <!-- UOM -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.UM:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].UnitOfMeasureConversionId)
+                        @Html.DisplayFor(a => a.Item[i].UnitOfMeasureConversion)
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.Quantity:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].Quantity)
+                        @string.Format("{0:n2}", Model.Item[i].Quantity)
+                    </div>
+
+                    <!-- Received -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.Received:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].Delivered)
+                        @string.Format("{0:n2}", Model.Item[i].Delivered)
+                    </div>
+
+                    <!-- ToReceive -->
+                    <div class="mb-2" style="flex: 0 0 23%;">
+                        <strong>@Resource.ToReceive:</strong><br />
+                        @Html.HiddenFor(a => a.Item[i].ToDeliver, new { data_ToDeliver = "" })
+                        @string.Format("{0:n2}", Model.Item[i].ToDeliver)
+                    </div>
+                </div>
+
+
+            </div>}
+
+        @* Received *@
+        <div class="mb-2">
+            <strong>@Resource.Receive:</strong>
+
+            @* Hidden table with scanned barcode data *@
+          
+
+            @* Input group with parachute icon *@
+            <div class="input-group">
+                @if (HandlesScanning == true && Model.Item[i].TypeLabel == ITNS.ERP.Model.System.enums.Catalogs.StandarLabels.GS1128)
+                {
+                    <div class="input-group-prepend">
+                        @if (Model.Item[i].ItemBarcodeData != null)
+                        {
+                            QtyBoxScaning = Model.Item[i].ItemBarcodeData.Count;
+                        }
+
+                        <button onclick="showTbCodes(this)" class="btn btn-outline-secondary btn-sm showTbCodesScaning" type="button" style="height:25px !important">
+                            <i class="fas fa-parachute-box"></i>
+                            <span class="badge badge-light parachuteBoxQty " data-index="@i">
+                                @QtyBoxScaning
+                            </span>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="input-group-append">
+                        <span class="input-group-text">
+                            <i class="fas fa-parachute-box"></i>
+                        </span>
+                    </div>
+                }
+
+                @Html.HiddenFor(a => a.Item[i].Serialized)
+                @Html.HiddenFor(a => a.Item[i].LotProvider)
+                @Html.HiddenFor(a => a.Item[i].Ubication)
+
+                @if (Model.Item[i].Serialized)
+                {
+                    @Html.TextBoxFor(a => a.Item[i].ToReceive, new
+               {
+                   @class = "form-control text-right numeric ToReceive",
+                   type = "number",
+                   min = "0",
+                   max = "1",
+                   data_index = i,
+                   data_ToReceive = ""
+               })
+                }
+                else
+                {
+                    string Disabled = "";
+                    if (QtyBoxScaning > 0)
+                    {
+                        Disabled = "disabled";
+                        @Html.TextBoxFor(a => a.Item[i].ToReceive, new
+                   {
+                       @class = "form-control text-right numeric ToReceive",
+                       type = "number",
+                       step = "0.01",
+                       data_index = i,
+                       data_ToReceive = "",
+                       @Disabled
+                   })
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(a => a.Item[i].ToReceive, new
+                   {
+                       @class = "form-control text-right numeric ToReceive",
+                       type = "number",
+                       step = "0.01",
+                       data_index = i,
+                       data_ToReceive = ""
+                   })
+                    }
+                }
+            </div>
+
+            @Html.ValidationMessageFor(a => a.Item[i].ToReceive)
+        </div>
+
+        <!-- Expandable Section Trigger -->
+        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center bg-light border-top collapse-toggle"
+             style="cursor: pointer;" data-bs-target="#extras-@i" aria-controls="extras-@i">
+            <span class="text-secondary fw-semibold">More Options</span>
+            <i class="fas fa-chevron-down text-muted" id="icon-more-@i"></i>
+        </div>
+
+        <!-- Collapsible Section -->
+        <div id="extras-@i" class="collapse">
+            <div class="card-body pt-2">
+                @* Shelf *@
+                @if (Model != null && Model.ArticleService && !Model.Ubications)
+                {
+                    <div class="mb-2">
+                        <strong>@Resource.Shelf:</strong>
+                        @Html.TextBoxFor(a => a.Item[i].Shelf, new { @class = "form-control text-right" })
+                        @Html.ValidationMessageFor(a => a.Item[i].Shelf)
+                    </div>
+                }
+
+                @* Production Date & Expiration Date *@
+                @if (ViewBag.InEnglish)
+                {
+                    @* Production Date *@
+                    if (Model.Item[i].Packaging)
+                    {
+                        <div class="mb-2">
+                            <strong>Production Date</strong>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.Item[i].PackingDate, "{0:yyyy-MM-dd}", new
+                                {
+                                    @class = "form-control packing-date",
+                                    data_index = i,
+                                    data_days = Model.Item[i].ExpitrationDay,
+                                })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Item[i].PackingDate)
+                        </div>
+                    }
+                    @* Expiration Date *@
+                    if (Model.Item[i].Expire)
+                    {
+                        <div class="mb-2">
+                            <strong>Expiration Date</strong>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.Item[i].ExpireDate, "{0:yyyy-MM-dd}", new
+                                {
+                                    @class = "form-control expire-date",
+                                    data_index = i,
+                                })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Item[i].ExpireDate)
+                        </div> }
+                }
+                else
+                {
+                    @* Expiration Date *@
+                    if (Model.Item[i].Expire)
+                    {
+                        <div class="mb-2">
+                            <strong>@Resource.Expires</strong>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.Item[i].ExpireDate, "{0:yyyy-MM-dd}", new
+                                {
+                                    @class = "form-control",
+                                })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Item[i].ExpireDate)
+                        </div> }
+                    @* Production Date *@
+                    if (Model.Item[i].Packaging)
+                    {
+                        <div class="mb-2">
+                            <strong>@Resource.PackagingID</strong>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.Item[i].PackingDate, "{0:yyyy-MM-dd}", new
+                                {
+                                    @class = "form-control",
+                                })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Item[i].PackingDate)
+                        </div>}
+                }
+
+
+
+                @* Observations/Remarks *@
+                <div class="mb-2">
+                    <strong>@Resource.Observations</strong>
+                    @Html.TextAreaFor(m => m.Item[i].Observations, 2, 3, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Item[i].Observations)
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.collapse-toggle').forEach(header => {
+            header.addEventListener('click', function () {
+                const targetId = this.getAttribute('data-bs-target');
+                $(targetId).collapse('toggle');
+            });
+        });
+
+        // Icon toggle
+        $('[id^="extras-"]').on('show.bs.collapse', function () {
+            $(this).prev().find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+        }).on('hide.bs.collapse', function () {
+            $(this).prev().find('i').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+        });
+    });
+
+
+</script>
+

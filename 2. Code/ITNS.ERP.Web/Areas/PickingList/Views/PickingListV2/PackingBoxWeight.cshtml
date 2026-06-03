@@ -1,0 +1,224 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PickingListScannerVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Capture + " " + Resource.Weight;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PickingListV2", new { Area = "PickingList" });
+}
+
+@using (Html.BeginForm("SupplyPickingListWithScanner", "PickingListV2", FormMethod.Post, new { id = "FormPickingListScanner", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 col-lg-3  col-sm-6   offset-md-2 offset-lg-3 text-center">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.LotItemFolio, "ID", new { @class = "" })
+                        <div class="input-group boxScan">
+                            @Html.TextBoxFor(m => m.LotItemFolio, new { @class = "form-control  boxScan" })
+
+                        </div>
+                        @Html.ValidationMessageFor(m => m.LotItemFolio)
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3  col-sm-6   text-center">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Weight, Resource.Weight + " KG", new { @class = "" })
+                        <div class="input-group boxScan">
+                            @Html.TextBoxFor(m => m.Weight, new { @class = "form-control numeric boxScan", @readonly = "readonly", @type = "number", @step = "0.01" })
+
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Weight)
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@* Mensajes de confirmación *@
+<div class="modal fade" id="MChangeWeight" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input type="hidden" id="CancelId" />
+                <h5 class="modal-title no-margin no-padding">@Resource.Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <label> @Resource.ChangeWeight</label>
+                <br />
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button  id="btnCancel"  type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnok" type="button" class="btn btn-outline-success btn-xs" data-dismiss="modal">@Resource.Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+
+        var urls = {
+            SavePackingWeight: "@Url.Action("SavePackingWeight")",
+            SearchPacking: "@Url.Action("SearchPacking")",
+        };
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            ,WarehouseInventory:"@Html.Raw(Resource.WarehouseInventory)"
+        };
+        $(start);
+
+        function start() {
+            $('#LotItemFolio').focus();
+        }
+
+        $('#LotItemFolio').change(function () {
+            var LotItemFolio = $('#LotItemFolio').val();
+
+            if (LotItemFolio === '' || LotItemFolio === null) {
+                $('#LotItemFolio').val('');
+                return;
+            }
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.SearchPacking
+                , method: 'POST'
+                , data: {
+                    LotItemFolio: LotItemFolio
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, "No se encontro la caja", 'fa fa-times-circle');
+                    $('#LotItemFolio').val('');
+                    $('#Weight').val('');
+                    $('#Weight').prop('readonly', true);
+                    $('#Id').val('');
+                    setTimeout(function () {
+                        $('#LotItemFolio').focus();
+                    }, 300);
+                } else {
+                    $('#Id').val(data.id); 
+                    if (data.exist) { 
+                        $("#MChangeWeight").appendTo("body").modal("show");
+                    }
+                    else {
+                        $('#Weight').prop('readonly', false); 
+                        setTimeout(function () {
+                            $('#Weight').focus();
+                        }, 300);
+                    }
+                }
+                hideLoading();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+        });
+
+
+        $('#Weight').change(function () {
+            var Weight = $('#Weight').val();
+
+            if (Weight === '' || Weight === null) {
+                $('#Weight').val('');
+                return;
+            }
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.SavePackingWeight
+                , method: 'POST'
+                , data: {
+                    Id: $('#Id').val(),
+                    Weight: $('#Weight').val(),
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                    $('#LotItemFolio').val('');
+                    $('#Weight').val('');
+                    $('#Weight').prop('readonly', true);
+                    $('#Id').val('');
+                    setTimeout(function () {
+                        $('#LotItemFolio').focus();
+                    }, 300);
+                } else {
+                    alertModal(labels.information, labels.successfullyProcessed, 'fa fa-times-circle');
+
+                    setTimeout(function () {
+                        location.reload();
+                    }, 300);
+                }
+                hideLoading();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+            });
+        });
+
+
+        $('#btnok').click(function () {
+
+            $('#Weight').prop('readonly', false);
+            setTimeout(function () {
+                $('#Weight').focus();
+            }, 300);
+        });
+
+        $('#btnCancel').click(function () {
+            $('#LotItemFolio').val('');
+            $('#Weight').val('');
+            $('#Weight').prop('readonly', true);
+            $('#Id').val('');
+            setTimeout(function () {
+                $('#LotItemFolio').focus();
+            }, 300);
+        });
+    </script>
+}

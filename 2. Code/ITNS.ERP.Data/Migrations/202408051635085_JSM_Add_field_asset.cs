@@ -1,0 +1,18 @@
+namespace ITNS.ERP.Data.Migrations
+{
+    using System;
+    using System.Data.Entity.Migrations;
+    
+    public partial class JSM_Add_field_asset : DbMigration
+    {
+        public override void Up()
+        {
+            AddColumn("dbo.Tb_Assets", "ExtraField4", c => c.String());
+        }
+        
+        public override void Down()
+        {
+            DropColumn("dbo.Tb_Assets", "ExtraField4");
+        }
+    }
+}

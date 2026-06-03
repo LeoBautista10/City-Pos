@@ -1,0 +1,115 @@
+﻿@using ITNS.ERP.Localization
+@{
+    Layout = null;
+
+
+
+
+}
+
+
+@if (ViewBag.Ponderaciones == null)
+{
+    return;
+}
+
+@{ 
+    var Ponderaciones = (List<ITNS.ERP.Services.Credit.ViewModels.Ponderacion.GetClientPointsByCriteria>)ViewBag.Ponderaciones;
+
+    List<string> InputText = new List<string>();
+
+    InputText.Add("Edad (Rangos de edad)");
+    InputText.Add("Ingresos (Semanal)");
+    InputText.Add("Antigüedad Laboral");
+    InputText.Add("Dependientes Económicos");
+
+
+}
+
+
+@helper LabelForOption(string text)
+{
+    var result = text;
+    if (text.IndexOf("Edad") != -1)
+    {
+        result = "Edad";
+    }
+    if (text.IndexOf("Antigüedad") != -1)
+    {
+        result += " (años)";
+    }
+    <text>@result</text>
+}
+
+@helper MinMaxValFor(string text)
+{
+    var result = "min=1";
+    if (text.IndexOf("Edad") != -1)
+    {
+        result = "min=18 max=90";
+    }
+    @result
+}
+
+
+@helper MinVal(string text)
+{
+    var result = "1";
+    if (text.IndexOf("Edad") != -1)
+    {
+        result = "18";
+    }
+    @result
+}
+
+@helper MaxVal(string text)
+{
+    var result = "";
+    if (text.IndexOf("Edad") != -1)
+    {
+        result = "90";
+    }
+    @result
+}
+
+<div class="card mt-2">
+    <div class="card-header text-white bg-dark">
+        Datos para ponderación de cliente
+    </div>
+    <div class="card-body">
+        <div class="row">
+            @{
+                int i = -1;
+                foreach (var ponderacion in Ponderaciones)
+                {
+                    i++;
+                    var controlId = String.Format("{0}_{1}", "Ponderacion", ponderacion.CriterioId);
+                    var controlName = controlId;
+                    <div class="col-md-3">
+                        <label class="requiredform form-label mt-3" for="@controlId">@LabelForOption(ponderacion.CriterioNombre)</label>
+                        @if (InputText.Contains(ponderacion.CriterioNombre))
+                        {
+                            <input type="text" class="form-control integer" id="@controlId" name="@controlName" @MinMaxValFor(ponderacion.CriterioNombre) required />
+
+                        }
+                        else
+                        {
+                            <select class="form-control " id="@controlId" name="@controlName" required>
+                                <option value="">@Resource.SelectAnOption</option>
+                                @foreach (var item in ponderacion.Items)
+                                {
+                                    <option value="@item.Id">@item.Valor</option>
+                                }
+                            </select>
+                        }
+                        <span data-valmsg-for="@controlId"></span>
+                    </div>
+                }
+            }
+        </div>
+
+    </div>
+</div>
+
+<br/>
+

@@ -1,0 +1,285 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Sales.Closed.ErrorCashAuditVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = "Auditar cortes de caja";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+    ViewBag.BtnSave = true;
+}
+
+
+@using (Html.BeginForm("Index", "ErrorCashAudit", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchOffice</label>
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Division</label>
+                            @Html.DropDownList("DivisionId", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Zone</label>
+                            @Html.DropDownList("ZoneId", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("PlazaId", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+}
+
+@using (Html.BeginForm("SaveCorrections", "ErrorCashAudit", FormMethod.Post, new { id = "SaveCorrectionsForm", Area = "Sales", role = "form" }))
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 pl-4">
+                    <input type="checkbox" id="CheckALl" class="form-check-input warehouse-checkbox" onchange="CheckALlChange()" />
+                    <label class="form-check-label">
+                        @Resource.CheckAll
+                    </label>
+                </div>
+            </div>
+            <div class="row">
+             
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtCortesAudit"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCortesAudit"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-detail-view="false"
+                               data-detail-formatter="detailFormatter"
+                               data-unique-id="Id"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+
+                                    <th>
+
+                                    </th>
+                                    <th data-sortable="true">@Resource.Warehouse</th>
+                                    <th data-sortable="true">Folio</th>
+                                    <th data-sortable="true">@Resource.Date</th>
+                                    <th data-sortable="true">@Resource.Total Sistema</th>
+                                    <th data-sortable="true">@Resource.Total Corte</th>
+                                    <th data-sortable="true">@Resource.Difference</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    for (int i = 0; i < Model.Count(); i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].CashOutItemId, new { @class = "CashOutItemId" })
+                                                @Html.HiddenFor(a => Model[i].CashOutId, new { @class = "CashOutId" })
+                                                @Html.CheckBoxFor(a => Model[i].ToAdjust, new { @class = "ToAdjust" })
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].WarehouseId, new { @class = "WarehouseId" })
+                                                @Html.HiddenFor(a => Model[i].Warehouse, new { @class = "Warehouse" })
+                                                @Html.DisplayFor(a => Model[i].Warehouse)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].CashOut_FOlioS, new { @class = "CashOut_FOlioS" })
+                                                <a href="@Url.Action("BoxCutDetail","Closed",new { Id= Model[i].CashOutId, Area="Sales"})" class="btn btn-outline-info btn-sm" target="_blank" title="Detalle">
+                                                    @Html.DisplayFor(a => Model[i].CashOut_FOlioS)
+                                                </a>
+
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].Date_CashOut, new { @class = "Date_CashOut" })
+                                                @Html.DisplayFor(a => Model[i].Date_CashOut)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].TotalSystem, new { @class = "TotalSystem" })
+                                                @Html.DisplayFor(a => Model[i].TotalSystem)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].TotalCashOut, new { @class = "TotalCashOut" })
+                                                @Html.DisplayFor(a => Model[i].TotalCashOut)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].Diference, new { @class = "Diference" })
+                                                @Html.DisplayFor(a => Model[i].Diference)
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+
+        $("#btnSearch").click(search);
+
+        function search() {
+                showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#POSForm").submit();
+        }
+
+        $('#CheckALl').change(CheckALlChange);
+
+      
+
+        function CheckALlChange() {
+            let checked = $('#CheckALl').is(':checked');
+            $('.ToAdjust').prop('checked', checked);
+        }
+
+
+        $('#btnSave').click(function () {
+            //showLoading("Html.Raw(Resource.Processing)");
+
+
+            let checks = $('#dtCortesAudit>tbody>tr :input.ToAdjust:checkbox:checked');
+
+            if (checks.length <= 0) {
+                hideLoading();
+                return;
+            }
+
+            let dataToSave = [];
+            $.each(checks, function (i, check) {
+                let tr = $(check).parent().parent();
+
+                let dataItem = {
+                    ToAdjust: true,
+                    CashOutItemId: tr.find(':input.CashOutItemId').val(),
+                    TotalCashOut: tr.find(':input.TotalCashOut').val(),
+                    TotalSystem: tr.find(':input.TotalSystem').val()
+                };
+                dataToSave.push(dataItem);
+            });
+
+            saveData(dataToSave);
+
+            
+            //$("#btnSearch").hide();
+            //$("#SaveCorrectionsForm").submit();
+
+        });
+
+        function saveData(dataToSave) {
+            var request = $.ajax({
+                url: "@Url.Action("SaveDataCorrection", "ErrorCashAudit", new {Areas="Sales" })"
+                , method: 'POST'
+                , data: { errorCashes: dataToSave }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.anUnexpectedError,
+                        timer: 2000,
+                    });
+                    return;
+                }
+                Swal.fire({
+                    icon: "Succes",
+                    title: "!OK!",
+                    html: "Los cambios se han guardado exitosamente",
+                    timer: 5000,
+                    allowOutsideClick: false,
+                }).then((result) => {
+                    
+                    
+                    search();
+                });
+               
+
+                
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+        }
+
+    </script>
+}

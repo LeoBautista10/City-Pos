@@ -1,0 +1,59 @@
+﻿
+
+@{
+    ViewBag.Title = "Artículos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>@ViewBag.Title</h2>
+
+
+
+<label for="vol">Volume (between 1500 and 3000):</label>
+<input type="range" id="vol" name="vol" min="1500" max="3000">
+
+
+<div id="marcas"></div>
+
+
+
+@section Scripts {
+    <script>
+
+        function DisplayData(data) {
+            console.log(data);
+            var i = 0;
+            for (var item in data) {
+
+                var s = `<div class="form-check mb-2"><input class="form-check-input" type="checkbox" value="" id="` + item + `"><label class="form-check-label" for="` + item + `">` + item + ` (` + data[item].length + `)</label></div>`;
+
+                $("#marcas").append(s);
+            }
+
+        }
+
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        const formData = new FormData();
+        CRE_POS_RequestData(formData, "/Credit/Test/ListaArticulos", function (result) {
+            var data = JSON.parse(result);
+            var grouped = data.reduce(function (result, current) {
+                result[current.Marca] = result[current.Marca] || [];
+                result[current.Marca].push(current);
+                return result;
+            }, {});
+            DisplayData(grouped);
+        });
+
+
+    </script>
+
+}

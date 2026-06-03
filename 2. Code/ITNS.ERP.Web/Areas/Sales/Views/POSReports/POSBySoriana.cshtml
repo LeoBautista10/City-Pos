@@ -1,0 +1,312 @@
+﻿
+
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POSReports.POSBySorianaVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Reporte Soriana";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+    ViewBag.btnSearch = true;
+    bool UserAdmin = ViewBag.UserAdmin;
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+
+    int? group2 = ViewBag.Group2 == null ? null : ViewBag.Group2;
+    int? group3 = ViewBag.Group3 == null ? null : ViewBag.Group3;
+    string Folio = "";
+
+    string c1 = ViewBag.Classification1;
+    string c2 = ViewBag.Classification2;
+}
+<style>
+
+    .itemArticle {
+        white-space: nowrap;
+        overflow-x: auto;
+    }
+
+    .size {
+        width: 550px;
+    }
+
+    .sizeGroup {
+        width: 100px;
+    }
+</style>
+
+@using (Html.BeginForm("POSBySoriana", "POSReports", FormMethod.Post, new { id = "POSForm", Area = "Sales", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Brand</label>
+                            @Html.DropDownList("Brand", (IEnumerable<SelectListItem>)ViewBag.Brands, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    @if (c2 != null && c2 != Resource.Classification2)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@c2</label>
+                                @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+
+
+
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="TypeSale">@Resource.TypeSale </label>
+                            @Html.DropDownList("RetailTypeSale", (IEnumerable<SelectListItem>)ViewBag.RetailTypeSale, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label" id="BranchOffice">@Resource.BranchOffice </label>
+                            @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                            @Html.DropDownList("BranchOfficeId", (IEnumerable<SelectListItem>)ViewBag.BranchOffices, Resource.Select, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+
+                            @Html.Label("Folio", Resource.Ticket, new { @class = "" })
+                            @Html.TextBox("Folio", "", new { @class = "form-control  text-right" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPOSsoriana"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th>
+                                    SORIANA
+                                </th>
+                                <th>
+                                    @Resource.Date
+                                </th>
+                                <th>
+                                    @Resource.Reference
+                                </th>
+                                <th>
+                                    @Resource.Brand
+                                </th>
+                                <th>
+                                    @Resource.Model
+                                </th>
+                                <th>
+                                    @Resource.Quantity
+                                </th>
+                                <th>
+                                    @Resource.Price
+                                </th>
+                                <th>
+                                    Comision
+                                </th>
+                                <th>
+                                    @Resource.PaymentAmount
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+                                    <tr>
+
+                                        <td>
+                                        </td>
+                                        <td>
+                                            @item.BranchSoriana
+                                        </td>
+                                        <td>
+                                            @item.CreatedDate
+                                        </td>
+                                        <td>
+                                            @item.Reference
+                                        </td>
+                                        <td>@item.Brand</td>
+                                        <td>@item.Model</td>
+                                        <td class="text-right">
+                                            @if (item.TypeSaleItsAReturn == true)
+                                            {
+                                                <span>
+                                                    @string.Format("{0:N0}", item.QuantityItems * -1)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>
+                                                    @string.Format("{0:N0}", item.QuantityItems)
+                                                </span>
+
+
+                                            }
+
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.TypeSaleItsAReturn == true)
+                                            {
+                                                <span>
+                                                    @string.Format("{0:c2}", item.Total * -1)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>
+                                                    @string.Format("{0:c2}", item.Total)
+                                                </span>
+
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c2}",
+                                                item.Lst_PaymentMethods
+                                                    .Where(x => x.ItsClubPago)
+                                                    .Select(x => x.Amount)
+                                                    .FirstOrDefault()
+                                            )
+                                        </td>
+
+                                        <td>@item.CodeBranch | @item.BranchOffice</td>
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+
+
+        'use stric';
+        $(start);
+        function start() {
+
+            //$('#Plaza').change(PlazaBranch);
+
+            //PlazaBranch();
+        }
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSForm').submit();
+        });
+
+
+          var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelPOSBySoriana")"
+        };
+
+
+
+
+
+    </script>
+}
+

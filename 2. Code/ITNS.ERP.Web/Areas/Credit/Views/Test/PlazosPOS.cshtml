@@ -1,0 +1,327 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        Plazos Crédito
+    </div>
+    <div class="card-body">
+
+        <label class="form-label" for="_credit"># Crédito</label>
+        <input type="text" class="form-control col-1 mb-3" id="_credit" name="Credit" value="16123" />
+
+        <label class="form-label" for="_subtotal">Precio de venta</label>
+        <input type="text" class="form-control col-1 mb-3" id="_subtotal" name="PosItems[0].Subtotal" value="4500.00" />
+
+        <label class="form-label" for="_lot">Lote</label>
+        <input type="text" class="form-control col-1 mb-3" id="_lot" name="PosItems[0].Warehouse_LotItem" value="2295484" />
+
+        <input type="button" class="btn btn-sm btn-primary" value="Plazos" onclick="PlazosCreditoV2()" />
+
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="pvModalCreditoTotalPlazos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Crédito Total</h4>
+            </div>
+            <div class="modal-body">
+                <cre-plazos Url="" CreditId="0" Subtotal="0" WarehouseLotItem="0"></cre-plazos>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success btn-sm left btnAceptarPlazo disabled" onclick="Continuar()">
+                    Siguiente
+                </button>
+                <button type="button" class="btn btn-warning btn-sm right btnCancelarVenta" data-dismiss="modal">
+                    Salir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+    <script>
+    </script>
+
+    <script>
+
+        var urls = {
+            PlazosCredito: "/Credit/CreditPOS/PlazosCredito",
+        };
+
+        var modalCreditos = "#pvModalCreditoTotal";
+        var modalCreditoPlazos = modalCreditos + "Plazos";
+
+        function Continuar() {
+            const _plazosCredito = document.querySelector("cre-plazos");
+            if (_plazosCredito != undefined)
+                console.log(_plazosCredito.GetPlazo());
+        }
+
+    </script>
+
+    <script>
+        function PlazosCreditoV2() {
+
+
+            const _plazosCredito = document.querySelector("cre-plazos");
+            if (_plazosCredito == undefined)
+                return;
+
+            $(modalCreditoPlazos).appendTo('body').modal('show');
+
+            _plazosCredito.SetUrl(urls.PlazosCredito);
+            _plazosCredito.SetCreditId($(`#_credit`).val());
+            _plazosCredito.SetSubtotal($(`input[name="PosItems[0].Subtotal"]`).val());
+            _plazosCredito.SetWarehouseLotItem($(`input[name="PosItems[0].Warehouse_LotItem"]`).val());
+            _plazosCredito.dispatchEvent(new CustomEvent('calcular-plazos', {}));
+
+
+        }
+    </script>
+
+    <script>
+
+        class CrePlazos extends HTMLElement {
+
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+                this.CreditId = 0;
+                this.Subtotal = 0;
+                this.WarehouseLotItem = 0;
+                this.PagoInicial = 0;
+                this.PagoAdicional = 0;
+                this.Url = "";
+                this.plazos_credito = [];
+                this.plazo_seleccionado = null;
+            }
+
+            SetUrl(Url) {
+                this.Url = Url;
+            }
+
+            SetCreditId(CreditId) {
+                this.CreditId = CreditId;
+            }
+
+            SetSubtotal(Subtotal) {
+                this.Subtotal = Subtotal;
+            }
+
+            SetWarehouseLotItem(WarehouseLotItem) {
+                this.WarehouseLotItem = WarehouseLotItem;
+            }
+
+            GetPlazo() {
+                let idx = -1;
+                const _plazos = this.shadowRoot.querySelectorAll('.plazo_seleccionado');
+                _plazos.forEach(element => {
+                    if (element.checked)
+                        idx = element.value;
+                })
+
+                if (idx == -1)
+                    return null;
+
+                return this.plazos_credito[idx];
+            }
+
+            async fetchData(url, formData) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        body: formData,
+                    });
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    return { error: error };
+                }
+            }
+
+            formato_moneda(amount) {
+                return new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN",
+                }).format(amount);
+            }
+
+            seleccionar_plazo(e) {
+                this.plazo_seleccionado = plazos_credito[e.value];
+            }
+
+            mostrar_plazos() {
+                this.plazo_seleccionado = null;
+                let detalle = this.shadowRoot.getElementById("detalle-plazos-credito-total");
+                detalle.innerHTML = '';
+                for (var i = 0; i < this.plazos_credito.length; i++) {
+                    var monto_enganche = this.formato_moneda(this.plazos_credito[i].monto_enganche);
+
+                    var enganche = this.formato_moneda(this.plazos_credito[i].enganche);
+                    var pago_adicional = this.formato_moneda(this.plazos_credito[i].pago_adicional);
+                    var pago_semanal = this.formato_moneda(this.plazos_credito[i].pago_semanal);
+                    var total_a_pagar = this.formato_moneda(this.plazos_credito[i].total_a_pagar);
+                    var tr = `<tr>`;
+                    tr += `<td><input type="radio" id="plazo_` + i + `" name="radio_plazo" class="plazo_seleccionado" value="` + i + `" /></td>`;
+                    tr += `<td class="text-left"><label style="cursor:pointer;" for="plazo_` + i + `">` + this.plazos_credito[i].semanas + ` Semanas</label></td>`;
+                    tr += `<td class="text-right">` + enganche + `</td>`;
+                    tr += `<td class="text-right">` + pago_semanal + `</td>`;
+                    tr += `<td class="text-right">` + total_a_pagar + `</td>`;
+                    tr += `</tr>`;
+                    detalle.innerHTML += tr;
+                    //integer();
+                }
+
+
+                //$(".plazo_seleccionado").on("click", function () {
+                //    for (var i = 0; i < plazos_credito.length; i++) {
+                //        plazos_credito[i].selected = false;
+                //    }
+                //    var idx = $(this).val();
+                //    plazos_credito[idx].selected = true;
+                //    plazo_seleccionado = plazos_credito[idx];
+                //    $(`input[name="POS_CreditoTotalVM.PagoInicial"]`).val(plazo_seleccionado.enganche);
+                //    $(`input[name="POS_CreditoTotalVM.MontoEnganche"]`).val(plazo_seleccionado.monto_enganche);
+                //    $(".btnAceptarPlazo").removeClass("disabled").prop("disabled", false);
+
+                //});
+
+            }
+
+            async calcular_plazos() {
+
+                const inputText = this.shadowRoot.getElementById('pago_inicial');
+
+                var __pago_adicional = 0;
+                var __pago_inicial = parseFloat(inputText.value);
+
+                if (__pago_inicial < this.PagoInicial) {
+                    __pago_inicial = this.PagoInicial;
+                }
+                if (__pago_inicial == 0) {
+                    __pago_adicional = 0;
+                } else {
+                    __pago_adicional = Math.abs(this.PagoInicial - __pago_inicial);
+                }
+
+
+                let formData = new FormData();
+                formData.append("CreditId", this.CreditId);
+                formData.append("Warehouse_LotItem", this.WarehouseLotItem);
+                formData.append("Subtotal", this.Subtotal);
+                formData.append("PagoAdicional", __pago_adicional);
+
+                let data = await this.fetchData(this.Url, formData);
+                inputText.value = data.EngancheTotal;
+                this.PagoInicial = data.Enganche;
+
+
+                this.plazos_credito = [];
+                for (var i = 0; i < data.Plazos.length; i++) {
+                    var item = {
+                        id: (i + 1),
+                        monto_a_financiar: data.MontoAFinanciar,
+                        semanas: data.Plazos[i].SemanasPlazos,
+                        enganche: data.EngancheTotal,
+                        pago_adicional: data.EngancheAdicional,
+                        pago_semanal: data.Plazos[i].TotalSemanal,
+                        total_a_pagar: data.Plazos[i].TotalCredito,
+                        intereses: data.Plazos[i].TotalInteresPlazo,
+                        capital: parseFloat(data.Plazos[i].TotalSemanal) - parseFloat(data.Plazos[i].TotalInteresPlazo),
+                        monto_pago_comisiones: data.MontoPagoComisiones,
+                        monto_pago_diferencial: data.MontoPagoDiferencial,
+                        monto_enganche: data.Enganche
+                    }
+                    this.plazos_credito.push(item);
+                }
+
+                this.mostrar_plazos();
+
+            }
+
+            connectedCallback() {
+                this.addEventListener('calcular-plazos', async (event) => {
+                    await this.calcular_plazos();
+                });
+                this.render();
+            }
+
+            render() {
+
+                const shadowRoot = this.shadowRoot;
+
+                this.Url = this.getAttribute('Url');
+                this.Subtotal = this.getAttribute('Subtotal');
+                this.CreditId = this.getAttribute('CreditId');
+                this.WarehouseLotItem = this.getAttribute('WarehouseLotItem');
+
+                shadowRoot.innerHTML = `
+                        <link href="/Content/libs/bootstrap/css/bootstrap.css" rel="stylesheet" />
+                        <link href="/Content/css/site.css" rel="stylesheet" />
+                        <style>
+                            :host {
+                            }
+                        </style>
+                        <div class="card">
+                            <div class="card-header text-white bg-dark">Seleccione el plazo en que se realizará el pago</div>
+                        </div>
+                        <div class="card-body">
+                            <table class="table-striped" id="tabla-plazos-credito-total" style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <th colspan="6"><hr /></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2"><label for="pago_inicial"><strong>Pago inicial:</strong></label></th>
+                                        <th>
+                                            <input type="number" class="form-control integer text-right" id="pago_inicial" name="pago_inicial" value="0" />
+                                            <input type="hidden" class="form-control integer text-right" id="pago_adicional" name="pago_adicional" value="0" />
+                                        </th>
+                                        <th colspan="3"><input class="btn btn-outline-primary btn-xs ml-3" type="button" value="Recalcular" id="btnRecalcular"/></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2"><label for="dia_pago"><strong>Día de pago:</strong></label></th>
+                                        <th>Día de pago</th>
+                                        <th colspan="3"></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="6"><hr /></th>
+                                    </tr>
+
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-left">Plazo</th>
+                                        <th class="text-right">Pago Inicial</th>
+                                        <th class="text-right">Pago Semanal</th>
+                                        <th class="text-right">Total a Pagar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detalle-plazos-credito-total">
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+
+                const btnRecalcular = shadowRoot.getElementById('btnRecalcular');
+
+                btnRecalcular.addEventListener('click', async () => {
+                    await this.calcular_plazos();
+                });
+            }
+
+        }
+
+        window.customElements.define('cre-plazos', CrePlazos);
+
+    </script>
+
+}

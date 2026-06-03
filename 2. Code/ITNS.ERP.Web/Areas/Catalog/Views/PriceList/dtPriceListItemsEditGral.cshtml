@@ -1,0 +1,126 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListUpdateData
+@using ITNS.ERP.Localization
+
+@{
+
+
+    var PL = new List<ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListVM>();
+    if (ViewBag.PriceLists != null)
+    {
+        PL = ViewBag.PriceLists;
+        PL = PL.OrderBy(a => a.Id).ToList();
+    }
+
+    int withCol = 75 / (PL.Count == 0 ? 1 : PL.Count);
+    int TotalFilas = 0, TotalCOlumnas=0;
+    if (Model != null)
+    {
+        TotalCOlumnas = PL.Count + 3;
+        TotalFilas = Model.Items.Count;
+    }
+
+}
+<style>
+    .uniform-size {
+        width: 60px; /* Adjust the size as needed */
+    }
+</style>
+
+<table id="dtPriceListItemsEditGral" class="table table-striped table-bordered table-sm">
+    <thead class="thead-dark">
+        <tr>
+            <th width="5%">
+
+
+            </th>
+            <th width="15%">
+                @Resource.Article
+            </th>
+            <th width="5%">
+                @Resource.Cost<br />
+                @Resource.Average
+            </th>
+
+
+            @foreach (var PriceList in PL)
+            {
+                <th width="@withCol%">
+                    @PriceList.Name
+                </th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+
+            for (int i = 0; i < Model.Items.Count; i++)
+            {
+                
+        <tr>
+            <td>
+                <input type="number" class="form-control numeric text-right newpriceGral uniform-size" min="1" step="5" />
+                @Html.HiddenFor(a => a.Items[i].ItemId)
+            </td>
+
+            <td>
+
+                @Html.HiddenFor(a => a.Items[i].Item)
+                @Model.Items[i].Item
+
+
+            </td>
+            <td class="text-right">
+
+                @Html.HiddenFor(a => a.Items[i].AverageCost)
+                @string.Format("{0:C2}", Model.Items[i].AverageCost)
+
+
+            </td>
+            @foreach (var PriceList in PL)
+            {
+
+                <td>
+
+
+                    @if (Model.Items != null && Model.Items[i].Items != null)
+                    {
+                        var PlItemIndex = Model.Items[i].Items.FindIndex(a => a.PricelistId == PriceList.Id && a.Cat_ItemId == Model.Items[i].ItemId);
+
+                        if (PlItemIndex != -1)
+                        {
+
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].Cat_ItemId)
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].PricelistId)
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].PiceListItemId)
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].PriceListName)
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].Price)
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].ChangePrice, new { @class = "changePrice" })
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].NewItemPrice, new { })
+                            @Html.TextBoxFor(a => a.Items[i].Items[PlItemIndex].NewPrice, "{0:0.00}", new { @class = "form-control numeric text-right newprice" })
+                            @Html.HiddenFor(a => a.Items[i].Items[PlItemIndex].IsMayoreo)
+
+                        }
+
+
+
+                    }
+                </td>
+
+            }
+
+
+
+        </tr>
+            }
+
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="@TotalCOlumnas">
+                Total filas @TotalFilas
+            </td>
+        </tr>
+    </tfoot>
+</table>

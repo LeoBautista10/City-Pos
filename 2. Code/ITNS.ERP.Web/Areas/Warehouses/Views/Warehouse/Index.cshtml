@@ -1,0 +1,166 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.WarehouseVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Warehouses;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    if (ViewBag.Branch)
+    {
+        ViewBag.btnNewUrl = Url.Action("CreateB", "Warehouse", new { Area = "Warehouses" });
+    }
+    else
+    {
+        ViewBag.btnNewUrl = Url.Action("Create", "Warehouse", new { Area = "Warehouses" });
+    }
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Index", "Warehouse", FormMethod.Post, new { id = "warehouseForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtWarehouse"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtWarehouse"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Code
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeWarehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeProduct
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Account
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RolesInCharge
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="center">
+                                        @Resource.Active
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @if (ViewBag.Branch)
+                                                    {
+
+                                                        <a href="@Url.Action("EditB", "Warehouse", new { item.Id, Area = "Warehouses" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Detail">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+
+
+                                                        <a href="@Url.Action("CloneB", "Warehouse", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Clone">
+                                                            <i class="far fa-copy"></i>
+                                                        </a>
+
+                                                    }
+                                                    else
+                                                    {
+
+                                                        <a href="@Url.Action("Edit", "Warehouse", new { item.Id, Area = "Warehouses" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Detail">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+
+
+                                                        <a href="@Url.Action("Clone", "Warehouse", new { item.Id, Area = "Warehouses" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Clone">
+                                                            <i class="far fa-copy"></i>
+                                                        </a>
+
+                                                    }
+                                                </div>
+                                        
+                                            </td>
+                                            <td>
+                                                @item.Code
+                                            </td>
+                                            <td>
+                                                @item.Name
+                                            </td>
+                                            <td>
+                                                @item.TypeWarehouse
+                                            </td>
+                                            <td>
+                                                @item.TypeProducts
+                                            </td>
+                                            <td>
+                                                @item.Account
+                                            </td>
+                                            <td>
+                                                @if (item.WarehouseRolesInChargeVM != null)
+                                                {
+                                                <p>
+                                                    @foreach(var rol in item.WarehouseRolesInChargeVM)
+                                                    {
+                                                    <span>@rol.Rol, </span>
+                                                    }
+                                                </p>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.Active)
+                                                {
+                                                    @Resource.Yes
+                                                }
+                                                else
+                                                {
+                                                    @Resource.No}
+                                                @*@Html.DisplayFor(m => item.Active)*@
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#warehouseForm").submit();
+        });
+    </script>
+}

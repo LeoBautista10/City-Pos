@@ -1,0 +1,172 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.AppMovil.CreAppMsgPopupVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("PopUp", "AppMovil", new { Area = "Credit" });
+    string Action = ViewBag.Action;
+    ViewBag.btnGeneric = true;
+
+
+}
+
+@using (Html.BeginForm(Action, "AppMovil", FormMethod.Post, new { id = "AppMovilPopUpCreateForm", Area = "Credit", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(m => m.Id)
+
+    <br />
+    <div class="row infoReadOnly">
+        <div class="col-md-8 offset-2">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+
+                </div>
+                <div class="card-body">
+                    <div class="col-md-12">
+
+                        <div class="form-group  form-group-sm">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.MensajeHeader, Resource.Name + " " + Resource.Template, new { @class = "requiredform col-md-4 control-label" })
+                                <div class="col-md-12">
+                                    @Html.TextBoxFor(m => m.MensajeHeader, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.MensajeHeader)
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+
+                                    <div class="RadioCheckboxStyle">
+                                        @Html.LabelFor(m => m.Activo, Resource.Active, new { @class = "col-md-4 control-label" })
+                                        <div class="radio">
+
+                                            @Html.RadioButtonFor(m => m.Activo, true, new { id = "Active_Yes" })
+                                            <label for="Active_Yes">@Resource.Yes</label>
+                                            @Html.RadioButtonFor(m => m.Activo, false, new { id = "Active_No" })
+                                            <label for="Active_No">@Resource.No</label>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Activo)
+                                    </div>
+                                    <br />
+                                    <div class="form-group text-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                        <div style="width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc;">
+                                            <img id="imagePreview"
+                                                 src="@(ViewBag.UrlImg + "?v=" + DateTime.Now.Ticks)"
+                                                 alt="Vista previa"
+                                                 style="max-width: 100%; max-height: 100%; object-fit: contain; display: @(ViewBag.UrlImg != null ? "block" : "none");" />
+                                        </div>
+                                        <br />
+                                        <label for="imageUpload" class="fw-bold text-secondary">Seleccionar imagen</label>
+
+                                        @Html.ValidationMessageFor(m => m.ImagenBase64)
+
+                                        <input type="file" id="imageUpload" accept=".jpeg,.jpg,image/jpeg" class="form-control" onchange="convertToBase64AndPreview(event)" />
+                                        <input type="hidden" id="ImagenBase64" name="ImagenBase64" />
+                                        <input type="hidden" id="MimeType" name="MimeType" />
+                                    </div>
+
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <div class="col-md-16">
+                                        <div class="form-group form-group-sm">
+                                            @Html.LabelFor(m => m.MensajeDetalle, Resource.Detail + " " + Resource.Message, new { @class = "col-md-6 requiredform" })
+                                            <div class="col-md-11 text-left">
+                                                @Html.TextAreaFor(m => m.MensajeDetalle, new { @class = "form-control", id = "MensajeDetalle" })
+                                                @Html.ValidationMessageFor(m => m.MensajeDetalle)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+
+                            </div>
+
+                            <div>
+                                <h5 class="control-label fw-bold">@Resource.Selection @Resource.Addressees</h5>
+                                <h6 class="control-label">@Resource.Message @Resource.Individual</h6>
+
+                                <div class="row justify-content-center">
+                                    <div class="form-group form-group-sm col-md-4">
+                                        @Html.LabelFor(m => m.Telefono, Resource.PhoneNumber, new { @class = "control-label" })
+                                        @Html.TextBoxFor(m => m.Telefono, new { @class = "form-control integer" })
+                                        @Html.ValidationMessageFor(m => m.Telefono)
+                                    </div>
+
+                                    <div class="form-group form-group-sm col-md-4">
+                                        @Html.LabelFor(m => m.CreditoId_FK, Resource.NumCredit, new { @class = "control-label" })
+                                        @Html.TextBoxFor(m => m.CreditoId_FK, new { @class = "form-control integer" })
+                                        @Html.ValidationMessageFor(m => m.CreditoId_FK)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5 class="control-label fw-bold">@Resource.Message @Resource.Group</h5>
+                                <h6 class="control-label">@Resource.Status @Resource.Credit</h6>
+
+                                <div class="form-group d-flex justify-content-center">
+                                    <div class="form-check d-flex align-items-center mr-3">
+                                        @Html.RadioButtonFor(m => m.Filtro, "1", new { @class = "form-check-input radio-large", id = "opcion1" })
+                                        <h5 class="form-check-label mb-0 ml-1" for="opcion1">@Resource.BothOfThem</h5>
+                                    </div>
+                                    <div class="form-check d-flex align-items-center mr-3">
+                                        @Html.RadioButtonFor(m => m.Filtro, "2", new { @class = "form-check-input", id = "opcion2" })
+                                        <h5 class="form-check-label mb-0 ml-1" for="opcion2">@Resource.In @Resource.Time</h5>
+                                    </div>
+                                    <div class="form-check d-flex align-items-center">
+                                        @Html.RadioButtonFor(m => m.Filtro, "3", new { @class = "form-check-input", id = "opcion3" })
+                                        <h5 class="form-check-label mb-0 ml-1" for="opcion3">@Resource.Delay</h5>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/Content/Plugins/tinymce/tinymce.min.js"></script>
+    <script src="~/js/Areas/Credit/AppMovil/PopUpCreate.js?v=1"></script>
+
+    <script>
+
+        var labels = {
+            send: "@Html.Raw(Resource.Send)",
+            urlSend: "@Url.Action("PopUpSend", "AppMovil", new { Area = "Credit" })",
+            anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)",
+            processing : "@Html.Raw(Resource.Processing)",
+        };
+        function SwalSuccessNew() {
+            @Html.SwalSuccess("La plantilla ha sido creada de manera exitosa.", Resource.Template + " " + Resource.Created);
+        }
+
+        @if (ViewBag.New == true)
+        {
+            <text>
+                SwalSuccessNew();
+            </text>
+        }
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#AppMovilPopUpCreateForm").submit();
+        });
+
+
+    </script>
+}

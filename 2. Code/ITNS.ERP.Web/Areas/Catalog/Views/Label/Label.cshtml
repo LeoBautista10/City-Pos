@@ -1,0 +1,117 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.LabelVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Label", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm(Action, "Label", FormMethod.Post, new { id = "LabelForm", Area = "Catalog", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+    }
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Information
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Template, Resource.Label, new { @class = "requiredform" }) 
+                        @Html.TextBoxFor(m => m.Template, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Template)
+                    </div>
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Description, Resource.Description, new { @class = "requiredform" })
+                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Description)
+                    </div>
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Heigth, Resource.Heigth, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Heigth, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Heigth)
+                    </div>
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Width, Resource.Width, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Width, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Width)
+                    </div>
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.MarginX, Resource.Margin +" X", new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.MarginX, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.MarginX)
+                    </div>
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.MarginY, Resource.Margin + " Y", new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.MarginY, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.MarginY)
+                    </div>
+
+                </div>
+                <div class="col-md-8">
+                    <div class="form-group form-group-sm">
+                        @Html.LabelFor(m => m.Body, Resource.Body, new { @class = "col-md-1 requiredform" })
+                        <div class="col-md-11 text-left">
+                            @Html.TextBoxFor(m => m.Body, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Body)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/Content/Plugins/tinymce/tinymce.min.js"></script>
+    <script>
+        'use strict';
+
+        $(start);
+
+        function start() {
+            $("#btnSave").click(save);
+            configEditor();
+
+            if ("@ViewBag.Action" == "Detail") {
+                $('#LabelForm :input').prop('disabled', true);
+            }
+        }
+        function save() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#LabelForm").submit();
+        }
+
+        function configEditor() {
+            var readOnly = false;
+            if ("@ViewBag.Action" == "Detail")
+                readOnly = true;
+
+            tinymce.init({
+                selector: "#Body"
+                ,plugins: [
+                    "lists link  preview searchreplace fullscreen table paste textcolor autoresize",
+                    "searchreplace visualblocks code fullscreen"
+                ]
+                , toolbar: "undo redo | styleselect | bold italic | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link  preview"
+                ,autoresize_max_height: 450
+                ,autoresize_min_height: 260
+                ,readonly: readOnly
+            });
+        }
+    </script>
+}

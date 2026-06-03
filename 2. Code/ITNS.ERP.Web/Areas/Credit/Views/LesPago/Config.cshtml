@@ -1,0 +1,190 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit.LesPago
+@model List<PropertyMapVM>
+@{
+    ViewBag.Title = "Configuración";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/LesPago";
+    ViewBag.btnSave = Model != null;
+    List<ITNS.ERP.Web.Areas.Credit.Controllers.ExcelColumnVM> Columnas = new List<ITNS.ERP.Web.Areas.Credit.Controllers.ExcelColumnVM>();
+    if (ViewBag.Columns != null)
+    {
+        Columnas = (List<ITNS.ERP.Web.Areas.Credit.Controllers.ExcelColumnVM>)ViewBag.Columns;
+    }
+
+}
+
+@helper ComboColumna(List<ITNS.ERP.Web.Areas.Credit.Controllers.ExcelColumnVM> Columnas, int Idx, string FirstRow = "", string Selected = "")
+{
+var name = "[" + Idx + "].Source";
+    <select class="form-control" name="@name">
+        <option selected value="">@FirstRow</option>
+        @foreach (var columna in Columnas)
+        {
+            string selected = columna.Column == Selected ? "selected" : "";
+    <option @selected value="@columna.Column">@columna.Column | @columna.Value</option>
+        }
+    </select>
+}
+
+
+<div class="card mt-3 mt-3">
+    <div class="card-header text-white bg-dark">
+        Proceso
+    </div>
+    <div class="card-body">
+        <form action="/Credit/LesPago/Config/" method="post" id="frmSearch" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6">
+                    @Html.Label("TipoOperacion", "Tipo operación" , new { @class = "requiredform" })
+                    @Html.DropDownList(
+                        "TipoOperacion",
+                        EnumHelper.GetSelectList(typeof(ITNS.ERP.Model.LesPagoTipoOperacion)),
+                        "Seleccione tipo de operación",
+                        new { @class = "form-control", @value = @ViewBag.TipoOperacion, @required = "required" }
+                       )
+
+                </div>
+                <div class="col-md-6">
+                    @Html.Label("ArchivoExcel", "Archivo Layout Excel", new { @class = "requiredform" })
+                    <input type="file" class="form-control w-250" name="ArchivoExcel" id="ArchivoExcel" required autocomplete="off" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                    <br/>
+                    <input style="float:right;" type="button" class="btn btn-primary btn-xs" value="Ver layout" id="btnSearch" />
+                    @if (ViewBag.NombreArchivo != null)
+                    {
+                        <div class="mt-3">@ViewBag.NombreArchivo</div>
+                    }
+                    @if (!string.IsNullOrEmpty(ViewBag.Error))
+                    {
+                        <div class="mt-3 alert alert-danger">@ViewBag.Error</div>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <div class="card mt-3 mt-3" id="data-map">
+        <div class="card-header text-white bg-dark">
+            @ViewBag.Title
+        </div>
+        <div class="card-body">
+            <form action="/Credit/LesPago/SaveConfig" method="post" id="frmSaveConfig">
+
+                <input type="hidden" name="TipoOperacion" value="@ViewBag.TipoOperacion" />
+
+                <table id="FacturacionLesPagoConfig"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="FacturacionLesPagoConfig"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th>Propiedad</th>
+                            <th>Tipo</th>
+                            <th>Requerido</th>
+                            <th>Columna Excel</th>
+                            <th>Valor predeterminado</th>
+                            <th>Valor mínimo</th>
+                            <th>Valor máximo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Count(); i++)
+                        {
+                            var Src = Model[i].Source;
+                            <tr>
+                                <td>
+                                    @Model[i].Name
+                                    @Html.HiddenFor(model => model[i].Name)
+                                </td>
+                                <td>
+                                    @Model[i].Type
+                                    @Html.HiddenFor(model => model[i].Type)
+                                </td>
+                                <td class="text-center">
+                                    @Html.CheckBoxFor(model => model[i].Required, new { placeholder = Model[i].Required, @class = "form-control form-check-input", @checked = @Model[i].Required })
+                                </td>
+                                <td>
+                                    @ComboColumna(Columnas,i,"", Src)
+                                    @*@Html.TextBoxFor(model => model[i].Source, new { placeholder = Model[i].Source, @class = "form-control", @autocomplete = "off" })*@
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(model => model[i].DefaultValue, new { placeholder = Model[i].DefaultValue, @class = "form-control", @value = @Model[i].DefaultValue, @autocomplete = "off" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(model => model[i].Min, new { placeholder = Model[i].Min, @class = "form-control", @autocomplete = "off" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(model => model[i].Max, new { placeholder = Model[i].Max, @class = "form-control", @autocomplete = "off" })
+                                </td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>
+
+
+            </form>
+
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+
+    <script>
+
+
+
+        $(start);
+
+        function start() {
+            $("#TipoOperacion").on("change", function () {
+                //$("#frmSearch").submit();
+            })
+            $("#btnSearch").on("click", function () {
+                if ($("#TipoOperacion").val() == '') {
+                    @Html.SwalError("Seleccione el tipo de operación.")
+                    return;
+                }
+
+                if (!document.getElementById("ArchivoExcel").value) {
+                    event.preventDefault();
+                    @Html.SwalError("Seleccione un archivo de Excel.")
+                    return;
+                }
+                $("#frmSearch").submit();
+            });
+            $("#btnSave").on("click", function () {
+                if ($("#TipoOperacion").val() == '') {
+                    @Html.SwalError("Seleccione el tipo de operación.")
+                    return;
+                }
+                var obj = document.querySelector("#frmSaveConfig > div.bootstrap-table > div.fixed-table-toolbar > div.float-right.search.input-group.col-sm-2 > input");
+                if (obj != undefined) {
+                    obj.value = '';
+                }
+                setTimeout(function () {
+                    $("#frmSaveConfig").submit();
+                }, 1000);
+            });
+        }
+
+
+    </script>
+
+}

@@ -1,0 +1,151 @@
+﻿@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (ViewBag.ActionMenuOperation != "External")
+    {
+        ViewBag.BtnSave = true;
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Index", "Invoices", new { Area = "Sales" });
+    }
+
+    string Action = ViewBag.Action;
+    int? CustomerId = null, Cat_CurrencyId = null, Cat_SAT_PaymentMethodId = null, Cat_SAT_WayToPayId = null, ShipToId = null, SAT_UseCFDIId_FK = null;
+    bool Retention = false, RewritingPaymentMethods = false, MoreOneTypeOfSale = false;
+    int Cat_SAT_WayToPayIdDefault = 0, Cat_SAT_PaymentMethodIdDefault = 0;
+
+    if (Model != null)
+    {
+        CustomerId = Model.CustomerId;
+        Cat_CurrencyId = Model.Cat_CurrencyId;
+        Cat_SAT_PaymentMethodId = Model.Cat_SAT_PaymentMethodId;
+        Cat_SAT_WayToPayId = Model.Cat_SAT_WayToPayId;
+        ShipToId = Model.ShipTo;
+        Retention = Model.Retention;
+        MoreOneTypeOfSale = Model.MoreOneTypeOfSale;
+        SAT_UseCFDIId_FK = Model.Cat_SAT_UseCFDIId;
+    }
+
+    if (Action == "InvoiceWitPickingList")
+    {
+        RewritingPaymentMethods = ViewBag.RewritingPaymentMethods;
+    }
+    string TaxIVA = ViewBag.TaxIVA;
+    Cat_SAT_WayToPayIdDefault = ViewBag.SAT_WayToPayId;
+    Cat_SAT_PaymentMethodIdDefault = ViewBag.SAT_PaymentMethodId;
+}
+<link href="~/Content/Plugins/treegrid/css/jquery.treegrid.css" rel="stylesheet" />
+<style>
+    .table > thead > tr > th {
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+
+    .subtotalPOs {
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+
+    .table th, .table td {
+        padding: 0;
+        padding-top: 0.75rem;
+        padding-right: 0.10rem;
+    }
+</style>
+
+@using (Html.BeginForm(Action, "Invoices", FormMethod.Post, new { id = "FormInvoice", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.OrderReference)
+    @Html.HiddenFor(a => a.VAT_Rate)
+    @Html.HiddenFor(a => a.IsItCompleteGetTaxesPerItem)
+    @Html.HiddenFor(a => a.TaxInclude)
+    @Html.HiddenFor(a => a.FromSellerCenter)
+
+    if (Action != "InvoiceWitPickingList")
+    {
+        @Html.Partial("pvHeaderInvoice")
+        <br />
+    }
+
+    <div class="infoReadOnly">
+        @Html.Partial("pvGralDataInvoice")
+
+        @Html.Partial("_pvCartaPorte")
+
+        @Html.Partial("pvdtInvoiceItems")
+    </div>
+}
+
+@Html.Partial("pvModalWarningInvoice")
+@Html.Partial("_pvModalInvoicesToLink")
+@section Scripts {
+    <script src="~/js/Areas/Sale/invoice/Invoice.js?v=153"></script>
+    <script src="~/js/Areas/Sale/invoice/InvoicePOS.js?v=113"></script>
+    <script src="~/js/Areas/Sale/invoice/InvoicesLink.js?v=107"></script>
+    <script src="~/js/DecimalPrecision.js?v=2"></script>
+    <script>
+
+        var dataValues = {
+            Action: "@Action"
+            ,CustomerId:"@Html.Raw(CustomerId)"
+            ,Cat_CurrencyId:"@Html.Raw(Cat_CurrencyId)"
+            ,Cat_SAT_PaymentMethodId:"@Html.Raw(Cat_SAT_PaymentMethodId)"
+            ,Cat_SAT_WayToPayId: "@Html.Raw(Cat_SAT_WayToPayId)"
+            ,ShiptoId: "@Html.Raw(ShipToId)"
+            ,SaleProject: "@Html.Raw(Model.SaleProject)"
+            ,TaxIVA: "@Html.Raw(TaxIVA)"
+            , Retention: "@Html.Raw(Retention)"
+            , RewritingPaymentMethods: "@Html.Raw(RewritingPaymentMethods)"
+            , MoreOneTypeOfSale: "@Html.Raw(MoreOneTypeOfSale)"
+            , Cat_SAT_WayToPayIdDefault: "@Html.Raw(Cat_SAT_WayToPayIdDefault)"
+            , Cat_SAT_PaymentMethodIdDefault: "@Html.Raw(Cat_SAT_PaymentMethodIdDefault)"
+            , SAT_UseCFDIId_FK: "@Html.Raw(SAT_UseCFDIId_FK)"
+            , DecimalPrecision: '@Html.Raw(ViewBag.DecimalPrecision)'
+        };
+
+
+
+
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,SelectACurrency: "@Html.Raw(Resource.SelectACurrency)"
+            ,Yes: "@Html.Raw(Resource.Yes)"
+            , No: "@Html.Raw(Resource.No)"
+            , Discount: "@Html.Raw(Resource.Discount)"
+            , SubTotal: "@Html.Raw(Resource.Subtotal)"
+            , Total: "@Html.Raw(Resource.Total)"
+            , MSJ_SuspendedBilling: "@Html.Raw(Resource.MSJ_SuspendedBilling)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , SelectAtLeastOneInvoice: "@Html.Raw(Resource.SelectAtLeastOneInvoice)"
+        };
+
+        var urls = {
+            GetDefaulValuesForCustomer: "@Url.Action("GetDefaulValuesForCustomer")"
+            ,GetPickingListForInvoice: "@Url.Action("GetPickingListForInvoice")"
+            ,GetSHiptoImmex: "@Url.Action("GetSHiptoImmex")"
+            , GetValueTaxes: "@Url.Action("GetValueTaxes")"
+            , GetTaxesPerItem: "@Url.Action("GetTaxesPerItem")"
+            , GetImmexInShipTo:"@Url.Action("GetImmexInShipTo")"
+            , GetAssuranceByVehicleIndentification: "@Url.Action("GetAssuranceByVehicleIndentification")"
+            , GetDataInvoiceTo: "@Url.Action("GetDataInvoiceTo")"
+            , GetTicketsToInvoice: "@Url.Action("GetTicketsToInvoice")"
+            , GetInvoicesToLink: "@Url.Action("GetInvoicesToLink")"
+            , GetSaleOrders: "@Url.Action("GetSaleOrders")"
+            , GetDefaultDataBySaleId: "@Url.Action("GetDefaultDataBySaleId")"
+        };
+    </script>
+
+
+
+
+}
+

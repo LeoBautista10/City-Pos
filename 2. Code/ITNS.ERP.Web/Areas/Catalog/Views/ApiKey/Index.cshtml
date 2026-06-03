@@ -1,0 +1,310 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.ApiKeyVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Catalog + " API-KEY";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+
+}
+@using (Html.BeginForm("Index", "ApiKey", FormMethod.Post, new { id = "FormKeysFilter", Area = "Catalog", role = "form" }))
+            {
+
+            }
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtAccountItemType"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtAccountItemType"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        @Resource.Description
+                                    </th>
+                                    <th>
+                                        Key
+                                    </th>
+                                    <th>
+                                        @Resource.Active
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        <div class="widget-toolbar" role="menu">
+                                            <button onclick="DeleteKey('@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Delete">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        @item.Description
+                                    </td>
+                                    <td>
+                                        @item.KeyMasked
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.Active)
+                                        {
+                                            @Resource.Yes
+                                        }
+                                        else
+                                        {
+                                            @Resource.No}
+                                        @*@Html.DisplayFor(m => item.Active)*@
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+@section Scripts {
+
+    <script>
+         var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+             , cancel: "@Html.Raw(Resource.Cancel)"
+             , save: "@Html.Raw(Resource.Save)"
+             , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+             , Description: '@Html.Raw(Resource.Description)'
+
+        }
+
+
+        const ApiToast = Swal.mixin({
+            toast: true,
+            position: 'top-right',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        });
+    
+        $('#btnNew').click(openModalDescriptionKey);
+
+
+        function openModalDescriptionKey() {
+            Swal.fire({
+                title: `${labels.Description} API Key`,
+                input: "textarea",
+                inputAttributes: {
+                    autocapitalize: "off",
+                },
+                showDenyButton: true,
+                denyButtonText: labels.cancel,
+                showCancelButton: false,
+                confirmButtonText: labels.save,
+                showLoaderOnConfirm: true,
+                allowOutsideClick: false,
+                preConfirm: async (value) => {
+                    if (!value) {
+                        Swal.showValidationMessage(labels.Required)
+                        return;
+                    }
+
+
+                },
+
+            }).then((result) => {
+                console.log(result);
+                if (result.isConfirmed) {
+                    NewKey(result.value);
+
+                }
+            });
+        }
+
+        function NewKey(Description) {
+            showLoading(labels.processing);
+            let _token = getToken();
+            let request = $.ajax({
+                url: '@Url.Action("Newkey")'
+                , method: 'POST'
+                , data: {
+                    __RequestVerificationToken: _token,
+                    Description
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.anUnexpectedError,
+                        timer: 6000,
+                    });
+
+                    return;
+                }
+
+                Swal.fire({
+                    icon: "success",
+                    title: labels.SuccessfullyProcessed,
+                    html: `<div class="form-group">
+                         <label>Api Key Generado</label>
+                        <div class="input-group">
+                            <input id="newKey" value="${data}" class="form-control"/>
+                            <div class="input-group-append">
+                                <button  class="input-group-text" onclick="copiarPortapaleles('${data}')" >
+                                <i class="far fa-copy"></i>
+                                </button>
+                            </div>
+                         </div>
+                         </div>`,
+                }).then((r) => {
+                    search();
+                });
+
+         
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+        }
+
+        function DeleteKey(KeyId) {
+            Swal.fire({
+                title: "¿Esta usted seguro?",
+                text: "¡No podrás revertir esto!",
+                icon: "warning",
+                showCancelButton: true,
+                cancelButtonText:"Cancelar",
+                cancelButtonColor: "#d33",
+                //confirmButtonColor: "#3085d6",
+
+                confirmButtonText: "Si, eliminar!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    saveDeleteKey(KeyId);
+                }
+                  
+            });
+        }
+
+        function saveDeleteKey(KeyId) {
+            showLoading(labels.processing);
+
+               let _token = getToken();
+            let request = $.ajax({
+                url: '@Url.Action("DeleteKey")'
+                , method: 'POST'
+                , data: {
+                    __RequestVerificationToken: _token,
+                     KeyId
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.anUnexpectedError,
+                        timer: 6000,
+                    });
+
+                    return;
+                }
+                Swal.fire({
+                    title: "Eliminado!",
+                    text: "la Api Key se ha removido con éxito!",
+                    icon: "success"
+               }).then((r) => {
+                    search();
+                });
+
+          
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+
+
+        }
+
+        function search() {
+            showLoading(labels.processing);
+            $('#FormKeysFilter').submit();
+
+        }
+
+        function copiarPortapaleles(key) {
+
+            var $temp = $("<input>");
+            $("body").append($temp);
+            $temp.val(key).select();
+            document.execCommand("copy");
+            $temp.remove();
+
+            ApiToast.fire({
+                icon: 'success',
+                title: 'Copiado con éxito!'
+            }).then(() => {
+                search();
+            });
+
+
+        }
+    </script>
+}

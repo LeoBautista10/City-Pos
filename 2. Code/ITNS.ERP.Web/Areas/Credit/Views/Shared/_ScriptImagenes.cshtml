@@ -1,0 +1,106 @@
+﻿@model  System.Collections.Generic.List<string>
+
+@if (Model == null)
+{
+    return;
+}
+
+@if (Model.Count == 0)
+{
+    return;
+}
+
+
+
+<script>
+    @foreach (var item in Model)
+    {
+        var input = item;
+        var display = item + "_image";
+
+        <text>
+        document.getElementById("@input")?.addEventListener("change", function () {
+            const imgContainer = document.getElementById("@display");
+            if (imgContainer == undefined) return;
+            const file = this.files[0];
+            if (!file) return;
+            if (!validFileType(file)) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    html: "Formato de archivo no válido.",
+                    allowOutsideClick: false,
+                }).then((result) => {
+                });
+
+            } else {
+                imgContainer.innerHTML = '';
+                if (DuplicateFile()) {
+                    document.getElementById("@input").value = '';
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        html: "La imagen ya está seleccionada.",
+                        allowOutsideClick: false,
+                    });
+                } else {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => {
+                        const newImg = document.createElement("img");
+                        newImg.style.width = "50%";
+                        newImg.style.height = "auto";
+                        newImg.src = reader.result;
+                        imgContainer.append(newImg);
+                        CT_ClearValidationMessage("@input");
+                        SetBase64Data("@input", reader.result);
+                    }
+                }
+            }
+        });
+        document.getElementById("@input")?.classList.add('_img_');
+
+        </text>
+    }
+
+
+    const fileTypes = [
+        "image/gif",
+        "image/jpeg",
+        "image/pjpeg",
+        "image/png",
+        "image/webp",
+    ];
+
+    function validFileType(file) {
+        return fileTypes.includes(file.type);
+    }
+
+    function DuplicateFile() {
+        const array = [];
+        let auditFile = document.querySelectorAll('._img_');
+        for (var i = 0; i < auditFile.length; i++) {
+            if (auditFile[i].files != undefined) {
+                if (auditFile[i].files.length != 0) {
+                    array.push(auditFile[i].files[0].name);
+                }
+            }
+        }
+        return check_duplicate_in_array(array).length > 0;
+    }
+
+    const check_duplicate_in_array = (input_array) => {
+        const duplicates = input_array.filter((item, index) => input_array.indexOf(item) !== index);
+        return Array.from(new Set(duplicates));
+    }
+
+
+    function SetBase64Data(target, value) {
+        var obj = document.getElementById(target + "Base64");
+        if (obj != undefined) {
+            value = value.replace('data:', '').replace(/^.+,/, '');
+            obj.value = value;
+        }
+    }
+
+</script>

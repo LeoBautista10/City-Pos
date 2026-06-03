@@ -1,0 +1,247 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@using ITNS.ERP.Localization
+@{
+    string Action = ViewBag.Action;
+
+}
+
+
+<div class="card " id="CarAudit">
+    <div class="card-body">
+        <div class="row ">
+            @if (Action != "AddAuditData")
+            {
+                string pathFile = ViewBag.DefaultPathFiles;
+                string[] extensions = new string[] { "jpg", "png", "jpeg", "gif" };
+
+            <div class="card-deck">
+                @if (Model != null && Model.Lst_POSAuditVM != null && Model.Lst_POSAuditVM.Count > 0)
+                {
+                    string dFlex = "d-flex";
+                    if (Model.Lst_POSAuditVM.Count < 3)
+                    {
+                        dFlex = "";
+                    }
+                    for (int i = 0; i < Model.Lst_POSAuditVM.Count; i++)
+                    {
+                      
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].FileName)
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].FileNameToShow)
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].FromPayments)
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].Cat_RetailTypeFileId)
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].Cat_RetailTypeFileName)
+                        @Html.HiddenFor(a => a.Lst_POSAuditVM[i].Id)
+
+                        string NameFile = Model.Lst_POSAuditVM[i].Cat_RetailTypeFileName, CurrentpAthFile = "", FolderLocation = Model.Lst_POSAuditVM[i].FromPayments ? "Vouchers" : "Audit";
+
+
+                        //switch (Model.Lst_POSAuditVM[i].TypeFile)
+                        //{
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.EvidenceSale:
+                        //        NameFile = "Evidencia de venta";
+                        //        break;
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.FinancialContract:
+                        //        NameFile = "Contrato";
+                        //        break;
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.FinancialContractWithCustomer:
+                        //        NameFile = "Contrato con cliente";
+                        //        break;
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.Ine1:
+                        //        NameFile = "INE Frontal";
+                        //        break;
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.Ine2:
+                        //        NameFile = "INE Posterior";
+                        //        break;
+                        //    case ITNS.ERP.Model.System.enums.Retail.POSAuditTypeFiles.Other:
+                        //        NameFile = Resource.Voucher + " " + Model.Lst_POSAuditVM[i].FileNameToShow;
+                        //        FolderLocation = "Vouchers";
+                        //        break;
+
+                        //}
+
+
+                        if (!string.IsNullOrEmpty(Model.Lst_POSAuditVM[i].FileName))
+                        {
+                            CurrentpAthFile = Path.Combine(pathFile, Model.BranchOfficeId.ToString(), Model.Folio, FolderLocation, Model.Lst_POSAuditVM[i].FileName);
+
+                            var fileExtension = Model.Lst_POSAuditVM[i].FileName.Substring(Model.Lst_POSAuditVM[i].FileName.LastIndexOf('.') + 1).ToLower();
+
+
+
+                            <div class="col-md-3 col-sm-6 align-items-stretch @dFlex pb-3">
+                                <div class="card popup" style="width: 18rem;">
+                                    @if (extensions.Contains(fileExtension.ToLower()))
+                                    {
+                                        <a href="@Url.Content(CurrentpAthFile)" data-lightbox="image-@i" data-title="@NameFile">
+                                            <img class="card-img-top" src="@Url.Content(CurrentpAthFile)" alt="@NameFile" height="200">
+                                        </a>
+
+                                    }
+                                    else
+                                    {
+                                        if (fileExtension.ToLower() == "pdf")
+                                        {
+                                            <img class="card-img-top" src="~/Content/icons/iconPdf.png" alt="Card image cap" height="200">
+                                        }
+                                        else
+                                        {
+                                            <img class="card-img-top" src="~/Content/icons/picture_not_avalaible.jpg" alt="Card image cap" height="200">
+                                        }
+                                    }
+
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <a href="@Url.Action("DownloadFiles", "POS", new { Model.Lst_POSAuditVM[i].Id,FromPay=Model.Lst_POSAuditVM[i].FromPayments, Area = "Sales" })" title="@Resource.Download" target="_blank">
+                                                @NameFile
+                                            </a>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+
+                    }
+                }
+            </div>
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table id="dtFilesAuditable" class="table table-striped table-bordered table-sm ">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th width="40%">@Resource.Type @Resource.File</th>
+                                    <th width="60%"> @Resource.File</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @if (Model != null && Model.Lst_POSAuditVM != null)
+                                {
+                                    for (int i = 0; i < Model.Lst_POSAuditVM.Count(); i++)
+                                    {
+
+                                        string acceptExtensions = "";
+                                        string ExtencionValid = "";
+                                        if (Model.Lst_POSAuditVM[i].ExtensionFile.Count > 0)
+                                        {
+                                            ExtencionValid = string.Join(",", Model.Lst_POSAuditVM[i].ExtensionFile);
+                                        }
+
+                                        <tr>
+                                            @for (int e = 0; e < Model.Lst_POSAuditVM[i].ExtensionFile.Count; e++)
+                                            {
+                                                @Html.HiddenFor(a => a.Lst_POSAuditVM[i].ExtensionFile[e])
+                                            }
+                                            @Html.HiddenFor(a => Model.Lst_POSAuditVM[i].Cat_RetailTypeFileId)
+                                            @Html.HiddenFor(a => Model.Lst_POSAuditVM[i].Cat_RetailTypeFileName)
+                                            <td>
+                                                <h5>
+                                                    @Model.Lst_POSAuditVM[i].Cat_RetailTypeFileName
+                                                </h5>
+
+                                            </td>
+                                            <td>
+                                                @if (Model.Lst_POSAuditVM[i].ExtensionFile != null)
+                                                {
+                                                    bool aceptAll = false;
+
+                                                    foreach (var extension in Model.Lst_POSAuditVM[i].ExtensionFile)
+                                                    {
+                                                        switch (extension)
+                                                        {
+                                                            case "jpg":
+                                                            case "png":
+                                                            case "jpeg":
+                                                            case "gif":
+                                                                acceptExtensions += string.Format(" image/{0},", extension);
+                                                                break;
+                                                            case "pdf":
+                                                            case "xls":
+                                                            case "xlsx":
+                                                            case "doc":
+                                                                acceptExtensions += string.Format(" application/{0},", extension);
+                                                                break;
+                                                            default:
+                                                                aceptAll = true;
+                                                                break;
+
+
+                                                        }
+
+
+                                                    }
+
+                                                    if (aceptAll)
+                                                    {
+                                                        acceptExtensions = "image/*, application/*, video/*, audio/*";
+                                                    }
+
+
+                                                }
+                                                <div class="input-group">
+                                                    @Html.TextBoxFor(m => m.Lst_POSAuditVM[i].FileName, new { @class = "form-control auditfilename", data_auditfilename = "", @readonly = "readonly" })
+                                                    <div class="input-group-prepend ">
+                                                        <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                                            <span class=" fa fa-folder"></span>
+                                                            @*accept = "application/pdf, image/gif, image/jpeg, image/png,image/jpg"*@
+                                                            @Html.TextBoxFor(m => Model.Lst_POSAuditVM[i].FileUpload, new { @class = "form-control auditFile", @data_auditfile = "", data_extensions = ExtencionValid, @type = "file", accept = acceptExtensions })
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                @Html.ValidationMessageFor(a => Model.Lst_POSAuditVM[i].FileUpload)
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+
+
+
+
+
+                                @if (Model.POS_CreditoTotalVM != null)
+                                {
+                                    switch (Model.POS_CreditoTotalVM.IdentityVerificationProvider)
+                                    {
+                                        case 0:
+                                            if (Model.POS_CreditoTotalVM.MetaMapReferencia != null)
+                                            {
+                                                @Html.Partial("pvCreditoTotalSalesConfirmationMetaMap", Model)
+                                            }
+                                            break;
+                                        case 1:
+                                            if (Model.POS_CreditoTotalVM.SalesConfirmationProcessId != null)
+                                            {
+                                                @Html.Partial("pvCreditoTotalSalesConfirmationTruora", Model)
+                                            }
+                                            break;
+
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            }
+
+
+        </div>
+
+
+
+
+
+    </div>
+</div>
+
+
+

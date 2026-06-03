@@ -1,0 +1,278 @@
+﻿
+
+@{
+    ViewBag.Title = "Tienda";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+}
+<div class="row gx-10">
+
+    <!-- col -->
+    <aside class="col-lg-3 col-md-4 mb-6 mb-md-0">
+        <div class="offcanvas offcanvas-start offcanvas-collapse w-md-50" tabindex="-1"
+             id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
+            <div class="offcanvas-header d-lg-none">
+                <h5 class="offcanvas-title" id="offcanvasCategoryLabel">Filter</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                        aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body ps-lg-2 pt-lg-0">
+
+                <!-- Precio -->
+                <div class="mb-8">
+                    <!-- price -->
+                    <h5 class="mb-3">Precio</h5>
+                    <div>
+                        <!-- range -->
+                        <div id="priceRange" class="mb-3"></div>
+                        <small class="text-muted">Price:</small>
+                        <span id="priceRange-value" class="small"></span>
+                    </div>
+                </div>
+
+                <!-- Stores -->
+                <div class="mb-8 filter" id="marcas">
+                    <h5 class="mb-3">Marca</h5>
+                </div>
+
+
+
+            </div>
+        </div>
+    </aside>
+
+    <!-- Productos Resultados de Búsuqeda -->
+    <section class="col-lg-9 col-md-12">
+        <!-- list icon -->
+        <div class="d-lg-flex justify-content-between align-items-center">
+            <!-- icon -->
+            <div class="d-md-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="ms-2 d-lg-none">
+                        <a class="btn btn-outline-gray-400 text-muted" data-bs-toggle="offcanvas"
+                           href="#offcanvasCategory" role="button" aria-controls="offcanvasCategory">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 class="feather feather-filter me-2">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                            Filtros
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ARTICULOS ENCONTRADOS -->
+        <!-- row -->
+        <div id="lista_articulos" class="row g-4 row-cols-xl-3 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2"></div>
+
+    </section>
+
+
+</div>
+
+    <div id="modales_detalle_articulo"></div>
+
+    
+    @Html.Partial("pvDetalleArticulo")
+
+
+    @Html.Partial("pvArticulo")
+
+
+    @section Scripts {
+
+
+        <script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.js"></script>
+
+        <script>
+
+            var $grid = null;
+            var isotope_isActive = false;
+
+            function PorMarca() {
+
+                if (isotope_isActive) {
+                    $grid.isotope('destroy');
+                }
+
+                $grid = $("#lista_articulos").isotope({
+                    itemSelector: ".item",
+                    layoutMode: "fitRows",
+                });
+
+                isotope_isActive = true;
+
+                $(".filter .btn").click(function () {
+                    var data = $(this).attr("data-filter");
+                    $grid.isotope({
+                        filter: data,
+                    });
+                    $(".filter .btn").removeClass("btn-primary text-white").addClass("btn-outline-primary text-success");
+                    $(this).removeClass("btn-outline-primary text-success").addClass("btn-primary text-white");
+
+                    data = data.replace(".", "");
+                    data = data == "*" ? "Todas" : data;
+                    $("#NombreMarca").text(data);
+                    $("#CantidadArticulos").text($(this).attr("data-count") + " artículos");
+
+                });
+
+                setTimeout(function () {
+                    $(".filter .btn")[0].click()
+                }, 50);
+            }
+
+
+        </script>
+
+
+        <script>
+
+            var slider = document.getElementById('priceRange');
+
+            slider.noUiSlider.on("end", function () {
+                var values = slider.noUiSlider.get(true);
+                var begin = values[0].toFixed(0);
+                var end = values[1].toFixed(0);
+                Buscar(begin, end);
+            });
+
+        </script>
+
+
+        <script>
+
+            function MostrarMarcas(data, total) {
+
+                $("#marcas").html('');
+                $("#marcas").append('<h5 class="mb-3">Marca</h5>');
+                var todos = `<button data-count="` + total + `" data-filter="*" style="margin-right:5px; margin-bottom:5px;" class="btn btn-primary current" type="button" value="" id="AllBrands">Todas</button><br/>`;
+                $("#marcas").append(todos);
+                for (var item in data) {
+                    var s = `<button data-count="` + data[item].length + `" data-filter=".` + item + `" style="margin-right:5px; margin-bottom:5px;" class="btn btn-outline-primary text-primary" type="button" value="" id="` + item + `">` + item + ` (` + data[item].length + `)</button>`;
+                    $("#marcas").append(s);
+                }
+
+            }
+
+            async function CRE_POS_RequestData(formData, url, callback) {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                callback(result);
+            }
+
+            function Buscar(inicio, fin, precio) {
+                const formData = new FormData();
+                formData.append("PrecioInicial", inicio);
+                formData.append("PrecioFinal", fin);
+                if (precio != undefined) {
+                    formData.append("precio", precio);
+                }
+                CRE_POS_RequestData(formData, "/Credit/Test/BuscarArticulos", function (result) {
+                    ParepararDatos(result);
+                });
+            }
+
+            function MostrarArticulos(data) {
+
+                // contenedor para modales con el detalle de cada artículo
+                const divModalesDetalle = document.querySelector("#modales_detalle_articulo"); modales_detalle_articulo.innerHTML = '';
+                // contenedor para 'cards' con información de cada artículo
+                const tbody = document.querySelector("#lista_articulos"); tbody.innerHTML = '';
+                // template para cada artículo
+                const template = document.querySelector("#template_articulo");
+                // template para el detalle de cada artículo
+                const template_detalle = document.querySelector("#template_detalle_articulo");
+
+                for (var i = 0; i < data.length; i++) {
+                    const clone = template.content.cloneNode(true);
+
+                    let td = clone.querySelector(".item");
+                    if (td != undefined) {
+                        td.classList.add(data[i].Marca);
+                    }
+
+                    MostrarDato(data[i].Codigo + " - " + data[i].Descripcion, clone, "div > div > div > h2 > a");
+                    MostrarDato(data[i].Marca, clone, "div > div > div > div.text-small.mb-1 > a > small");
+                    MostrarDato(formato_moneda(data[i].Precio), clone, "div:nth-child(1) > div > div > div.d-flex.justify-content-between.align-items-center.mt-3 > div:nth-child(1) > span.text-dark");
+
+
+                    //let modal_ref = clone.querySelector("div:nth-child(1) > div > div > div.text-center.position-relative > div.card-product-action > a:nth-child(1)");
+                    let modal_ref = clone.querySelector("div:nth-child(1) > div > div > div.text-center.position-relative > a");
+                    if (modal_ref != undefined) {
+
+                        modal_ref.setAttribute("data-bs-target", "#quickViewModal_" + data[i].ItemId);
+                        modal_ref.setAttribute("style", "cursor:zoom-in;");
+
+                        const clone_template_detalle = template_detalle.content.cloneNode(true);
+
+                        let modal_target = clone_template_detalle.querySelector("#quickViewModal");
+                        if (modal_target != undefined) {
+                            modal_target.setAttribute("id", "quickViewModal_" + data[i].ItemId);
+
+                            MostrarDato(data[i].Codigo + " - " + data[i].Descripcion, modal_target, "div > div > div > div.row > div:nth-child(2) > div > h2");
+
+                          
+                            divModalesDetalle.appendChild(clone_template_detalle);
+                        }
+
+                    }
+
+
+
+                    tbody.appendChild(clone);
+                }
+
+            }
+
+            function ParepararDatos(result) {
+                var data = result;
+                var grouped = data.reduce(function (result, current) {
+                    result[current.Marca] = result[current.Marca] || [];
+                    result[current.Marca].push(current);
+                    return result;
+                }, {});
+                $(".articulos_encontrados").text(data.length);
+                MostrarMarcas(grouped, data.length);
+                MostrarArticulos(data);
+                PorMarca();
+
+            }
+
+            var values = slider.noUiSlider.get(true);
+            var begin = values[0].toFixed(0);
+            var end = values[1].toFixed(0);
+
+            Buscar(begin, end);
+
+
+        </script>
+
+        <script>
+            function MostrarDato(dato, template, path) {
+                var obj = template.querySelector(path);
+                if (obj != undefined) {
+                    obj.innerHTML = dato;
+                }
+            }
+
+            function formato_moneda(amount) {
+                return new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN",
+                }).format(amount);
+            }
+
+        </script>
+
+
+
+
+    }
+

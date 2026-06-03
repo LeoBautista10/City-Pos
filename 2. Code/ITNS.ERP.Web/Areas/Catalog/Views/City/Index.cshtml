@@ -1,0 +1,202 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.CityVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = Resource.Catalog + " " + Resource.City;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "City", new { Area = "Catalog" });
+    ViewBag.BtnSearch = true;
+
+
+
+}
+@using (Html.BeginForm("Index", "City", FormMethod.Post, new { id = "CityForm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header bg-dark text-white">@Resource.Filters </div>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-lg-4">
+                    @Html.Label("CountryId", Resource.Country, new { @class = "col-md-4 control-label" })
+                    @Html.DropDownList("CountryId", (IEnumerable<SelectListItem>)ViewBag.Country, new { @class = "form-control comboBox" })
+
+                </div>
+
+                <div class="col-lg-4">
+                    @Html.Label("StateId", Resource.State, new { @class = "col-md-4 control-label" })
+                    @Html.DropDownList("StateId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtCity"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtCity"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th>
+
+                            </th>
+                            <th>
+                                @Resource.Code
+                            </th>
+                            <th>
+                                @Resource.Code (SAT)
+                            </th>
+                            <th>
+                                @Resource.Name
+                            </th>
+                            <th>
+                                @Resource.Head
+                            </th>
+                            <th>
+                                @Resource.State
+                            </th>
+                            <th>
+                                @Resource.Country
+                            </th>
+                            <th>
+                                @Resource.Active
+                            </th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                        <tr>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="@Url.Action("Edit", "City", new { Id = item.Id, Area = "Catalog" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    </div>
+                            </td>
+                            <td>@item.Code</td>
+                            <td>@item.SAT_Code</td>
+                            <td>@item.Name</td>
+                            <td>@item.Head</td>
+                            <td>@item.State</td>
+                            <td>@item.Country</td>
+                            <td>
+                                @if (item.Active)
+                                {
+                                    <span>
+                                        @Resource.Yes
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        @Resource.No
+                                    </span>
+                                }
+
+                            </td>
+                        </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    @section scripts {
+
+        <script>
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#CountryId').change(getStates);
+
+
+            getStates();
+            $("#btnSearch").click(search);
+        }
+
+     function search () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+         $("#CityForm").submit();
+        };
+
+
+    function getStates() {
+    $('#StateId').html('');
+
+    var country = $('#CountryId').val();
+            if (country === null && country === '')
+                return;
+
+        showLoading("@Html.Raw(Resource.Processing)");
+
+        var request = $.ajax({
+            url: "@Url.Action("GetStatesForCountry")"
+            ,method: 'POST'
+            ,data: { country: country }
+            ,cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                alertModal("@Resource.Error", "@Resource.AnUnexpectedError", 'fa fa-times-circle');
+                hideLoading();
+                return;
+            }
+
+            $('#StateId').append($('<option>', { value: '', text: "@Resource.Select" + '...' }));
+            $.each(data, function (i, item) {
+                $('#StateId').append($('<option>', {
+                    value: item.Value
+                    ,text: item.Text
+                }));
+            });
+
+
+            hideLoading();
+        });
+
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            alertModal("@Resource.Error", "@Resource.FailConnectServer", 'fa fa-times-circle');
+        });
+
+}
+
+
+
+        </script>
+    }
+
+
+
+
+
+

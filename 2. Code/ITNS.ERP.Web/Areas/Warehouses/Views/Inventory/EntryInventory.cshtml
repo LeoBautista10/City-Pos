@@ -1,0 +1,276 @@
+﻿@model  ITNS.ERP.Web.ViewModels.Warehouses.InventoryVM 
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.EntryInventory;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    bool GenerateLabels=ViewBag.generateLabels;
+}
+ 
+
+    @using (Html.BeginForm(Action, "Inventory", FormMethod.Post, new { id = "warehouseForm", Area = "Warehouses" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.Warehouse</label>
+                            @Html.DropDownListFor(m => m.WarehouseId, (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.Article</label>
+                            @Html.DropDownListFor(m => m.ArticleId, (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.Entry</label>
+                            <input id="ToEntry" type="number" class="form-control  text-right" step="0.01" value="1" />
+                            <span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.UnitCost</label>
+                            <input id="UnitCost" type="number" class="form-control  text-right" step="0.01" value="1" />
+                            <span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">@Resource.Shelf</label>
+                            <input id="Shelf" class="form-control  text-right" value="A1" maxlength="6"/>
+                            <span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class=""> No. @Resource.Serie</label>
+                            <input id="Serie" class="form-control  text-right" value="" />
+                            @*<span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>*@
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class=""> @Resource.AvgWeigth</label>
+                            <input id="BoxAverangeWeight" class="form-control  text-right" value="" />
+                            @*<span class="field-validation-error" id="modalToDiscountSpan" hidden>@Resource.Required</span>*@
+                        </div>
+                    </div>
+                    <div class="col-md-2" id="divCaducidad" style="display:none;">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.ExpirationDate</label>
+                            <div class="input-group date">
+                                @Html.TextBox("ExpirationDate", "", "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class=" row">
+                    <div class=" col-md-12">
+                        <button type="button" id="btnSaveEntry" class="btn btn-success" title="@Resource.Save">
+                            <i class="far fa-save"></i>  @Resource.Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @section scripts {
+        <script>
+
+        var urls = {
+            EntryVale: "@Url.Action("EntryVale")",
+            getInfoArticle: "@Url.Action("getInfoArticle")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,AdjustError1: "@Html.Raw(Resource.AdjustError1)"
+            , GreaterThanOrEqualTo: "@Html.Raw(Resource.GreaterThanOrEqualTo)"
+            , AdjustError6: "@Html.Raw(Resource.AdjustError6)"
+            , ErrorRequeridoMarcado: "@Html.Raw(Resource.ErrorRequeridoMarcado)"
+        };
+
+        var Ids = {
+            WarehouseId:0
+            , ArticleId: 0
+            , LotId:0
+        };
+
+        'use strict';
+        $(start);
+            let _fechaAuto = null;
+        function start() {
+            $("#btnSaveEntry").click(SaveExist);
+
+            $("#ArticleId").change(OnArticleChange);
+
+            $("#ExpirationDate").on("blur", function () {
+                if (_fechaAuto && $(this).val() === "") {
+                    $(this).val(_fechaAuto);
+                }
+            });
+        }
+
+          
+            function OnArticleChange() {
+
+                let itemId = $("#ArticleId").val();
+                if (!itemId) return;
+
+                showLoading(labels.processing);
+
+                $.ajax({
+                    url: urls.getInfoArticle,
+                    method: 'POST',
+                    cache: false,
+                    data: { ItemId: itemId },
+                    success: function (data) {
+
+                        hideLoading();
+
+                        if (data.Expire === true) {
+
+                            $("#divCaducidad").show();
+
+                            let today = new Date();
+                            let days = data.ExpirationDays ?? 0;
+
+                            today.setDate(today.getDate() + days);
+
+                            let yyyy = today.getFullYear();
+                            let mm = String(today.getMonth() + 1).padStart(2, '0');
+                            let dd = String(today.getDate()).padStart(2, '0');
+
+                            let fecha = `${yyyy}-${mm}-${dd}`;
+
+                            _fechaAuto = fecha;   
+                            $("#ExpirationDate").val(fecha);
+
+                        } else {
+
+                            $("#divCaducidad").hide();
+                            $("#ExpirationDate").val("");
+                            _fechaAuto = null;
+                        }
+                    },
+                    error: function () {
+                        hideLoading();
+                    }
+                });
+            }
+
+
+
+
+        function SaveExist() {
+            var Valide = true;
+
+            if ($('#WarehouseId').val() === '') {
+                Valide = false;
+            }
+            if ($('#ArticleId').val() === '') {
+                Valide = false;
+            }
+            if ($('#ToEntry').val() === '')
+            {
+                Valide = false;
+            }
+            else if (parseFloat($('#ToEntry').val()) < 0) {
+                    $('#ToEntry').val('')
+                    Valide = false;
+                }
+
+            if ($('#UnitCost').val() === '') {
+                Valide = false;
+            } if (parseFloat($('#UnitCost').val()) < 0) {
+                $('#UnitCost').val('')
+                Valide = false;
+            }
+
+            if ($('#Shelf').val() === '') {
+                Valide = false;
+            }
+
+            if (Valide == false) {
+                Alert(labels.ErrorRequeridoMarcado, "error");
+                return;
+            }
+
+
+            var model = {
+                WarehouseId: $('#WarehouseId').val(),
+                ArticleId: $('#ArticleId').val(),
+                Quantity: parseFloat($('#ToEntry').val()),
+                UnitCost: parseFloat($('#UnitCost').val()),
+                Shelf: $('#Shelf').val(),
+                Serie: $('#Serie').val(),
+                ExpirationDate: $('#ExpirationDate').val(),
+                BoxAverangeWeight: $('#BoxAverangeWeight').val()
+            };
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.EntryVale
+                , method: 'POST'
+                , cache: false
+                , data: model
+            });
+
+            request.done(function (data) {
+                if (data.R === 0) {
+                    Alert(data.Error, "error");
+                    hideLoading();
+                    return;
+                }
+                let _GenerateLabels = "@Html.Raw(GenerateLabels)";
+                if (_GenerateLabels === "true" || _GenerateLabels === 'True' || _GenerateLabels == true) {
+                             var url = "@Url.Action("GetLabelWitemByItem_Entry", "Labels", new { Id = "Id" })";
+                url = url.replace("Id", String(data.R));
+                window.open(url, '_blank');
+                }
+
+
+                hideLoading();
+                Alert(labels.successfullyProcessed, "success");
+                //$('#WarehouseId').val('').trigger('change');
+                //$('#ArticleId').val('').trigger('change');
+                //$('#ToEntry').val('');
+                $('#UnitCost').val('1');
+                $('#Shelf').val('A1');
+                $('#Serie').val('');
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Alert(labels.failConnectServer, "error");
+            });
+        }
+        </script>
+    }

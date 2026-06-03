@@ -1,0 +1,326 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.ControlDeskVM>
+
+@using ITNS.ERP.Localization
+@{
+    bool Admin = ViewBag.Admin;
+    int typeInventory = ViewBag.TypeInventoy;
+}
+<style>
+    /*.total-row {
+        background-color: yellow;
+    }*/
+    .row-group {
+        background-color: grey;
+    }
+</style>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="table-responsive">
+            <table id="dtControlS" class="table table-striped table-bordered table-sm ">
+
+                <thead class="thead-dark">
+                    <tr>
+                        @*<th>@Resource.BranchOffice</th>*@
+                        <th>@Resource.Group 1</th>
+                        <th>@Resource.Group 2</th>
+                        <th>@Resource.Group 3</th>
+                        <th>@Resource.Article</th>
+                        <th>@Resource.Description</th>
+                        @if (typeInventory!=5)
+                        {
+                            <th>@Resource.LastPurchaseCost</th>
+                        }
+
+                        @*<th>@Resource.InStock</th>*@
+                        <th>@Resource.Id</th>
+                        <th>@Resource.Lot</th>
+                        <th>@Resource.NoSerie</th>
+                        @if (typeInventory != 5)
+                        {
+                            <th>@Resource.InStock</th>
+                        }
+
+                        <th>@Resource.QuantityRecord</th>
+
+                        @if (typeInventory != 5)
+                        {
+                            <th>Cantidad Faltante</th>
+                            <th>Cantidad Sobrante</th>
+                            <th>Faltante $</th>
+                            <th>Sobrante $</th>
+                            if (ViewBag.Status == 5)
+                            {
+                                <th>@Resource.Concilation</th>
+                            }
+                            <th>@Resource.Count</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        
+
+                        //var groupedItems = Model
+                        //    .OrderBy(item => (bool)item.BitAudit)
+                        //    .ThenBy(item => item.LineProduct)
+                        //    .ThenBy(item => item.LineProduct2)
+                        //    .GroupBy(item => new
+                        //    {
+                        //        LineProduct = typeInventory == 4 ?
+                        //            ((bool)item.BitAudit ? item.LineProduct : item.LineProduct) :
+                        //            ((bool)item.bitPreInventory ? item.LineProduct : item.LineProduct + " " + item.DayNameGroup),
+                        //        GroupId = typeInventory == 4 ?
+                        //            ((bool)item.BitAudit ? item.GroupId : item.GroupId) :
+                        //            ((bool)item.bitPreInventory ? item.GroupId : item.GroupId),
+                        //        LineProduct2 = typeInventory == 4 ?
+                        //            ((bool)item.BitAudit ? item.LineProduct2 : null) :
+                        //            ((bool)item.bitPreInventory ? item.LineProduct2 + " " + item.DayNameSubGroup : null),
+                        //        GroupId2 = typeInventory == 4 ?
+                        //            ((bool)item.BitAudit ? item.SubGroupId : null) :
+                        //            ((bool)item.bitPreInventory ? item.SubGroupId : null),
+                        //        GroupId3 = typeInventory == 4 ? item.ThirdGroupId : null,
+                        //        DayId = typeInventory != 4 ? item.GroupNameId : null
+                        //    }); ;
+
+                        var groupedItems = Model
+                 .OrderBy(item => (bool)item.BitAuditGroup)
+                 .ThenBy(item => item.LineProduct)
+                 .ThenBy(item => item.LineProduct2)
+                 .ThenBy(item => item.LineProduct3)
+
+                 .GroupBy(item => new
+                 {
+                     LineProduct = typeInventory == 4 ?
+                         ((bool)item.BitAuditGroup ? item.LineProduct : item.LineProduct) :
+                         ((bool)item.bitPreInventoryGroup ? item.LineProduct : item.LineProduct + " " + item.DayNameGroup),
+                     GroupId = typeInventory == 4 ?
+                         ((bool)item.BitAuditGroup ? item.GroupId : item.GroupId) :
+                         ((bool)item.bitPreInventoryGroup ? item.GroupId : item.GroupId),
+
+                     LineProduct2 = typeInventory == 4 ?
+                         ((bool)item.BitAuditSubGroup ? item.LineProduct2 : null) :
+                         ((bool)item.bitPreInventorySubGroup ? item.LineProduct2 + " " + item.DayNameSubGroup : null),
+                     GroupId2 = typeInventory == 4 ?
+                         ((bool)item.BitAuditSubGroup ? item.SubGroupId : null) :
+                         ((bool)item.bitPreInventorySubGroup ? item.SubGroupId : null),
+
+
+                     LineProduct3 = typeInventory == 4 ?
+                         ((bool)item.BitAuditThirdGroup ? item.LineProduct3 : null) :
+                         ((bool)item.bitPreInventoryThirdGroup ? item.LineProduct3 + " " + item.DayNameSubGroup : null),
+
+                     GroupId3 = typeInventory == 4 ?
+                     ((bool)item.BitAuditThirdGroup ? item.ThirdGroupId : null) :
+                     ((bool)item.bitPreInventoryThirdGroup ? item.ThirdGroupId : null),
+
+
+
+                     DayId = typeInventory != 4 ? item.GroupNameId : null
+                 })
+                 .OrderBy(group => typeInventory == 4 ? group.Key.DayId : 0);
+
+
+
+
+
+
+
+
+
+                        foreach (var group in groupedItems.OrderByDescending(X => X.Key.LineProduct))
+                        {
+                           
+                            <tr class="abc ">
+                                <td colspan="16" class="row-group">
+
+                                    @(group.Key.GetType().GetProperty("LineProduct").GetValue(group.Key))  @(group.Key.GetType().GetProperty("LineProduct2").GetValue(group.Key)) @(group.Key.GetType().GetProperty("LineProduct3").GetValue(group.Key))
+                                    @*con estos hidden filtro*@
+                                    <input type="hidden" name="GroupId" value="@group.Key.GroupId" />
+                                    <input type="hidden" name="SubGroupId" value="@group.Key.GroupId2" />
+                                    <input type="hidden" name="GroupNameId" value="@group.Key.DayId" />
+                                    <input type="hidden" name="ThirdGroupId" value="@group.Key.GroupId3" />
+
+                                </td>
+
+                            </tr>
+
+                            var G1 = (group.Key.GetType().GetProperty("LineProduct").GetValue(group.Key)).ToString();
+                            var G2 = (group.Key.GetType().GetProperty("LineProduct2").GetValue(group.Key)==null?"": (group.Key.GetType().GetProperty("LineProduct2").GetValue(group.Key))).ToString();
+                            var G3 = (group.Key.GetType().GetProperty("LineProduct3").GetValue(group.Key)==null?"": (group.Key.GetType().GetProperty("LineProduct3").GetValue(group.Key))).ToString();
+
+                            var nameComplete = (G1+" " + G2+" " + G3).ToString().Trim();
+
+                            foreach (var subgroup in group)
+                            {
+
+
+                                <tr>
+                                    @*<td data-group-id="@(group.Key.GetType().GetProperty("LineProduct").GetValue(group.Key)) @(group.Key.GetType().GetProperty("LineProduct2").GetValue(group.Key))">
+                            @subgroup.Warehouse
+
+
+
+                        </td>*@
+                                    <td data-group-id="@(group.Key.GetType().GetProperty("LineProduct").GetValue(group.Key)) @(group.Key.GetType().GetProperty("LineProduct2").GetValue(group.Key)) @(group.Key.GetType().GetProperty("LineProduct3").GetValue(group.Key))">
+                                        @subgroup.LineProduct
+                                        <input type="hidden" name="Group" value="@subgroup.GroupId" />
+                                        <input type="hidden" name="warehouseId" value="@subgroup.InventoryId" />
+                                        <input type="hidden" name="BranchId" value="@subgroup.WarehouseId" />
+
+                                    </td>
+                                    <td>
+                                        @subgroup.LineProduct2
+
+                                        <input type="hidden" name="Group2" value="@subgroup.SubGroupId" />
+
+                                    </td>
+                                    <td>
+                                        @subgroup.LineProduct3
+
+                                        <input type="hidden" name="Group3" value="@subgroup.ThirdGroupId" />
+                                    </td>
+                                    <td>
+                                        @subgroup.Article
+                                    <input type="hidden" name="GroupDays" value="@subgroup.GroupNameId" />
+                                </td>
+                                <td>@subgroup.ArticleDescription</td>
+
+                                @if (typeInventory != 5)
+                                {
+                                    <td class="text-right">@string.Format("{0:c2}", @subgroup.UltimatePrice)</td>
+                                }
+
+                                @*<td class="text-right">@string.Format("{0}", Convert.ToInt32(@subgroup.CurrentQuantity))</td>*@
+                                <td>@string.Format("{0:n0}", @subgroup.LotItemFolio)</td>
+                                <td>@string.Format("{0:n0}", @subgroup.Lot)</td>
+                                <td>
+                                    @subgroup.Serie
+
+                                    <input type="hidden" name="IsSerialized_@subgroup.LotItemFolio" value="@subgroup.IsSerializer.ToString().ToLower()" />
+
+                                </td>
+                                @if (typeInventory != 5)
+                                {
+                                    <td class="text-right">@string.Format("{0}", Convert.ToInt32(@subgroup.CurrentQuantity))</td>
+                                }
+
+                                @*<td class="count1">@string.Format("{0:n0}", @subgroup.Count1)</td>*@
+
+                                <td id="@(nameComplete)_counts" class="count1 text-right" contenteditable="true">@string.Format("{0:n0}", @subgroup.Count1)</td>
+
+                                @if (typeInventory != 5)
+                                {
+                                    <td class="text-right">@string.Format("{0:n0}", @subgroup.Missing)</td>
+                                    <td class="text-right">@string.Format("{0:n0}", @subgroup.Spare)</td>
+                                    <td class="text-right" id="@(nameComplete)_missingMoney">
+                                        @string.Format("{0:c2}", @subgroup.MissingMoney)
+
+                                    </td>
+                                    <td class="text-right" id="@(nameComplete)_spareMoney">@string.Format("{0:c2}", @subgroup.SpareMoney)</td>
+                                    if (ViewBag.Status == 5)
+                                    {
+                                        <td>@string.Format("{0}", Convert.ToInt32(@subgroup.CountFinal))</td>
+                                    }
+                                    <td class="text-center">
+                                        @if (subgroup.CurrentQuantity == subgroup.Count1)
+                                        {
+                                            <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                        }
+                                        else
+                                        {
+                                            switch (subgroup.TrafficLightCount)
+                                            {
+
+                                                case 0:
+                                                    <span class="badge badge-warning"><i class="fa fa-exclamation-triangle"> A</i></span>
+                                                    break;
+                                                case 1:
+                                                    <span class="badge badge-success"><i class="fa fa-check"></i> C</span>
+                                                    break;
+                                                case 2:
+                                                    <span class="badge badge-danger"><i class="fa fa-close"></i> X</span>
+                                                    break;
+                                            }
+
+
+                                        }
+                                    </td>
+                                }
+
+
+                            </tr>
+                        }
+
+
+                        if (typeInventory != 5)
+                        {
+                            <tr class="total-row ">
+                                <td colspan="13">Total:</td>
+                                <td id="@(nameComplete)_missing" class="text-right">
+                                    @string.Format("{0:c2}", group.Sum(item => item.MissingMoney))
+
+                                    <input type="hidden" name="GroupId" value="@group.Key.GroupId" />
+                                    <input type="hidden" name="SubGroupId" value="@group.Key.GroupId2" />
+                                    <input type="hidden" name="GroupNameId" value="@group.Key.DayId" />
+                                    <input type="hidden" name="ThirdGroupId" value="@group.Key.GroupId3" />
+
+                                </td>
+                                <td id="@(nameComplete)_spare" class="text-right">
+                                    @string.Format("{0:c2}", group.Sum(item => item.SpareMoney))
+
+                                    <input type="hidden" name="GroupId" value="@group.Key.GroupId" />
+                                    <input type="hidden" name="SubGroupId" value="@group.Key.GroupId2" />
+                                    <input type="hidden" name="GroupNameId" value="@group.Key.DayId" />
+                                    <input type="hidden" name="ThirdGroupId" value="@group.Key.GroupId3" />
+                                </td>
+
+                                <td></td>
+                            </tr>
+
+                            <tr class="total-row">
+                                <td colspan="13">Diferencia a pagar:</td>
+                                <td id="@(nameComplete)_total" colspan="2" class="text-right">
+                                    @string.Format("{0:c2}", group.Sum(item => item.MissingMoney) - group.Sum(item => item.SpareMoney))
+                                    <input type="hidden" name="GroupId" value="@group.Key.GroupId" />
+                                    <input type="hidden" name="SubGroupId" value="@group.Key.GroupId2" />
+                                    <input type="hidden" name="GroupNameId" value="@group.Key.DayId" />
+                                    <input type="hidden" name="ThirdGroupId" value="@group.Key.GroupId3" />
+                                </td>
+                                <td></td>
+                            </tr>
+                            }
+                            else
+                            {
+                                
+                                   
+                                
+                            <tr class="total-count">
+                                <td colspan="7">Total Contado:</td>
+
+                                <td id="@(nameComplete)_count" colspan="2" class="text-right">
+
+
+                                    @string.Format("{0:n0}", group.Sum(item => item.Count1))
+                                    <input type="hidden" name="GroupId" value="@group.Key.GroupId" />
+                                    <input type="hidden" name="SubGroupId" value="@group.Key.GroupId2" />
+                                    <input type="hidden" name="GroupNameId" value="@group.Key.DayId" />
+                                    <input type="hidden" name="ThirdGroupId" value="@group.Key.GroupId3" />
+                                </td>
+
+                            </tr>
+                        }
+
+                    }
+
+                }
+                </tbody>
+                <tfoot>
+                    <tr></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

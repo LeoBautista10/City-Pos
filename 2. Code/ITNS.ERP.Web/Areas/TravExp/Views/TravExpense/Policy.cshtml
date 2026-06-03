@@ -1,0 +1,449 @@
+﻿@model ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBC", "Closed");
+
+    string Action = ViewBag.Action;
+
+}
+
+@using (Html.BeginForm(Action, "Closed", FormMethod.Post, new { id = "bankTransactionForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.BankId)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.TypePolyce)
+    @Html.Hidden("deleteItem")
+
+    @Html.HiddenFor(m => m.JsonCenterCost)
+
+    <div class="card ComplementT">
+        <a data-toggle="collapse" href="#BranchOfficeColap" aria-controls="BranchOfficeColap">
+            <div class="card-header bg-dark text-white">
+                @Resource.Expenses
+            </div>
+        </a>
+        <div class="collapse multi-collapse show" id="BranchOfficeColap">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label class="requiredform">@Resource.CostCenter</label>
+                            @Html.DropDownList("CostCenter", (IEnumerable<SelectListItem>)ViewBag.CostCenter, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.User</label>
+                            @Html.DropDownList("User", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div> 
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Expenses</label>
+                            @Html.TextBox("ExpenseAmount", "", new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Comments</label>
+                            @Html.TextBox("Comments", "", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group form-group-sm ">
+                            <br />
+                            <button type="button" class="btn btn-primary btn-xs margin-top" id="btnCCAdd">@Resource.Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table id="dtCenterCostExpense"
+                                   data-toggle="table"
+                                   data-unique-id="CostCenter"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true" data-field="CostCenter" class="justify-content-center">
+                                            @Resource.CostCenter
+                                        </th>
+                                        <th data-sortable="true" data-field="Department">
+                                            @Resource.Department
+                                        </th>
+                                        <th data-sortable="true" data-field="User">
+                                            @Resource.User
+                                        </th>
+                                        <th data-sortable="true" data-field="Expenses">
+                                            @Resource.Expenses
+                                        </th>
+                                        <th data-sortable="true" data-field="Comments">
+                                            @Resource.Comments
+                                        </th>
+                                        <th>
+                                        </th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.CC != null)
+                                        {
+                                            for (int i = 0; i < Model.CC.Count(); i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].IdCuentaContable)
+                                                        @Html.HiddenFor(a => a.CC[i].CostCenterId)
+                                                        @Html.HiddenFor(a => a.CC[i].UserId)
+                                                        @Html.HiddenFor(a => a.CC[i].CostCenter)
+                                                        @Html.DisplayTextFor(a => a.CC[i].CostCenter)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Department)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Department)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].User)
+                                                        @Html.DisplayTextFor(a => a.CC[i].User)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Expenses)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Expenses)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Comments)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Comments)
+                                                    </td>
+                                                    <td>
+                                                        <a class="btn btn-outline-warning btn-sm btn-delete PosItemDeleteRowCC" data-ref="@i"><i class="fas fa-trash"></i></a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="" class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Movements
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Concept, Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Concept, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Concept)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.DateBank)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ExchangeRate, Resource.ExchangeRate, new { @class = "" })
+                        @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control", @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.ExchangeRate)
+                    </div>
+                </div>
+            </div>
+            <table class="table table-condensed">
+                <tbody>
+                    <tr>
+                        <td>@Resource.Concept</td>
+                        <td>@Resource.Invoice</td>
+                        <td style="width:600px;">@Resource.Account</td>
+                        <td style="width:150px;">@Resource.Charge</td>
+                        <td style="width:150px;">@Resource.Payment1</td>
+                        <td>
+                            &nbsp;
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnLoadItem" value="Actualizar" />
+                        </td>
+                    </tr>
+                    <tr id="">
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Concept2, new { @class = "form-control form-control input-sm" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Reference, new { @class = "form-control form-control input-sm" })
+                        </td>
+                        <td>
+                            @Html.DropDownListFor(a => a.PolicyVM.Account, (IEnumerable<SelectListItem>)ViewBag.Accounts, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessage("Cuenta contable")
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td class="text-center">
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnAddItem" value="@Resource.Add" />
+                        </td>
+                    </tr>
+                    @if (Model.PolicyVM.PolicyItems != null)
+                    {
+                        for (int i = 0; i < Model.PolicyVM.PolicyItems.Count(); i++)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].MovementType)
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Concept)
+                                    @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].Concept)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Reference)
+                                    @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].Reference)
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Account)
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                    @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].Account) |
+                                    @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                </td>
+                                <td class="text-right">
+                                    @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount1, new { @class = "form-control form-control input-sm text-right" })
+                                </td>
+                                <td class="text-right">
+                                    @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                                </td>
+                                <td class="text-center">
+                                    <a class="btn btn-outline-warning btn-sm btn-delete" data-ref="@i"><i class="fas fa-trash"></i></a>
+                                </td>
+                            </tr>
+                        }
+                        <tr class="@(@Model.PolicyVM.PolicyItems.Select(a => a.Ammount1).Sum() != Model.PolicyVM.PolicyItems.Select(a => a.Ammount2).Sum() ? "bg-warning text-dark" : "bg-success text-white")">
+                            <td colspan="3"></td>
+                            <td class="text-right">
+                                @Model.PolicyVM.PolicyItems.Where(a => a.MovementType == 1).Select(a => a.Ammount1).Sum()
+                            </td>
+                            <td class="text-right">
+                                @Model.PolicyVM.PolicyItems.Where(a => a.MovementType == 2).Select(a => a.Ammount2).Sum()
+                            </td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+     $(start)
+
+        var dataValues = {
+             Action: "@Action"
+        };
+
+        var urls = {
+                GetTC:"@Url.Action("GetTC")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+
+        function start() {
+            $("#PolicyVM_Concept2").val('');
+            $("#PolicyVM_Account").val('');
+            $("#PolicyVM_Ammount").val('0');
+            $("#PolicyVM_Ammount2").val('0');
+            $('#PolicyVM_Account').val('').trigger('change');
+            $('#btnAddItem').click(addItem);
+            $('.btn-delete').click(markItem);
+            $('#btnSave').click(save);
+            $('.PosItemDeleteRowCC').click(DeleteBranchOffice);
+
+        }
+
+        function addItem() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+        function reloadAmount() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+        function markItem() {
+            $("#deleteItem").val($(this).attr("data-ref"));
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        function save() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("Policy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+
+        $('#btnLoadItem').click(function () {
+            reloadAmount();
+        });
+
+
+
+        $('#btnCCAdd').click(function (e) {
+            var length = $("#dtCenterCostExpense").bootstrapTable('getData').length;
+            var index = length + 1;
+            var row = [];
+            var CapExpense = 0;
+
+            var data = $('#dtCenterCostExpense').bootstrapTable('getData');
+            $.each(data, function (i, item) {
+                CapExpense += item.Expenses;
+            });
+            CapExpense += parseFloat($('#ExpenseAmount').val());
+
+            var CostCenter = $('#CostCenter option:selected').text().split('|')
+            var User = $('#User').val() == '' ? '' : $('#User option:selected').text().split('|')
+
+            var CostCenterCode = parseInt(CostCenter[0]) + ($('#User').val() == '' ? 0 : parseInt(User[0]));
+
+            row.push({
+                CostCenter: CostCenterCode + '',
+                UserId: $('#User').val() == '' ? '' : parseInt($('#User').val()),
+                User: $('#User').val() == '' ? '' : $('#User option:selected').text(),
+                CostCenterId: parseInt($('#CostCenter').val()),
+                Department: $('#CostCenter option:selected').text(),
+                Expenses: parseFloat($('#ExpenseAmount').val()),
+                Comments: $('#Comments').val()
+            });
+
+            if ($('#ExpenseAmount').val() == '' || $('#Comments').val() == '' || $('#Account').val() == '') {
+                alertModal(labels.information, '@Resource.Required', 'fa fa-times-circle');
+            }
+            else {
+                $.each(row, function (i, item) {
+                    var tbody = $('#dtCenterCostExpense>tbody');
+                    var index = tbody.children().length;
+                    var html = htmlToAddCC(
+                        index,
+                        $('#Account').val(),
+                        item.CostCenterId,
+                        item.UserId,
+                        item.CostCenter,
+                        item.Department,
+                        item.User,
+                        item.Expenses,
+                        item.Comments
+                    );
+                    $(html).appendTo(tbody);
+                });
+
+                $('.PosItemDeleteRowCC').click(DeleteBranchOffice);
+            }
+        });
+
+        function htmlToAddCC(index, IdCuentaContable, CostCenterId, UserId, CostCenter, Department, User, Expenses, Comments) {
+            var html = '';
+            html += '<tr class="ItemCC">';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].IdCuentaContable" value="' + IdCuentaContable + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].CostCenterId" value="' + CostCenterId + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].UserId" value="' + UserId + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].CostCenter" value="' + CostCenter + '" />';
+            html += CostCenter + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Department" value="' + Department + '" />';
+            html += Department + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].User" value="' + User + '" />';
+            html += User + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Expenses" value="' + Expenses + '" />';
+            html += Expenses + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Comments" value="' + Comments + '" />';
+            html += Comments + '</td>';
+            html += '<td>';
+            html += ' <a class="btn btn-outline-warning btn-sm btn-delete PosItemDeleteRowCC" data-ref="' + index + '"><i class="fas fa-trash"></i></a>';
+            html += '</td>';
+            html += '</tr>';
+
+            return html;
+        }
+
+        function DeleteBranchOffice(e) {
+
+            showLoading(labels.processing);
+            e.preventDefault();
+
+            var parent = $(this).parent().parent();
+            parent.remove();
+
+            var index = 0;
+            var tbody = $("#dtCenterCostExpense tbody tr.ItemCC");
+
+
+            $.each(tbody, function (a, b) {
+                var tr = $(b);
+                tr.attr('data-index', index);
+
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+                    var name = input.attr('name');
+
+                    if (id !== undefined) {
+                        id = id.replace(/\d+/, index);
+                    }
+
+                    if (name !== undefined) {
+                        name = name.replace(/\d+/, index);
+                    }
+
+                    input.attr('id', id).attr('name', name);
+                });
+                index++;
+
+            });
+            hideLoading();
+        }
+    </script>
+}
+
+

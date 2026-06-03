@@ -1,0 +1,170 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.PayJoyBalance.PayJoyBalanceVM
+@using ITNS.ERP.Localization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "POSPayJoyBalance", new { Area = "Sales" });
+    if(Action!="Create")
+    {
+        ViewBag.btnSearch = true;
+    }
+
+
+    IEnumerable<ITNS.ERP.Model.System.enums.Sales.POS.PayJoyBalanceItemStatus> Status = null;
+
+    IEnumerable<string> TransactionType = null;
+
+    if (Model!= null&& Model.Filters!=null)
+    {
+        Status = Model.Filters.Status;
+        TransactionType = Model.Filters.TransactionType;
+    }
+
+
+
+}
+<style>
+    .form-check-input {
+        position: static !important;
+        margin-top: 0px !important;
+        margin-left:0px !important;
+    }
+</style>
+
+@using (Html.BeginForm(Action, "POSPayJoyBalance", FormMethod.Post, new { id = "PayJoyBalanceForm", Area = "Sales", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.Action)
+
+    
+
+    if (Action != "Create")
+        {
+            @Html.Partial("PvHeader")
+            <br />
+            @Html.Partial("pvFilters")
+            <br />
+        }
+
+        if (Action == "Create")
+        {
+            @Html.Partial("pvUploadFile")
+    }
+    else
+    {
+        //
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtMesaControlPJ"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           @*data-cookie="true"
+                           data-cookie-id-table="dtMesaControlPJ"*@
+                           @*data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable"*@
+                              
+                               class="table  table-striped table-bordered table-sm "
+                               >
+                            <thead>
+                                <tr>
+
+
+
+                                    <th>
+                                        ¿Procesar?<br />
+                                        <input type="checkbox" id="checkAllToProcess">
+                                    </th>
+                                    <th data-sortable="true">@Resource.Status</th>
+                                    <th data-sortable="true">@Resource.Ticket</th>
+                                    <th>@string.Format("{0}", Resource.TransactionDate)</th>
+                                    <th>
+                                        Merchant<br /> name
+                                    </th>
+                                    <th>@Resource.BranchOffice</th>
+                                    <th>@Resource.Devices</th>
+                                    <th data-sortable="true">@Resource.TransactionType</th>
+                                    <th>Device family</th>
+                                    <th>@Resource.Model</th>
+                                    <th>IMEI</th>
+                                    <th>sales clerk id</th>
+                                    <th>sales clerk name</th>
+                                    <th>months</th>
+                                    <th>finance product</th>
+                                    <th>owed by PayJoy</th>
+                                    <th>owed by Citycell MX</th>
+                                    <th>@Resource.TotalAmount (POS)</th>
+                                    <th>@Resource.Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                @Html.Partial("pvPJBalanceTbody")
+
+                           
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    }
+
+
+}
+
+@section Scripts {
+
+    <script src="~/js/Areas/Sale/POS/PayJoyBalance/POS_PayJoyBalance.js?v=120"></script>
+
+    <script>
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , notificacion: "@Html.Raw(Resource.Notification1)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+
+        };
+
+        var urls = {
+            Search: "@Url.Action("Search")"
+        };
+
+        var dataValues = {
+            action: "@Html.Raw(Action)",
+            JsonStatus: "@Html.Raw(Json.Encode(Status))",
+            JsonTransactionType:'@Html.Raw(Json.Encode(TransactionType))'
+
+        };
+
+
+    </script>
+}

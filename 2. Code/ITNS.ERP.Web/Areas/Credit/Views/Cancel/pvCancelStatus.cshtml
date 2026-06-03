@@ -1,0 +1,100 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Model
+@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+}
+
+@{
+    if (Model.Credito_Estatus == EstatusCredito.Cancelado || Model.Credito_Estatus == EstatusCredito.TerminadoCancelado)
+    {
+        <div class="alert alert-danger text-center">
+            Este crédito fue cancelado. Folio @Model.FolioAutorizacion_Id.
+        </div>
+        return;
+    }
+
+    if (Model.Credito_Estatus.ToString().ToLower().Contains("cancelado") || Model.Credito_Estatus.ToString().ToLower().Contains("cancelacion"))
+    {
+
+        if (Model.Credito_Estatus == EstatusCredito.TerminadoCancelado)
+        {
+            <div class="alert alert-danger text-center">
+                Este crédito fue cancelado. Folio @Model.FolioAutorizacion_Id.
+            </div>
+            return;
+        }
+
+        if (Model.Credito_Estatus == EstatusCredito.CancelacionAprobada)
+        {
+            <div class="alert alert-danger text-center">
+                Se aprobó la cancelación de este crédito. Folio @Model.FolioAutorizacion_Id. Pendiente regresar el equipo al almacén.
+            </div>
+            return;
+        }
+
+
+    }
+
+
+
+    if (Model.FolioAutorizacion_Tipo == TipoFolioAutorizacion.CancelacionCredito)
+    {
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Terminado)
+        {
+            <div class="alert alert-danger text-center">
+                Este crédito fue cancelado. Folio @Model.FolioAutorizacion_Id.
+            </div>
+            return;
+
+        }
+
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Aprobado)
+        {
+            <div class="alert alert-danger text-center">
+                Se aprobó la cancelación de este crédito. Folio @Model.FolioAutorizacion_Id. Pendiente regresar el equipo al almacén.
+            </div>
+            return;
+        }
+
+        if (Model.FolioAutorizacion_Estatus == EstatusFolioAutorizacion.Pendiente)
+        {
+            <div class="alert alert-danger text-center">
+                Este crédito está en revisión en mesa de control. Folio @Model.FolioAutorizacion_Id. (@Model.FolioAutorizacion_Tipo)
+            </div>
+            return;
+
+        }
+
+    }
+
+
+    if (Model.PuedeCancelarse)
+    {
+
+        if (Model.Credito_Estatus == EstatusCredito.PreAutorizado || Model.Credito_Estatus == EstatusCredito.ActivoEnTiempo || Model.Credito_Estatus == EstatusCredito.ActivoRetraso)
+        {
+
+            <div class="text-center">
+                @Html.Partial("pvCancelLink", Model)
+            </div>
+
+        }
+    }
+    else
+    {
+        if (Model.FolioAutorizacion_Id > 0)
+        {
+            <div class="alert alert-danger text-center">
+                Este crédito está en revisión en mesa de control. Folio @Model.FolioAutorizacion_Id. (@Model.FolioAutorizacion_Tipo)
+            </div>
+            return;
+
+        }
+
+    }
+
+
+
+}

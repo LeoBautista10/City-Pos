@@ -1,0 +1,136 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ProviderP.PPInvoceWarVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Expenses + " " + Resource.Warehouse;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "ExpWarhouse", new { Area = "ProviderP" });
+
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("Create", "ExpWarhouse", FormMethod.Post, new { id = "InvoiceForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Hidden("InvoiceId", Model.FirstOrDefault().PP_CN_InvoiceId_FK)
+    @Html.Hidden("Expenses", Model.FirstOrDefault().InvoiceSubTotal / Model.Sum(s => s.KG_Day))
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <h4><b>@Resource.Invoice @Resource.Subtotal :</b> @string.Format("{0:c2}", Model.FirstOrDefault().InvoiceSubTotal)</h4>
+                </div>
+                <div class="col-md-3">
+                    <h4><b>@Resource.Total KG :</b> @string.Format("{0:n2}", Model.Sum(s => s.KG_Day))</h4>
+                </div>
+                <div class="col-md-3">
+                    <h4><b>@Resource.Expenses KG * @Resource.Day:</b> @string.Format("{0:c6}", Model.FirstOrDefault().InvoiceSubTotal / Model.Sum(s => s.KG_Day))</h4>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dt_PPInvoiceWar"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dt_PPInvoice"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Article
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateStart
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateEnd
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Total KG
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Days
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Total KG * @Resource.Days
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Total   @Resource.Expenses
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.POFolio
+                                            </td>
+                                            <td>
+                                                @item.Article
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.StartDate)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n2}", item.Total)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:n0}", item.Day)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:n2}", item.KG_Day)
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:c2}", item.KG_Day * (Model.FirstOrDefault().InvoiceSubTotal / Model.Sum(s => s.KG_Day)))
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    <script>
+  
+        $("#btnSave").click(function () {
+            showLoading('@Resource.Processing');
+            $('#btnSave').hide();
+            $('#InvoiceForm').submit();
+        });
+
+    </script>
+}

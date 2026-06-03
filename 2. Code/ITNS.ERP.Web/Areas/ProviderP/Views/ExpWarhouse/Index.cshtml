@@ -1,0 +1,419 @@
+@model IEnumerable<ITNS.ERP.Web.ViewModels.ProviderP.PPInvoiceVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Portal" + "-" + Resource.Invoices + " | " + Resource.Warehouse;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    string Color = "";
+    DateTime DateStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime DateEnd = DateStart.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("Index", "ExpWarhouse", FormMethod.Post, new { id = "InvoiceForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Provider", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="ProviderVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Status", Resource.Status, new { @class = "control-label" })
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="StatusVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("Currency", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="CurrencyVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("GroupId", Resource.Group, new { @class = "control-label" })
+                        @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        <span id="GroupIdVal" class="field-validation-error"></span>
+                    </div>
+                </div> 
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dt_PPInvoice"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dt_PPInvoice"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.File
+                                    </th>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true" data-halign="center" data-align="center">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Transmitter
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total KG
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date<br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateStart
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateEnd
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true"> 
+                                        @Resource.Expenses<br />
+                                        KG/@Resource.Day
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @foreach (var file in item.InvoiceFileName)
+                                            {
+                                                if (item.FromPortalP)
+                                                {
+                                                    if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                    {
+                                                        <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-danger btn-xs dowloadfilePDF " title="PDF">
+                                                            <i class="fa fa-file-pdf"></i>
+                                                        </a>
+                                                    }
+                                                    else if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                    {
+                                                        <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" title="XML">
+                                                            <i class="fa fa-file-code"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" title="@Resource.Other">
+                                                            <i class="fa fa-file"></i>
+                                                        </a>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                            <i class="fa fa-file-pdf"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                        if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                            <i class="fa fa-file-code"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                            <i class="fa fa-file"></i>
+                                                        </button>
+                                                    }
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (item.POId.Count == 0)
+                                        {
+                                            if (item.Warehouse == "")
+                                            {
+                                            <button class="btn btn-outline-primary btn-xs" type="button" onclick="AddInformation(@item.ID)">@Resource.Capture</button>
+                                            }
+                                            else if (item.PPInvoiceWAR.Count == 0)
+                                            {
+                                            <a href="@Url.Action("Create", "ExpWarhouse", new { item.ID, Area = "ProviderP" })" class="btn btn-outline-success btn-xs">@Resource.Create @Resource.Expenses</a>
+                                            }
+                                            else
+                                            {
+                                            <a href="@Url.Action("Detail", "ExpWarhouse", new { item.ID, Area = "ProviderP" })" class="btn btn-outline-success btn-xs">@Resource.Detail @Resource.Expenses</a>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch (item.StatusID)
+                                        {
+                                            case 1:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 2:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-info";
+                                                break;
+                                            case 5:
+                                                Color = "badge-success";
+                                                break;
+                                            case 6:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 7:
+                                                Color = "badge-success";
+                                                break;
+                                            case 9:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 11:
+                                                Color = "badge-dark";
+                                                break;
+                                            case 12:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 13:
+                                                Color = "badge-danger";
+                                                break;
+                                        }
+                                        <h6 class="no-margin no-padding">
+                                            <span class="badge @Color">@item.Status</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        @item.Invoice
+                                    </td>
+                                    <td>
+                                        @item.ProviderName
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Amount)
+                                    </td>
+                                    <td>
+                                        @item.TypeCoin
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Rate)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.InvoiceDate)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.STARTWarehouseDate)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:yyyy-MM-dd}", item.ENDWarehouseDate)
+                                    </td>
+                                    <td>
+                                        @item.Warehouse
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c6}", item.ExpenseWar)
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}  
+
+<div class="modal fade" id="MWarehouseCapture" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <input type="hidden" id="InvoiceID"/>
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Capture</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("STARTWarehouseDate", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.StartDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("ENDWarehouseDate", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true, @value = ViewBag.EndDate })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("WarehouseID", Resource.Warehouse, new { @class = "control-label" })
+                        @Html.DropDownList("WarehouseID", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="ProviderVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-success btn-xs" id="btnSaveCom">@Resource.Save</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { 
+    <script>
+        var urls = { 
+            DownloadFile:"@Url.Action("DownloadFile",new { ID="ID"})",
+            SaveInfo: "@Url.Action("SaveInfo")"  
+        }; 
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,Cancel: "@Html.Raw(Resource.Cancel)"
+            ,AutInvoice: "@Html.Raw(Resource.AutInvoice)"
+            ,AutQuestion: "@Html.Raw(Resource.AutQuestion)"
+            ,RejInvoice: "@Html.Raw(Resource.RejInvoice)"
+            ,RejQuestion: "@Html.Raw(Resource.RejQuestion)"
+        };
+
+        function AddInformation(Id)
+        {
+            showLoading(labels.processing);
+            $('#MWarehouseCapture').appendTo("body").modal("show");
+            $('#InvoiceID').val(Id);
+            hideLoading();
+        }
+
+        $("#btnSaveCom").click(function () {
+            showLoading(labels.processing);
+
+            var model = {
+                PPInvoiceId: $("#InvoiceID").val(),
+                STARTWarehouseDate: $("#STARTWarehouseDate").val(),
+                ENDWarehouseDate: $("#ENDWarehouseDate").val(),
+                WarehouseID: $("#WarehouseID").val(),
+            };
+
+            var request = $.ajax({
+                url: urls.SaveInfo
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+                    $("#btnSearch").click();
+
+                } else {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        });
+
+        $("#btnSearch").click(function () { 
+            $('#InvoiceForm').submit();
+        });
+    </script>
+}

@@ -1,0 +1,102 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.UserVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Roles + " " + Resource.By + " " + Resource.User;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("RoleByUser", "Roles", FormMethod.Post, new { Id = "RoleByUserForm", Area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <br />
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+            </div>
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    @Html.Label(Resource.Role)
+                    @Html.DropDownList("Role", (IEnumerable<SelectListItem>)ViewBag.Role, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+                <div class="col-md-2">
+                    @Html.Label(Resource.User)
+                    @Html.DropDownList("User", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtRoles"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-cookie="true"
+                               data-cookie-id-table="dtSyncPOL"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th>@Resource.Role</th>
+                                    <th>@Resource.User</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.OrderBy(a => a.Role))
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.Role
+                                            </td>
+                                            <td>
+                                                @if (item.Users != null)
+                                                {
+                                                    <ul>
+                                                        @foreach (var user in item.Users.OrderBy(a => a))
+                                                        {
+                                                            <li>
+                                                                @user
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#RoleByUserForm").submit();
+        });
+    </script>
+}

@@ -1,0 +1,120 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Device Enrollment";
+}
+
+<style>
+    td {
+        vertical-align:top;
+    }
+</style>
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body" id="endpoints-container">
+        <label for="Id">IMEI</label>
+        <input id="Id" class="form-control" type="text" name="Id" value="359488357980162" />
+
+        <br />
+
+        <input class="btn btn-primary btn-sm" type="button" value="Verificar" onclick="Do()" />
+
+        <br/><br/>
+
+        <div id="ServiceResult"></div>
+
+    </div>
+</div>
+
+
+
+
+
+@section Scripts {
+
+    <script>
+
+        async function RequestDataPOST(formData, url) {
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                return { error: error };
+            }
+        }
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: formData,
+                });
+                const result = await response.json();
+                callback(result);
+            } catch (error) {
+                callback({ Error: error });
+            }
+        }
+
+
+        async function Do() {
+            let pretty = "";
+            showLoading("Procesando...");
+            document.getElementById('ServiceResult').innerHTML = `<pre>${pretty}</pre>`;
+            data = await SearchForEnroll();
+            pretty = JSON.stringify(data, null, 2);
+            //switch (document.getElementById("EnrollAction").value) {
+            //    case "SearchForEnroll":
+            //        break;
+            //    default:
+            //        break;
+            //}
+            hideLoading();
+            document.getElementById('ServiceResult').innerHTML = `<pre>${pretty}</pre>`;
+        }
+
+        async function SearchForEnroll() {
+            var _IMEI = document.getElementById("Id").value;
+            const formData = new FormData();
+            formData.append("imei", _IMEI);
+            formData.append("CurrentUserWarehouseId", "20");
+            return await RequestDataPOST(formData, '/Credit/CreditPOS/SearchForEnroll');
+        //    CRE_RequestData(formData, '/Credit/CreditPOS/SearchForEnroll', function (response) {
+        //        hideLoading();
+        //        showResponse(response);
+        //        console.log(response);
+        //    });
+        }
+
+        function EnrollDevice() {
+            var _IMEI = document.getElementById("Id").value;
+            const formData = new FormData();
+            formData.append("imei", _IMEI);
+            formData.append("CandadoId", "20");
+            CRE_POS_RequestData(formData, '/Credit/CreditPOS/EnrollDevice', function (response) {
+                hideLoading();
+                showResponse(response);
+                console.log(response);
+            });
+        }
+
+
+        function showResponse(response) {
+            let content = "";
+            Object.entries(response).forEach(([clave, valor]) => {
+                content += `${clave}: ${valor} <br/>`;
+            });
+            document.getElementById("ServiceResult").innerHTML = content;
+
+        }
+
+    </script>
+
+}
+

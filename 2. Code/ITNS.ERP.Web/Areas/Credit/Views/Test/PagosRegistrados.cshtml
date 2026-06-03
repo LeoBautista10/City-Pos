@@ -1,0 +1,154 @@
+﻿
+@{
+    ViewBag.Title = "PagosRegistrados";
+    var TransaccionesPOSData = "[]";
+    if (!string.IsNullOrEmpty(ViewBag.TransaccionesPOSData))
+    {
+        TransaccionesPOSData = ViewBag.TransaccionesPOSData;
+    }
+
+    ViewBag.btnSave = true;
+    ViewBag.btnSearch = true;
+
+}
+
+<style>
+    table#PagosRegistrados tbody tr td { cursor: pointer;}
+</style>
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <input type="date" name="fi" class="form-control" id="fi" value="@ViewBag.fi"/>
+            </div>
+            <div class="col-md-6">
+                <input type="date" name="ff" class="form-control" id="ff" value="@ViewBag.ff"/>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-2">
+                <p>Pagos Registrados</p>
+
+                @if (!string.IsNullOrEmpty(ViewBag.PagosRegistrados))
+                {
+                    <div class="table-responsive">
+                        @Html.Raw(ViewBag.PagosRegistrados)
+                    </div>
+                }
+            </div>
+            <div class="col-md-10">
+                @if (!string.IsNullOrEmpty(ViewBag.TiempoTranscurrido))
+                {
+                    <p>Tiempo Transcurrido</p>
+                    <div class="table-responsive">
+                        @Html.Raw(ViewBag.TiempoTranscurrido)
+                    </div>
+                }
+                <p>Transacciones POS</p>
+                <div class="table-responsive" id="TransaccionesPOSContainer">
+                    @if (!string.IsNullOrEmpty(ViewBag.TransaccionesPOS))
+                    {
+                        @Html.Raw(ViewBag.TransaccionesPOS)
+                    }
+                </div>
+                <br /><br />
+                @if (!string.IsNullOrEmpty(ViewBag.Tb_Cre_Pagos))
+                {
+                    <p>Tb_Cre_Pagos</p>
+                    <div class="table-responsive">
+                        @Html.Raw(ViewBag.Tb_Cre_Pagos)
+                    </div>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+
+        
+        var TransaccionesPOSData = @Html.Raw(TransaccionesPOSData);
+
+        function copyToExcel() {
+            const excelFormattedString = TransaccionesPOSData
+                .map(row => row.join("\t"))
+                .join("\n");
+
+            navigator.clipboard.writeText(excelFormattedString)
+                .then(() => {
+                    $("#btnSave").addClass("btn-success");
+                    $("#btnSave").addClass("text-white");
+                    setTimeout(function () {
+                        $("#btnSave").removeClass("btn-success");
+                        $("#btnSave").removeClass("text-white");
+                    }, 1000)
+                })
+                .catch(err => {
+                    console.error("Failed to copy data: ", err);
+                    $("#btnSave").addClass("btn-danger");
+                });
+        }
+
+        function VerDetalle(Credito, Fecha) {
+            document.location = "/Credit/Test/PagosRegistrados/?id=" + Credito + "&dt=" + Fecha;
+        }
+
+        function MostrarTransaccionesPOS() {
+
+            var innerHTML = "Sin información para mostrar.";
+
+            var headers = "Credito,Created_Date,SAPOS_Id,Cat_CompanyId_FK,Folio,RetailTypeSaleId_FK,Cat_BranchOfficeId_FK,Cat_CustomerId_FK,Subtotal,Total,Created_User,Status".split(",");
+
+            if (TransaccionesPOSData.length > 0) {
+                innerHTML = "";
+                innerHTML += "<table id='TransaccionesPOS'>";
+                innerHTML += "<thead><tr>";
+                headers.forEach(element => {
+                    innerHTML += "<th>" + element + "</th>";
+                });
+                innerHTML += "</thead></tr>";
+                TransaccionesPOSData.forEach(element => {
+                    innerHTML += "<tbody><tr>";
+                    for (const prop in element) {
+                        innerHTML += "<td>" + element[prop] + "</td>";
+                    }
+                    innerHTML += "</tbody></tr>";
+                });
+                innerHTML += "</table>";
+                document.getElementById("TransaccionesPOSContainer").innerHTML = innerHTML;
+            }
+
+        }
+
+        function Init() {
+            MostrarTransaccionesPOS();
+            var tablas = document.querySelectorAll("table");
+            tablas.forEach(element => {
+                element.classList.add("table-bordered");
+                element.classList.add("table-hover");
+            });
+            $("#btnSearch").on("click", function () {
+                document.location = "/Credit/Test/PagosRegistrados/?fi=" + document.getElementById("fi").value + "&ff=" + document.getElementById("ff").value;
+            })
+            $("#btnSave").on("click", function () {
+                copyToExcel();
+            })
+        }
+
+        document.addEventListener("DOMContentLoaded", Init);
+
+    </script>
+    
+}
+

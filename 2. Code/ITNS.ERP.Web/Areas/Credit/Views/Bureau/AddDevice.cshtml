@@ -1,0 +1,272 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Devices", "Bureau", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm("AddDevice", "Bureau", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+           Registro de celular a buró interno
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.PhoneNumber *</label>
+                        <input class="form-control integer" type="text" name="Numero" id="numero" required style="text-transform:uppercase" autocomplete="off" minlength="10" maxlength="10">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        <label>Tipo Celular *</label>
+                        <select name="TipoCelular" class="form-control" required>
+                            <option value="iPhone">iPhone</option>
+                            <option value="Android" selected>Android</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Brand *</label>
+                        <input class="form-control" type="text" name="Marca" id="marca" required style="text-transform:uppercase" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Model *</label>
+                        <input class="form-control" type="text" name="Modelo" id="modelo" required style="text-transform:uppercase" autocomplete="off" />
+                    </div>
+
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group form-group-sm">
+                        <label>IMEI *</label>
+                        <input class="form-control" type="text" name="IMEI1" id="imei1" required maxlength="19" style="text-transform:uppercase" autocomplete="off" onblur="validarIMEI()" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+
+                    <div class="form-group form-group-sm">
+                        <label>Confirmar IMEI *</label>
+                        <input class="form-control" type="text" name="IMEI2" id="imei2" required maxlength="19" style="text-transform:uppercase" autocomplete="off" onblur="validarIMEI()" />
+                    </div>
+
+                </div>
+
+
+
+                <div class="col-md-6">
+
+                    <div class="form-group form-group-sm">
+                        <label>Comentario *</label>
+                        <textarea class="form-control" id="comentario" name="ComentarioIngreso" required></textarea>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="form-group form-group-sm">
+                        <label>¿Bloqueo administrativo?</label>
+                        <br />
+                        <input type="checkbox" name="bloqueo_administrativo" id="chkBloqueo" value="true" />
+                    </div>
+
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+    
+}
+
+@Html.Partial("pvModalAddDevice")
+
+@section Scripts {
+    <script>
+
+        var clienteId = 0;
+
+        var buscar_por_tipo = 'telefono';
+        var valor_buscar_por = '';
+
+        $(function () {
+            $('input[name="tipo"]').on("click", function () {
+                buscar_por_tipo = $(this).val();
+                valor_buscar_por = '#buscar_por_' + $(this).val();
+                $('.buscar').prop("disabled", true);
+                $('#buscar_por_' + $(this).val()).prop("disabled", false).focus();
+                $("#detalle-celulares").html('');
+            });
+
+
+
+            $('#telefono_registrado').focus();
+
+
+            $('#buscar_por_telefono').keypress(function (e) {
+                if (e.key === "Enter") {
+                    BuscarCelulares();
+                    e.preventDefault();
+                }
+            });
+
+
+            $("#btnAgregarCliente").on("click", function () {
+                AgregarCeuluar();
+            });
+
+            $("#btnSave").click(function () {
+                if (!validarIMEI()) {
+                    return;
+                }
+
+                var comentario = $("#comentario").val().trim();
+
+                if (comentario.length == 0) {
+                    $("#comentario").addClass("border border-danger");
+                    return;
+                }
+
+
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#btnSave").hide();
+                $('.infoReadOnly').prop('disabled', false);
+                $("#frmParameter").submit();
+            });
+
+            $("#btnSearch").click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                BuscarClientes();
+            });
+
+
+            $(`input[value="telefono"]`).click();
+
+        });
+
+
+
+
+        function BuscarCelulares() {
+
+            $("#detalle-celulares").html('');
+
+            var request = $.ajax({
+                url: "/Credit/Bureau/BuscarCelulares"
+                , method: 'POST'
+                , cache: false
+                , data: { tipo: buscar_por_tipo, valor: $(valor_buscar_por).val()}
+            });
+
+            request.done(function (data) {
+                if (data === null) {
+                    return;
+                }
+
+                var no_records = `<tr class="no-records-found"><td colspan="4">No se encontraron registros que coincidan</td></tr>`;
+
+                $("#detalle-celulares").append(no_records);
+                for (var i = 0; i < data.length; i++) {
+                    var link = `<a href="javascript:;" data-ref="` + data[i].Id + `" class="btn btn-outline-info btn-xs agregar-celular" role="button" title="agregar"><i class="fas fa-plus-circle"></i></a>`;
+                    var tr = `<tr><td>` + link + `</td><td>` + data[i].Telefono + `</td></tr>`;
+                    $("#detalle-celulares").append(tr);
+                }
+
+                hideLoading();
+
+                if (data.length > 0) {
+                    var $tr = $(`tr[class="no-records-found"]`);
+                    $tr.hide();
+                }
+
+                bootstrapTable();
+
+                $('.agregar-celular').on("click", function () {
+
+                    clienteId = $(this).attr("data-ref");
+
+                    var $row = $(this).closest("tr"),
+                        $nombre = $row.find("td:nth-child(2)"),
+                        curp = $row.find("td:nth-child(3)"),
+                        $telefono = $row.find("td:nth-child(4)");
+                        
+
+                    $("#nombre_cliente").text($nombre.text());
+                    $("#curp_cliente").text(curp.text());
+                    $("#telefono_cliente").text($telefono.text());
+
+
+
+                    $("#modalNewCustomer").appendTo('body').modal('show');
+                });
+
+
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+
+        }
+
+        function AgregarCliente() {
+
+            var bloqueo = $("#chkBloqueo").is(':checked');
+            var comentario = $("#comentario").val().trim();
+
+            if (comentario.length == 0) {
+                $("#comentario").addClass("border border-danger");
+                return;
+            }
+
+
+            var request = $.ajax({
+                url: "/Credit/Bureau/AgregarCliente"
+                , method: 'POST'
+                , cache: false
+                , data: {ClienteId : clienteId, Comentario: comentario, Bloqueo: bloqueo }
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                document.location = '/Credit/Bureau/Customers';
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+
+        }
+
+        function validarIMEI() {
+            return validar_dos_campos("imei1", "imei2");
+        //    $("#imei1").removeClass("border border-danger");
+        //    $("#imei2").removeClass("border border-danger");
+        //    var imei1 = $("#imei1").val().trim();
+        //    var imei2 = $("#imei2").val().trim();
+        //    if (imei1 != imei2) {
+        //        result = false;
+        //        $("#imei1").addClass("border border-danger");
+        //        $("#imei2").addClass("border border-danger");
+        //    }
+        //    return result;
+        }
+
+
+    </script>
+}

@@ -1,0 +1,400 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+
+    ViewBag.BtnSearch = true;
+    ViewBag.btnGeneric = true;
+
+    string Action = ViewBag.Action;
+
+    string c1 = ViewBag.Classification1;
+    string c2 = ViewBag.Classification2;
+    string c3 = ViewBag.Classification3;
+    string c4 = ViewBag.Classification4;
+    string c5 = ViewBag.Classification5;
+    string c6 = ViewBag.Classification6;
+    string c7 = ViewBag.Classification7;
+
+    bool IsMayoreo = ViewBag.IsMayoreo==null?Model.POSMayoreo : ViewBag.IsMayoreo;
+    string ActionRed= "Index";
+    if (IsMayoreo)
+    {
+        ActionRed = "PriceListMayoreo";
+    }
+    ViewBag.btnExitUrl = Url.Action(ActionRed, "PriceList", new { Area = "Catalog" });
+}
+
+@using (Html.BeginForm(Action, "PriceList", FormMethod.Post, new { id = "catalogForm", Area = "Catalog", @class = "form-horizontal", role = "form" }))
+{
+
+    <div class="card " id="cardGeneralData">
+        <a data-toggle="collapse" href="#CollapseGralData" aria-controls="CollapseGralData">
+            <div class="card-header bg-dark text-white">
+                @Resource.GeneralData
+            </div>
+        </a>
+
+        <div class="collapse  show" id="CollapseGralData">
+            <div class="card-body">
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true)
+                @Html.HiddenFor(m => m.Id)
+                @Html.HiddenFor(m => m.ParentPriceListId)
+                @Html.HiddenFor(m => m.Clone)
+                @Html.HiddenFor(m=>m.Action)
+                @*@Html.HiddenFor(m=>m.IsThisAPriceList)*@
+
+                <div class="row">
+                    @if (Action != "Create")
+                    {
+                        <div class="col-md-2 sol-sm-12">
+                            <div class="form-grou">
+                                @Html.LabelFor(m => m.Folio, Resource.Folio, new { @class = " control-label requiredform" })
+                                @Html.TextBoxFor(m => m.Folio, new { @class = "form-control " })
+                                @Html.ValidationMessageFor(m => m.Folio)
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-3">
+                        <div class="form-grou">
+                            @Html.LabelFor(m => m.Name, Resource.Name, new { @class = "control-label requiredform" })
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control " })
+                            @Html.ValidationMessageFor(m => m.Name)
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.DateStart, Resource.DateStart, new { @class = "requiredform " })
+                            <div class="input-group date today">
+                                @Html.TextBoxFor(m => m.DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.DateStart)
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.DateEnd, Resource.DateEnd, new { @class = "requiredform " })
+                            <div class="input-group date today">
+                                @Html.TextBoxFor(m => m.DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.DateEnd)
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Active, Resource.Active, new { @class = "control-label" })
+                            @Html.CheckBoxFor(m => m.Active, new { @class = "form-control", @checked = "checked" })
+                            @Html.ValidationMessageFor(m => m.Active)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+
+                        @Html.LabelFor(m => m.IsThisAPriceList, Resource.Type, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.IsThisAPriceList, true, new { @class = "IsThisAPriceList", id = "ZeroRateYes" })
+                                <label for="ZeroRateYes">@Resource.PriceList</label>
+                                @Html.RadioButtonFor(m => m.IsThisAPriceList, false, new { @class = "IsThisAPriceList", id = "ZeroRateNO" })
+                                <label for="ZeroRateNO">@Resource.DiscountList</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.IsThisAPriceList)
+                    </div>
+                    <div class="col-md-3">
+
+                        @Html.LabelFor(m => m.POSMayoreo, Resource.ApplayTo, new { @class = "requiredform" })
+                        <div class="RadioCheckboxStyle infoReadOnly">
+                            <div class="radio">
+                                @Html.RadioButtonFor(m => m.POSMayoreo, true, new { @class = "POSMayoreo", id = "POSMayoreoYes" })
+                                <label for="POSMayoreoYes"> @(ViewBag.InEnglish == true ? Resource.Sale : Resource.Wholesale)</label>
+                                @Html.RadioButtonFor(m => m.POSMayoreo, false, new { @class = "POSMayoreo", id = "POSMayoreoNO" })
+                                <label for="POSMayoreoNO">POS</label>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(a => a.IsThisAPriceList)
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Name, Resource.Description, new { @class = "control-label" })
+                            @Html.TextAreaFor(m => m.Description, 3, 3, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Description)
+
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <br />
+ 
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Articles
+            </div>
+
+            <div class="card-body">
+                @*@if (Action == "AddPrices")
+                {*@
+                <div class="row" id="divSearchImputs">
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Group 1</label>
+                            @Html.DropDownList("Group", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Group 2</label>
+                            @Html.DropDownList("SubgroupId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Group 3</label>
+                            @Html.DropDownList("Group3Id", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox filter-select" })
+                        </div>
+                    </div>
+
+
+
+
+                    @if (c6 != null && c6 != Resource.Type)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c6</label>
+                                @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select, new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c7 != null && c7 != Resource.Class)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c7</label>
+                                @Html.DropDownList("Class", (IEnumerable<SelectListItem>)ViewBag.Class, Resource.Select, new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c1 != null && c1 != Resource.Classification1)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c1</label>
+                                @Html.DropDownList("Cl1", (IEnumerable<SelectListItem>)ViewBag.Cl1, Resource.Select, new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c2 != null && c2 != Resource.Classification2)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c2</label>
+                                @Html.DropDownList("Cl2", (IEnumerable<SelectListItem>)ViewBag.Cl2, Resource.Select, new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @*@if (c3 != null && c3 != Resource.Classification3)
+        {
+            <div class="col-md-2">
+                <div class="form-group form-group-sm">
+                    <label>@c3</label>
+                    @Html.DropDownList("Cl3", (IEnumerable<SelectListItem>)ViewBag.Cl3, Resource.Select, new { @class = "form-control comboBox" })
+                </div>
+            </div>
+        }*@
+                    @if (c4 != null && c4 != Resource.Classification4)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c4</label>
+                                @Html.DropDownList("Cl4", (IEnumerable<SelectListItem>)ViewBag.Cl4, Resource.Select, new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                    }
+                    @if (c5 != null && c5 != Resource.Classification5)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group form-group-sm">
+                                <label>@c5</label>
+                                @Html.DropDownList("Cl5", (IEnumerable<SelectListItem>)ViewBag.Cl5, Resource.Select, new { @class = "form-control comboBox " })
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Article</label>
+                            @Html.DropDownList("ItemId", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+                  
+
+
+
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+
+                            <div class="fixed-table-toolbar">
+
+                                <div class="float-right search input-group col-sm-2">
+                                    <div class="input-group-append"><span class="input-group-text"> <i class="fas fa-search"></i></span></div><input class="form-control" id="search" type="text" placeholder="Buscar">
+                                    <div></div>
+                                </div>
+                            </div>
+                            <table id="dtPriceListItems" class="table table-striped table-bordered table-sm ">
+                                @*<table id="dtPriceListItems"
+                                     data-pagination="true"
+                                     data-page-size="100"
+                                     data-page-list="[5, 10, 25, 50, 100, 200]"
+                                     data-show-export="true"
+                                     data-show-columns="true"
+                                     data-cookie="true"
+                                     data-cookie-id-table="dtPriceListItems"
+                                     data-row-style="rowStyle"
+                                     data-toggle="table"
+                                     data-click-to-select="true"
+                                     data-select-item-name="state"
+                                     data-search="true"
+                                        class="bootstrapTable">
+                                    <thead>
+                                *@
+
+                                <thead class="thead-dark">
+
+                                    <tr>
+
+                                        <th id="thActions" class="text-center"></th>
+                                        <th data-field="Cat_ItemId">
+                                            @Resource.Article
+                                        </th>
+
+                                        @if (Action == "AddPrices")
+                                        {
+                                            <th data-field="Group">@Resource.Group 1</th>
+                                            <th data-field="SubGroup" data-filter-control="input">@Resource.Group 2</th>
+                                            <th data-field="SubGroup" data-filter-control="input">@Resource.Group 3</th>
+                                            if (c6 != null && c6 != Resource.Type)
+                                            {
+                                                <th data-field="Type" data-filter-control="select">
+                                                    <label>@c6</label>
+                                                </th>
+
+                                            }
+                                            if (c7 != null && c7 != Resource.Class)
+                                            {
+                                                <th data-field="Class" data-filter-control="select">
+                                                    <label>@c7</label>
+                                                </th>
+                                            }
+
+
+                                            <th data-field="OldPrice">
+                                                @Resource.Price
+                                            </th>
+                                            <th>
+                                                @Resource.Movement
+                                            </th>
+                                            <th>
+                                                @string.Format("{0} {1}", Resource.New, Resource.Price)
+
+                                                <div class="input-group">
+                                                    <div class="input-group-append">
+
+                                                        <select id="typeChangeParameter">
+                                                            <option value="money">$</option>
+                                                            <option value="percentage">%</option>
+
+                                                        </select>
+
+                                                    </div>
+                                                    <input id="GralPrice" type="number" class="form-control numeric text-right" onkeypress="GralPriceKeyPress(event)" />
+
+
+                                                </div>
+
+
+                                            </th>
+                                        }
+                                        else
+                                        {
+                                            <th>
+                                                @Resource.Price
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @Html.Partial("pvPriceListTbody")
+
+
+
+                                </tbody>
+
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    
+
+
+
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Catalog/PriceList/PriceList.js?v=111"></script>
+    <script src="~/js/Areas/sharedJs/Groups.js"></script>
+    <script>
+       var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+           , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+           , search: "@Html.Raw(Resource.Search)"
+
+        };
+
+        var datavalues = {
+            Action: "@Html.Raw(Action)"
+           ,IsMayoreo: "@Html.Raw(IsMayoreo)"
+        }
+        var urls = {
+              GetSubGroups: "@Url.Action("GetSubGroups", "ArticleSubGroup", new { area= "Catalog" })"
+            , GetItems: "@Url.Action("GetItems")"
+            , GetThirdGroupBySubGroup: "@Url.Action("GetThirdGroupbySubGroupList", "ArticleThirdGroup",new { area= "Catalog" })"
+        };
+
+
+
+    </script>
+}

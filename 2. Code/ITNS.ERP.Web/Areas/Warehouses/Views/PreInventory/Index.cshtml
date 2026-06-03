@@ -1,0 +1,362 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.PreInventoryPorgram_InventoryVM>
+@using ITNS.ERP.Localization
+
+@{
+
+    ViewBag.Title = "Pre-Inventarios";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    //bool Show = ViewBag.Show;
+    //if (Show)
+    //{
+    //    //ViewBag.BtnNew = true;
+    //}
+
+
+    ViewBag.BtnNewButton = true;
+    ViewBag.btnSearch = true;
+
+    int typeAudit = ViewBag.TipoAudit;
+
+    bool Admin = ViewBag.Admin;
+    //bool showGenerate = ViewBag.ShowGenerate;
+    //if (showGenerate)
+    //{
+      //  ViewBag.btnGeneric = true;
+    //}
+}
+@section Styles {
+    <style>
+        .datepicker tr:hover {
+            background-color: #5fb8f8;
+        }
+
+        .datepicker td:hover {
+            background-color: #5fb8f8 !important;
+        }
+    </style>
+}
+
+@using (Html.BeginForm("Index", "PreInventory", FormMethod.Post, new { id = "FoliosForm", Area = "Warehouses" }))
+{
+    @Html.Partial("pvFilters")
+
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        @*<table id="dtToInventoryAudit"
+                            data-pagination="true"
+                            data-page-size="50"
+                            data-page-list="[10, 25, 50, 100, 200]"
+                            data-show-export="true"
+                            data-show-columns="true"
+                            data-row-style="rowStyle"
+                            data-toggle="table"
+                            data-search="true"
+                            data-detail-view="false"
+                            data-detail-formatter="detailFormatter"
+                            data-unique-id="Id"
+                            class="bootstrapTable">*@
+
+                        <table id="dtToInventoryAudit"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie-id-table="dtRoles"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+
+                                    <th>
+
+                                    </th>
+                                    <th>
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th>
+                                        @Resource.Division
+                                    </th>
+                                    <th>
+                                        @Resource.Zone
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @Resource.CreatedDate
+                                    </th>
+                                    <th>
+                                        @Resource.Status
+                                    </th>
+                                    <th>
+                                        @Resource.Day
+                                    </th>
+                                    <th>
+                                        @Resource.Group 1
+                                    </th>
+                                    <th>
+                                        @Resource.Group 2
+                                    </th>
+                                    <th>
+                                        @Resource.Week
+                                    </th>
+                                    <th>
+                                        @Resource.Date
+                                    </th>
+                                    <th>
+                                        @Resource.User
+                                    </th>
+                                    <th>
+                                        @Resource.Observations
+                                    </th>
+                                    @if (Admin)
+                                    {
+                                        <th>
+                                            Piezas <br /> contadas
+                                        </th>
+                                        <th>
+                                            Piezas <br /> POS
+                                        </th>
+                                        <th>
+                                            % Conteo
+                                        </th>
+                                        <th>
+                                            ¿Cerrado?
+                                        </th>
+                                    }
+
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    
+                                    <td style="width: 50px">
+                                        <div class="btn-group" role="group">
+                                            @if (item.StatusId > 1 && (User.IsInRole("Admin") || User.IsInRole("POS_Supervisor") || User.IsInRole("POS_Auditor") || User.IsInRole("POS_Coordinador")) && !item.IsClosed)
+                                            {
+                                                <a href="@Url.Action("Report", "PreInventory", new {  Id=item.InventoryId, Area = "Warehouses" })" class="btn btn-outline-primary  btn-xs" target="_blank" title="@Resource.Resume">
+                                                    <i class="fas fa-list"></i>
+                                                </a>
+                                            }
+                                            @if (item.InventoryId == null && !item.IsClosed)
+                                            {
+                                                <button type="button" class="btn btn-outline-success  btn-xs" onclick="OpenInventory('@item.Id')" role="button" title="@Resource.Open2">
+                                                    <i class="fas fa-lock-open"></i>
+                                                </button>
+                                            }
+                                            @if ((item.StatusId >= 7 || item.StatusId == 5) && (item.IsMine || Admin))
+                                            {
+                                                <a href="@Url.Action("Articles", "PreInventory", new {  Id=item.InventoryId, Area = "Warehouses" })" class="btn btn-outline-primary  btn-xs" target="_blank" title="@Resource.Articles">
+                                                    <i class="fas fa-user-check"></i>
+                                                </a>
+                                            }
+                                            @if ((item.StatusId == 1 || item.StatusId == 2) && (item.IsMine || Admin))
+                                            {
+                                                <a href="@Url.Action("ControlDesk", "PreInventory", new { Id=item.InventoryId, Area = "Warehouses" })" class="btn btn-outline-primary  btn-xs" target="_blank" title="@Resource.Count">
+                                                    <i class="fas fa-user-check"></i>
+                                                </a>
+                                            }
+                                        </div>
+
+
+
+
+
+                                    </td>
+                                    <td>
+                                        @item.Branch
+                                    </td>
+                                    <td>
+                                        @item.Division
+                                    </td>
+                                    <td>
+                                        @item.Zone
+                                    </td>
+                                    <td>
+                                        @item.Folio
+                                    </td>
+                                    <td>
+                                        @item.DatePreInventoryProgram
+                                    </td>
+                                    <td>
+                                        <h6 style="margin: 0px !important; padding: 0px !important;">
+                                            @switch (item.StatusId)
+                                            {
+                                                case 1:
+                                                    <span class="badge badge-info">@item.Status</span>
+                                                    break;
+                                                case 2:
+                                                case 3:
+                                                case 4:
+                                                    <span class="badge badge-primary">Conteo</span>
+                                                    break;
+                                                case 5:
+                                                    <span class="badge badge-success">@Resource.Conciliate</span>
+                                                    break;
+                                                case 6:
+                                                    <span class="badge badge-danger">@item.Status</span>
+                                                    break;
+                                                case 7:
+                                                    <span class="badge badge-primary">@Resource.Resume</span>
+                                                    break;
+                                                case 8:
+                                                    <span class="badge badge-primary">@Resource.Authorize</span>
+                                                    break;
+                                                case 9:
+                                                    <span class="badge badge-primary">@Resource.UploadFiles</span>
+                                                    break;
+                                                case 10:
+                                                    <span class="badge badge-primary">@Resource.Finalized</span>
+                                                    break;
+                                            }
+                                            @if (item.IsClosed && item.StatusId == null)
+                                            {
+                                                <span class="badge badge-danger">@Resource.Finalized Sin Stock</span>
+                                            }
+                                            @if (!item.IsClosed && item.StatusId == null)
+                                            {
+                                                <span class="badge badge-warning"> Sin Ejecucion</span>
+                                            }
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        @item.Day
+                                    </td>
+                                    <td>
+                                        @item.Group1
+                                    </td>
+                                    <td>
+                                        @if (item.ListGroup2.Count > 0)
+                                        {
+
+                                            var groupNames = item.ListGroup2.Select(items => items.Group2Name).ToList();
+                                            string commaSeparatedNames = string.Join(", ", groupNames);
+                                            @commaSeparatedNames
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.Week
+                                    </td>
+                                    <td class="text-center">
+                                        @item.Date
+                                    </td>
+                                    <td>
+                                        @item.User
+                                    </td>
+                                    <td>
+                                        @item.Comment
+                                    </td>
+                                    @if (Admin)
+                                    {
+                                        <td class="text-right">
+                                            @string.Format("{0:N0}", item.CountPices)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:N0}", item.POSPices)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:N2}", item.PercentageCompleted)
+                                        </td>
+                                        <td class="text-center">
+                                            @if (item.IsClosed)
+                                            {
+                                                @Resource.Yes
+                                            }
+                                            else
+                                            {
+                                                @Resource.No
+                                            }
+                                        </td>
+                                    }
+
+                                </tr>
+                                    }
+                                }
+
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+}
+
+
+
+
+
+
+
+
+
+@*@Html.Partial("pvOpenInventoryAudit")
+    @Html.Partial("~/Areas/Sales/Views/POS/pvModalArqueo.cshtml")*@
+
+@section scripts {
+    <script src="~/js/Areas/Warehouses/PreInventory/PreInventory.js?v=5"></script>
+    <script>
+        var dataValues = {
+            TypeAudit: "@Html.Raw(typeAudit)"
+
+        };
+
+        var urls = {
+            Generate: '@Url.Action("Generate")'
+            ,GetInventoriesAudit: '@Url.Action("GetInventories")'
+            ,GetWarehouseToInventory: '@Url.Action("GetWarehouseToInventory")'
+            , CancelInventory: '@Url.Action("CancelInventory")'
+            , GetPlazaForCity: '@Url.Action("GetPlazaForCity")'
+            , GetCityForState: '@Url.Action("GetCityForState")'
+            , ValLimitEfect2: "@Url.Action("ValLimitEfect2", "Closed", new { area = "Sales" })"
+            , SaveRetiro: "@Url.Action("SaveRetiro", "Closed", new { area = "Sales" })"
+            , SavePosponer: "@Url.Action("SavePosponer", "Closed", new { area = "Sales" })"
+            , Arqueos: "@Url.Action("Arqueos", "Closed", new { area = "Sales" })"
+            , SaveArqueo: "@Url.Action("SaveArqueo", "Closed", new { area = "Sales" })"
+            , TicketPDF: "@Url.Action("TicketPDF", "Closed", new { area = "Sales" })"
+            , GetSellers: '@Url.Action("GetSellers")'
+            , Index: '@Url.Action("Index")'
+            , OpenInventories: '@Url.Action("OpenInventory")'
+            , DownLoadReportIndex: "@Url.Action("GetExcel")"
+
+
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Generate: "@Html.Raw(Resource.Generate)"
+        };
+    </script>
+}

@@ -1,0 +1,86 @@
+﻿@{
+    Layout = null;
+
+    string CURP = string.Empty;
+    if (ViewBag.CURP != null)
+    {
+        CURP = ViewBag.CURP;
+    }
+    string ArchivoComprobanteBase64 = string.Empty;
+    if (ViewBag.ArchivoComprobanteBase64 != null)
+    {
+        ArchivoComprobanteBase64 = ViewBag.ArchivoComprobanteBase64;
+    }
+    int TipoComprobante = 0;
+    if (ViewBag.TipoComprobante != null)
+    {
+        TipoComprobante = (int)ViewBag.TipoComprobante;
+    }
+
+}
+
+
+<input type="hidden" name="CURP" value="@CURP" />
+<input type="hidden" id="ArchivoComprobanteBase64" name="ArchivoComprobanteBase64" value="@ArchivoComprobanteBase64" />
+
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        Comprobante de domicilio
+    </div>
+    <div class="card-body">
+
+        <div id="archivos">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="TipoComprobante" class="control-label requiredform">Tipo de comprobante</label>
+                    <select class="form-control required" id="TipoComprobante" name="TipoComprobante">
+                        <option value="0">Seleccione una opción...</option>
+                        @{
+                            foreach (var item in Enum.GetValues(typeof(ITNS.ERP.Model.TipoComprobante)))
+                            {
+                                if (
+                                    item.ToString() == ITNS.ERP.Model.TipoComprobante.Agua.ToString() ||
+                                    item.ToString() == ITNS.ERP.Model.TipoComprobante.Luz.ToString() ||
+                                    item.ToString() == ITNS.ERP.Model.TipoComprobante.Telefono.ToString()
+                                    )
+                                {
+                                    string selected = @Convert.ToInt32(item) == TipoComprobante ? "selected" : string.Empty;
+
+                                    <option value="@Convert.ToInt32(item)" @selected>@item.ToString()</option>
+                                }
+
+                            }
+                        }
+                    </select>
+                    <span data-valmsg-for="ArchivoComprobante"></span>
+                    <br />
+                    <label class="label-form btn btn-outline-primary btn-block mt-3 requiredform" style="cursor:pointer" for="ArchivoComprobante">Tomar fotografía de comprobante de domicilio</label>
+                    <input type="file" name="ArchivoComprobante" id="ArchivoComprobante" class="form-control required" accept="image/jpeg;capture=camera" />
+                    <span data-valmsg-for="ArchivoComprobante"></span>
+                </div>
+                <div class="col-md-4 text-center">
+                    <p><strong>Vista previa</strong></p>
+                    <div id="ArchivoComprobante_image" style="border: solid 1px var(--success); padding:10px;">
+                        <img src="~/Content/img/icono-domicilio.jpg" style="width:50%; height:auto;" />
+                    </div>
+                    <span data-valmsg-for="TipoComprobante"></span>
+                </div>
+                <div class="col-md-4 text-center">
+                    @Html.Label("Fecha de emisión del comprobante", new { @class = "control-label requiredform" })
+                    <div class="input-group date fecha-comprobante text-center">
+                        @Html.TextBox("FechaEmisionComprobante", string.Empty, "{0:yyyy-MM-dd}", new { @class = "form-control required ", @required = "required", @readonly = "readonly" })
+                        <div class="input-group-append add-on">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <span data-valmsg-for="FechaEmisionComprobante"></span>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+

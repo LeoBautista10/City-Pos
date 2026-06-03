@@ -1,0 +1,83 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.DocumentWarehouses.DocumentWarehouseVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "DocumentWarehouses", new { Area = "Warehouses" });
+
+    string Action = ViewBag.Action;
+    bool ForClone = ViewBag.ForClone == null ? false : true;
+
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+
+    int? DepartmentId = null;
+    if (Model != null)
+    {
+        DepartmentId = Model.DepartmentId;
+    }
+
+    DateTime StartRequiredDate = DateTime.Now;
+    if (ViewBag.StartRequiredDate != null)
+    {
+        StartRequiredDate = ViewBag.StartRequiredDate;
+    }
+
+}
+
+@using (Html.BeginForm(Action, "DocumentWarehouses", FormMethod.Post, new { id = "DocumentWarehouseForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    if (ViewBag.Action != "Create")
+    {
+        @Html.HiddenFor(m => m.Id)
+
+        @Html.Partial("pvHeader")
+    }
+    else
+    {
+        @Html.HiddenFor(m => m.PlanningHeadId)
+        @Html.HiddenFor(m => m.MaintenanceId)
+    }
+
+    <br />
+
+    <div class="infoReadOnly">
+        @Html.Partial("pvInfo")
+        <br />
+        @Html.Partial("pvArticle")
+    </div>
+}
+
+@Html.Partial("pvArticleModal")
+
+@section Scripts {
+    <script src="~/js/Areas/Warehouses/DocumentWarehouse.js"></script>
+    <script>
+        var dataValues = {
+            DepartmentId: "@DepartmentId"
+            ,Action: "@Action"
+        };
+
+        var urls = {
+            GetDepartments: "@Url.Action("GetDepartments")"
+            ,GetWarehouseItem: "@Url.Action("GetWarehouseItem")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+    </script>
+}

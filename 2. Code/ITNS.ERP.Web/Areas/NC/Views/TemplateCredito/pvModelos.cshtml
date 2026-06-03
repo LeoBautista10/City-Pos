@@ -1,0 +1,325 @@
+﻿@using ITNS.ERP.Web.Helpers
+@{
+    Layout = null;
+    string Modelos = "null";
+    if (ViewBag.Modelos != null)
+    {
+        Modelos = ViewBag.Modelos.ToString();
+    }
+}
+
+
+<form action="/NC/TemplateCredito/GuardarModelosTemplate" method="post" id="frmModelosTemplate">
+    <input type="hidden" name="TemplateId_FK" value="@ViewBag.Id" />
+    <input type="hidden" name="Modelos" id="Modelos" value="" />
+</form>
+
+
+<div class="col-md-12">
+    <div class="row mt-5">
+        <div class="col-md-6">
+
+            <div class="input-group small">
+                <input type="text" class="form-control" aria-label="escriba el modelo que busca..."
+                       placeholder="escriba el modelo a buscar..." autocomplete="off" id="q"
+                       oninput="filtrar(event);">
+
+                <button class="btn btn-outline-secondary" type="button" id="button-addon2"
+                        onclick="limpiar_busqueda()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         class="icon icon-tabler icons-tabler-outline icon-tabler-x">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                        <path d="M18 6l-12 12" />
+                        <path d="M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col-md-6 border-end">
+            <table class="mt-2 table table-sm caption-top">
+                <caption>Modelos: <span id="resultado_busqueda_items"></span></caption>
+                <tr>
+                    <td style="width: 35px;"><input type="checkbox" id="seleccionar_todos" value=""></td>
+                    <td>
+                        <label for="seleccionar_todos" style="cursor: pointer;">Todos</label>
+                        <div class="float-end" style="cursor: pointer;" onclick="agregar_seleccionados()">
+                            Agregar
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-big-right">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M4 9h8v-3.586a1 1 0 0 1 1.707 -.707l6.586 6.586a1 1 0 0 1 0 1.414l-6.586 6.586a1 1 0 0 1 -1.707 -.707v-3.586h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1z" />
+                            </svg>
+                        </div>
+                    </td>
+                </tr>
+                <tbody id="resultado_filtro"></tbody>
+            </table>
+            <div id="resultados"></div>
+        </div>
+
+
+        <div class="col-md-6 border-start">
+            <table class="mt-2 table table-sm caption-top">
+                <caption>Actuales: <span id="seleccionados_items"></span></caption>
+                <tr>
+                    <td style="width: 35px;"><input type="checkbox" id="eliminar_todos" value=""></td>
+                    <td>
+                        <label for="eliminar_todos" style="cursor: pointer;">Todos</label>
+                        <div class="float-end" style="cursor: pointer;" onclick="quitar_seleccionados()">
+                            Eliminar
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="red" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 class="icon icon-tabler icons-tabler-outline icon-tabler-trash">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M4 7l16 0" />
+                                <path d="M10 11l0 6" />
+                                <path d="M14 11l0 6" />
+                                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                            </svg>
+                        </div>
+                    </td>
+                </tr>
+                <tbody id="seleccionados"></tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script src="~/js/filtro/filtros.js"></script>
+<script src="~/js/filtro/filtros.api.js"></script>
+
+<script>
+
+    let json = @Html.Raw(Modelos);
+    let articulos = null;
+    if (json != null) {
+        articulos = json.items[0].items;
+    }
+
+
+
+    function filtrar(event) {
+
+        //2. Lista plana de coincidencias
+        const flatresult = filterTreeAPI({
+            data: articulos,
+            search: event.target.value,
+            props: ["fullName", "text"],
+            mode: "keepStructure"
+        });
+        mostrar_resultados(flatresult);
+    }
+
+
+
+    function mostrar_resultados(json) {
+        let rc = 0;
+        document.getElementById("resultado_filtro").innerHTML = "";
+        json.forEach(marca => {
+            marca.items.forEach(modelo => {
+                rc++;
+                document.getElementById("resultado_filtro").innerHTML += `
+            <tr id="${modelo.record_id}">
+                <td>
+                    <input type="checkbox" value="${modelo.record_id}" class="seleccionar_modelo" id="modelo_${modelo.record_id}" />
+                </td>
+                <td>
+                    <label data-ref="${modelo.record_id}" for="modelo_${modelo.record_id}" style="display:block;cursor:pointer;">${modelo.fullName}</label>
+                </td>
+            </tr>`;
+            })
+        });
+        document.getElementById("resultado_busqueda_items").innerHTML = rc;
+    }
+
+    function agregar_seleccionados() {
+        let seleccionados = [];
+        document.querySelectorAll("input[type='checkbox']:checked").forEach(input => {
+            seleccionados.push(input.value);
+        });
+        let elementos = document.querySelectorAll(`label[data-ref]`);
+        elementos.forEach(element => {
+            if (seleccionados.includes(element.getAttribute("data-ref"))) {
+
+                let id = element.getAttribute("data-ref");
+                let texto = element.textContent;
+
+                var tr = document.querySelector(`tr[data-ref="${id}"]`);
+                if (tr != undefined) {
+                    return;
+                }
+
+                let innerHTML = document.getElementById("seleccionados").innerHTML;
+                let new_element = `
+            <tr id="${id}" data-ref="${id}">
+                <td>
+                    <input type="checkbox" class="eliminar_modelo" value="${id}" id="eliminar_modelo_${id}" />
+                </td>
+                <td>
+                    <label data-ref="${id}" class="eliminar_modelo" for="eliminar_modelo_${id}" style="display:block;cursor:pointer;">${texto}</label>
+                </td>
+            </tr>`;
+
+                document.getElementById("seleccionados").innerHTML = new_element + innerHTML;
+
+                @Html.SwalSuccess("Los modelos se agregaron a la lista Actuales.")
+
+            }
+        });
+        cuenta_seleccionados();
+    }
+
+    function quitar_seleccionados() {
+        let seleccionados = [];
+        document.querySelectorAll("input[type='checkbox'][class='eliminar_modelo']:checked").forEach(input => {
+            seleccionados.push(input.value);
+        });
+        let elementos = document.querySelectorAll(`label[class='eliminar_modelo']`);
+        elementos.forEach(element => {
+            if (seleccionados.includes(element.getAttribute("data-ref"))) {
+                let id = element.getAttribute("data-ref");
+                document.querySelector(`tr[data-ref="${id}"]`).remove();
+            }
+        });
+        @Html.SwalSuccess("Los modelos se eliminaron de la lista Actuales.")
+        cuenta_seleccionados()
+    }
+
+    function cuenta_seleccionados() {
+        document.getElementById("seleccionados_items").innerHTML = document.querySelectorAll(`label[class='eliminar_modelo']`).length;
+    }
+
+    function limpiar_busqueda() {
+        document.getElementById("q").value = "";
+        const flatresult = filterTreeAPI({
+            data: articulos,
+            search: "",
+            props: ["fullName", "text"],
+            mode: "keepStructure"
+        });
+        mostrar_resultados(flatresult);
+
+    }
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.getElementById("seleccionar_todos").addEventListener("change", function (event) {
+            document.querySelectorAll(".seleccionar_modelo").forEach(modelo => {
+                modelo.checked = event.target.checked;
+            });
+        });
+
+        document.getElementById("eliminar_todos").addEventListener("change", function (event) {
+            document.querySelectorAll(".eliminar_modelo").forEach(modelo => {
+                modelo.checked = event.target.checked;
+            });
+        });
+
+        document.getElementById("btnSave").addEventListener("click", function () {
+            document.getElementById("Modelos").value = obtener_lista_seleccionados();
+            showLoading('Procesando...');
+            document.getElementById("frmModelosTemplate").submit();
+        });
+
+
+
+        if (articulos == null) {
+            fetch("/NC/TemplateCredito/ModelosTemplate/?Id=1", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(json => {
+                    articulos = json.items[0].items;
+                });
+
+        } else {
+            mostrar_resultados(articulos);
+            mostrar_actuales();
+        }
+
+    });
+
+
+    function agregar_modelos() {
+
+        mostrar_resultados(articulos);
+        document.getElementById("modelos-detalle").style.display = "none";
+        document.getElementById("modelos-container").style.display = "block";
+        cuenta_seleccionados();
+
+        $("#btnSave").show();
+        $("#btnSearch").hide();
+
+    }
+
+    function ver_detalle_modelos() {
+        document.getElementById("modelos-detalle").style.display = "block";
+        document.getElementById("modelos-container").style.display = "none";
+        $("#btnSave").hide();
+        $("#btnSearch").show();
+    }
+
+    function mostrar_actuales() {
+        const elementos = filterTreeAPI({
+            data: articulos,
+            search: "true",
+            props: ["selected"],
+            mode: "flat"
+        });
+
+        elementos.forEach(element => {
+
+            let id = element.record_id;
+            let texto = element.fullName;
+
+            var tr = document.querySelector(`tr[data-ref="${id}"]`);
+            if (tr != undefined) {
+                return;
+            }
+
+            document.getElementById("seleccionados").innerHTML += `
+            <tr id="${id}" data-ref="${id}">
+                <td>
+                    <input type="checkbox" class="eliminar_modelo" value="${id}" id="eliminar_modelo_${id}" />
+                </td>
+                <td>
+                    <label data-ref="${id}" class="eliminar_modelo" for="eliminar_modelo_${id}" style="display:block;cursor:pointer;">${texto}</label>
+                </td>
+            </tr>`;
+
+        });
+
+        cuenta_seleccionados();
+
+
+    }
+
+    function obtener_lista_seleccionados() {
+        let result = "";
+        var tr = document.querySelectorAll(`tr[data-ref]`);
+        if (tr != undefined) {
+            console.log(tr);
+            tr.forEach(element => {
+                result += element.getAttribute("id") + ",";
+            });
+        }
+        return result;
+    }
+
+</script>

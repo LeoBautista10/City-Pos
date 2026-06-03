@@ -1,0 +1,97 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PettyCash;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "PettyCash", new { Area = "Finance" });
+
+}
+@using (Html.BeginForm("Index", "PettyCash", FormMethod.Post, new { id = "PettyCashFrm", Area = "Finance", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label class="control-label" id="ChangeTittle">@Resource.ResponsibleUser </label>
+                        @Html.DropDownList("PettyCashManagerId", (IEnumerable<SelectListItem>)ViewBag.ResponsibleUser, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label class="control-label" id="ChangeTittle">@Resource.Status </label>
+                        @*@Html.DropDownList("StatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })*@
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox", @multiple = "multiple" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+}
+@Html.Partial("pvdtPettyCash")
+
+@Html.Partial("_pvModalModifiedLimitPettyCash")
+@Html.Partial("_pvModalCancelPettyCash")
+@Html.Partial("_pvModalDepositToPettyCash")
+
+@section Scripts {
+
+    <script src="~/js/Areas/Finance/PettyCash/PettyCashIndex.js?v=118"></script>
+    <script>
+
+        var urls = {
+            GetDataPettyCashById: "@Url.Action("GetDataPettyCashById")"
+            , ModifyCreditLimit: "@Url.Action("ModifyCreditLimit")"
+            , CancelPettyCash: "@Url.Action("CancelPettyCash")"
+            , PettyCashDeposit: "@Url.Action("PettyCashDeposit")"
+            , PettyCashRefund: "@Url.Action("PettyCashRefund")"
+            , GetDataBank: "@Url.Action("GetDataBank")"
+            , GetPendingTransactionsByPettiCash: "@Url.Action("CPDetail")"
+            , saveNeteoCero: "@Url.Action("saveNeteoCero")"
+            , CPDetail: "@Url.Action("CPDetail")/"
+            , LoadAutPettyCash: "@Url.Action("LoadAutPettyCash")"
+        }
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            , OnlyExtension: "@Html.Raw(Resource.OnlyExtension)"
+        }
+
+        $('#dtTransacDetail').on('check.bs.table', function (e, row) {
+            var sum = parseFloat($("#ModalDespositToPettyCash_Amount").text() == "" ? 0 : $("#ModalDespositToPettyCash_Amount").text());
+            var val = parseFloat(row.Withdraw);
+            var total = sum + val;
+            $("#ModalDespositToPettyCash_Amount").text(total.toFixed(4));
+            $("#ModalDespositToPettyCash_Amount").val(total.toFixed(4));
+        });
+
+        $('#dtTransacDetail').on('uncheck.bs.table', function (e, row) {
+            var sum = parseFloat($("#ModalDespositToPettyCash_Amount").text() == "" ? 0 : $("#ModalDespositToPettyCash_Amount").text());
+            var val = parseFloat(row.Withdraw);
+            var total = sum - val;
+            if (total < 0) {
+                total = 0;
+            }
+            $("#ModalDespositToPettyCash_Amount").text(total.toFixed(4));
+            $("#ModalDespositToPettyCash_Amount").val(total.toFixed(4));
+        });
+    </script>
+}

@@ -1,0 +1,139 @@
+﻿@using ITNS.ERP.Services.AddendaSoriana
+@using ITNS.ERP.Localization
+
+@model DatosAddendaSoriana
+
+@{
+    if (Model == null)
+    {
+        return;
+    }
+    var FechaEntrega = Model.FechaEntregaMercancia.ToString("yyyy-MM-dd");
+    var CantidadSurtida = Model.Items.Sum(a => a.Cantidad).ToString("F");
+}
+
+@using (Html.BeginForm("GenerarAddendaSoriana", "Invoices", FormMethod.Post, new { id = "as" + Model.UUID, Area = "Sales" }))
+{
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.UUID)
+    @Html.HiddenFor(a => a.Serie)
+    @Html.HiddenFor(a => a.CfdiVersion)
+    @Html.HiddenFor(a => a.Fecha)
+    @Html.HiddenFor(a => a.Folio)
+    @Html.HiddenFor(a => a.Proveedor)
+    @Html.HiddenFor(a => a.Total)
+    @Html.HiddenFor(a => a.CantidadBultos)
+
+
+
+
+    <div class="card mb-3 mt-3">
+        <div class="card-header text-white bg-dark">
+            Addenda Soriana @Resource.To @Resource.Invoice @Model.Serie@Model.Folio
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 text-center">
+                    <label>
+                        @Html.RadioButtonFor(a => a.TipoAddenda, (int)TipoAddendaSoriana.ConPedido, new { @class = "chkTipoAddenda", })
+                        @Resource.Reverse.ToUpper()
+                    </label>
+                </div>
+                <div class="col-md-6 text-center">
+                    <label>
+                        @Html.RadioButtonFor(a => a.TipoAddenda, (int)TipoAddendaSoriana.SinPedido, new { @class = "chkTipoAddenda" })
+                        @Resource.Extemporaneous.ToUpper()
+                    </label>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label" for="Tienda">@Resource.Store</label>
+                        @Html.TextBoxFor(a => a.Tienda, new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label" for="Pedido">@Resource.Order</label>
+                        @Html.TextBoxFor(a => a.Pedido, new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label" for="FechaEntregaMercancia">@Resource.Merchandise @Resource.DeliveryDate</label>
+                        <input class="form-control" id="FechaEntregaMercancia" name="FechaEntregaMercancia" type="date" value="@FechaEntrega" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group cita" style="display:block;">
+                        <label class="control-label" for="cita">@Resource.Appointment</label>
+                        @Html.TextBoxFor(a => a.Cita, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group nota_entrada" style="display:none;">
+                        <label class="control-label" for="FolioNotaEntrada">@Resource.EntryNoteFolio</label>
+                        @Html.TextBoxFor(a => a.FolioNotaEntrada, new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+
+            <table class="table table-condensed mt-3">
+                <thead>
+                    <tr>
+                        <th>@Resource.Code</th>
+                        <th>@Resource.Description</th>
+                        <th>Soriana @Resource.Code</th>
+                        <th >@Resource.UnitCost</th>
+                        <th >@Resource.Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int c = -1;
+                        foreach (AddendaSorianaVMItem detalle in Model.Items)
+                        {
+                            c++;
+                                        <tr>
+                                            <td>
+                                                @Html.TextBoxFor(a => a.Items[c].Codigo, new { @class = "form-control", @disabled = "disabled" })
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.Items[c].Codigo)
+                                                @*@Html.HiddenFor(a => a.Items[c].Cantidad)
+                                                @Html.HiddenFor(a => a.Items[c].Precio)*@
+                                                @Html.TextBoxFor(a => a.Items[c].Descripcion, new { @class = "form-control", @disabled = "disabled" })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(a => a.Items[c].CodigoSoriana, new { @class = "form-control" })
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.TextBoxFor(a => a.Items[c].Precio, new { @class = "form-control text-right"  })
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.TextBoxFor(a => a.Items[c].Cantidad, new { @class = "form-control text-right"  })
+                                            </td>
+                                        </tr>
+                        }
+                        <tr>
+                            <td colspan="4" class="text-right">@Resource.Total @Resource.QuantitySupplied: @CantidadSurtida</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @*<div class="text-right">
+                <input class="btn btn-primary btn-sm" type="button" value="@Resource.Generate Addenda" onclick="GenerarAddenda(this.form)" />
+            </div>*@
+
+
+
+
+        </div>
+    </div>
+
+
+
+}
+

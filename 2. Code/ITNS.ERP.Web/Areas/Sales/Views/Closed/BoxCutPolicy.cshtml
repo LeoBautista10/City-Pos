@@ -1,0 +1,339 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.BoxCutVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Generar Poliza de Corte de Caja";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+  
+
+    ViewBag.btnSearch = true; 
+    DateTime DateStart = DateTime.Now.Date.AddDays(-1);
+    DateTime DateEnd = DateTime.Now;
+}
+
+
+@using (Html.BeginForm("Policy", "Closed", FormMethod.Post, new { id = "ClosedForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.BranchOffice</label>
+                            @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label> </label>
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Policy", 0, new { id = "Policy_0", @checked = "checked" })
+                                <label for="Policy_0">@Resource.Full</label>
+                                @Html.RadioButton("Policy", 1, new { id = "Policy_1" })
+                                <label for="Policy_1">Sin @Resource.Policy</label>
+                                @Html.RadioButton("Policy", 2, new { id = "Policy_2" })
+                                <label for="Policy_2">Con @Resource.Policy</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <button id="btnStatus" class="btn btn-primary btn-xs float-lg-right" type="button" style="margin-top:25px;">@Resource.ChangeStatus </button>
+                <button id="btnAut" class="btn btn-success btn-xs float-lg-right" type="button" style="margin-top:25px;">@Resource.Generate @Resource.Policy</button>
+            </div> 
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtBC"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           data-checkbox-header="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="Id" data-visible="false"></th>
+                                <th data-field="PolicyId" data-visible="false"></th>
+                                <th data-field="PolicyStatusId" data-visible="false"></th>
+                                <th data-checkbox="true" data-formatter="stateFormatter"></th>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.BranchOffice
+                                </th>
+                                <th>
+                                    @Resource.Folio
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Total
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Total @Resource.System
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Difference
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Seller
+                                </th>
+                                <th>
+                                    @Resource.CreatedDate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Invoices
+                                </th>
+                                <th>
+                                    @Resource.Policy <br />
+                                    @Resource.Status
+                                </th>
+                                <th>
+                                    @Resource.Date <br />
+                                    @Resource.Policy
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Policy
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.PolicyId</td>
+                                <td>@item.PolicyStatusId</td>
+                                <td></td>
+                                <td>
+                                    <a href="@Url.Action("BoxCutDetail", "Closed", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                        <i class="fas fa-search-plus"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    <h6 class="no-margin no-padding ">
+                                        <span class="badge @item.StatusColor">@item.Status</span>
+                                    </h6>
+                                </td>
+                                <td>
+                                    @item.Warehouse
+                                </td>
+                                <td>
+                                    @item.FolioS
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.Total)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.TotalSystem)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c2}", item.Difference)
+                                </td>
+                                <td>
+                                    @item.Create_User
+                                </td>
+                                <td>
+                                    @item.Create_Date
+                                </td>
+                                <td>
+                                    @if (item.Invoices != "")
+                                    {
+                                        @item.Invoices
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Policy == true)
+                                    {
+                                        <label class=" @(item.SamePolicy==true?"":"text-danger font-weight-bold")">@item.PolicyStatus</label>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Policy == true)
+                                    {
+                                        <label class=" @(item.SamePolicy==true?"":"text-danger font-weight-bold")">@item.PolicyDate</label>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Policy == true)
+                                    {
+                                        <a href="@Url.Action("Detail", "Accounting", new {Id= item.PolicyId, Area = "Sync" })" class="btn btn-success btn-xs float-right" target="_blank">
+                                            @Resource.Policy: @item.PolicyFolio
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>  
+@section Scripts {
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ClosedForm").submit();
+        });
+
+        'use strict';
+        $(start);
+
+        function start() {
+        }
+
+
+        function stateFormatter(value, row, index) {
+            if (row.PolicyId != "0" && (row.PolicyStatusId != "4" || row.PolicyStatusId =="") ) {
+                return {
+                    disabled: true
+                };
+            }
+            return value;
+        }
+
+        //Funccion de Crear Poliza.
+        $("#btnAut").click(function () {
+            showLoading(labels.processing);
+            var list = [];
+            var count = 0;
+            $.each($("#dtBC").bootstrapTable('getSelections'), function (i, item) {
+                console.log(item.Id);
+                list.push(item.Id);
+                showLoading(labels.processing);
+            });
+
+                var model = {
+                    list: list
+                };
+
+                var request = $.ajax({
+                    url: "@Url.Action("CreatePolicyAuto")"
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data == "0") {
+                        alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                    }
+                    else {
+                        $("#btnSearch").click();
+                    }
+                });
+                request.fail(function (jqXHR, textStatus) {
+                });
+        });
+
+
+        //Funccion de Crear Poliza.
+        $("#btnStatus").click(function () {
+            showLoading(labels.processing);
+            var list = [];
+            var count = 0;
+            $.each($("#dtBC").bootstrapTable('getSelections'), function (i, item) {
+                console.log(item.Id);
+                list.push(item.Id);
+                showLoading(labels.processing);
+            });
+
+                var model = {
+                    list: list
+                };
+
+                var request = $.ajax({
+                    url: "@Url.Action("ChangePolicyStatus")"
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    if (data == "0") {
+                        alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                    }
+                    else {
+                        $("#btnSearch").click();
+                    }
+                });
+                request.fail(function (jqXHR, textStatus) {
+                });
+        });
+
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelBoxCutPolicy")"
+        };
+    </script>
+}
+
+

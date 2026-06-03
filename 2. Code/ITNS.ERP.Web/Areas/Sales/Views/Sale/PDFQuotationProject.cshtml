@@ -1,0 +1,280 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.PDFQuotationProjectVM
+@using ITNS.ERP.Localization
+
+@{ 
+    string impuesto = ViewBag.IVA;
+    //decimal? IVA = Model.TotalIva;//Model.lst.Sum(a => a.SubTotal *decimal.Parse(impuesto)) / 100;
+    //decimal? SubTotal=Model.lst.Sum(a => a.SubTotal);
+    //decimal? Total = Model.lst.Sum(a => a.SubTotal)+IVA;
+
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+    <title>PDF-@Model.Folio </title>
+    <style>
+
+        .datagrid table {
+            border-collapse: collapse;
+            text-align: left;
+            width: 100%;
+        }
+
+        .datagrid {
+            font: normal 11px/150% Arial, Helvetica, sans-serif;
+            background: #fff;
+            overflow: hidden;
+            border: 1px solid #006699;
+            -webkit-border-radius: 3px;
+            -moz-border-radius: 3px;
+            border-radius: 3px;
+        }
+
+            .datagrid table td, .datagrid table th {
+                padding: 3px 10px;
+            }
+
+            .datagrid table thead th {
+                background-color: @ViewBag.CompanyColorPDF;
+                color: #ffffff;
+                font-size: 12px;
+                font-style: normal;
+                border-left: 1px solid @ViewBag.CompanyColorPDF;
+                height: 25px;
+            }
+
+                .datagrid table thead th:first-child {
+                    border: none;
+                }
+
+
+            .datagrid table tbody td {
+                color: #00496B;
+                border-left: 1px solid #E1EEF4;
+                font-size: 11px;
+                font-weight: normal;
+                height: 25px;
+            }
+
+            .datagrid table tbody .alt td {
+                background: #E1EEF4;
+                color: #00496B;
+            }
+
+            .datagrid table tbody td:first-child {
+                border-left: none;
+            }
+
+            .datagrid table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+        .color_td {
+            background-color: #ccdee7;
+        }
+
+        #dtPickingForproject tbody td {
+            height: 20px;
+        }
+
+        #dtPickingForproject td, #dtPickingForproject th {
+            /*padding: 3px 10px;*/
+            padding: 3px;
+            padding-right: 10px;
+        }
+        .tfoot td{
+            font-size:13px !important;
+            font-weight:bold !important;
+            text-align:right!important;
+        }
+        .ColNumeric{
+            text-align:right !important;
+        }
+    </style>
+</head>
+<body>
+    <table style="width:100% ">
+        <tbody>
+            <tr>
+                <td>
+                    <img src="@Server.MapPath(ViewBag.CompanyLogo)" width="100" height="60" />
+                </td>
+                <td width="30%">
+                    <p style="font-size:10px;">
+                        <b>@Model._Company.LegalName</b><br />
+                        <b>@Model._Company.RFC</b><br />
+                        @Model._Company.Street
+                        @Model._Company.OutdoorNumber @Model._Company.InteriorNumber<br />
+                        @Model._Company.Colony,
+                        @Model._Company.City<br />
+                        @Model._Company.State,
+                        @Model._Company.Country<br />
+                        C.P. @Model._Company.PostalCode<br />
+                    </p>
+                </td>
+                <td valign="top" align="right">
+                    <b>
+                        @Resource.Quotation:
+                        <h2>
+                            @Model.Folio
+                        </h2>
+                    </b>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    <br />
+    <br />
+    <div class="datagrid">
+        <table>
+            <thead>
+                <tr>
+                    <th width="20%">
+                        @Resource.Customer
+                    </th>
+                    <th width="25%">
+                        @Resource.Contact_Name
+                    </th>
+                    <th width="55%">
+                        @Resource.ProyectName
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        @string.Format("{0} | {1}", Model.CustomerVM.Code, Model.CustomerVM.Name)
+                    </td>
+                    <td>
+                        @Model.CustomerVM.Contact_Name
+                    </td>
+                    <td>
+                        @Model.ProyectName
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+    <br />
+    <br />
+    <div class="datagrid" style="padding-top:25px;">
+        <table id="dtPickingForproject" style="width:100%">
+            <thead>
+                <tr>
+                    <th style="padding-left:1px;" align="center" width="8%">Item</th>
+                    <th width="54%">@Resource.Concept</th>
+                    <th class="borderlefttd" width="8%">UM</th>
+                    <th width="10%">@Resource.Amount</th>
+                    <th width="10%">PU</th>
+                    <th width="10%">@Resource.Total</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    if (Model.lst != null && Model.lst.Count > 0)
+                    {
+
+                        foreach (var item in Model.lst.GroupBy(a =>new { a.IIndex,a.NName,a.Description }))
+                        {
+                            <tr style="background-color:#b2cedc;">
+                                <td >
+                                    <span>
+                                        <b>
+                                            @item.Key.IIndex
+                                        </b>
+                                    </span>
+                                </td>
+                                <td colspan="5" >
+                                    <span>
+                                        @string.Format("{0} {1}", item.Key.NName, item.Key.Description)
+                                    </span>
+                                    
+                                </td>
+                                
+                            </tr>
+                            foreach (var item2 in Model.lst.Where(a=>a.IIndex==item.Key.IIndex))
+                            {
+                                <tr>
+                                    <td>
+                                        @string.Format("{0}.{1}",item.Key.IIndex, item2.Index)
+                                    </td>
+                                    <td>
+                                        @if (item2.ArticlefromCatalog)
+                                        {
+                                            <span>@item2.ArticleName</span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                @item2.Name
+                                            </span>
+                                        }
+
+                                    </td>
+                                    <td>
+                                        @item2.UnitOfMeasure
+                                    </td>
+                                    <td class="ColNumeric">
+                                        @string.Format("{0:0.00}", item2.Quantity)
+
+                                    </td>
+                                    <td class="ColNumeric">
+                                        @string.Format("{0:c2}", item2.UnitPrice)
+
+                                    </td>
+                                    <td class="ColNumeric">
+                                        @string.Format("{0:c2}", item2.SubTotal)
+
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+
+                }
+            </tbody>
+            <tfoot class="tfoot">
+                <tr>
+                    <td colspan="4">
+                        @Resource.Subtotal: 
+                    </td >
+                    <td colspan="2" align="left">@string.Format("{0:c2}", Model.SubTotal) </td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        @Resource.VAT ( @ViewBag.iva %): 
+                    </td>
+                    <td colspan="2" align="left">
+                        @string.Format("{0:c2}",Model.TotalIva)
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        @string.Format("{0} {1} :", Resource.Amount2, Resource.Total)
+                    </td>
+                    <td colspan="2" align="left">
+                        @string.Format("{0:c2}", Model.Total)
+                    </td>
+                    
+                </tr>
+
+
+            </tfoot>
+        </table>
+    </div>
+
+</body>
+
+
+</html>
+
+
+

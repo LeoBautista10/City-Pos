@@ -1,0 +1,150 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Parameters + " " + Resource.Credit;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("CrearParametro", "Config", new { Area = "Credit" });
+}
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @Resource.Parameters
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtParameter"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtParameter"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true" data-field="Categoria">
+                                    @Resource.Category
+                                </th>
+                                <th data-sortable="true" data-field="Nombre">
+                                    @Resource.Name
+                                </th>
+                                <th data-sortable="true" data-field="Descripcion">
+                                    @Resource.Description
+                                </th>
+                                <th data-sortable="true" data-field="Valor">
+                                    @Resource.Value
+                                </th>
+                                <th data-sortable="true" data-field="Activo">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true" data-field="Modified_Date">
+                                    @Resource.ModificationDate
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <a href="javascript:;" class="btn btn-outline-danger btn-xs btn-kill-param" data-ref="@item.Id" title="@Resource.Delete">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                                <a href="@Url.Action("Parametro", "Config" , new { item.Id, Area="Credit" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>@item.Categoria</td>
+                                        <td>@item.Nombre</td>
+                                        <td>@item.Descripcion</td>
+                                        <td class="text-center">
+                                            @switch (item.Tipo)
+                                            {
+                                                case "html":
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-type-html"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" /><path d="M2 21v-6" /><path d="M5 15v6" /><path d="M2 18h3" /><path d="M20 15v6h2" /><path d="M13 21v-6l2 3l2 -3v6" /><path d="M7.5 15h3" /><path d="M9 15v6" /></svg>
+                                                break;
+                                                case "encrypted":
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-password"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10v4" /><path d="M10 13l4 -2" /><path d="M10 11l4 2" /><path d="M5 10v4" /><path d="M3 13l4 -2" /><path d="M3 11l4 2" /><path d="M19 10v4" /><path d="M17 13l4 -2" /><path d="M17 11l4 2" /></svg>                                                break;
+                                                default:
+                                                    @item.Valor
+                                                break;
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (item.Activo)
+                                            {
+                                                <span>@Resource.Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@Resource.Inactive</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @item.Modified_Date
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $(".btn-kill-param").on("click", function () {
+                var _id = $(this).attr("data-ref");
+                Swal.fire({
+                    icon: "warning",
+                    title: "Eliminar parámetro.",
+                    html: "¿Eliminar este parámetro de configuración?",
+                    showCancelButton: true,
+                    allowOutsideClick: false,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        kill_param(_id)
+                    } else {
+                    }
+                });
+
+            });
+        });
+
+        function kill_param(Id) {
+            var request = $.ajax({
+                url: "/Credit/Config/EliminarParametro"
+                , method: 'POST'
+                , cache: false
+                , data: { Id: Id }
+            });
+            request.done(function (data) {
+                document.location.reload();
+            });
+            request.fail(function (jqXHR, textStatus) {
+                document.location.reload();
+            });
+
+        }
+    </script>
+} 

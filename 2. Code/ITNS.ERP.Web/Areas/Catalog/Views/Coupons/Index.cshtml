@@ -1,0 +1,364 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.Coupons.CouponVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Coupons;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool UserReadOnly = User.IsInRole("POS_CuponesReadOnly");
+
+    if (UserReadOnly == true)
+    {
+        ViewBag.BtnNew = false;
+    }
+    else
+    {
+        ViewBag.BtnNew = true;
+    }
+    ViewBag.btnSearch = true;
+
+    ViewBag.btnNewUrl = Url.Action("Create", "Coupons", new { Area = "Catalog" });
+    DateTime DateStart = ViewBag.StarDate;
+    DateTime DateEnd = ViewBag.EndDate;
+    ITNS.ERP.Model.System.enums.Retail.TypePOS PosType = ViewBag.PosType;
+
+}
+
+@using (Html.BeginForm("Index", "Coupons", FormMethod.Post, new { id = "CouponsForm", Area = "Catalog", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("StarDate", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("EndDate", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label> @Resource.Used </label>
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Used", true, new { id = "UsedT" })
+                                <label for="UsedT">@Resource.Yes</label>
+                                @Html.RadioButton("Used", false, new { id = "UsedF" })
+                                <label for="UsedF">@Resource.No</label>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>
+                            @Resource.Type
+                        </label>
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Discount", true, new { id = "DiscountT" })
+                                <label for="DiscountT">@Resource.Discount</label>
+                                @Html.RadioButton("Discount", false, new { id = "DiscountF" })
+                                <label for="DiscountF">@Resource.Coupon</label>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCurrency"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtDevices"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>
+                                    @Resource.Code
+                                </th>
+                                <th>
+                                    @Resource.DateStart
+                                </th>
+                                <th>
+                                    @Resource.DateEnd
+                                </th>
+                                <th>
+                                    @Resource.Percentage
+                                </th>
+                                <th>
+                                    @Resource.Amount
+                                </th>
+                                <th>
+                                    @Resource.Type
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                <th>
+                                    @Resource.Origin
+                                </th>
+                                <th>
+                                    @Resource.ApplayTo
+                                </th>
+                                <th>@Resource.CellPhone <br /> @Resource.Customer</th>
+                                <th>
+                                    @Resource.Used
+                                </th>
+                                <th>
+                                    @Resource.Used @Resource.In.ToLower()
+                                </th>
+                                <th>
+                                    @Resource.CreatedDate
+                                </th>
+                                <th>
+                                    @Resource.CreatedBy2
+                                </th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+
+                            <tr>
+                                <td>
+                                    <div class="widget-toolbar" role="menu">
+                                        @if (item.Used == false)
+                                        {
+
+
+                                            if (UserReadOnly == false)
+                                            {
+                                                <a href="@Url.Action("Edit", "Coupons", new { Id = item.Id, Area = "Catalog" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-outline-danger btn-xs" onclick="OpenQuestionDelete( '@item.Id')" role="button" title="@Resource.Delete">
+                                                    <i class="fa fa-trash-alt"></i>
+                                                </button>
+                                            }
+
+                                        }
+
+
+                                        <a href="@Url.Action("Detail", "Coupons", new { Id = item.Id, Area = "Catalog" }) " class="btn btn-outline-info btn-xs" role="button" title="@Resource.Detail">
+                                            <i class="fa fa-search-plus"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    @*@item.Code*@
+                                    @item.CodeEncode
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DateStart)
+
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DateEnd)
+                                </td>
+
+                                <td class="text-right">
+
+
+                                    @string.Format("{0:0}", item.AmountPercentage) %
+
+
+                                </td>
+                                <td class="text-right">
+
+                                    @string.Format("{0:C2}", item.Amount)
+
+
+                                </td>
+                                <td>
+                                    @if (item.Discount)
+                                    {
+                                        <span>@Resource.Discount</span>
+                                    }
+                                    else
+                                    {
+                                        if (item.Percentage)
+                                        {
+                                            <span>@Resource.Coupon %</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@Resource.Coupon </span>
+                                        }
+
+                                    }
+
+                                </td>
+                                <td>
+                                    @item.BranchOffice
+                                </td>
+                                <td class="text-right">
+                                    <a href="@Url.Action("Detail", "POS", new { Id = item.SA_POS_OririginId, Area = "Sales" })" target="_blank" title="@Resource.Detail">
+                                        @item.SA_POS_Origin
+                                    </a>
+                                </td>
+                                <td>@item.OnlyValidForSaleWithFinancial_TXT</td>
+                                <td>@item.CustomerPhoneNumber</td>
+                                <td class="text-center">
+                                    @if (item.Used)
+                                    {
+                                        @Resource.Yes
+                                    }
+                                    else
+                                    {
+                                        @Resource.No
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (item.Used == true && item.SA_POS_UsedInId != null)
+                                    {
+                                        <a href="@Url.Action("Detail", "POS", new { Id = item.SA_POS_UsedInId, Area = "Sales" })" target="_blank" title="@Resource.Detail">
+                                            @item.SA_POS_UsedIn
+                                        </a>
+                                    }
+
+                                </td>
+
+                                <td>
+                                    @item.CreateDate
+                                </td>
+                                <td>
+                                    @item.CreatedBy
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(search);
+
+        function search() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#CouponsForm").submit();
+        }
+
+        function OpenQuestionDelete(Id) {
+            Swal.fire({
+                icon:"question",
+                title: "@Html.Raw(Resource.AreYouSureToDeleteThisInformation)",
+                showDenyButton: true,
+                denyButtonText: '@Html.Raw(Resource.Cancel)',
+
+                confirmButtonText: '@Html.Raw(Resource.Save)',
+                showLoaderOnConfirm: true,
+                allowOutsideClick: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    DeleteCoupon(Id);
+                }
+            });
+        }
+
+        function DeleteCoupon(Id) {
+            if (Id === null || Id === undefined || Id === 0)
+                return;
+
+            showLoading('@Html.Raw(Resource.Processing)');
+
+            var request = $.ajax({
+                url: '@Url.Action("DeletCoupon")'
+                , method: 'POST'
+                , cache: false
+                , data: { __RequestVerificationToken: getToken(),Id }
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: '@Html.Raw(Resource.AnUnexpectedError)',
+                        timer: 2000,
+                    });
+
+                    return;
+                }
+                  Swal.fire({
+                      icon: "success",
+                        title: '@Html.Raw(Resource.SuccessfullyProcessed)',
+                        timer: 2000,
+                  }).then(() => {
+                      search();
+                  })
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: '@Html.Raw(Resource.FailConnectServer)',
+            timer: 2000,
+        });
+            });
+        }
+    </script>
+}

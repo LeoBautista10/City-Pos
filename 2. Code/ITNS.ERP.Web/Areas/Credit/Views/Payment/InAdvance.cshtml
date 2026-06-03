@@ -1,0 +1,271 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Crédito / Solicitud de pago anticipado";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/Payment/InAdvance";
+
+    string ErrorMessage = string.Empty;
+
+    bool Error = !string.IsNullOrEmpty(ViewBag.Error);
+    bool ReadOnly = !string.IsNullOrEmpty(ViewBag.Error);
+    string disabled = Error ? "disabled" : string.Empty;
+
+    if (Error)
+    {
+        ErrorMessage = ViewBag.Error;
+    }
+
+    if (Model == null)
+    {
+        ViewBag.btnSearch = true;
+    }
+    else
+    {
+        if (!Error)
+        {
+            ViewBag.btnSave = true;
+        }
+    }
+
+
+    var EnumCanalPago = from ITNS.ERP.Model.CanalPago e in Enum.GetValues(typeof(ITNS.ERP.Model.CanalPago))
+                        select new
+                        {
+                            ID = (int)e,
+                            Name = e.GetDisplayName()
+                        };
+
+    var CanalPago = new SelectList(EnumCanalPago, "ID", "Name");
+    IEnumerable<SelectListItem> _TipoCanal = (IEnumerable<SelectListItem>)CanalPago;
+
+    var TipoCanal = _TipoCanal.Where(a => a.Text.Length > 0 && a.Value.Substring(0, 1) == "5");
+
+    int Dias = Convert.ToInt32(ViewBag.Days);
+    var DatepickerStartDate = "-" + Dias + "D";
+
+    ITNS.ERP.Web.Helpers.Credit.CreEstadoCuentaVM EstadoCuenta = ViewBag.EstadoCuenta;
+
+
+}
+
+<style>
+    .bold {
+        font-weight: bold;
+    }
+</style>
+
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+
+        @if (Model == null)
+        {
+            <form onsubmit="javascript:showLoading('Procesando...')">
+                @Html.Partial("pvDatosBusquedaCliente")
+                <input type="submit" style="display:none;" value="Aceptar" id="btnBuscarCliente" />
+            </form>
+        }
+
+
+        @if (Model != null)
+        {
+            <div class="row g-2 mt-3">
+                <div class="col-md-6">
+                    <h4 class="text-center alert-success p-1">Cliente</h4>
+                    <table>
+                        <tr>
+                            <td style="width:35px; vertical-align:top;"><i class="bi bi-person-circle"></i></td>
+                            <td><strong>@Model.NombreCliente</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="width:35px; vertical-align:top;"> <i class="bi bi-house-door-fill"></i></td>
+                            <td>@Model.DireccionCliente</td>
+                        </tr>
+                        <tr>
+                            <td style="width:35px; vertical-align:top;"><i class="bi bi-telephone-fill"></i></td>
+                            <td>@Model.TelefonoCliente</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="text-center alert-success p-1">Crédito @Model.Id.ToString("D8") / @Model.Credito_Estatus.ToString()</h4>
+                    <table style="width:100%;" class="text-center mt-3">
+                        <tr>
+                            <td>Pago Semanal</td>
+                            <td>Saldo total pendiente</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                @if (@Model.Amortizaciones.Count > 0)
+                                {
+                                    @Model.Amortizaciones.FirstOrDefault().MontoTotal.ToString("C")
+                                }
+                            </td>
+                            <td>@Model.SaldoPendiente.ToString("C")</td>
+                        </tr>
+                    </table>
+
+                </div>
+
+            </div>
+            <hr />
+
+
+            if (!Error)
+            {
+                if (Model.Id != 0)
+                {
+
+                    if (EstadoCuenta != null)
+                    {
+
+                        <div class="accordion" id="accordionExample">
+                            <div class="card">
+                                <div class="card-header" id="headingOne">
+                                    <h2 class="mb-0">
+                                        <a href="javascript:;" class="btn btn-link collapsed" style="display:block;" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            Ver estado de cuenta
+                                        </a>
+                                    </h2>
+                                </div>
+                                <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        @Html.Partial("pvCreditEstadoCuentaSimple", EstadoCuenta)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+
+
+                }
+                <form action="CreateRequest" method="post" id="frmRequest" onsubmit="showLoading('Procesando...')">
+                    <input type="hidden" name="credito" value="@ViewBag.Id" />
+                    <div class="row g-2 mt-5">
+                        <div class="col-md-6 col-12">
+                            <!-- input -->
+                            <div class="mb-3 mb-lg-0">
+                                <i class="feather-icon icon-dollar-sign me-2 text-muted"></i>
+                                <label class="form-label requiredform" for="cantidad">Cantidad a pagar</label>
+                                <input @disabled type="number" class="form-control text-right" name="cantidad" id="cantidad" value="@Model.Amortizaciones.FirstOrDefault().MontoTotal.NoDecimals()" min="1" max="@Model.SaldoPendiente" required />
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-12">
+
+
+                            <label class="form-label requiredform" for="Motivo">Motivo para pagar anticipadamente</label>
+                            <textarea class="form-control" name="motivo" id="motivo" value="" required></textarea>
+
+                        </div>
+
+                    </div>
+                </form>
+
+            }
+        }
+
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12 text-center">
+            @if (Error)
+            {
+                <div class="alert alert-warning text-center">@ErrorMessage</div>
+            }
+        </div>
+    </div>
+
+
+</div>
+
+
+@section Scripts {
+
+
+
+    <script>
+
+        @if(Error)
+        {
+            <text>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "@ErrorMessage",
+                allowOutsideClick: false,
+            }).then((result) => {
+            });
+            </text>
+
+        }
+
+        $("#btnSave").on("click", function () {
+            if (DatosValidos()) {
+                $("#frmRequest").submit();
+            }
+        });
+
+
+
+        function DatosValidos() {
+            if ($("#cantidad").val().trim() == '') {
+                @Html.SwalError("Se requiere la cantidad a pagar.");
+                return false;
+            }
+            if (parseFloat($("#cantidad").val().trim())<1) {
+                @Html.SwalError("La cantidad a pagar no puede ser cero.");
+                return false;
+            }
+            if ( parseFloat($("#cantidad").val()) > parseFloat($("#cantidad").attr("max"))) {
+                @Html.SwalError("La cantidad a pagar no puede ser mayor al saldo total pendiente.");
+                return false;
+            }
+            if ($("#motivo").val().trim() == '') {
+                @Html.SwalError("Se requiere el motivo.");
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
+    <script>
+        $(".input-group.date.fecha-pago").datepicker({
+            language: Language
+            , format: 'yyyy-mm-dd',
+            startDate: "@DatepickerStartDate",
+            endDate: "-0D",
+            autoclose:true,
+        }).on('changeDate', function (e) {
+            if (e.date == undefined) return;
+            var yyyy = e.date.getFullYear();
+            var mm = e.date.getMonth() + 1;
+            var dd = e.date.getDate();
+            if (mm < 10) { mm = "0" + mm;}
+            if (dd < 10) { dd = "0" + dd; }
+            var dt = yyyy + '-' + mm + '-' + dd;
+            $("#FechaPago").val(dt);
+        });
+
+        $(".input-group.date.fecha-pago").datepicker('setDate', $("#FechaPago").val());
+
+    </script>
+
+    <script>
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                $("#btnBuscarCliente").click();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,372 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Operaciones sobre crédito";
+
+    bool Error = !string.IsNullOrEmpty(ViewBag.Error);
+    bool ReadOnly = !string.IsNullOrEmpty(ViewBag.Error);
+    string disabled = Error ? "disabled" : string.Empty;
+
+    var Focus = "#CreditoId";
+    bool CreditoConIMEI = false;
+    if (ViewBag.CreditoConIMEI != null)
+    {
+        CreditoConIMEI = Convert.ToBoolean(ViewBag.CreditoConIMEI);
+        if (CreditoConIMEI)
+        {
+            Focus = "#IMEI";
+        }
+    }
+    if (Model != null)
+    {
+        Focus = "#Motivo";
+    }
+    string Action = ViewBag.Action;
+    string FrmAction = ViewBag.action;
+    switch (Action)
+    {
+        case "Cancel":
+            ViewBag.Title = "Cancelación de crédito";
+            break;
+        case "Return":
+            ViewBag.Title = "Devolución de crédito";
+            break;
+        case "Swap":
+            ViewBag.Title = "Cambio de equipo";
+            break;
+    }
+    var ButtonLabel = "Buscar";
+    if (Model != null)
+    {
+        ButtonLabel = "Solicitar Autorización";
+
+        switch (Action)
+        {
+            case "Cancel":
+                FrmAction = "/Credit/Cancel/ApprovalRequest";
+                break;
+            case "Return":
+                FrmAction = "/Credit/Return/ApprovalRequest";
+                break;
+            case "Swap":
+                FrmAction = "/NC/Sales/Equipo";
+                break;
+        }
+
+
+    }
+
+    var imagenes = new List<string>();
+
+    imagenes.Add("ine_front");
+    imagenes.Add("ine_back");
+    imagenes.Add("selfie");
+
+
+    imagenes.Add("f1");
+    imagenes.Add("f2");
+    imagenes.Add("f3");
+    imagenes.Add("f4");
+    imagenes.Add("f5");
+    imagenes.Add("f6");
+
+
+}
+
+@Html.Partial("~/Areas/Credit/Views/Shared/_CssImagenes.cshtml", imagenes)
+
+
+<style>
+
+    .bg-dark {
+        background-color: #0AAD0A !important;
+    }
+
+    .header-identificacion-equipo, .header-identificacion-cliente, .confirmar-presencia-cliente {
+        display: none;
+    }
+
+    .border-bottom {
+        border: 0 !important;
+    }
+
+    .base64_img {
+        width: 50%;
+        height: auto;
+    }
+
+    .ct_hidden {
+        opacity: 0;
+        height: 0;
+    }
+</style>
+
+
+
+
+
+
+<div class="row">
+
+    <div class="col-xl-12 col-lg-12 col-md-6 col-12 mb-4">
+
+        <div class="card card-bordered shadow-none mb-2">
+            <!-- card body -->
+            <div class="card-body p-6">
+                <div class="row g-2">
+                    <div class="col-12">
+                        <!-- input -->
+                        <div class="mb-3">
+                            <form method="post" action="@FrmAction" id="frmSolicitud" onsubmit="javascript:showLoading('Procesando...')" enctype="multipart/form-data">
+                                <input type="hidden" name="Action" value="@ViewBag.Action" />
+                                <input type="hidden" id="ine_frontBase64" name="ine_frontBase64" />
+                                <input type="hidden" id="ine_backBase64" name="ine_backBase64" />
+                                <input type="hidden" id="selfieBase64" name="selfieBase64" />
+
+
+
+                                <label for="CreditoId" class="form-label">Número de crédito *</label>
+                                <input type="number" class="form-control" name="CreditoId" id="CreditoId" required autocomplete="off" value="@ViewBag.CreditoId" onfocus="this.select()" />
+                                <br />
+                                <p class="small text-muted text-center">Esta operación solo puede hacerse en créditos con status: PreAutorizado, ActivoEnTiempo, ActivoRetraso.</p>
+                                <br />
+                                @if (Model != null)
+                                {
+                                    <label for="Motivo" class="form-label">Motivo *</label>
+                                    <input type="text" class="form-control" name="motivo_cancelacion" id="Motivo" required autocomplete="off" value="@ViewBag.Motivo" onfocus="this.select()" />
+                                    <br />
+
+                                    <p>Identificación del cliente</p>
+
+                                    <div class="row mt-3 pb-3 image_input border-bottom border-black">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="ine_front">Tomar fotografía de INE (Frente) *</label>
+                                            <input type="file" name="INEFront" class="form-control-file required" id="ine_front" accept="image/jpeg;capture=camera" required />
+                                            <span data-valmsg-for="ine_front"></span>
+                                            <div id="ine_front_image"></div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="ine_back">Tomar fotografía de INE (Posterior) *</label>
+                                            <input type="file" name="INEBack" class="form-control-file required" id="ine_back" accept="image/jpeg;capture=camera" required />
+                                            <span data-valmsg-for="ine_back"></span>
+                                            <div id="ine_back_image"></div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="label-form btn btn-outline-primary" style="cursor:pointer" for="selfie">Cliente: Tomar selfie *</label>
+                                            <input type="file" name="selfie" class="form-control-file required" id="selfie" accept="image/jpeg;capture=camera" required />
+                                            <span data-valmsg-for="selfie"></span>
+                                            <div id="selfie_image"></div>
+                                        </div>
+                                    </div>
+
+
+                                }
+                                @if (CreditoConIMEI)
+                                {
+
+                                    <p>Fotografías del celular que se está regresando</p>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f1">Frente *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f1" />
+                                            <div id="f1_image"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f2">Posterior *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f2" />
+                                            <div id="f2_image"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f3">Vista superior *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f3" />
+                                            <div id="f3_image"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f4">Vista inferior *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f4" />
+                                            <div id="f4_image"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f5">Lateral derecha *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f5" />
+                                            <div id="f5_image"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="label-form btn btn-outline-primary" for="f6">Lateral izquierda *</label>
+                                            <input type="file" name="FotoCelular" class="form-control-file required" id="f6" />
+                                            <div id="f6_image"></div>
+                                        </div>
+                                    </div>
+
+                                    <hr />
+
+                                    <label for="imei" class="form-label">IMEI del equipo a devolver *</label>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <input type="text" class="form-control integer required" name="IMEI" id="imei" required autocomplete="off" value="@ViewBag.IMEI" onfocus="this.select()" minlength="15" maxlength="15" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input type="button" class="btn btn-primary btn-sm" value="Validar IMEI" onclick="IMEI_Credito();" />
+                                        </div>
+                                    </div>
+
+                                    <hr />
+
+                                    <br />
+
+
+                                    if (Action == "Swap")
+                                    {
+                                        <label for="imei2" class="form-label">IMEI del nuevo equipo *</label>
+                                        <input type="text" class="form-control integer" name="IMEI2" id="IMEI2" required autocomplete="off" value="@ViewBag.IMEI2" onfocus="this.select()" minlength="15" maxlength="15" />
+                                        <br />
+                                    }
+                                }
+                                <div class="text-end">
+                                    <input class="btn btn-primary" type="button" id="btnFrmSolicitud" value="@ButtonLabel" />
+                                    <input class="btn btn-secondary" type="button" id="btnExit" value="Cancelar" />
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var _imei_valido = false;
+        $("@Focus").focus();
+        Breadcrumb("@ViewBag.Title");
+    </script>
+
+    @if (Error)
+    {
+        <script>
+            window.onload = function () {
+                Swal.fire({
+                title: "Crédito Total",
+                    text: `@Html.Raw(ViewBag.Error)`,
+                    icon: "error",
+                });
+            }
+        </script>
+    }
+
+
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+    <script>
+
+        var URL = {
+            "ApprovalRequest":  "@Url.Action("ApprovalRequest", "Cancel", new { Area = "Credit" })",
+            "CheckRequest": "@Url.Action("CheckRequest", "Cancel", new { Area = "Credit" })",
+            "CheckIMEI": "@Url.Action("IMEICredito", "Cancel", new { Area = "Credit" })"
+        }
+
+        $(start);
+
+        function start() {
+
+            $("#btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Salir del proceso actual?", "document.location='/NC/Op'")
+            });
+
+
+            $("#btnGeneric").removeClass("btn-outline-info").addClass("btn-danger mr-3").text("Cancelar Crédito");
+
+
+            $("#btnFrmSolicitud").on("click", function () {
+
+                if (!CT_CheckRequired()) {
+                    @Html.SwalError("Se requieren los campos marcados con <span style='color:red;'>*</span>.")
+                    return;
+                }
+                var imei = document.getElementById("imei");
+                if (imei.value == '') {
+                    @Html.SwalError("El IMEI está vacío.")
+                    return;
+                }
+
+                if (!_imei_valido) {
+                    @Html.SwalError("El IMEI no ha sido validado.")
+                    return;
+                }
+
+                showLoading("Procesando");
+                $("#frmSolicitud").submit();
+
+
+            });
+
+
+        }
+
+
+
+        function ValidarIMEI() {
+            $("#btnValidarIMEI").removeClass("btn-success").removeClass("btn-danger");
+            $("#btnValidarIMEI").addClass("btn-primary");
+            var imei = document.getElementById("imei");
+            if (imei.value==''){
+                $("#btnValidarIMEI").removeClass("btn-primary");
+                $("#btnValidarIMEI").addClass("btn-danger");
+                @Html.SwalError("El IMEI está vacío.")
+                return false;
+            }
+
+
+
+        }
+
+        async function CheckIMEI(formData) {
+
+
+            const response = await fetch(URL.CheckIMEI, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            return result;
+        }
+
+        function IMEI_Credito() {
+            _imei_valido = false;
+
+            var imei = document.getElementById("imei");
+            if (imei.value == '') {
+                @Html.SwalError("El IMEI está vacío.")
+                return;
+            } else {
+                const formData = new FormData();
+                formData.append("CreditoId", $("#CreditoId").val());
+                formData.append("IMEI", $("#imei").val());
+                CheckIMEI(formData).then(result => {
+                    if (result.dispositivo == 0) {
+                        @Html.SwalError("El IMEI no está asociado a este crédito.")
+                    } else {
+                        _imei_valido = true;
+                        @Html.SwalSuccess("IMEI válido.")
+                    }
+                });
+
+            }
+
+
+
+        }
+
+
+    @{
+    }
+    </script>
+
+    @Html.Partial("~/Areas/Credit/Views/Shared/_ScriptImagenes.cshtml", imagenes);
+
+
+}

@@ -1,0 +1,50 @@
+﻿@{
+    ViewBag.Title = "Solicitud de facturación Crédito Total";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/Invoice";
+
+}
+
+
+<div class="row mb-5">
+    <div class="col-md-12 text-center">
+        <h4 class="text-success mb-5">Especifique la opción deseada y el rango de fechas.</h4>
+        <select class="form-control comboBox" id="selProcess">
+            <option value="/Credit/Invoice/History">Ver facturas generadas</option>
+            <option value="/Credit/SOSA/Transactions">Generar solicitud de facturación</option>
+        </select>
+    </div>
+</div>
+
+
+@using (Html.BeginForm("History", "Invoice", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-6">
+            <input type="text" name="fi" class="form-control date-selector" required placeholder="Fecha Inicial" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+        </div>
+        <div class="col-md-6">
+            <input type="text" name="ff" class="form-control date-selector" required placeholder="Fecha Final" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+        </div>
+    </div>
+    <input type="submit" id="btnSubmit" value="Procesar" style="opacity:0;" />
+}
+
+@section Scripts {
+    <script>
+        function Procesar() {
+            $("#btnSubmit").click();
+        }
+        $(function () {
+            $("#btnGeneric").text("Aceptar").click(Procesar);
+            $("#selProcess").on("change", function () {
+                document.getElementById("frmParameter").action = $(this).val();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,1016 @@
+﻿'use strict';
+$(start);
+
+function start() {
+    
+
+    switch (dataValues.Action) {
+        case "Create":
+            $('#btnAddMP').click(OpenModalAddArticleMP);
+            $('#btnAddPT').click(OpenModalAddArticlePT);
+            $('#WarehouseId').change(getArticles);
+            getArticles();
+            $('#cmbArticlesPT').change(changeCmbArticlesPT);
+            $('#cmbArticlesMP').change(changeCmbArticlesMP);
+
+            $('.modalLotQuantity').change(changeQuantityModalLot);
+         
+
+            $('#add_articlesMP').click(addTbArticleMP); 
+            $('#btnSave').click(save);
+            total();
+        
+            $('.ProductPT_Amount').change(total);
+            $('.btn_viewLots').click(viewLotsMP);
+            $('.ProductPT_PercentageUnitCost').change(totalUnitCostPT);
+            totalUnitCostPT();
+            break;
+        case "Detail":
+            $('.infoReadOnly :input').prop('disabled', true);
+            $('.btn_viewLots').prop('disabled', false);
+            $('.btn_viewLots').click(viewLotsMP);
+            $('#btnSave').hide();
+            break;
+    }
+
+}
+
+function OpenModalAddArticleMP() {
+
+    $("#modalArticlesMP").appendTo("body").modal("show");
+
+}
+
+function save() {
+
+
+
+    var rowMP = $('#dtMP>tbody>tr');
+    var totalMP = 0;
+    $.each(rowMP, function (i, val) {
+        var quantity = $(val).find('input[data-amountarticlemp]');
+
+        if (quantity !== null && quantity !== undefined)
+            totalMP += parseFloat(quantity.val());
+
+    });
+
+
+    var rowPT = $('#dtPT>tbody>tr');
+    var totalUnitCostPercentagePT = 0;
+    $.each(rowPT, function (i, val) {
+        var percentageunitcost = $(val).find('input[data-productptpercentageunitcost]');
+
+        if (percentageunitcost !== null && percentageunitcost !== undefined && percentageunitcost !== "")
+            totalUnitCostPercentagePT += parseFloat(percentageunitcost.val());
+
+    });
+
+    if (totalUnitCostPercentagePT != 100) {
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: `${labels.TheSumOfTheValuesMustBe} 100%`,
+            timer: 3000,
+        });
+        return;
+    }
+
+    showLoading(labels.processing);
+    $('.infoReadOnly :input').prop('disabled', false);
+    $("#btnSave").hide();
+    $("#frmTransfromationsMaterials").submit();
+}
+
+function getArticles() {
+    var WarehouseId = $('#WarehouseId').val();
+
+    $('#cmbArticlesMP').html('');
+    $('#cmbArticlesPT').html('');
+    if (WarehouseId === null || WarehouseId === 0 || WarehouseId === undefined || WarehouseId === "")
+        return;
+
+    showLoading(labels.processing);
+    var request = $.ajax({
+        url: urls.GetArticlesByWarehouse
+        , method: 'POST'
+        , data: { WarwehouseId: WarehouseId }
+        , cache: false
+    });
+
+    request.done(function (data) {
+        if (data === 0) {
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                html: labels.anUnexpectedError,
+                timer: 3000,
+            });
+            hideLoading();
+            return;
+        }
+
+        $('#cmbArticlesMP').append($('<option>', { value: '', text: labels.select + '...' }));
+        $.each(data.Lst_ItemsMP, function (i, item) {
+            $('#cmbArticlesMP').append($('<option>', {
+                value: item.Value
+                , text: item.Text
+                , Selected: item.Selected
+            }));
+        });
+
+        $('#cmbArticlesPT').append($('<option>', { value: '', text: labels.select + '...' }));
+        $.each(data.Lst_ItemsPT, function (i, item) {
+            $('#cmbArticlesPT').append($('<option>', {
+                value: item.Value
+                , text: item.Text
+                , Selected: item.Selected
+            }));
+        });
+
+
+        hideLoading();
+    });
+
+    request.fail(function (jqXHR, textStatus) {
+        hideLoading();
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: labels.failConnectServer,
+            timer: 2000,
+        });
+    });
+}
+
+function changeCmbArticlesMP() {
+
+    if (dataValues.Action === "Detail")
+        return;
+
+    $('#DtModalMP>tbody tr').remove();
+
+    var ArticleId = $("#cmbArticlesMP").val();
+    $('#UnitMeasureIdMP').html('');
+    if (ArticleId !== null && ArticleId !== '') {
+        getUnitMeasurement(ArticleId, true);
+
+        var WarehouseId = $('#WarehouseId').val();
+
+        if (WarehouseId === null || WarehouseId === 0 || WarehouseId === undefined || WarehouseId === "")
+            return;
+
+        showLoading(labels.processing);
+        var request = $.ajax({
+            url: urls.GetLotSForArticle
+            , method: 'POST'
+            , data: { WarehouseId: WarehouseId, ArticleId: ArticleId, IsItMP: true }
+            , cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.anUnexpectedError,
+                    timer: 3000,
+                });
+                hideLoading();
+                return;
+            }
+
+            if (data == 2) {
+                alertModal(labels.warning, labels.NoDataFound + " (" + labels.Lot + ")", 'fa fa-times-circle');
+                hideLoading();
+                return;
+            }
+
+            $('#DtModalMP>tbody').append(data);
+            $(".numeric").forceNumeric();
+            $('.modalLotQuantity').change(changeQuantityModalLot);
+
+            hideLoading();
+        });
+
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                html: labels.failConnectServer,
+                timer: 2000,
+            });
+        });
+    }
+}
+
+function changeCmbArticlesPT() {
+
+
+    $('#AmountPT').prop('readonly', true);
+    $('#DtModalPT>tbody').html('');
+
+    var ArticleId = $("#cmbArticlesPT").val();
+
+    $('#UnitMeasureIdPT').html('');
+    if (ArticleId === null || ArticleId === '' || ArticleId === undefined)
+        return;
+
+    getUnitMeasurement(ArticleId, false);
+   
+}
+
+function getUnitMeasurement(ArticleId, MP_PT) {
+
+    showLoading(labels.processing);
+    var request = $.ajax({
+        url: urls.GetUnitMeasurement
+        , method: 'POST'
+        , data: { ArticleId }
+        , cache: false
+    });
+
+    request.done(function (data) {
+        if (data === 0) {
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                html: labels.anUnexpectedError,
+                timer: 3000,
+            });
+            hideLoading();
+            return;
+        }
+
+
+        if (MP_PT === true) {
+            $('#UnitMeasureIdMP').append($('<option>', { value: '', text: labels.select + '...' }));
+            $.each(data, function (i, item) {
+                $('#UnitMeasureIdMP').append($('<option>', {
+                    value: item.Value
+                    , text: item.Text
+                    , Selected: item.Selected
+                }));
+            });
+
+            $("#UnitMeasureIdMP").prop('disabled', true);
+        } else {
+            $('#UnitMeasureIdPT').append($('<option>', { value: '', text: labels.select + '...' }));
+            $.each(data, function (i, item) {
+                $('#UnitMeasureIdPT').append($('<option>', {
+                    value: item.Value
+                    , text: item.Text
+                    , Selected: item.Selected
+                }));
+            });
+
+            $("#UnitMeasureIdPT").prop('disabled', true);
+        }
+
+        hideLoading();
+    });
+
+    request.fail(function (jqXHR, textStatus) {
+        hideLoading();
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: labels.failConnectServer,
+            timer: 2000,
+        });
+    });
+
+
+}
+
+
+
+function changeQuantityModalLot(e) {
+
+    e.preventDefault();
+    var tr = $(this).parent().parent();
+    var existence = parseFloat($(tr).find('input[data-existence]').val());
+    var Amount = parseFloat($(tr).find('input[data-lotquantity]').val());
+
+    if (Amount > existence) {
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: labels.ExceedTheExistenceInTheLot,
+            timer: 3000,
+        });
+        $(tr).find('input[data-lotquantity]').val('')
+        return;
+    }
+
+    if (parseFloat(Amount) < 0) {
+        Amount = 1;
+        $(val).find('input[data-lotquantity]').val(1);
+    }
+
+
+    var row = $('#DtModalMP>tbody>tr');
+
+    var Total = 0;
+    var algunoConValor = false;
+    $.each(row, function (i, val) {
+        var Amount = $(val).find('input[data-lotquantity]').val();
+
+        if (Amount === undefined || Amount === null || Amount === "")
+            Amount = 0;
+
+        if (parseFloat(Amount) < 0) {
+            Amount = 0;
+            $(val).find('input[data-lotquantity]').val();
+        }
+        if (parseFloat(Amount) > 0) {
+            
+            algunoConValor = true;
+
+        }
+
+        Total += parseFloat(Amount);
+
+
+    });
+
+    $('#AmountMP').val(Total);
+
+
+
+    // BLOQUEAR o DESBLOQUEAR 
+    $('#DtModalMP > tbody > tr').each(function () {
+        var input = $(this).find('input[data-lotquantity]');
+        if (algunoConValor) {
+            
+            var val = parseFloat(input.val());
+            input.prop('disabled', !(val > 0)); 
+        } else {
+     
+            input.prop('disabled', false);
+        }
+    });
+
+}
+
+
+function addTbArticleMP() {
+
+
+    if (validateMP())
+        return;
+
+    $("#modalArticlesMP").appendTo("body").modal("hide");
+
+    var cmbArticles = $('#cmbArticlesMP').select2('data');
+    var UnitMeasure = $('#UnitMeasureIdMP').select2('data');
+    var Amount = $('#AmountMP').val();
+    var Comments = $('#ComentsMP').val();
+    var AverageCost = $('#AverageCost').val();
+
+
+
+    if (AverageCost !== "" && AverageCost !== null)
+        AverageCost = parseFloat(AverageCost).toFixed(4);
+
+    var Lots = $('#DtModalMP>tbody>tr');
+    var jsonLots = [];
+    $.each(Lots, function (index, row) {
+
+        var LotId = parseFloat($(row).find('input[data-lotId]').val());
+        var Lot = parseFloat($(row).find('input[data-lot]').val());
+        var LotItemFolio = parseFloat($(row).find('input[data-lotitemfolio]').val());
+        var existence = parseFloat($(row).find('input[data-existence]').val());
+        var Amount = parseFloat($(row).find('input[data-lotquantity]').val());
+        var averagecost = parseFloat($(row).find('input[data-averagecost]').val());
+
+        if (Amount != 0)
+            AverageCost = averagecost;
+
+
+        jsonLots.push({
+            LotId: LotId,
+            Lot: Lot,
+            LotItemFolio: LotItemFolio,
+            Existence: existence,
+            Quantity: Amount,
+        });
+
+    });
+
+    var tbody = $('#dtMP>tbody');
+
+    var row = $('#dtMP>tbody>tr');
+
+    var ArticleMPExist = false;
+
+
+    $.each(row, function (i, val) {
+        var Article = $(val).find('input[data-ArticleMP]');
+
+        if (Article.val() == cmbArticles[0].id) {
+            ArticleMPExist = true;
+        }
+    });
+
+
+    if (ArticleMPExist === true) {
+        alertModal(labels.error, labels.ErrorDuplicateData, 'fa fa-times-circle');
+        cleanModalInputsMP();
+        return;
+    }
+
+
+
+    var index = tbody.children().length;
+
+    var tbody_html = htmlAddItemsMP(index, cmbArticles[0].id, cmbArticles[0].text, UnitMeasure[0].id, UnitMeasure[0].text, Amount, Comments, JSON.stringify(jsonLots), AverageCost);
+    $(tbody_html).appendTo(tbody);
+
+    $(".numeric").forceNumeric();
+    $(".btnDeleteItemMP").click(deleteArticleMP);
+    cleanModalInputsMP();
+    total();
+    disabledWarehouse();
+    $('.btn_viewLots').click(viewLotsMP);
+    setTimeout(function () {
+        $("#modalArticles").appendTo("body").modal("show");
+    }, 500);
+
+}
+
+function validateMP() {
+    var cmbArticles = $('#cmbArticlesMP').val();
+    var UnitMeasureId = $('#UnitMeasureIdMP').val();
+    var Amount = $('#AmountMP').val();
+    var Coments = $('#ComentsMP').val();
+
+    var error = false;
+
+    if (cmbArticles === null || cmbArticles === "" || cmbArticles === undefined) {
+        AddClassValidation(false, 'cmbArticlesMP', labels.Required)
+        error = true;
+    }
+    else
+        AddClassValidation(true, 'cmbArticlesMP', '')
+
+    if (UnitMeasureId === null || UnitMeasureId === "" || UnitMeasureId === undefined) {
+        AddClassValidation(false, 'UnitMeasureIdMP', labels.Required)
+        error = true;
+    }
+    else
+        AddClassValidation(true, 'UnitMeasureIdMP', '')
+
+
+    if (Amount === null || Amount === "" || Amount === undefined) {
+        AddClassValidation(false, 'AmountMP', labels.Required + " " + labels.GreaterThan + " 0")
+        error = true;
+    }
+    else {
+        var Amount1 = parseFloat(Amount);
+        if (Amount1 === 0 || Amount1 <= 0 || Amount1 === undefined) {
+            AddClassValidation(false, 'AmountMP', labels.Required + " " + labels.GreaterThan + " 0")
+            error = true;
+        }
+
+        else
+            AddClassValidation(true, 'AmountMP', '')
+    }
+
+    return error;
+}
+
+function deleteArticleMP(e) {
+    e.preventDefault();
+    var parent = $(this).parent().parent();
+
+    parent.remove();
+    updateIndex_DT_MP();
+    disabledWarehouse();
+}
+
+function updateIndex_DT_MP() {
+    var index = 0;
+    var tbody = $("#dtMP>tbody>tr");
+
+
+    $.each(tbody, function (a, b) {
+        var tr = $(b);
+        tr.find('input').each(function (i, element) {
+            var input = $(element);
+
+            if (input.hasClass('index'))
+                input.val(index + 1);
+
+            var id = input.attr('id');
+            var name = input.attr('name');
+
+            if (id !== undefined) {
+                id = id.replace(/[0-9]/g, index);
+            }
+
+            if (name !== undefined) {
+                name = name.replace(/[0-9]/g, index);
+            }
+
+            input.attr('id', id).attr('name', name);
+        });
+        tr.find('textarea').each(function (i, element) {
+            var input = $(element);
+
+            var id = input.attr('id');
+            var name = input.attr('name');
+
+            if (id !== undefined) {
+                id = id.replace(/[0-9]/g, index);
+            }
+
+            if (name !== undefined) {
+                name = name.replace(/[0-9]/g, index);
+            }
+
+            input.attr('id', id).attr('name', name);
+        });
+        index++;
+    });
+
+}
+
+function htmlAddItemsMP(index, ArticleId, Article, UnitMeasurementId, UnitMeasurement, Amount, Comments, JsonLots, AverageCost) {
+
+    var html = '<tr>';
+
+    html += '<td>';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].JsonLots" name="Product_MP[' + index + '].JsonLots" class="form-control" data-jsonlotmp="" value=' + JsonLots + '>';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].Index" name="Product_MP[' + index + '].Index" class="form-control"  value="' + index + '">';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].ArticleId" name="Product_MP[' + index + '].ArticleId" class="form-control"  value="' + ArticleId + '" data-ArticleMP>';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].Article" name="Product_MP[' + index + '].Article" class="form-control"  value="' + Article + '">';
+    html += '<span>' + Article + '</span>'
+    html += '</td>';
+
+    html += '<td>';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].UM" name="Product_MP[' + index + '].UM" class="form-control"  value="' + UnitMeasurement + '">';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].UMId" name="Product_MP[' + index + '].UMId" class="form-control"  value="' + UnitMeasurementId + '">';
+    html += '<span>' + UnitMeasurement + '</span>'
+    html += '</td>';
+
+    html += '<td align="right">';
+    html += '<input  type="hidden" id="Product_MP[' + index + '].AverageCost" name="Product_MP[' + index + '].AverageCost" class="form-control" data-averagecost=""  value="' + AverageCost + '">';
+    html += '<span> $' + AverageCost + '</span>'
+    html += '</td>';
+
+
+    html += '<td>';
+    html += '<div class="input-group">';
+    html += '<input readonly="readonly"  type="number" id="Product_MP[' + index + '].Amount" name="Product_MP[' + index + '].Amount" class="form-control numeric text-right" data-AmountArticleMP=""  min="1" value="' + Amount + '">';
+    html += '<div class="input-group-append">'
+    html += '<button class="btn btn-outline-success btn-group-xs btn-xs " type="button">';
+    html += '<i class="fas fa-boxes"></i>';
+    html += '</button>';
+    html += '</div>';
+    html += '</div>';
+    html += '</td>';
+
+    html += '<td>';
+    html += '<textarea id="Product_MP[' + index + '].Comments" name="Product_MP[' + index + '].Comments" class="form-control" rows="2" maxlength="300">' + Comments + '</textarea>';
+    html += '</td>';
+
+    html += '<td>';
+    html += '<button type="button"  class="btn btn-outline-danger btn-xs btnDeleteItemMP"><i class="far fa-trash-alt"></i></button>';
+    html += '</td>';
+
+    html += '</tr>';
+
+    return html;
+
+}
+
+function cleanModalInputsMP() {
+    $('#cmbArticlesMP').val(null).change();
+    $('#UnitMeasureIdMP').val(null).change();
+    $('#AmountMP').val('');
+    $('#ComentsMP').val('');
+    $('#DtModalMP>tbody tr').remove();
+
+}
+
+function OpenModalAddArticlePT() {
+
+
+
+    $('#tittleModalAdd').html(labels.ConvertedMaterial);
+    $("#modalArticlesPT").appendTo("body").modal("show");
+}
+
+function addTbArticlePT() {
+
+    let Valid = validateInputs($('#modalArticlesPT :input'));
+
+  
+
+    if (!Valid)
+        return;
+
+    $("#modalArticlesPT").appendTo("body").modal("hide");
+
+    var cmbArticles = $('#cmbArticlesPT').select2('data');
+    var UnitMeasure = $('#UnitMeasureIdPT').select2('data');
+    var Amount = $('#QuantityPT').val();
+    var Comments = $('#ComentsPT').val();
+    var UnitCostPercentage = $("#UnitCostPT").val();
+    var UnitCost = 0;//se calculara posterior al agregar a la tabla 
+
+    var Lots = $('#DtModalPT>tbody>tr');
+    var jsonLots = [];
+    $.each(Lots, function (index, row) {
+
+        var LotId = parseFloat($(row).find('input[data-lotId]').val());
+        var Lot = parseFloat($(row).find('input[data-lot]').val());
+        var LotItemFolio = parseFloat($(row).find('input[data-lotitemfolio]').val());
+        var existence = parseFloat($(row).find('input[data-existence]').val());
+        var Amount = parseFloat($(row).find('input[data-lotquantitypt]').val());
+
+
+
+
+        jsonLots.push({
+            LotId: LotId,
+            Lot: Lot,
+            LotItemFolio: LotItemFolio,
+            Existence: existence,
+            Quantity: Amount,
+        });
+
+    });
+
+
+
+    var tbody = $('#dtPT>tbody');
+
+
+    var row = $('#dtPT>tbody>tr');
+
+    var ArticlePTExist = false;
+
+    $.each(row, function (i, val) {
+        var Article = $(val).find('input[data-ArticlePT]');
+
+        if (Article.val() == cmbArticles[0].id) {
+            ArticlePTExist = true;
+        }
+    });
+
+
+    if (ArticlePTExist === true) {
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: labels.ErrorDuplicateData,
+            timer: 3000,
+        });
+        cleanModalInputsPT();
+        return;
+    }
+
+
+    var index = tbody.children().length;
+
+    var tbody_html = htmlAddItemsPT(index, cmbArticles[0].id, cmbArticles[0].text, UnitMeasure[0].id, UnitMeasure[0].text, Amount, Comments, UnitCostPercentage, UnitCost, JSON.stringify(jsonLots));
+    $(tbody_html).appendTo(tbody);
+
+    $(".numeric").forceNumeric();
+    $(".btnDeleteItemPT").click(deleteArticleMP);
+    cleanModalInputsPT();
+    total();
+   
+    $('.ProductPT_PercentageUnitCost').change(totalUnitCostPT);
+    totalUnitCostPT();
+    $('.ProductPT_Amount').change(total);
+    disabledWarehouse();
+    setTimeout(function () {
+        $("#modalArticlesPT").appendTo("body").modal("show");
+    }, 500);
+
+
+}
+
+function deleteArticlePT(e) {
+    e.preventDefault();
+    var parent = $(this).parent().parent();
+
+    parent.remove();
+    updateIndex_DT_PT();
+    totalUnitCostPT();
+    total();
+    disabledWarehouse();
+}
+
+function updateIndex_DT_PT() {
+    var index = 0;
+    var tbody = $("#dtPT>tbody>tr");
+
+    if (tbody.length <= 0)
+        $('#WarehouseId').prop('disabled', false);
+
+
+    $.each(tbody, function (a, b) {
+        var tr = $(b);
+        tr.find('input').each(function (i, element) {
+            var input = $(element);
+
+            if (input.hasClass('index'))
+                input.val(index + 1);
+
+            var id = input.attr('id');
+            var name = input.attr('name');
+
+            if (id !== undefined) {
+                id = id.replace(/[0-9]+/g, index);
+            }
+
+            if (name !== undefined) {
+                name = name.replace(/[0-9]+/g, index);
+            }
+
+            input.attr('id', id).attr('name', name);
+        });
+        tr.find('textarea').each(function (i, element) {
+            var input = $(element);
+
+            var id = input.attr('id');
+            var name = input.attr('name');
+
+            if (id !== undefined) {
+                id = id.replace(/[0-9]+/g, index);
+            }
+
+            if (name !== undefined) {
+                name = name.replace(/[0-9]+/g, index);
+            }
+
+            input.attr('id', id).attr('name', name);
+        });
+        index++;
+    });
+
+}
+
+function htmlAddItemsPT(index, ArticleId, Article, UnitMeasurementId, UnitMeasurement, Amount, Comments, UnitCostPercentage, UnitCost, JsonLots) {
+    var html = `
+   <tr>
+    <td>
+        <input type="hidden" name="Product_PT[${index}].JsonLots" class="form-control" data-jsonlotmp=""
+            value='${JsonLots}'>
+        <input type="hidden" name="Product_PT[${index}].Index" class="form-control" value="${index}">
+        <input type="hidden" name="Product_PT[${index}].ArticleId" class="form-control articlePT" value="${ArticleId}"
+            data-ArticlePT>
+        <input type="hidden" name="Product_PT[${index}].Article" class="form-control" value="${Article}">
+        <span> ${Article}</span>
+    </td>
+    <td>
+        <input type="hidden" name="Product_PT[${index}].UM" class="form-control" value="${UnitMeasurement}">
+        <input type="hidden" name="Product_PT[${index}].UMId" class="form-control" value="${UnitMeasurementId}">
+        <span>${UnitMeasurement}</span>
+    </td>
+
+    <td>
+        <div class="form-group">
+            <div class="input-group">
+                <input type="number" id="Product_PT[${index}].PercentageUnitCost"
+                    name="Product_PT[${index}].PercentageUnitCost"
+                    class="form-control numeric text-right ProductPT_PercentageUnitCost"
+                    data-ProductPTPercentageUnitCost="" min="1" value="${UnitCostPercentage}">
+                <div class="input-group-append">
+                    <span class="input-group-text">%</span>
+                </div>
+            </div>
+        </div>
+    </td>
+    <td>
+        <input type="number" id="Product_PT[${index}].UnitCost" name="Product_PT[${index}].UnitCost"
+            class="form-control numeric text-right ProductPT_UnitCost" data-ProductPTUnitCost="" readonly="readonly"
+            min="1" value="${UnitCost}">
+    </td>
+    <td>
+        <input type="number" id="Product_PT[${index}].Amount" name="Product_PT[${index}].Amount"
+            class="form-control numeric text-right ProductPT_Amount" data-AmountArticlePT="" min="1" readonly="readonly"
+            value="${Amount}">
+    </td>
+    <td>
+        <textarea id="Product_PT[${index}].Comments" name="Product_PT[${index}].Comments" class="form-control" rows="2"
+            maxlength="300">${Comments}</textarea>
+    </td>
+    <td>
+        <button type="button" class="btn btn-outline-danger btn-xs btnDeleteItemPT"><i
+                class="far fa-trash-alt"></i></button>
+    </td>
+</tr>`;
+ 
+    return html;
+
+}
+
+function cleanModalInputsPT() {
+    $('#cmbArticlesPT').val(null).change();
+    $('#UnitMeasureIdPT').val(null).change();
+    $('#AmountPT').val('');
+    $('#UnitCostPT').val('');
+    $('#ComentsPT').val('');
+
+
+}
+
+function total() {
+
+    var rowMP = $('#dtMP>tbody>tr');
+    var totalMP = 0;
+    var totalAverageCost = 0;
+    $.each(rowMP, function (i, val) {
+        var quantity = $(val).find('input[data-amountarticlemp]');
+
+        if (quantity !== null && quantity !== undefined)
+            totalMP += parseFloat(quantity.val());
+
+        var AverageCost = $(val).find('input[data-averagecost]');
+
+        if (AverageCost !== null && AverageCost !== undefined)
+            totalAverageCost += parseFloat(AverageCost.val());
+
+    });
+
+    $('#tbTotalMP').html(totalMP.toFixed(4));
+
+    var rowPT = $('#dtPT>tbody>tr');
+    var totalPT = 0;
+    $.each(rowPT, function (i, val) {
+        var quantity = $(val).find('input[data-amountarticlept]');
+
+        if (quantity !== null && quantity !== undefined && quantity !== "")
+            totalPT += parseFloat(quantity.val());
+
+    });
+
+    $('#tbTotalPT').html(totalPT.toFixed(4));
+
+
+    $('#tbTotalAverageMP').html("$ " + (totalAverageCost.toFixed(2) * totalMP.toFixed(2)).toFixed(2));
+
+
+  
+
+
+}
+
+function viewLotsMP(e) {
+
+    $('#add_articlesMP').hide();
+    e.preventDefault();
+    var rowMP = $(this).parent().parent().parent().parent();
+    var jsonLots = $(rowMP).find('input[data-jsonlotmp]');
+
+    var ArticleId = $(rowMP).find('input[data-articleIidmp]').val();
+    var UM_MP = $(rowMP).find('input[data-umtxtmp]').val();
+
+    $('#cmbArticlesMP').val(ArticleId).change();
+    $('#UnitMeasureIdMP').html('');
+    $('#UnitMeasureIdMP').append($('<option>', { value: '', text: UM_MP }));
+
+    var jsonParseLots = JSON.parse(jsonLots.val());
+
+
+
+    $('#DtModalMP>tbody>tr').remove();
+
+    var html = "";
+    $.each(jsonParseLots, function (index, value) {
+        console.warn(value);
+        html += '<tr>';
+
+        html += '<td>';
+        html += '<input class="form-control" id="LotId" data-LotId type="hidden" value="@item.LotId" readonly />';
+        html += '<input class="form-control" id="Lot" data-Lot type="hidden" value="@item.Lot" readonly />'
+        html += value.Lot;
+        html += '</td>';
+        html += '<td>';
+        html += '<input class="form-control" id="LotItemFolio" data-LotItemFolio type="hidden" value="@item.LotItemFolio" readonly />';
+        html += value.LotItemFolio;
+        html += '</td>';
+        html += '<td>';
+        html += '<input class="form-control" id="Existence" data-Existence type="hidden" value="@item.Existence" readonly />';
+        html += dataValues.PO_Prefix+value.PurchaseOrder;
+        html += '</td>';
+
+        html += '<td>'
+        html +=  value.AverageCost;
+        html += '</td>'
+        html += '<td>'
+        html += value.Existence;
+        html += '</td>'
+        html += '<td>'
+        html += value.BoxWeight;
+        html += '</td>'
+
+        html += '<td>';
+        html += '<input class="form-control numeric text-right modalLotQuantity" id="LotQuantity" data-LotQuantity type="number" min="0" step="1" value="' + value.Quantity + '" disabled="" />';
+        html += '</td>';
+        html += '</tr>';
+    });
+
+
+    $('#DtModalMP>tbody').append(html);
+    $(".numeric").forceNumeric();
+    $('.modalLotQuantity').change(changeQuantityModalLot);
+    $("#modalArticlesMP").appendTo("body").modal("show");
+}
+
+function totalUnitCostPT() {
+    //MP
+    var rowMP = $('#dtMP>tbody>tr');
+    var totalMP = 0;
+    var subTotalAverageCostMP = 0;
+    $.each(rowMP, function (i, val) {
+
+        var quantity = $(val).find('input[data-amountarticlemp]');
+
+        if (quantity !== null && quantity !== undefined)
+            totalMP += parseFloat(quantity.val());
+
+
+
+        var AverageCost = $(val).find('input[data-averagecost]');
+
+        if (AverageCost !== null && AverageCost !== undefined)
+            subTotalAverageCostMP += parseFloat(AverageCost.val());
+
+
+    });
+
+    var totalAverageCostMP = subTotalAverageCostMP * totalMP;
+
+
+
+    //PT
+    var rowPT = $('#dtPT>tbody>tr');
+    var totalPT = 0;
+    var TotalPercentage = 0;
+    $.each(rowPT, function (i, val) {
+
+        var quantity = $(val).find('input[data-amountarticlept]');
+
+        if (quantity !== null && quantity !== undefined && quantity !== "")
+            totalPT += parseFloat(quantity.val());
+
+        var percentage = $(val).find('input[data-productptpercentageunitcost]');
+
+        if (percentage !== null && percentage !== undefined && percentage !== "") {
+            TotalPercentage += parseFloat(percentage.val());
+            var unitCost = ((parseFloat(totalAverageCostMP) / 100).toFixed(4) * parseFloat(percentage.val()).toFixed(4)) / parseFloat(quantity.val()).toFixed(4);
+            $(val).find('input[data-productptunitcost]').val(parseFloat(unitCost).toFixed(4));
+        }
+
+
+    });
+
+
+
+    if (parseFloat(TotalPercentage) > 100) {
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            html: `${labels.TheSumOfTheValuesMustBe} 100%`,
+            timer: 3000,
+        });
+        $("#tbTotalPercentagePT").html('<span class="badge badge-warning">' + TotalPercentage + '%</span>');
+    } else {
+        $("#tbTotalPercentagePT").html(parseFloat(TotalPercentage).toFixed(2) + " %");
+    }
+
+
+}
+
+function disabledWarehouse() {
+
+
+    var rowPT = $('#dtPT>tbody>tr');
+    var rowMP = $('#dtMP>tbody>tr');
+
+    if (rowPT.length <= 0 && rowMP.length <= 0) {
+        $('#WarehouseId').prop('disabled', false);
+    } else {
+
+        $('#WarehouseId').prop('disabled', true);
+    }
+}
+
+function AddClassValidation(Valid, Id, text) {
+    if (Valid) {
+        $('#' + Id).removeClass("input-validation-error");
+        $('#' + Id + 'Val').text('');
+    } else {
+        $("#" + Id).addClass("input-validation-error");
+        $("#" + Id + "Val").text(text);
+    }
+}
+
+

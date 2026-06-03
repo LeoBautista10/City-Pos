@@ -1,0 +1,530 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.WarehouseLotVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Detail + " " + Resource.Inventory;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+    bool ValueWithExistence = ViewBag.ValueWithExistence;
+    int ValueWithExpiration = ViewBag.ValueWithExpiration;
+    string JsonWarehouses = "";
+
+
+    JsonWarehouses = ViewBag.JsonWarehouses;
+
+}
+
+
+@using (Html.BeginForm(Action, "Inventory", FormMethod.Post, new { id = "LotItemsForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Hidden("JsonExtraField")
+    @Html.Partial("pvLotItemsFilters")
+
+    <br />
+
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtLotItems"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtLotItems"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse
+                                    @*FATYYYYY*@
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Provider
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Brand
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Subgroup
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Class
+                                </th>
+                                <th data-sortable="true">
+                                    UM
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Id
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Lot
+                                </th>
+                                @*<th data-sortable="true" data-sorter="priceSorter">
+                                     @Resource.Parent @Resource.Id
+                                     </th>*@
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Consolidated
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Ubication
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.PO
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.NoSerie
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Reception
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    @Resource.Reception
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    # @Resource.Days
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Order
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Planning
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Planning <br />
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Planning <br />
+                                    # @Resource.Days
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Temporary
+                                    <br />
+                                    @Resource.Import
+                                </th>
+                                <th data-sortable="true" data-halign="center" data-align="center">
+                                    @Resource.Integration
+                                    <br />
+                                    @Resource.Complete
+                                </th>
+                                <th data-sortable="true">
+                                    @(ViewBag.InEnglish == true ? Resource.Production : Resource.PackagingID)
+                                    <br />
+                                    @Resource.Date
+
+
+
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Expiration
+                                    <br />
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Initial
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Balance
+                                </th>
+                                <th data-sortable="true" data-field="Reserved">
+                                    @Resource.Reserved
+                                </th>
+                                <th data-sortable="true" data-sorter="priceSorter">
+                                    @Resource.Total
+                                    <br />
+                                    @Resource.Quantity
+                                </th>
+                                <th>
+                                    @Resource.Pallet
+                                    <br />
+                                    @Resource.Content
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        @if (Action == "LotItemsAdmin")
+                                        {
+                                            <td>
+
+                                                <div class="btn-group" role="group">
+                                                    @if (ViewBag.Edit || ViewBag.Write)
+                                                    {
+                                                        <button type="button" class="btn btn-outline-primary btn-xs" onclick="openModalToTransfer('@item.Warehouse', '@item.WarehouseId', '@item.LotItemId', '@item.Article.Replace("'", "")', '@item.CurrentQuantity','@item.Json_Lst_LotItemId', '@item.CurrentQuantity', '@item.Shelf', '@item.ArticleVolume');" title="@Resource.ToTransfer">
+                                                            <i class="fas fa-exchange-alt"></i>
+                                                        </button>
+
+                                                        <button type="button" class="btn btn-outline-secondary btn-xs" onclick="openModalRelocate('@item.Warehouse', '@item.LotItemId', '@item.Article', '@item.CurrentQuantity', '@item.Shelf', '@item.CurrentQuantity', '@item.Shelf', '@item.ArticleVolume');" title="@Resource.Relocate">
+                                                            <i class="fas fa-people-carry"></i>
+                                                        </button>
+                                                        @*@if (item.TypeArticle.Any(s => s == 1) && item.TypeArticle.Count == 1)
+                                                            {
+                                                                <button type="button" class="btn btn-outline-info btn-xs" onclick="openModalConvert('@item.Warehouse','@item.WarehouseId','@item.LotItemId', '@item.Article', '@item.CurrentQuantity')" title="@Resource.ConvertMP">
+                                                                    <i class="fas fa-retweet"></i>
+                                                                </button>
+                                                            }*@
+
+                                                    }
+
+                                                </div>
+                                            </td>
+                                        }
+
+                                        <td>
+                                            @item.Warehouse
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "Provider", new { Id = item.ProviderId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                                @item.ProviderName
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "Article", new { Id = item.ArticleId, Area = "Catalog" })" title="@Resource.Detail" target="_blank">
+                                                @item.Article
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @item.Brand
+                                        </td>
+                                        <td>
+                                            @item.Group
+                                        </td>
+                                        <td>
+                                            @item.SubGroup
+                                        </td>
+                                        <td>
+                                            @item.Class
+                                        </td>
+                                        <td>
+                                            @item.UnitOfMeasure
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:n0}", item.Folio)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:n0}", item.Lot)
+                                        </td>
+                                        @*<td class="text-right">
+                                                @string.Format("{0:n0}", item.ParentFolio)
+                                            </td>*@
+                                        <td>
+                                            @string.Format("{0:n0}", item.ConsolidatedFolio)
+                                        </td>
+                                        <td>
+                                            @item.Shelf
+                                        </td>
+                                        <td>
+                                            @if (item.POId != 0)
+                                            {
+                                                <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.POId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    <i class="fas fa-search-plus"></i>
+                                                    @item.PO
+                                                </a>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @* Numero de serie *@
+
+                                            @item.NoSerie
+
+                                        </td>
+
+                                        <td>
+                                            @if (item.ReceptionId != 0)
+                                            {
+                                                <a href="@Url.Action("Detail", "Receptions", new { Id = item.ReceptionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    <i class="fas fa-search-plus"></i>
+                                                    @item.Reception
+                                                </a>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.ReceptionDate != null)
+                                            {
+                                                <span>
+                                                    @string.Format("{0: yyyy-MM-dd}", item.ReceptionDate)
+                                                </span>
+
+                                            }
+
+                                        </td>
+                                        <td>
+                                            @item.DaysPassed
+                                        </td>
+                                        <td>
+                                            @if (item.OrderId != 0 && item.OrderId != null)
+                                            {
+                                                <a href="@Url.Action("Detail", "Sale", new { Id = item.OrderId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.Order
+                                                </a>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.PlanningId != null && item.PlanningId != 0)
+                                            {
+                                                <a href="@Url.Action("ClosedDetail", "Program", new { Id = item.PlanningId, Area = "Production" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @item.Planning
+                                                </a>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.PlanningDate != null)
+                                            {
+                                                @:@string.Format("{0: yyyy-MM-dd}", item.PlanningDate.Value)
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.PlanningDate != null)
+                                            {
+                                                @item.PlanningDay
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @Html.DisplayFor(m => item.TemporaryImport)
+                                        </td>
+                                        <td class="text-center">
+                                            @Html.DisplayFor(m => item.IntegratedCost)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0: yyyy-MM-dd}", item.PackingDate)
+                                        </td>
+                                        <td>
+                                            @if (item.ExpireDate < DateTime.Now)
+                                            {
+                                                <label class="text-danger font-weight-bold">@string.Format("{0: yyyy-MM-dd}", item.ExpireDate)</label>
+                                            }
+                                            else
+                                            {
+                                                <label>@string.Format("{0: yyyy-MM-dd}", item.ExpireDate)</label>
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:n6}", item.Quantity)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:n6}", item.CurrentQuantity)
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.Reserved > 0)
+                                            {
+                                                <button type="button" class="btn btn-outline-success btn-xs" onclick="openModalReserved('@item.Json_Lst_LotItemId')" title="@Resource.Reserved">
+                                                    <i class="fas fa-archive"></i>
+                                                    @string.Format("{0:n6}", item.Reserved)
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <div>
+                                                    @string.Format("{0:n0}", item.Reserved)
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:n6}", item.TotalCurrentQuantity)
+                                        </td>
+                                        <td>
+                                            @item.PalletDescription
+                                        </td>
+
+                                        @foreach (var EF in (List<ITNS.ERP.Web.ViewModels.Catalog.ExtraFieldVM>)ViewBag.EXtraField)
+                                        {
+                                            <td>
+                                                @if (item.ExtraField.Count != 0)
+                                                {
+                                                    if (item.ExtraField.Any(a => a.Code == EF.Code))
+                                                    {
+                                                        @item.ExtraField.Single(a => a.Code == EF.Code).DefaultValue
+                                                    }
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                @if (Action == "LotItemsAdminDoble")
+                                {
+                                    <th class="text-right" colspan="26">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th class="text-right" colspan="21">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </th>
+                                }
+                                <th class="text-right">
+                                    <strong>
+                                        @string.Format("{0:n6}", Model.Sum(a => a.CurrentQuantity))
+                                    </strong>
+                                </th>
+                                <th class="text-right">
+                                    <strong>
+                                        @string.Format("{0:n6}", Model.Sum(a => a.Reserved))
+                                    </strong>
+                                </th>
+                                <th class="text-right">
+                                    <strong>
+                                        @string.Format("{0:n6}", Model.Sum(a => a.TotalCurrentQuantity))
+                                    </strong>
+                                </th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Partial("pvTransferModal")
+
+@Html.Partial("pvRelocateModal")
+
+@Html.Partial("pvConvertModal")
+
+@Html.Partial("pvReservedModal")
+
+@section scripts {
+    <script src="~/js/Areas/Warehouses/LotItems.js?v=204"></script>
+    <script>
+        var dataValues = {
+            LotItem: "",
+            ValueWithExistence:"@Html.Raw(ValueWithExistence)",
+            ValueWithExpiration:"@Html.Raw(ValueWithExpiration)",
+            JsonWarehouses:"@Html.Raw(JsonWarehouses)"
+        };
+
+        var urls = {
+              NewTransfer: "@Url.Action("NewTransfer")"
+            , SaveRelocate: "@Url.Action("SaveRelocate")"
+            , NewConvert: "@Url.Action("NewConvert")"
+            , GetMaterialConvert: "@Url.Action("GetMaterialConvert")"
+            , GetReserved: "@Url.Action("GetReserved")"
+            , GetStatusWarehouse: "@Url.Action("GetStatusWarehouse")"
+            , GetWarehouses: "@Url.Action("GetWarehouses")"
+            , DownLoadReportIndex:"@Url.Action("GetFileExcel")"
+            , GetRolHavePermission: "@Url.Action("GetRolHavePermission")"
+            , GetVolumeZ: "@Url.Action("GetVolumeZ")"
+            , GetRelocate: "@Url.Action("GetRelocate")"
+            , GetTransfer: "@Url.Action("GetTransfer")"
+            , ChangeExpirationDateLot: "@Url.Action("ChangeExpirationDateLot")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,TransferError1: "@Html.Raw(Resource.TransferError1)"
+            ,TransferError2: "@Html.Raw(Resource.TransferError2)"
+            ,TransferError3: "@Html.Raw(Resource.TransferError3)"
+            ,TransferError4: "@Html.Raw(Resource.TransferError4)"
+            ,ConvertError2: "@Html.Raw(Resource.ConvertError2)"
+            ,ConvertError3: "@Html.Raw(Resource.ConvertError3)"
+            ,ConvertError4: "@Html.Raw(Resource.ConvertError4)"
+            ,WarehouseInventory: "@Html.Raw(Resource.WarehouseInventory)"
+            , ErrorConsolidated: "@Html.Raw(Resource.ErrorPickingConsolidated)"
+            , ErrorPermision:"@Html.Raw(Resource.ErrorPermision)"
+
+        };
+
+
+        $('#UbicationZ').select2({
+            minimumInputLength: 2,
+            ajax: {
+                url: "@Url.Action("GetUbication")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        LotItem: dataValues.LotItem,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    $('#UbicationR').val(data.Ubication);
+                    return {
+                        results: $.map(data.UZ, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+
+
+        $('#TUbicationZ').select2({
+            minimumInputLength: 2,
+            ajax: {
+                url: "@Url.Action("GetUbicationTransfer")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        WSH_Id: $('#modalWarehouseToTransfer').val(),
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    $('#UbicationT').val(data.Ubication);
+                    return {
+                        results: $.map(data.UZ, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+    </script>
+}

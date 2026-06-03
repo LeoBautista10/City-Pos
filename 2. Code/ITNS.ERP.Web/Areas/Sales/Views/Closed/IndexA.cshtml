@@ -1,0 +1,384 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.ArqueoVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Arqueos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = DateTime.Now;
+    DateTime DateEnd = DateTime.Now;
+}
+
+
+@using (Html.BeginForm("IndexA", "Closed", FormMethod.Post, new { id = "ClosedForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+<div class="card">
+    <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+        @Resource.Filters
+    </div>
+    <div class="collapse" id="CollapseFilters">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchOffice</label>
+                        @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Division</label>
+                        @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Zone</label>
+                        @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.State</label>
+                        @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.City</label>
+                        @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.Plaza</label>
+                        @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchClassification</label>
+                        @Html.DropDownList("BranchClassification", (IEnumerable<SelectListItem>)ViewBag.BranchClassification, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        <label>@Resource.BranchType</label>
+                        @Html.DropDownList("BranchType", (IEnumerable<SelectListItem>)ViewBag.BranchType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    }
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtIncoterm"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtIncoterm"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        @Resource.BranchOffice
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>  
+                                    <th class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Total <br /> @Resource.System
+                                    </th>
+                                    <th>
+                                        @Resource.Seller
+                                    </th>
+                                    <th>
+                                        @Resource.CreatedDate
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr class="@(item.Total != item.TotalSystem || (item.Total == 0 && item.TotalSystem ==0 )? "alert-danger":"")">
+                                    <td> 
+                                        <a href="@Url.Action("TicketPDF", "Closed", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_Ticket">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                        <button onclick="GetDetail(@item.Id,@item.Withdrawal)" class="btn btn-outline-info btn-xs" type="button">
+                                            <i class="fas fa-search-plus"></i>
+                                        </button>
+                                    </td>
+                                    <td>
+                                        @item.Warehouse
+                                    </td>
+                                    <td>
+                                        @item.FolioS
+                                    </td>  
+                                    
+                                    <td>
+                                        @string.Format("{0:c2}", item.Total)
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:c2}", item.TotalSystem)
+                                    </td>
+                                    <td>
+                                        @item.Create_User
+                                    </td>
+                                    <td>
+                                        @item.Create_Date
+                                    </td>
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ModalArqueo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@Resource.Detail Arqueo</h4>
+                </div>
+                <div class="modal-body ">
+                    <div class="row">
+                        <div class="col-md-6  ">
+                            <div class="form-group">
+                                <label>@Resource.Bankwithdrawal</label>
+                                @Html.TextBox("Withdrawal", "", new { @class = "form-control integer  text-right ", @readonly = "readonly" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="table-responsive">
+                            <table id="dtBC" class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            @Resource.PaymentMethod
+                                        </th>
+                                        <th>
+                                            @Resource.Total
+                                        </th>
+                                        <th>
+                                            @Resource.Total @Resource.System
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="divArqItem">
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="font-weight-bold text-right">TOTAL:</td>
+                                        <td class="text-right">
+                                            <input class="form-control integer  text-right " id="ArqTotal" name="ArqTotal" readonly>
+                                        </td>
+                                        <td>
+                                            <input class="form-control integer  text-right " id="ArqTotalSystem" name="ArqTotalSystem" readonly> 
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div> 
+                </div> 
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-warning btn-sm right" data-dismiss="modal">
+                        <i class="fas fa-times"></i>
+                        @Resource.Exit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+        var urls = {
+            DetailArqueo: "@Url.Action("DetailArqueo")",
+            DownLoadReportIndex: "@Url.Action("GetExcelAqueo")"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ClosedForm").submit();
+        });
+
+        'use strict';
+        $(start);
+
+        function start() {
+            $('#State').change();
+        }
+
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                var model = {
+                    StateId: $('#State').val()
+                };
+
+                if (model.StateId !== null && model.StateId !== '') {
+                    showLoading(labels.processing);
+
+                    var request = $.ajax({
+                        url: "@Url.Action("GetCityForState")"
+                        , method: 'POST'
+                        , data: model
+                        , cache: false
+                    });
+
+                    request.done(function (data) {
+                        if (data === 0) {
+                            alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                            hideLoading();
+                            return;
+                        }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                        hideLoading();
+                    });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                    });
+                }
+            });
+
+            function GetDetail(Id, total) {
+
+                var request = $.ajax({
+                    url: urls.DetailArqueo
+                    , method: 'POST'
+                    , data: {
+                        Id: Id
+                    }
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    $('#ModalArqueo').appendTo('body').modal('show');
+                    $('#Withdrawal').val(total);
+                    $('#ArqTotal').val(data.Total)
+                    $('#ArqTotalSystem').val(data.TotalSystem);
+                    $("#divArqItem").html('');
+                    var input = '';
+                    $.each(data.AI, function (index, value) {
+
+                        if (value.ExchangeRate == 1) {
+                            input = '<tr><td  class="text-right">' + value.RetailPaymentMethod + '</td>' +
+                                '<td class="text-right "><label  >$' + value.Total + '</label></td>'
+                                + '<td class="text-right "><label  >$' + value.TotalSystem + '</label></td>' +
+                                '</tr >';
+                        }
+                        else {
+                            input = '<tr><td  class="text-right">' + value.RetailPaymentMethod + '</td>' +
+                                '<td> <div class="row" >' +
+                                '<div class="col-6"> <label  >$' + value.Total + '</label></div>' +
+                                '<div class="col-6 text-right"><label >$' + value.TotalMXN + '</label></div>' +
+                                ' </div ></td > ' +
+                                '<td class="text-right "><label  >$' + value.TotalSystem + '</label></td>' +
+                                '</tr >';
+                        }
+
+
+                        $("#divArqItem").append(input);
+
+                        integer();
+                    });
+                });
+
+                    request.fail(function (jqXHR, textStatus) {
+                        hideLoading();
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            html: labels.failConnectServer,
+                            timer: 2000,
+                        });
+                    });
+            }
+
+
+        </script>
+    }

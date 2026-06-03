@@ -1,0 +1,244 @@
+﻿
+
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.DataToSyncLogVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Log + " Sync";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    ViewBag.btnSync = true;
+
+
+    bool IsAdmin = ViewBag.IsAdmin;
+
+    if(IsAdmin==true)
+    { ViewBag.btnGeneric = true;
+      //  ViewBag.btnGenericUrl = "";
+    }
+}
+
+@using (Html.BeginForm("LogSync", "Synchronization", FormMethod.Post, new { id = "FormLog", Area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header  bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+
+            </div>
+
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label requiredform" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label  requiredform" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+      
+                <div class="col-md-2 ">
+                    @Html.Label(Resource.ProcessedSuccessfully, new { @class = "" })
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("SuccesfullyProcessed", true, new { id = "SuccesfullyProcessedYes" })
+                            <label for="SuccesfullyProcessedYes">@Resource.Yes</label>
+                            @Html.RadioButton("SuccesfullyProcessed", false, new { id = "SuccesfullyProcessedNo" })
+                            <label for="SuccesfullyProcessedNo">@Resource.No</label>
+                        </div>
+                    </div>
+                </div>
+          
+            </div>
+        </div>
+    </div>
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                
+                                <th data-sortable="true">
+                                    @Resource.TypeOperation
+                                </th>
+                                <th data-sortable="true">@Resource.Folio</th>
+                                <th data-sortable="true">
+                                    @Resource.ProcessedSuccessfully
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Comments
+                                </th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var log in Model.OrderByDescending(a=>a.CreateDate))
+                                {
+                            <tr class="">
+                                <td>
+                                    @log.ModelToSync
+                                </td>
+                                <td>
+                                    @log.Folio
+                                </td>
+                                <td>
+
+
+                                    @if (log.Success)
+                                    {
+                                        <span class="badge badge-pill badge-success">@Resource.SuccessfullyProcessed</span>
+                                    }
+                                    else
+                                    {
+                                        if (log.Reprocessed)
+                                        {
+                                            <span class="badge badge-pill badge-warning">Reprocesado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-pill badge-danger">@Resource.Error</span>
+                                        }
+
+                                    }
+
+                                </td>
+                                <td>
+                                    @log.Comments
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd hh:mm tt}", log.CreateDate)
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+    'use stric';
+        $(start);
+
+        function start() {
+
+
+            $('#btnSync').html('<i class="fas fa-sync"></i> '+" @Html.Raw(Resource.Reprocess)");
+            $('#btnSync').click(reSync);
+            $('#btnSearch').click(Seach);
+
+            $('#btnGeneric').html('<i class="fas fa-cloud-download-alt"></i> ' + "@Html.Raw(Resource.Download)");
+            $('#btnGeneric').click(downloadJson);
+        }
+        function Seach() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#FormLog').submit();
+        };
+
+        function reSync() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            let DateStart = $('#DateStart').val();
+            let DateEnd = $('#DateEnd').val();
+            var request = $.ajax({
+                url: "@Url.Action("ReleaseDataErrors_sync")"
+                , method: 'POST'
+                , data:{DateStart, DateEnd}
+                , cache: false
+            });
+
+            request.done(function (data) {
+
+                hideLoading();
+
+                if (data == 0)
+                    alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.AnUnexpectedError)", 'fa fa-times-circle');
+                 else
+                    Seach();
+
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.FailConnectServer)", 'fa fa-times-circle');
+            });
+        }
+        function downloadJson() {
+            
+             
+
+            let _DateStart = $('#DateStart').val();
+            let _DateEnd = $('#DateEnd').val();
+            let _SuccesfullyProcessed = null;
+
+            var status = $('input[name="SuccesfullyProcessed"]:checked').val();
+            
+            if (status === "") {
+                _SuccesfullyProcessed = null;
+            } else
+                _SuccesfullyProcessed = status;
+
+            let url = "@Url.Action("GetjsonData")";
+            url += '?DateStart=' + _DateStart;
+            url += '&DateEnd=' + _DateEnd;
+            url += '&SuccesfullyProcessed=' + _SuccesfullyProcessed;
+            window.open(url, "_blank");
+
+
+            
+        }
+    </script>
+}

@@ -1,0 +1,93 @@
+﻿
+@using ITNS.ERP.Localization
+
+@{
+
+
+    var Tipo = from ITNS.ERP.Model.TipoFolioAutorizacion e in Enum.GetValues(typeof(ITNS.ERP.Model.TipoFolioAutorizacion))
+               select new
+               {
+                   ID = (int)e,
+                   Name = e.ToString()
+               };
+
+    var TipoAutorizacion = new SelectList(Tipo, "ID", "Name");
+
+
+    var Status = from ITNS.ERP.Model.EstatusFolioAutorizacion e in Enum.GetValues(typeof(ITNS.ERP.Model.EstatusFolioAutorizacion))
+                 select new
+                 {
+                     ID = (int)e,
+                     Name = e.ToString()
+                 };
+
+    var EstatusAutorizacion = new SelectList(Status, "ID", "Name");
+
+    string CountDown = ViewBag.IsAdmin ? "<div id='countdown'><div id='countdown-number'></div><svg><circle r='18' cx='20' cy='20'></circle></svg></div>" : string.Empty;
+
+}
+
+<style>
+    .card-header {
+        cursor: pointer;
+    }
+
+</style>
+
+
+@if (!ViewBag.IsAdmin)
+{
+    <style>
+            .card-header::after {
+                float: right;
+                content: '\25B3' !important;
+            }
+
+            .card-header.collapsed::after {
+                float: right;
+                content: '\25BD' !important;
+            }
+    </style>
+
+}
+
+
+
+<div class="card mt-3">
+
+    <div class="card-header text-white bg-dark collapsed" data-toggle="collapse" data-target="#CollapseFilters" aria-expanded="false">
+        @Html.Raw(CountDown)
+        @Resource.Filters
+    </div>
+
+    <div class="collapse" id="CollapseFilters">
+        <div class="card-body">
+            <div class="row">
+                @if (ViewBag.IsAdmin)
+                {
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="SucursalId">@Resource.Warehouse</label>
+                            @Html.DropDownList("SucursalId", (IEnumerable<SelectListItem>)ViewBag.Sucursales, Resource.SelectAnOption, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                }
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="CityId">@Resource.Type</label>
+                        @Html.DropDownList("AuthType", TipoAutorizacion as SelectList, Resource.SelectAnOption, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="CityId">@Resource.Status</label>
+                        @Html.DropDownList("StatusId", EstatusAutorizacion as SelectList, Resource.SelectAnOption, new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

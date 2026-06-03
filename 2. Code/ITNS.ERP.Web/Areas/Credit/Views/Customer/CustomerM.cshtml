@@ -1,0 +1,166 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreClienteMVM
+@using ITNS.ERP.Localization
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+
+
+    string Action = ViewBag.Action;
+    string Controll = ViewBag.Controller;
+    string ExitController = ViewBag.ExitController;
+
+
+    int stateId = 0;
+    int cityId = 0;
+
+
+    bool ViewBag_Error = Convert.ToBoolean(ViewBag.Error);
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", ExitController, new { Area = "Credit" });
+
+
+    ViewBag.Title = "Solicitud de Crédito";
+
+    if (Model != null)
+    {
+        stateId = Model.Cat_StateId == null ? 0 : Model.Cat_StateId.Value;
+        cityId = Model.Cat_CityId == null ? 0 : Model.Cat_CityId.Value;
+
+    }
+
+
+
+    bool CURP_Duplicado = false;
+    if (ViewBag.CURP_Duplicado != null)
+    {
+        CURP_Duplicado = Convert.ToBoolean(ViewBag.CURP_Duplicado);
+    }
+
+
+}
+
+@{
+    var imagenes = new List<string>();
+    imagenes.Add("ine_front");
+    imagenes.Add("selfie");
+}
+
+
+
+
+@{
+    if (CURP_Duplicado)
+    {
+        <div class="alert alert-danger text-center">
+            <h5><strong>Ya existe un cliente con esta CURP: @Model.CURP</strong></h5>
+        </div>
+        <div class="text-center">
+            <a href="/Credit/Eval" class="mt-3 btn btn-primary">Hacer clic aquí para iniciar un nuevo proceso de registro.</a>
+        </div>
+        return;
+    }
+}
+
+@Html.Partial("_CssImagenes", imagenes)
+
+
+@using (Html.BeginForm(Action, "Customer", FormMethod.Post, new { id = "CustomerM", Area = "Credit", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    <input type="hidden" name="ExitController" value="@ExitController" />
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.CompanyId_FK)
+    @Html.HiddenFor(a => a.DirEstado)
+    @Html.HiddenFor(a => a.DirCiudad)
+    @Html.HiddenFor(a => a.Created_Date)
+    @Html.HiddenFor(a => a.Created_User)
+
+
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneralM.cshtml", Model)
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvINEM.cshtml", Model)
+
+
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvAddressM.cshtml", Model)
+
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvAdditionalData.cshtml")
+
+    @Html.Partial("~/Areas/Credit/Views/Eval/pvTipoCredito.cshtml")
+
+
+    @*<input type="hidden" id="ine_frontBase64" name="ine_frontBase64" />
+        <input type="hidden" id="selfieBase64" name="selfieBase64" />*@
+
+
+}
+
+
+
+
+
+@section Scripts {
+
+
+
+    <script>
+        var ids = {
+           stateId: "@stateId"
+            ,cityId: "@cityId"
+            ,mStateId: 0
+            , mCity: 0
+            , AteriscosRequeridos: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+            , direccionrequeridaalmenos1: "@Html.Raw(Resource.ErrorAddressRequired)"
+            , ErrorShipTo:"@Html.Raw(Resource.ErrorShipTo)"
+            , action: "@Action"
+
+        };
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+
+        };
+        var urls = {
+              GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getShipTo: "@Url.Action("GetShipTo")"
+            , updateShipTo: "@Url.Action("UpdateShipTo")"
+            , addShipTo: "@Url.Action("AddShipTo")"
+            , deleteShipTo: "@Url.Action("DeleteShipTo")"
+            , GetAllShipTo:"@Url.Action("GetAllShipTo")"
+            , CheckIfExists:"@Url.Action("CheckIfExists")"
+        };
+    </script>
+    @{ var v = DateTime.Now.ToOADate().ToString(); }
+    <script src="~/js/Areas/Credit/CreValidacion.js?v=@v"></script>
+    <script src="~/js/Areas/Credit/CustomerM.js?v=@v"></script>
+
+
+    <script>
+
+        function convertImageToBase64(img) {
+            var canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            var dataURL = canvas.toDataURL();
+            return dataURL;
+        }
+    </script>
+
+    @Html.Partial("_ScriptImagenes", imagenes)
+
+}
+
+

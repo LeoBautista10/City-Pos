@@ -1,0 +1,210 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "DoInventoryAudit", new { Area = "Warehouses" });
+
+
+
+
+
+
+
+    int TypeInventory = 4;//ViewBag.TypeInvntory;
+    ViewBag.btnExitUrl = Url.Action(TypeInventory == 4 ? "Index" : "IndexB", "DoInventoryAudit", new { Area = "Warehouses" }); ;
+
+
+
+}
+
+
+
+@Html.Partial("pvHeader")
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                @*<div id="divTableAudit" class="table-responsive">
+                    </div>*@
+                <div class="table-responsive">
+                    <table id="dtControlDesk"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtControlDesk"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">
+                                    LINEA
+                                </th>
+                                @if (ViewBag.RFC == "RIGR880531N59")
+                                {
+                                <th data-sortable="true">
+                                    @Resource.Total @Resource.Pieces
+                                </th>
+                                }
+                                <th data-sortable="true">
+                                    Cantidad Contada de Productos
+                                </th>
+                                @if (Model.TypeInventoryId != 5)
+                                {
+
+
+                                    <th data-sortable="true">
+                                        Faltente
+                                    </th>
+
+
+                                    <th data-sortable="true" data-sorter="priceSorter">
+
+                                        Sobrante
+                                    </th>
+
+
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Diferencia
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th data-sortable="true" data-sorter="priceSorter">
+                                        Conteo por Grupo
+                                    </th>
+                                }
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.LstInventoryArticleVM != null)
+                                {
+
+
+                                    foreach (var GroupId in Model.LstInventoryArticleVM.GroupBy(a => a.GroupId))
+                                    {
+                                        var AuditoriaGrupo = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit == false).ToList();
+
+                                        if (AuditoriaGrupo != null && AuditoriaGrupo.Count > 0)
+                                        {
+                                            var AgrupadorGrupo = AuditoriaGrupo.First();
+
+                            <tr class=" parent_@AgrupadorGrupo.GroupId" data-agroupadorid="@AgrupadorGrupo.GroupId" data-groupid="@AgrupadorGrupo.GroupId" data-subgroupid="@AgrupadorGrupo.SubgroupId" data-group3groupid="@AgrupadorGrupo.Group3Id">
+                                <td colspan="1" class="text-left">
+                                    <span>
+                                        @AgrupadorGrupo.LineProduct
+                                    </span>
+                                </td>
+                                @if (ViewBag.RFC == "RIGR880531N59")
+                                {
+                                    <td colspan="1" class="text-right">
+                                        <span>
+                                            @string.Format("{0:n0}", AuditoriaGrupo.Sum(item => item.CurrentQuantity))
+                                        </span>
+                                    </td>
+                                }
+                                    <td colspan="1" class="text-right">
+                                        <span>
+                                            @string.Format("{0:n0}", AuditoriaGrupo.Sum(item => item.Count))
+                                        </span>
+                                    </td>
+                                    <td colspan="1" class="text-right">
+                                        <span>
+                                            @string.Format("-{0:c2}", AuditoriaGrupo.Sum(item => item.MissingMoney))
+                                        </span>
+                                    </td>
+                                    <td colspan="1" class="text-right">
+                                        <span>
+                                            @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney))
+                                        </span>
+                                    </td>
+                                    <td colspan="1" class="text-right">
+                                        <span>
+                                            @string.Format("{0:c2}", AuditoriaGrupo.Sum(item => item.SpareMoney) - AuditoriaGrupo.Sum(item => item.MissingMoney))
+                                        </span>
+                                    </td>
+                                </tr>
+
+
+
+
+                                        }
+
+
+                                        var SubGrupos = Model.LstInventoryArticleVM.Where(a => a.GroupId == GroupId.Key && a.SubGroupAudit).ToList();
+                                        if (SubGrupos != null && SubGrupos.Count > 0)
+                                        {
+                                            foreach (var SubgroupId in SubGrupos.Select(a => a.SubgroupId).Distinct())
+                                            {
+                                                var SUbGroupDataAuditoria = SubGrupos.Where(a => a.SubgroupId == SubgroupId);
+
+                                                var AgrupadorSubGrupo = SUbGroupDataAuditoria.First();
+
+                                                <tr class=" parent_@AgrupadorSubGrupo.SubgroupId" data-agroupadorid="@AgrupadorSubGrupo.SubgroupId" data-groupid="@AgrupadorSubGrupo.GroupId" data-subgroupid="@AgrupadorSubGrupo.SubgroupId" data-group3groupid="@AgrupadorSubGrupo.Group3Id">
+                                                    <td colspan="1" class="text-left">
+                                                        <span>
+                                                            @AgrupadorSubGrupo.LineProduct2
+                                                        </span>
+                                                    </td>
+                                                    <td colspan="1" class="text-right">
+                                                    <span>
+                                                        @string.Format("{0:n0}", SUbGroupDataAuditoria.Sum(item => item.Count))
+                                                    </span>
+                                                </td>
+                                                    <td colspan="1" class="text-right">
+                                                        <span>
+                                                       2     @string.Format("-{0:c2}", SUbGroupDataAuditoria.Sum(item => item.MissingMoney))
+                                                        </span>
+                                                    </td>
+                                                    <td colspan="1" class="text-right">
+                                                        <span>
+                                                            @string.Format("{0:c2}", SUbGroupDataAuditoria.Sum(item => item.SpareMoney))
+                                                        </span>
+                                                    </td>
+                                                    <td colspan="1" class="text-right">
+                                                        <span>
+                                                            @string.Format("{0:c2}",  SUbGroupDataAuditoria.Sum(item => item.SpareMoney) - SUbGroupDataAuditoria.Sum(item => item.MissingMoney))
+                                                        </span>
+                                                    </td>
+                                                </tr>
+
+
+
+
+                                            }
+
+
+
+                                        }
+
+
+                                    }
+                                }
+                            }
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+

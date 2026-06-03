@@ -1,0 +1,195 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.CFDIManualVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Invoice + " " + Resource.Manual;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("CFDI_ManualDocuments", "CFDIManual", new { Area = "Admin" });
+
+
+    string Action = ViewBag.Action;
+
+
+}
+<style>
+    .trError > td {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+
+@using (Html.BeginForm(Action, "CFDIManual", FormMethod.Post, new { id = "Form_CFDIManual", Area = "Sales", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+
+
+    <div class="card">
+        <h5 class="card-header">@Resource.UploadFiles</h5>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.Label("File", Resource.File + ".xls || xlsx", new { @class = "control-label" })
+                        <div class="input-group">
+                            <input type="text" id="File" class="form-control" readonly />
+                            <div class="input-group-prepend ">
+                                <div class="input-group-text btn btn-primary btn-file btn-xs">
+                                    <span class=" fa fa-folder"></span>
+                                    <input id="fileToUpload" name="fileToUpload" type="file">
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessage("File")
+                    </div>
+                </div>
+
+                <div class="col-md-3 ">
+                    <div class="form-group">
+
+                        @Html.Label("IVAId", Resource.Tax, new { @class = "requiredform" })
+                        @Html.DropDownList("IVAId", (IEnumerable<SelectListItem>)ViewBag.Iva, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <br />
+
+
+
+
+    <div class="card">
+        <h5 class="card-header">@Resource.Processed</h5>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtCFDIManual"
+                       data-pagination="true"
+                       data-page-size="50"
+                       data-page-list="[10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="false"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th data-sortable="true">Index</th>
+                            <th data-sortable="true">
+                                @Resource.Status
+                            </th>
+                            <th data-sortable="true">
+                                UUID @Resource.New
+                            </th>
+                            <th data-sortable="true">
+                                UUID @Resource.Old
+                            </th>
+
+                            <th data-sortable="true">
+                                @Resource.Folio (Manual)
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Comments
+                            </th>
+
+
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @if (Model != null)
+                        {
+                            string clsEroor = "";
+                            foreach (var item in Model)
+                            {
+
+                                clsEroor = (item.Error ? "trError" : "");
+
+                                <tr class="@clsEroor">
+                                    <td>@item.Index</td>
+                                    <td>@item.Status</td>
+                                    <td>@item.UUID_New</td>
+                                    <td>@item.UUID_OLD</td>
+
+                                    <td>@item.Folio</td>
+                                    <td>@item.MsjError</td>
+
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+}
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+
+        function start() {
+            $("#btnSave").click(save);
+            $('#fileToUpload').change(doReCreate);
+        }
+
+        function save () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#Form_CFDIManual").submit();
+        };
+
+
+        function doReCreate(e) {
+            showLoading("@Html.Raw(Resource.Processing)");
+            if (!e.target.files) {
+                $("#fileToUpload").val(null);
+                hideLoading();
+                return;
+            }
+
+            if (e.target.files.length === 0) {
+                $("#fileToUpload").val(null);
+                hideLoading();
+                return;
+            }
+
+            var file = e.target.files;
+            var fileName = file[0].name;
+            var fileExtension = fileName.substr(fileName.length - 4);
+            //var fileExtensionLong = fileName.substr(fileName.length - 5);
+            var extensionIsValid = false;
+
+            if (fileExtension === '.xls' || fileExtension ==="xlsx")
+                extensionIsValid = true;
+
+            if (!extensionIsValid) {
+                $("#fileToUpload").val(null);
+                $("#File").val("");
+                hideLoading();
+                alertModal("@Html.Raw(Resource.Error)","@Html.Raw(Resource.OnlyFile+ " .xls/.xlsx")", 'fa fa-times-circle');
+            } else {
+                $("#File").val(fileName);
+
+            }
+            hideLoading();
+        }
+    </script>
+}
+

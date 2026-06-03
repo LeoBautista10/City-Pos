@@ -1,0 +1,370 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.TravelExpenses.TravelExpensesVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    DateTime DateStart = DateTime.Now;
+    DateTime DateEnd = DateTime.Now.AddDays(365);
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "TravelExpenses", new { Area = "Finance" });
+
+    string Action = ViewBag.Action;
+    ViewBag.BtnSave = Action != "Detail";
+    ViewBag.btnGeneric = (Action == "Create" || Action == "Edit" || Action == "AddExpenseAccount");
+
+    IEnumerable<SelectListItem> TypeFiles = new List<SelectListItem>();
+    IEnumerable<SelectListItem> TypeFilesExpenseAccount = new List<SelectListItem>();
+    if (ViewBag.TypeFile != null)
+    {
+        TypeFiles = ViewBag.TypeFile;
+    }
+
+    if (ViewBag.TypeFilesExpenseAccount != null)
+    {
+        TypeFilesExpenseAccount = ViewBag.TypeFilesExpenseAccount;
+    }
+
+    int IdOrigin = 0, IdState = 0;
+    string IdsTickets = "";
+    bool ShowAdjustDivs = false;
+    IEnumerable<int> TicketsId = new List<int>();
+    if (Model != null)
+    {
+        IdOrigin = Model.OriginId == null ? 0 : Model.OriginId.Value;
+        IdState = Model.DestinationId == null ? 0 : Model.DestinationId.Value;
+        IdsTickets = Model.TicketIds == null ? "" : string.Join(",", Model.TicketIds);
+        if(Model.TravelExpense_ExpenseAccountVM!=null&&Model.TravelExpense_ExpenseAccountVM.AmountToVerify!=0)
+        {
+            ShowAdjustDivs = true;
+        }
+        if (Model.TicketIds != null)
+        {
+            TicketsId = Model.TicketIds;
+
+        }
+        Model.Action = Action;
+    }
+
+    string TabGeneral = "", TabAdmiTechnicians = "", TabAdministration = "", TabReservations = "", TabTravelAllowance = "", TabExpenseaccount = "";
+}
+
+@using (Html.BeginForm(Action, "TravelExpenses", FormMethod.Post, new { id = "FormatForm", Area = "Finance", @class = "form-horizontal", role = "form", enctype = "multipart/form-data" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.Status)
+    @Html.HiddenFor(m => m.Action)
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(a => a.IsRequest)
+
+    if (Action != "Create")
+    {
+        @Html.Partial("pvHeader")
+        <br />
+    }
+
+
+    <div class="infoReadOnly">
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    @switch (Model.Status)
+                    {
+                        
+                            case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Created:
+                            case null:
+                            <li class="nav-item">
+                                <a class="nav-link   active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            TabGeneral = "show active";
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Requested:
+                            <li class="nav-item">
+                                <a class="nav-link" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active" id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            TabAdmiTechnicians = "show active ";
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Reject:
+                            <li class="nav-item">
+                                <a class="nav-link  active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            TabGeneral = "show active";
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.AdminTechnicians_Authorized:
+                            <li class="nav-item">
+                                <a class="nav-link  " id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active " id="Administration-tab" data-toggle="tab" href="#Administration" role="tab" aria-controls="Administration" aria-selected="true">
+                                    @Resource.Administration
+                                </a>
+                            </li>
+                            TabAdministration = "show active";
+                            break;
+
+
+
+
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Authorized:
+
+                            if (Model.AnyReservation == false)
+                            {
+                                goto case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Reservations_Authorized;
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link  " id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="Administration-tab" data-toggle="tab" href="#Administration" role="tab" aria-controls="Administration" aria-selected="true">
+                                    @Resource.Administration
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active" id="Reservations-tab" data-toggle="tab" href="#Reservations" role="tab" aria-controls="Reservations" aria-selected="true">
+                                    @Resource.Reservations
+                                </a>
+                            </li>
+                            TabReservations = "show active";
+
+
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Administration_Reject:
+
+                            <li class="nav-item">
+                                <a class="nav-link active " id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="Administration-tab" data-toggle="tab" href="#Administration" role="tab" aria-controls="Administration" aria-selected="true">
+                                    @Resource.Administration
+                                </a>
+                            </li>
+
+                            TabGeneral = "show active";
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.Reservations_Authorized:
+                            <li class="nav-item">
+                                <a class="nav-link" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="Administration-tab" data-toggle="tab" href="#Administration" role="tab" aria-controls="Administration" aria-selected="true">
+                                    @Resource.Administration
+                                </a>
+                            </li>
+                            if (Model.AnyReservation == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link " id="Reservations-tab" data-toggle="tab" href="#Reservations" role="tab" aria-controls="Reservations" aria-selected="true">
+                                        @Resource.Reservations
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link active" id="TravelAllowance-tab" data-toggle="tab" href="#TravelAllowance" role="tab" aria-controls="TravelAllowance" aria-selected="true">
+                                    @Resource.TravelAllowance
+                                </a>
+                            </li>
+                            TabTravelAllowance = "show active";
+                            break;
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelAllowance_Authorized:
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.WorkingTravelExpenses:
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.SentTravelExpenses:
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesReject:
+                        case ITNS.ERP.Model.System.enums.Finance.TravelExpensesStatus.TravelExpensesAuthorized:
+                            <li class="nav-item">
+                                <a class="nav-link" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="AdminTechnicians-tab" data-toggle="tab" href="#AdminTechnicians" role="tab" aria-controls="AdminTechnicians" aria-selected="true">
+                                    Admin @Resource.Technicians
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link " id="Administration-tab" data-toggle="tab" href="#Administration" role="tab" aria-controls="Administration" aria-selected="true">
+                                    @Resource.Administration
+                                </a>
+                            </li>
+                            if (Model.AnyReservation == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link " id="Reservations-tab" data-toggle="tab" href="#Reservations" role="tab" aria-controls="Reservations" aria-selected="true">
+                                        @Resource.Reservations
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link " id="TravelAllowance-tab" data-toggle="tab" href="#TravelAllowance" role="tab" aria-controls="TravelAllowance" aria-selected="true">
+                                    @Resource.TravelAllowance
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active" id="expenseaccount-tab" data-toggle="tab" href="#expenseaccount" role="tab" aria-controls="expenseaccount" aria-selected="true">
+                                    @Resource.ExpenseAccount
+                                </a>
+                            </li>
+                            TabExpenseaccount = "show active";
+                            break;
+
+                        default:
+                            <li class="nav-item">
+                                <a class="nav-link   active" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                                    @Resource.General
+                                </a>
+                            </li>
+                            break;
+
+                    }
+
+                    @if (Action != "Create")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="Log-tab" data-toggle="tab" href="#Log" role="tab" aria-controls="general" aria-selected="true">
+                                @Resource.Log
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane  fade @TabGeneral" id="general" role="tabpanel" aria-labelledby="general-tab">
+                        @Html.Partial("pvGeneralData")
+
+                    </div>
+
+                    <div class="tab-pane fade @TabAdmiTechnicians " id="AdminTechnicians" role="tabpanel" aria-labelledby="AdminTechnicians-tab">
+                        @Html.Partial("pvAdminTechnicians")
+
+                    </div>
+
+                    <div class="tab-pane fade @TabAdministration " id="Administration" role="tabpanel" aria-labelledby="Administration-tab">
+                        @Html.Partial("pvAdministration")
+
+                    </div>
+
+                    <div class="tab-pane fade @TabReservations " id="Reservations" role="tabpanel" aria-labelledby="Reservations-tab">
+
+                        @Html.Partial("pvReservation")
+                    </div>
+
+                    <div class="tab-pane fade @TabTravelAllowance " id="TravelAllowance" role="tabpanel" aria-labelledby="TravelAllowance-tab">
+                        @Html.Partial("pvTravelAllowance")
+
+
+                    </div>
+                    <div class="tab-pane fade @TabExpenseaccount " id="expenseaccount" role="tabpanel" aria-labelledby="expenseaccount-tab">
+                        @Html.Partial("pvExpenseAccount")
+                    </div>
+                    @if (Action != "Create")
+                    {
+                        <div class="tab-pane fade  " id="Log" role="tabpanel" aria-labelledby="TravelAllowance-tab">
+                            @Html.Partial("pvLog")
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+@section Scripts {
+    <script src="~/js/Areas/Finance/TravelExpenses/TravelExpense.js?v=114"></script>
+    <script src="~/js/Areas/Finance/TravelExpenses/TravelExpensesReservations.js?v=103"></script>
+    <script src="~/js/Areas/Finance/TravelExpenses/ExpenseAccount.js?v=104"></script>
+    
+    <script>
+
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+            , CurrencyRequired: "@Html.Raw(Resource.Currency + " " + Resource.Required2)"
+            , EstimatedProfit: "@Html.Raw(Resource.EstimatedProfit)"
+            , Request: "@Html.Raw(Resource.Request3)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , Send: "@Html.Raw(Resource.Send)"
+        };
+
+
+        var urls =
+        {
+            GetCities: "@Url.Action("GetCities")",
+            GetTickets: "@Url.Action("GetTickets")",
+
+        };
+        var dataValues = {
+            Action: "@Html.Raw(Action)",
+            Origin: "@IdOrigin",
+            Destination: "@IdState",
+            Tickets: "@IdsTickets",
+            TypeFiles: JSON.parse('@Html.Raw(Json.Encode(TypeFiles))'),
+            TypeFilesExpenseAccount: JSON.parse('@Html.Raw(Json.Encode(TypeFilesExpenseAccount))'),
+            Status: "@Model.Status",
+            ShowAdjustDivs:"@ShowAdjustDivs",
+            TicketsId:  JSON.parse('@Html.Raw(Json.Encode(TicketsId))')
+        };
+
+    </script>
+
+
+}
+

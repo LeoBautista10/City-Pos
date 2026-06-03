@@ -1,0 +1,203 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreCreditoVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Pago a Crédito";
+    bool Error = !string.IsNullOrEmpty(ViewBag.Error);
+    bool ReadOnly = !string.IsNullOrEmpty(ViewBag.Error);
+    string disabled = Error ? "disabled" : string.Empty;
+
+
+    var EnumCanalPago = from ITNS.ERP.Model.CanalPago e in Enum.GetValues(typeof(ITNS.ERP.Model.CanalPago))
+                        select new
+                        {
+                            ID = (int)e,
+                            Name = e.GetDisplayName()
+                        };
+
+    var CanalPago = new SelectList(EnumCanalPago, "ID", "Name");
+    IEnumerable<SelectListItem> _TipoCanal = (IEnumerable<SelectListItem>)CanalPago;
+
+    var TipoCanal = _TipoCanal.Where(a => a.Text.Length > 0 && a.Value.Substring(0, 1) != "5");
+
+    ITNS.ERP.Web.Helpers.Credit.CreEstadoCuentaVM EstadoCuenta = ViewBag.EstadoCuenta;
+
+
+}
+
+
+
+
+<div class="row">
+
+    <div class="col-xl-12 col-lg-12 col-md-6 col-12 mb-4">
+
+        <div class="card card-bordered shadow-none mb-2">
+            <!-- card body -->
+            <div class="card-body p-6">
+                <div class="row g-2">
+                    <div class="col-12">
+                        <!-- input -->
+                        <div class="mb-3">
+                            <form onsubmit="javascript:showLoading('Procesando...')">
+                                <label for="card-mask" class="form-label">Número de crédito *</label>
+                                <input type="number" class="form-control" name="Id" id="card-mask" required autocomplete="off" value="@ViewBag.Id" autofocus onfocus="this.select()" />
+                            </form>
+                        </div>
+                    </div>
+                    @if (Model.Id != 0)
+                    {
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label">Cliente</label>
+                                <table>
+                                    <tr>
+                                        <td style="width:35px; vertical-align:top;"><i class="bi bi-person-circle"></i></td>
+                                        <td><strong>@Model.NombreCliente</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width:35px; vertical-align:top;"> <i class="bi bi-house-door-fill"></i></td>
+                                        <td>@Model.DireccionCliente</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width:35px; vertical-align:top;"><i class="bi bi-telephone-fill"></i></td>
+                                        <td><abbr title="Teléfono">@Model.TelefonoCliente</abbr></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                        </div>
+                        <hr />
+                        <div class="col-12">
+                        </div>
+                        if (!Error)
+                        {
+                            if (Model.Id != 0)
+                            {
+
+                                if (EstadoCuenta != null)
+                                {
+
+                                    <div class="accordion mb-3" id="accordionExample">
+                                        <div class="card">
+                                            <div class="card-header text-center" id="headingOne">
+                                                <p class="mb-0">
+                                                    <a class="" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+                                                        Ver estado de cuenta
+                                                    </a>
+                                                </p>
+                                            </div>
+                                            <div class="collapse" id="collapseExample">
+                                                <div class="card card-body">
+                                                    <div class="datagrid">
+                                                        @Html.Partial("~/Areas/Credit/Views/Shared/pvCreditEstadoCuentaSimple.cshtml", EstadoCuenta)
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                }
+
+
+                                <table style="width:100%;" class="text-center text-muted">
+                                    <tr>
+                                        <td>Pago Semanal</td>
+                                        <td>Saldo pendiente</td>
+                                    </tr>
+                                    <tr>
+                                        <td>@Model.Amortizaciones.FirstOrDefault().MontoTotal.ToString("C")</td>
+                                        <td>@Model.SaldoPendiente.ToString("C")</td>
+                                    </tr>
+                                </table>
+                                <hr />
+                            }
+                            <form action="/NC/Pago/Registrar" method="post" id="frmPago" onsubmit="showLoading('Procesando...')">
+                                <input type="hidden" name="credito" value="@ViewBag.Id" />
+                                <div class="row g-2">
+                                    <div class="col-md-6 col-12">&nbsp;</div>
+                                    <div class="col-md-6 col-12  text-right text-end">
+                                        <!-- input -->
+                                        <div class="mb-3 mb-lg-0">
+                                            <i class="feather-icon icon-dollar-sign me-2 text-muted"></i>
+                                            <label class="form-label" for="cantidad">Cantidad a pagar</label>
+                                            <input @disabled type="number" class="form-control text-right text-end" name="cantidad" id="cantidad" value="@Model.PagoPendienteCantidad" min="1" />
+
+                                        </div>
+                                    </div>
+                                    <!--<div class="col-md-6 col-12">-->
+                                    <!-- input -->
+                                    <!--<div class="mb-3 mb-lg-0 position-relative">
+                                            <i class="feather-icon icon-credit-card me-2 text-muted"></i>
+                                            <label class="form-label" for="CanalPago">Forma de pago</label>
+                                            @if (ReadOnly)
+                                            {
+                                                @Html.DropDownList("CanalPago", TipoCanal, Resource.SelectAnOption, new { @class = "form-control", @disabled = "disabled" })
+                                            }
+                                            else
+                                            {
+                                                @Html.DropDownList("CanalPago", TipoCanal, Resource.SelectAnOption, new { @class = "form-control" })
+                                            }
+                                        </div>
+                                    </div>-->
+                                </div>
+                                @if (!Error)
+                                {
+                                    <div class="mt-5 d-flex justify-content-end">
+                                        <a href="javascript:;" class="btn btn-primary ms-2" onclick="RegistrarPago()">Pagar</a>
+                                    </div>
+                                }
+                            </form>
+
+                        }
+
+                    }
+                </div>
+                <div class="row g-2 mt-3">
+                    <div class="col-12 text-center">
+                        @if (Error)
+                        {
+                            <div class="alert alert-warning text-center">@ViewBag.Error</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        Breadcrumb("Registro de pago");
+
+        function RegistrarPago() {
+            if (DatosValidos()) {
+                $("#frmPago").submit();
+            }
+        }
+
+        function DatosValidos() {
+            if ($("#cantidad").val().trim() == '') {
+                @Html.SwalError("Se requiere la cantidad a pagar.");
+                return false;
+            }
+            if (parseFloat($("#cantidad").val().trim())<1) {
+                @Html.SwalError("La cantidad a pagar no puede ser cero.");
+                return false;
+            }
+            @*if ($("#CanalPago").val().trim() == '') {
+                @Html.SwalError("Se requiere la forma de pago.");
+                return false;
+            }*@
+
+            return true;
+        }
+    </script>
+}

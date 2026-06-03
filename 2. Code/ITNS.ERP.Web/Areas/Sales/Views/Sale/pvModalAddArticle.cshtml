@@ -1,0 +1,219 @@
+﻿@using ITNS.ERP.Localization
+@{
+    bool ManageCases = false;
+
+    if (ViewBag.ManageCases != null)
+    {
+        ManageCases = ViewBag.ManageCases;
+    }
+}
+
+
+<div class="modal fade" id="modalArticles" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Resource.Articles</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body">
+                <span id="spanExist" class="spanRed no-display">@Resource.RequisitionError1</span>
+                <div class="row">
+                    <div style="text-align:center;">
+                        <div id="error" style="text-align:center;"></div>
+                    </div>
+                </div>
+                <input id="Gift" name="Gift" type="hidden" />
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.Label(Resource.Articles, new { @class = "requiredform" })
+                            @Html.DropDownList("cmbArticles", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            <span id="cmbArticlesVal" class="field-validation-error"></span>
+                            <input type="hidden" id="IsService" name="IsService" />
+                        </div>
+                        <input id="Code" name="Code" type="text" class="form-control" disabled hidden />
+
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.Label("UnitMeasureId", Resource.UnitOfMeasure, new { @class = "requiredform" })
+                            @Html.DropDownList("UnitMeasureId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            <span id="UnitMeasureIdVal" class="field-validation-error"></span>
+                            <input type="hidden" id="UM_Convert" name="UM_Convert" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.Label("Amount", Resource.Quantity, new { @class = "requiredform" })
+
+                            <input id="Amount"
+                                   name="Amount"
+                                   type="text"
+                                   class="form-control text-right"
+                                   inputmode="decimal"
+                                   oninput="limit2dec(this)" />
+
+                            <span id="AmountVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="BoxAveragePromedio" name="BoxAveragePromedio" />
+
+                    @if (ManageCases)
+                    {
+                        <div class="col-md-6" id="divTotalCases">
+                            <div class="form-group">
+                                @Html.Label("TotalCases", @Resource.Total + " " + @Resource.Cases, new { @class = "requiredform" })
+
+
+                                <input type="number" name="TotalCases" id="TotalCases" class="form-control integer text-right" />
+                                <span id="TotalCasesErr" class="field-validation-error"></span>
+                            </div>
+                        </div>
+                    }
+
+
+
+
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="requiredform">
+                                @Resource.Produce
+                            </label>
+                            <input id="modalProduce" type="checkbox" checked="checked" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateOfDelivery, new { @class = "requiredform" })
+                            <div class="input-group date todaymodal">
+                                @Html.TextBox("DateRequiredModal", null, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="hidden" id="FreePriceArticle" />
+
+                        @Html.Label("Cost", Resource.UnitPrice, new { @class = "control-label" })
+                        <input type="hidden" id="hiddenCost" />
+
+                        <div class="input-group">
+                            <div class="input-group-append">
+                                <span class="input-group-text">$</span>
+                            </div>
+
+                            <input id="Cost"
+                                   name="Cost"
+                                   type="text"
+                                   class="form-control text-right"
+                                   inputmode="decimal"
+                                   oninput="limit2dec(this)"
+                                   disabled />
+                        </div>
+
+                        <span id="CostVal" class="field-validation-error"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+                        @Html.Label("Subtotal", Resource.Subtotal, new { @class = "control-label" })
+                        <div class="input-group">
+                            <div class="input-group-append">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            <input id="Subtotal" name="Subtotal" type="text" class="form-control  text-right" disabled />
+                        </div>
+                        <span id="SubtotalVal" class="field-validation-error"></span>
+                    </div>
+
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            @Html.Label("Coments", Resource.Comments, new { @class = "control-label" })
+                            <textarea id="Coments" name="Coments" class="form-control" rows="2" maxlength="300"></textarea>
+                            <span id="ComentsVal" class="field-validation-error"></span>
+
+                        </div>
+                    </div>
+                </div>
+
+                @if (ViewBag.OverSelling)
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            @Html.Label("Quantity", Resource.AvailableQuantity, new { @class = "control-label" })
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                </div>
+                                <input id="Quantity" name="Quantity" type="text" class="form-control  text-right" disabled />
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            @Html.Label("Cases", Resource.AvailableCases, new { @class = "control-label" })
+                            <div class="input-group">
+                                <div class="input-group-append">
+                                </div>
+                                <input id="Cases" name="Cases" type="text" class="form-control  text-right" disabled />
+                            </div>
+                        </div>
+                        <input id="UM_Original" name="UM_Original" type="hidden" />
+                    </div>
+                }
+
+
+
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+                            <div class="carousel-inner " id="carousel_body">
+                                @*<div class="carousel-item active">
+                                        <img src="..." class="d-block w-100" alt="...">
+                                    </div>
+                                    <div class="carousel-item">
+                                        <img src="..." class="d-block w-100" alt="...">
+                                    </div>
+                                    <div class="carousel-item">
+                                        <img src="..." class="d-block w-100" alt="...">
+                                    </div>*@
+                            </div>
+                            <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="sr-only">Previous</span>
+                            </a>
+                            <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="sr-only">Next</span>
+                            </a>
+                        </div>
+
+
+
+
+                        @*<img class="img-thumbnail image" src="" id="img_test" />*@
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="add_articles" class="btn btn-outline-success btn-sm left">@Resource.Add</button>
+                <button type="button" id="Close" class="btn btn-outline-danger btn-sm right" data-dismiss="modal">@Resource.Close</button>
+            </div>
+        </div>
+    </div>
+</div>

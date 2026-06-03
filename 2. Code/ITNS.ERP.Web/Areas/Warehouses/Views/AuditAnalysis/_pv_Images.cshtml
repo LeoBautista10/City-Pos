@@ -1,0 +1,77 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+
+@using ITNS.ERP.Localization
+
+
+
+<div class="card">
+    <div class="card-body">
+
+        <div class="row">
+            @if (Model.InventoryFileVM != null)
+            {
+
+                string pathFile = ViewBag.DefaultPathFiles;
+                string[] extensions = new string[] { "jpg", "png", "jpeg", "gif" };
+
+                var FilesToSHow = Model.InventoryFileVM.Where(a => a.IMAGEN).ToList();
+                    <div class="card-deck">
+                        @if (Model != null && FilesToSHow.Count > 0)
+                        {
+                            string dFlex = "d-flex";
+                            if (FilesToSHow.Count < 3)
+                            {
+                                dFlex = "";
+                            }
+
+                            for (int i = 0; i < FilesToSHow.Count; i++)
+                            {
+
+                                string NameFile = FilesToSHow[i].Name, CurrentpAthFile = "";
+
+                                if (!string.IsNullOrEmpty(NameFile))
+                                {
+                                    CurrentpAthFile = Path.Combine(pathFile, Model.Id.ToString(), FilesToSHow[i].Name);
+
+                                    var fileExtension = FilesToSHow[i].Name.Substring(FilesToSHow[i].Name.LastIndexOf('.') + 1).ToLower();
+
+                                    <div class="col-md-3 col-sm-6 align-items-stretch @dFlex pb-3">
+                                        <div class="card popup" style="width: 18rem;">
+                                            @if (extensions.Contains(fileExtension.ToLower()))
+                                            {
+                                                <a href="@Url.Content(CurrentpAthFile)" data-lightbox="image-@i" data-title="@NameFile">
+                                                    <img class="card-img-top" src="@Url.Content(CurrentpAthFile)" alt="@NameFile" height="200">
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                if (fileExtension.ToLower() == "pdf")
+                                                {
+                                                    <img class="card-img-top" src="~/Content/icons/iconPdf.png" alt="Card image cap" height="200">
+                                                }
+                                                else
+                                                {
+                                                    <img class="card-img-top" src="~/Content/icons/picture_not_avalaible.jpg" alt="Card image cap" height="200">
+                                                }
+                                            }
+
+                                            <div class="card-body">
+                                                <h5 class="card-title">
+                                                    <a href="@Url.Action("DownloadFiles", "POS", new { FilesToSHow[i].Id, Area = "Sales" })" title="@Resource.Download" target="_blank">
+                                                        @NameFile
+                                                    </a>
+                                                </h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,308 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.PickingList.PickingListScannerVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PackagingID;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBox", "PickingListV2", new { Area = "PickingList" });
+
+    if (Model.PakingBox.Count != 0)
+    {
+        if (Model.PakingBox.Any(a => a.Weight != null && a.Weight != 0 && a.StatusId == 5))
+        {
+            ViewBag.btnLogistic = true;
+            ViewBag.btnLogisticURL = Url.Action("PackingBoxLogistic", "PickingListV2", new { Area = "PickingList", Id = Model.Id });
+        }
+    }
+}
+
+@using (Html.BeginForm("PackingBox", "PickingListV2", FormMethod.Post, new { id = "FormPickingListScanner", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.AutomaticInvoice)
+    @Html.HiddenFor(a => a.RequiredTransferInvoice)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(m => m.PILFolio)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtArticle" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Article</th>
+                                    <th>ID</th>
+                                    <th>@Resource.Requested</th>
+                                    <th class="widthNumber">
+                                        @Resource.Quantity
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    if (Model.Item != null)
+                                    {
+                                        for (int i = 0; i < Model.Item.Count; i++)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @Html.HiddenFor(a => a.Item[i].Lot, new { data_Lot = "" })
+                                                    @Html.HiddenFor(a => a.Item[i].Id)
+                                                    @Html.HiddenFor(a => a.Item[i].ArticleShort, new { data_Article = "" })
+                                                    @Html.DisplayFor(a => a.Item[i].ArticleShort)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].LotItemFolio, new { data_LotItemFolio = "" })
+                                                    @string.Format("{0:n0}", Model.Item[i].LotItemFolio)
+                                                </td>
+                                                <td class="text-center">
+                                                    @Html.HiddenFor(a => a.Item[i].Requested, new { data_Requested = "" })
+                                                    @string.Format("{0:N2}", Model.Item[i].Requested)
+                                                </td>
+                                                <td class="text-right"> 
+                                                    @Html.TextBoxFor(a => a.Item[i].Quantity, new { @class = "form-control text-right numeric Quantity", @type = "number", @step = "0.01", data_Quantity = "", @readOnly = "@readOnly" })
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            Cajas <button id="btnNewBox" type="button" class="btn btn-success btn-xs float-right">@Resource.New Caja</button>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <br />
+                    <a target="_blank" href="@Url.Action("GetPDFPackingBOX",new {Id= Model.Id})" class="btn btn-success btn-xs" title="@Resource.Label"><i class="fa fa-tag"></i> @Resource.Label</a>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtfinalBox" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark ">
+                                <tr>
+                                    <th></th>
+                                    <th>@Resource.Folio</th>
+                                    <th>@Resource.Article</th> 
+                                    <th class="widthNumber">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th class="widthNumber">
+                                        @Resource.Weight KG
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var box in Model.PakingBox)
+                                {
+                                    <tr class="BoxFolioCount BoxFolio@(box.Folio)">
+                                        <td rowspan="@(box.Picking.Count + @box.box.Count + 2) " style=" text-align:center;  background-color: #e9ecef; ">
+                                            @if (box.StatusId == 1)
+                                            {
+                                                <button type="button" onclick="DeleteBox(@box.Id)" class="btn btn-danger btn-xs" title="@Resource.Cancel"><i class="fa fa-ban"></i></button>
+                                                <br />
+                                                <br />
+                                            }
+                                            <a target="_blank" href="@Url.Action("PDFPackingBOX",new {Id= box.Id})" class="btn btn-success btn-xs" title="@Resource.Label"><i class="fa fa-tag"></i></a>
+
+                                            <h6 class="no-margin no-padding">  <span class="badge badge-primary"> @box.Status </span>  </h6>
+                                        </td>
+                                        <td rowspan="@(box.Picking.Count + @box.box.Count + 2) " style=" text-align:center; font-weight: bold; font-size: large; background-color: #e9ecef; "> @box.FolioComplet</td>
+                                        <td class="font-weight-bold text-center BoxArtFolio@(box.Folio)" style="background-color: #e9ecef;" colspan="2"> Caja</td>
+
+                                        <td rowspan="@(box.Picking.Count + @box.box.Count + 2) " style=" text-align:center;  background-color: #e9ecef; ">
+                                            @string.Format("{0:n3}", box.Weight)
+                                        </td>
+                                    </tr>
+
+                                    foreach (var b in box.box)
+                                    {
+                                        <tr style=" background-color: white;">
+                                            <td>
+                                                <input disabled type="hidden" id="Lote" name="Lote" class="form-control input-sm text-right " data-Lot="" value="@b.Lot">
+                                                <input disabled type="hidden" id="Article" name="Article" class="form-control input-sm text-right " data-Article="" value="@b.Article"> 
+                                                <input disabled type="hidden" id="LotItemFolioBox" name="LotItemFolioBox" class="form-control input-sm text-right" data-LotItemFolioBox="" value="@b.LotItemFolioBox">
+                                                <span>@b.ArticleCode</span>
+                                            </td> 
+                                            <td class="text-right">
+                                                <input disabled type="hidden" id="AddQuantity" name="AddQuantity" class="form-control " data-AddQuantity="" value="@b.AddQuantity">
+                                                <span data-AddQuantityString="">@string.Format("{0:n2}", b.AddQuantity)</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td class="font-weight-bold text-center BoxPicFolio@(box.Folio)" style="background-color: #e9ecef;" colspan="2">Producto</td>
+                                    </tr>
+                                    foreach (var b in box.Picking)
+                                    {
+                                        <tr style=" background-color: white;">
+                                            <td>
+                                                <input disabled type="hidden" id="Lote" name="Lote" class="form-control input-sm text-right " data-Lot="" value="@b.Lot">
+                                                <input disabled type="hidden" id="LotItemFolioBox" name="LotItemFolioBox" class="form-control input-sm text-right" data-LotItemFolioBox="" value="@b.LotItemFolioBox">
+                                                <input disabled type="hidden" id="Article" name="Article" class="form-control input-sm text-right " data-Article="" value="@b.Article">
+                                                <span>@b.ArticleCode</span>
+                                            </td>  
+                                            <td class="text-right">
+                                                <input disabled type="hidden" id="AddQuantity" name="AddQuantity" class="form-control " data-AddQuantity="" value="@b.AddQuantity">
+                                                <span data-AddQuantityString="">@string.Format("{0:n2}", b.AddQuantity)</span>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                    <tr>
+                                        <td class="" style="background-color: darkslateblue;" colspan="7"></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@* Mensajes para escanear *@
+<div class="modal fade" id="MSCannerBox" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-dark no-margin">
+                <h5 class="modal-title no-margin no-padding"> @Resource.ScanIds</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.LotItemFolio, "ID", new { @class = "" })
+                        <div class="input-group boxScan">
+                            <input autofocus="autofocus" class="form-control  boxScan" id="LotItemFolioScan" name="LotItemFolioScan" type="text" value="">
+                        </div>
+                        <span style="color:red;" id="LotItemFolioVal"></span>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <h6>Caja</h6>
+                    <div class="table-responsive">
+                        <table id="dtbox" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Article</th> 
+                                    <th class="widthNumber">
+                                        @Resource.Quantity
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <h6>Productos</h6>
+                    <div class="table-responsive">
+                        <table id="dtProduct" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Article</th>
+                                    <th class="widthNumber">
+                                        @Resource.Quantity
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnSaveBox" type="button" class="btn btn-outline-success btn-xs">Cerrar Caja</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Mensajes de confirmación *@
+<div class="modal fade" id="MCancel" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input type="hidden" id="CancelId" />
+                <h5 class="modal-title no-margin no-padding">@Resource.Cancel</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body row">
+                <label> @Resource.CancelRequestQuoteMessage</label>
+                <br />
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnCancelok" type="button" class="btn btn-outline-success btn-xs">@Resource.Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 30px !important;
+            font-size: 16px !important;
+            text-align: center !important;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/Areas/PickingList/PackingBoxHH.js"></script>
+    <script>
+
+        var urls = {
+            GetLotItem: "@Url.Action("GetLotItem")"
+            , GetArticleInventory: "@Url.Action("GetArticleInventory")"
+            , SaveBox: "@Url.Action("SaveBox")"
+            , DeleteBox: "@Url.Action("DeleteBox")"
+            , PDFPackingBOX:"@Url.Action("PDFPackingBOX",new {Id= ""})"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            ,WarehouseInventory:"@Html.Raw(Resource.WarehouseInventory)"
+        };
+    </script>
+}
+

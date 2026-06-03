@@ -1,0 +1,189 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.POS.HitBalance.HitBalanceVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = string.Format("{0} Hit", Resource.ControlDesk);
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "POSHitBalance", new { Area = "Sales" });
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+@using (Html.BeginForm("Index", "POSHitBalance", FormMethod.Post, new { id = "POSHitForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cold-md-2">
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="table-responsive">
+                    <table id="dtHitBalance"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPayJoyBalance"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-formatter="detailFormatter"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th>@Resource.Folio</th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">@Resource.Quantity<br /> @Resource.Devices</th>
+                                <th data-sortable="true">PurchaseAmount </th>
+                                <th data-sortable="true">@Resource.DischargeDate</th>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+
+
+
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+                                    string spanStatusColor = "";
+
+                                    <tr>
+
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                @switch (item.Status)
+                                                {
+                                                    case ITNS.ERP.Model.System.enums.Sales.POS.BalanceStatus.Creado:
+
+
+
+                                                      
+                                                        spanStatusColor = "secondary";
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.Sales.POS.BalanceStatus.Conciliando:
+
+
+
+                                                       
+                                                        spanStatusColor = "info";
+
+                                                        break;
+                                                    case ITNS.ERP.Model.System.enums.Sales.POS.BalanceStatus.Conciliado:
+
+
+
+                                                        spanStatusColor = "primary";
+
+                                                        break;
+
+                                                }
+                                                <a href="@Url.Action("Detail", "POSHitBalance", new { Id = item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Add @Resource.Audit">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                            </div>
+
+                                        </td>
+                                        <td>@item.Folio</td>
+                                        <td>
+
+                                            <span class="badge badge-@spanStatusColor">@item.StatusName</span>
+
+                                        </td>
+
+                                        <td class="text-right">@item.QuantityItems </td>
+                                        <td class="text-right">@string.Format("{0:N2}", item.PurchaseAmount) </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.TrasanccionDate)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Created_Date)
+                                        </td>
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+
+
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            search();
+
+        });
+        function search() {
+             showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSHitForm').submit();
+        }
+
+       
+
+    </script>
+}

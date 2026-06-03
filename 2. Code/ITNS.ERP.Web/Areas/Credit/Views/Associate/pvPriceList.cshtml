@@ -1,0 +1,115 @@
+﻿@model  ITNS.ERP.Web.Areas.Credit.Controllers.AssociateController.ProductosPorSocio
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = null;
+}
+
+
+<div class="table-responsive">
+    <table id="tabla-articulos">
+        @foreach (var item in Model.items)
+        {
+            <tr class="root">
+                <td colspan="7"><div class="toggle clicked" root="@item.fullName">@item.fullName (@item.position)</div></td>
+            </tr>
+            if (item.items.Count > 0)
+            {
+                foreach (var marca in item.items)
+                {
+                    <tr class="@item.fullName">
+                        <td>&nbsp;</td>
+                        <td colspan="6"><div class="toggle clicked" root="@marca.fullName">@marca.fullName (@marca.position)</div></td>
+                    </tr>
+                    if (marca.items.Count > 0)
+                    {
+                        foreach (var articulo in marca.items)
+                        {
+                            <tr class="@item.fullName @marca.fullName">
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>@articulo.position</td>
+                                <td>@articulo.fullName</td>
+                                <td>&nbsp;</td>
+                                <td class="text-right text-end" id="display_@articulo.record_id">@Convert.ToDecimal(articulo.current).ToString("C")</td>
+                                <td class="text-right text-end">
+                                    <input type="hidden" value="@articulo.current" id="articulo_@articulo.record_id" />
+                                    <button class="btn btn-primary btn-sm" onclick="Precio(@articulo.record_id,'@articulo.current')">$</button>
+                                </td>
+                            </tr>
+
+                        }
+                    }
+                }
+            }
+        }
+    </table>
+</div>
+
+<script src="~/js/Areas/Credit/CreRequest.js"></script>
+
+
+<script>
+
+    async function GuardarPrecio(id, precio) {
+        var formData = new FormData();
+        formData.append("ArticuloId_FK", id);
+        formData.append("Price", precio);
+        formData.append("SocioId_FK", @ViewBag.Socio);
+        var result = await CRE_Request_Data_POS(formData, '/Credit/Associate/SetPrice');
+        if (result != null) {
+            if (result.result) {
+                var obj = document.getElementById("display_" + id);
+                if (obj != undefined) {
+                    obj.classList.add('text-success');
+                    obj.innerText = formato_moneda(precio);
+                    @Html.SwalSuccess("Precio actualizado con éxito.");
+                }
+            } else {
+                @Html.SwalError("No pudo actualizarse el precio en el servidor.");
+            }
+        }
+    }
+
+</script>
+
+
+<script>
+
+    function Precio(id, _precio) {
+        const inputValue = _precio;
+        const { value: precio } = Swal.fire({
+            title: "Crédito Total",
+            input: "text",
+            inputLabel: "Precio de venta",
+            inputValue,
+            showCancelButton: true,
+            animation: false,
+            showCancelButton: true,
+            confirmButtonColor: 'green',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'SI',
+            cancelButtonText: 'NO',
+            reverseButtons: true,
+            inputValidator: (value) => {
+
+                if (!value) {
+                    return "El Precio es requerido.";
+                }
+
+                if (isNaN(value)) {
+                    return "El Precio debe ser un valor numérico.";
+                }
+
+                var obj = document.getElementById("articulo_" + id);
+                if (obj != undefined) {
+                    obj.value = value;
+                    GuardarPrecio(id, value);
+                }
+            }
+        });
+    }
+
+
+</script>
+
+

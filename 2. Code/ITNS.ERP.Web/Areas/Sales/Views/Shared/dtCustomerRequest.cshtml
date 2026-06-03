@@ -1,0 +1,675 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.SaleVM>
+@using ITNS.ERP.Localization
+
+@{
+    IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.CurrencyVM> Currency = new List<ITNS.ERP.Web.ViewModels.Catalog.CurrencyVM>();
+    Currency = ViewBag.Currency;
+    bool UserAuthorizer = ViewBag.UserAutorization, UserSales = ViewBag.UserSales, Producction = ViewBag.Producction, LimitAut = ViewBag.LimitAut, EditSales= ViewBag.EditSales;
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="table-responsive">
+            <table id="dtCustomerRequest"
+                   data-pagination="true"
+                   data-page-size="200"
+                   data-page-list="[10, 25, 50, 100, 200]"
+                   data-show-export="true"
+                   data-show-columns="true"
+                   data-cookie="true"
+                    data-cookie-id-table="dt_CustomerRequest"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-search="true"
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2"></th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Status
+                        </th>
+                        <th class="no-display" data-field="Id" rowspan="2">
+                            @Resource.Id
+                        </th>
+                        <th data-sortable="true" class="no-display" rowspan="2">
+                            @Resource.Folio
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Folio
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Warehouse
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.TypeSale
+                        </th>
+                        @if (ViewBag.WorkWithSellerCenter == true)
+                        {
+                    <th data-sortable="true" rowspan="2">
+                        @string.Format("{0}{1}", Resource.Operator.Substring(0, 1).ToUpper(), Resource.Operator.Substring(1).ToLower())
+                        
+                    </th>
+                        }
+                        <th data-sortable="true" class="no-display" rowspan="2">
+                            @Resource.Company
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Seller
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Applicant
+                        </th>
+                        <th colspan="2">
+                            @Resource.Customer
+                        </th>
+                        @*<th>
+                                @Resource.PO<br />
+                                @Resource.Customer
+                            </th>*@
+                         <th data-sortable="true" rowspan="2">
+                            
+                            @Resource.ShipTo
+                        </th>
+                         <th data-sortable="true" rowspan="2">
+                            
+                              @Resource.CreditDays
+                             <br />
+                             @Resource.Agreed
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            
+                             @Resource.Catalog
+                             <br />
+                             @Resource.CreditDays 
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            <i class="fa fa-calendar"></i>
+                            @Resource.DOrder
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            <i class="fa fa-calendar"></i>
+                            @Resource.DCommitment
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Authorized1
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            <i class="fa fa-calendar"></i>
+                            @Resource.DAuthorization
+                        </th>
+                        <th data-sortable="true" rowspan="2">
+                            @Resource.Currency
+                        </th>
+                        <th data-sortable="true" data-sorter="priceSorter" data-align="right" rowspan="2">
+                            @Resource.Total
+                        </th>
+                        @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                        {
+                        <th data-sortable="true" data-sorter="priceSorter" data-align="right" rowspan="2">
+                            @Resource.Total MXN
+                        </th>
+                        <th data-sortable="true" data-sorter="priceSorter" data-align="right" rowspan="2">
+                            @Resource.Total USD
+                        </th>
+                        }
+                        <th rowspan="2">
+                            @Resource.InternalObservation
+                        </th>
+                        <th rowspan="2" data-sortable="true">
+                            @Resource.Reference OC
+                        </th>
+                        <th rowspan="2" data-sortable="true">
+                            @Resource.Invoice
+                        </th>
+                    </tr>
+                    <tr>
+                        <th data-sortable="true">@Resource.Name</th>
+                        <th data-sortable="true">@Resource.PO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        @switch (item.TypeSaleId)
+                                        {
+                                            case ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.PedidoArticulo:///Venta articulos
+                                            case ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.ManifiestoSalida:
+
+                                                <a href="@Url.Action("Detail", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                                <a href="@Url.Action("PDFSaleOrder", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+                                                <a href="@Url.Action("Clone", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Clone" target="_blank">
+                                                    <i class="far fa-copy"></i>
+                                                </a>
+                                                switch (item.StatusId.Value)
+                                                {
+                                                    case 1:
+                                                        if (UserAuthorizer && !item.AutCreditLimit)
+                                                        {
+                                                            <a href="@Url.Action("Authorize", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                                <i class="fas fa-lock-open"></i>
+                                                            </a>
+                                                        }
+
+                                                        if (LimitAut && item.AutCreditLimit)
+                                                        {
+                                                            <a href="@Url.Action("Authorize", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                                <i class="fas fa-lock-open"></i>
+                                                            </a>
+                                                        }
+                                                        break;
+                                                    case 2:
+                                                    case 4:
+                                                        if (ViewBag.PICK_automatico)
+                                                        {
+                                                            <a href="@Url.Action("NewPinckingListAuto", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.PickingList">
+                                                                <i class="fas fa-list-ol"></i>
+                                                            </a>
+                                                        }
+                                                        else
+
+                                                        {
+
+
+                                                            if (item.TypeSaleId == ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.ManifiestoSalida)
+                                                            {
+                                                                <a href="@Url.Action("Create", "ExitByManifiesto", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.PickingList">
+                                                                    <i class="fas fa-list-ol"></i>
+                                                                </a>
+
+                                                            }
+                                                            else
+                                                            {
+
+
+
+
+                                                                if (ViewBag.InEnglish)
+                                                                {
+                                                                    <a href="@Url.Action("NewPickingListWithScannerV2", "PickingListV2", new { SaleId=item.Id, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.PickingList @Resource.BarCode">
+                                                                        <i class="fas fa-barcode"></i>
+                                                                    </a>
+                                                                    if (item.StatusId == 4)
+                                                                    {
+                                                                        <button onclick="noMorePickingList('@item.Id');" type="button" class="btn btn-outline-danger btn-xs" title="No more PickingList">
+                                                                            <i class="fas fa-door-closed"></i>
+                                                                        </button>
+                                                                    }
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Url.Action("NewPinckingListV2", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" target="_blank" title="@Resource.PickingList">
+                                                                        <i class="fas fa-list-ol"></i>
+                                                                    </a>
+                                                                }
+
+                                                            }
+
+
+
+                                                        }
+                                                        break;
+
+                                                    ///prueba
+                                                    case 8:
+                                                        if (item.SuspendedCustomer)
+                                                        {
+                                                            <a href="@Url.Action("Edit", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit ">
+                                                                <i class="fas fa-edit"></i>
+
+                                                            </a>
+                                                        }
+                                                        break;
+                                                }
+
+                                                if (item.FromSellerCenter)
+                                                {
+                                                    //Sale from Seller center
+
+                                                    if (item.FromSellerCenter)
+                                                    {
+                                                        switch (item.StatusId)
+                                                        {
+                                                            case 1:
+                                                            case 2:
+                                                                if (UserSales || EditSales)
+                                                                {
+                                                                    <a href="@Url.Action("Edit", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit ">
+                                                                        <i class="fas fa-edit"></i>
+
+                                                                    </a>
+                                                                }
+
+
+                                                                break;
+                                                            case 4:
+                                                            case 5:
+
+                                                                if (UserSales && (item.AnyInvoicedPickingLisk == false || item.AnyInvoicedPickingLisk == null))
+                                                                {
+                                                                    <a href="@Url.Action("EditOnlyInvoiceTo", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit @Resource.InvoiceTo">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                                break;
+                                                        }
+
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if ((item.StatusId == 1 || item.StatusId == 2) && (item.SaleItemVM.Any(a => a.EnableToDelete)))
+                                                    {
+                                                        bool canEdit = false;
+                                                        switch (item.StatusId)
+                                                        {
+                                                            case 1:
+                                                                canEdit = UserSales || EditSales;
+                                                                break;
+                                                            case 2:
+                                                                canEdit = Producction || EditSales;
+                                                                break;
+                                                        }
+                                                        if (canEdit)
+                                                        {
+                                                            <a href="@Url.Action("Edit", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" target="_blank" title="@Resource.Edit">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        }
+                                                    }
+
+                                                    if ((item.StatusId == 1 || item.StatusId == 2) && item.SaleItemVM.All(a => a.EnableToDelete) && item.StatusId != 7)
+                                                    {
+                                                        if (ViewBag.Edit || ViewBag.Write)
+                                                        {
+                                                            <a href="#" class="btn btn-outline-danger btn-xs " onclick="modacancelsale('@item.FolioNomenclatura','@item.Id')" title="@Resource.Cancel">
+                                                                <i class="fas fa-ban"></i>
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+
+                                                if (item.StatusId != 1 && item.StatusId != 2 && item.StatusId != 7 && item.AllCanceledPickingList == true && item.SaleItemVM.All(a => a.Planned == false || a.Planned == null))
+                                                {
+                                                    <a href="#" class="btn btn-outline-danger btn-xs " onclick="modacancelsale('@item.FolioNomenclatura','@item.Id')" title="@Resource.Cancel">
+                                                        <i class="fas fa-ban"></i>
+
+                                                    </a>
+                                                }
+
+
+                                                break;
+
+                                            case ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.Proyecto://Venta proyecto
+                                                <a href="@Url.Action("DetailSaleProject", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                                <a href="@Url.Action("PDFQuotationProject","Sale", new { item.Id,Area="Sales"})" class="btn btn-outline-primary btn-xs " target="_blank" title="PDF-@Resource.Quotation">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+
+                                                switch (item.StatusId)
+                                                {
+                                                    case 0:
+                                                        <a href="@Url.Action("EditSaleProject", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        break;
+                                                    case 1:
+                                                        if (UserAuthorizer)
+                                                        {
+                                                            <a href="@Url.Action("AuthorizeSaleProject", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                                <i class="fas fa-lock-open"></i>
+                                                            </a>
+                                                        }
+                                                        break;
+                                                    case 2:
+                                                        if (!item.Pending)
+                                                        {
+                                                            <a href="@Url.Action("NewPickingWithoutItems", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Estimate">
+                                                                <i class="fas fa-list-ol"></i>
+                                                            </a>
+                                                        }
+                                                        break;
+                                                    case 4:
+                                                        if (!item.Pending)
+                                                        {
+                                                            <a href="@Url.Action("NewPickingWithoutItems", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.Estimate">
+                                                                <i class="fas fa-list-ol"></i>
+                                                            </a>
+                                                        }
+
+                                                        break;
+                                                    case 5:
+                                                        <a href="@Url.Action("GetPDFResume","Sale", new { item.Id,Area="Sales"})" class="btn btn-outline-success btn-xs " target="_blank" title="PDF @Resource.Resume">
+                                                            <i class="fas fa-file-pdf"></i>
+                                                        </a>
+                                                        break;
+                                                }
+
+                                                if (item.StatusId >= 2 && item.Close != true)
+                                                {
+                                                    if (UserAuthorizer)
+                                                    {
+
+                                                        <button onclick="openModalClose('@item.Id', '@item.FolioNomenclatura');" type="button" class="btn btn-outline-danger btn-xs" title="@Resource.Close">
+                                                            <i class="fas fa-door-closed"></i>
+                                                        </button>
+                                                    }
+                                                }
+
+                                                <a href="@Url.Action("CloneSaleProject", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Clone">
+                                                    <i class="far fa-copy"></i>
+                                                </a>
+                                                break;
+
+                                            case ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.OrdenStock://orden interna
+                                                <a href="@Url.Action("DetailInternalOrder", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+
+                                                if (item.StatusId == 1)
+                                                {
+                                                    <a href="@Url.Action("EditInternalOrder", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+
+                                                    if (UserAuthorizer)
+                                                    {
+                                                        <a href="@Url.Action("AuthorizeInternalOrder", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                            <i class="fas fa-lock-open"></i>
+                                                        </a>
+                                                    }
+                                                }
+
+                                                <a href="@Url.Action("CloneInternalOrder", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Clone">
+                                                    <i class="far fa-copy"></i>
+                                                </a>
+
+                                                break;
+                                            case ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.NotaSalida:///Nota de salida
+                                                <a href="@Url.Action("Detail", "ExitNotes", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                                <a href="@Url.Action("GetPDF", "ExitNotes", new {Id= item.Id, Area = "Sales" })" class="btn btn-outline-secondary btn-xs" title="@Resource.Download PDF" target="_blank">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+
+                                                switch (item.StatusId)
+                                                {
+                                                    case 0:
+                                                        <a href="@Url.Action("Edit", "ExitNotes", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Working">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        break;
+                                                    case 1:
+                                                        <a href="@Url.Action("AddPrice", "ExitNotes", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Add @Resource.UnitPrice">
+                                                            <i class="fas fa-dollar-sign"></i>
+                                                        </a>
+                                                        break;
+                                                    case 2:
+                                                    case 4:
+                                                        <a href="@Url.Action("NewPinckingListV2", "PickingListV2", new { item.Id, Area = "PickingList" })" class="btn btn-outline-primary btn-xs" title="@Resource.PickingList">
+                                                            <i class="fas fa-list-ol"></i>
+                                                        </a>
+                                                        break;
+                                                }
+
+                                                if ((item.StatusId == 1 || item.StatusId == 2) && item.AllCanceledPickingList == true)
+                                                {
+                                                    <a href="#" class="btn btn-outline-danger btn-xs " onclick="modacancelsale('@item.FolioNomenclatura','@item.Id')" title="@Resource.Cancel">
+                                                        <i class="fas fa-ban"></i>
+                                                    </a>
+                                                }
+
+                                                break;
+
+                                        }
+
+                                        @if (item.StatusId == 8 && ViewBag.AdminCatalogo == true && item.SuspendedCustomer == false)
+                                        {
+
+                                            <a href="@Url.Action("Authorize", "Sale", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Authorize">
+                                                <i class="fas fa-lock-open"></i>
+                                            </a>
+
+
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <h6 class="no-margin no-padding">
+
+                                        @switch (item.StatusId.Value)
+                                        {
+                                            case 0:
+                                                if (item.TypeSaleId ==ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.NotaSalida)
+                                                {
+                                                    <span class="badge badge-warning">@Resource.Working</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-info">@Resource.Created</span>
+                                                }
+
+                                                break;
+                                            case 1:
+                                                if (!item.AutCreditLimit)
+                                                {
+                                                    if (item.TypeSaleId ==ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.PedidoArticulo  || 
+                                                        item.TypeSaleId ==ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.OrdenStock || 
+                                                        item.TypeSaleId == ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.NotaSalida ||
+                                                        item.TypeSaleId == ITNS.ERP.Model.System.enums.Sales.EnumTypeSales.ManifiestoSalida
+                                                        )
+                                                    {
+                                                        <span class="badge badge-info">@Resource.Created</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge badge-success">@Resource.InternalAuthorization</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-info">@Resource.PendindAuthorizedLimit</span>
+                                                }
+                                                break;
+                                            case 2:
+                                                if (!item.AutCreditLimit)
+                                                {
+                                                    <span class="badge badge-success">@Resource.Authorized</span>
+
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-success">@Resource.Authorized <br /> (@Resource.CreditLimit)</span>
+                                                }
+                                                break;
+                                            case 3:
+                                                <span class="badge badge-danger">@Resource.Rejected</span>
+                                                break;
+                                            case 4:
+                                                <span class="badge badge-secondary">@Resource.PickingList @Resource.Partial</span>
+                                                break;
+                                            case 5:
+                                                <span class="badge badge-primary">@Resource.PickingList @Resource.End</span>
+                                                break;
+                                            case 6:
+                                                <span class="badge badge-success">@Resource.Closed</span>
+                                                break;
+                                            case 7:
+                                                <span class="badge badge-danger">@Resource.Cancelled</span>
+                                                break;
+                                            case 8:
+                                                <span class="badge badge-danger">@Resource.Suspended</span>
+                                                break;
+                                            case 2000:
+                                                <span class="badge badge-success">
+                                                    @Resource.Produced
+                                                </span>
+                                                break;
+                                            case 2001:
+                                                <span class="badge badge-success">
+                                                    @Resource.Planned
+                                                </span>
+                                                break;
+                                        }
+                                    </h6>
+
+                                </td>
+                                <td>
+                                    @item.Id
+                                </td>
+                                <td class="no-display">
+                                    @item.Folio
+                                </td>
+                                <td>
+                                    @item.FolioNomenclatura
+                                </td>
+                                <td>
+                                    @item.WarehouseName
+                                </td>
+                                <td>
+                                    @item.TypeSale
+                                </td>
+                                @if (ViewBag.WorkWithSellerCenter == true)
+                                {
+                            <td>
+                                @item.SellerCenterOperator
+                            </td>
+                                }
+                                <td>
+                                    @item.Company
+                                </td>
+                                <td>
+                                    @item.Seller
+                                </td>
+                                <td>
+                                    @item.User
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("Detail", "Customer", new { Id = item.CustomerId, Area = "Catalog" })" title="@Resource.Detail" , target="_blank">
+                                        @item.Customer
+                                    </a>
+                                </td>
+                                <td>
+                                    @item.PurchaseOrder
+                                </td>
+                                 <td class="text-center">
+                                    @item.ShipTo
+                                </td>
+                                 <td class="text-right">
+                                    @item.DaysPayment
+                                </td>
+
+                                <td class="text-right">
+                                    @item.DaysCredit
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DateOrder)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.CommitmentDate)
+                                </td>
+                                <td>
+                                    @item.UserAuthorized
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DateAuthorization)
+                                </td>
+                                <td>
+                                    @item.Currency_1
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.Total)
+                                </td>
+                                 @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                                 {
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalPesos)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalDolar)
+                                </td>
+                                 }
+                                <td>
+                                    @item.Observations
+                                </td>
+                                <td>
+                                    @item.PursherOrderFolio
+                                </td>
+                                <td>
+                                    @foreach (var Inv in item.InvoicedFolio)
+                                    {
+                                        @Inv <br />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">
+                            <h6>
+                                <small>
+                                    @Resource.Currency:@ViewBag.Name <br />
+
+                                    @Resource.LastUpdate: @string.Format("{0:yyyy-MM-dd}", @ViewBag.DateUpdate)
+                                </small>
+                            </h6>
+                        </th>
+                        <th colspan="6" class="text-right">
+                            <h6>
+                                <small>
+                                    @Resource.ExchangeRate:  @string.Format("{0:c2}", ViewBag.ExchangeRate)
+                                </small>
+                            </h6>
+                        </th>
+                        <th colspan="5">
+                            <h5 class="text-right">
+                                <strong>
+                                    @Resource.Total
+                                </strong>
+                            </h5>
+                        </th>
+                        @if (ViewBag.DefaultLanguaje == ITNS.ERP.Model.System.enums.Languages.esp_mx)
+                        {
+                            <th class="text-right" colspan="2">
+                                @if (Model != null)
+                                {
+                                    <h6>
+                                        <strong>
+                                            @string.Format("{0:c2}", Model.Sum(a => a.TotalPesos))
+                                        </strong>
+                                    </h6>
+                                }
+                            </th>
+                            <th class="text-right" colspan="2">
+                                @if (Model != null)
+                                {
+                                    <h6>
+                                        <strong>
+                                            @string.Format("{0:c2}", Model.Sum(a => a.TotalDolar))
+                                        </strong>
+                                    </h6>
+                                }
+                            </th>
+                        }
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

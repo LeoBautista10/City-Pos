@@ -1,0 +1,104 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreClienteCreditosVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Devolución de crédito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    ViewBag.btnSearch = true;
+}
+
+
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        Devolución de crédito
+    </div>
+    <div class="card-body">
+
+        @using (Html.BeginForm("CURP", "Return", FormMethod.Get, new { id = "frmBuscarCliente", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+        {
+
+            @Html.Partial("pvDatosBusquedaClienteV2")
+
+
+            <input type="submit" style="display:none;" value="Aceptar" id="btnBuscarCliente" />
+
+
+        }
+
+
+
+        @if (Model != null)
+        {
+
+            if (Model.Cliente != null)
+            {
+                <h4>Cliente</h4>
+                <table class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">@Model.Cliente.Id</td>
+                            <td>@Model.Cliente.NombreCompleto</td>
+                            <td>@Model.Cliente.DireccionCompleta</td>
+                        </tr>
+                    </tbody>
+                </table>
+            }
+            <br />
+            <h4>Créditos</h4>
+            <table class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th># Contrato</th>
+                        <th>Fecha</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Creditos != null)
+                    {
+                        foreach (var credito in Model.Creditos)
+                        {
+                            <tr>
+                                <td class="text-center">@credito.Id</td>
+                                <td class="text-center">@credito.Created_Date.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">@Html.Raw(credito.TextoStatus.Replace(",", "<br/>"))</td>
+                                <td class="text-center">
+
+                                    <a href="@Url.Action("Credit", "Cancel", new { ID = credito.Id, Area = "Credit" }) " class="btn btn-outline-danger btn-xs" role="button" title="@Resource.Cancel">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+
+
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        $(function () {
+            $("#btnSearch").on("click", function () {
+                $("#btnBuscarCliente").click();
+            });
+        });
+    </script>
+}

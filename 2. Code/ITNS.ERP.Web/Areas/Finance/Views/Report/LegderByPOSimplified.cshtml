@@ -1,0 +1,726 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Report.Legder>
+@using ITNS.ERP.Localization
+
+@{
+    string Title = Resource.LedgerSummary;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    ViewBag.btnToPrint = true;
+    List<int> ClosedContract = ViewBag.ClosedContract;
+
+    string jsonStatus = "";
+
+    if (ClosedContract != null && ClosedContract.Count() > 0)
+    {
+        jsonStatus = Json.Encode(ClosedContract);
+    }
+    string Action = ViewBag.Action;
+    if(Action== "LegderByPOSimplifiedForSellers")
+    {
+        Title = Resource.TittleLedgerForSallers;
+    }
+    ViewBag.Title = Title;
+    IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.GenericCatalogVM> ExpenseGroups = new List<ITNS.ERP.Web.ViewModels.Catalog.GenericCatalogVM>();
+
+    if (ViewBag.ExpenseGroups != null)
+    {
+        ExpenseGroups = ViewBag.ExpenseGroups;
+    }
+}
+
+<style>
+    input[type=checkbox] {
+        transform: scale(1.1);
+    }
+
+    .headtr > td {
+        background-color: #85929e !important;
+        color: #ffff;
+        font-weight: bold;
+    }
+
+    .totalestr > td {
+        background-color: #ECECEC !important;
+    }
+
+    .totalGraltr > td {
+        background-color: #354a5e;
+    }
+
+    .totalSales > td {
+        color: #6d6d6d;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    h5, h4 {
+        margin: 0px !important;
+    }
+
+    .HeadSection > td {
+        /*background-color: #71808e !important;*/
+        background-color: #eaecee !important;
+        font-size: 16px;
+        font-weight: bold;
+        color: black;
+    }
+
+    .HeadSectionBreack > td {
+        /* background-color: #d6dade;*/
+    }
+
+    .HeadSectionGral > td {
+        font-size: 14px;
+        font-weight: bold;
+        color: white;
+        background-color: #327bab;
+    }
+
+    .warningProfit {
+        color: orangered;
+    }
+</style>
+
+@using (Html.BeginForm(Action, "Report", FormMethod.Post, new { id = "ReportsForm", Area = "Finance" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart">@Resource.DateStart</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @*<div class="col-md-2">
+                                <div class="form-group">
+                                    <label for="Status">@Resource.Warehouse</label>
+                                    @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                </div>
+                            </div>*@
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Provider</label>
+                                @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.PurchaseOrder</label>
+                                @Html.DropDownList("PurchaseOrder", (IEnumerable<SelectListItem>)ViewBag.PurchaseOrders, Resource.Select + "...", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Article</label>
+                                @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            @Html.Label("StatusContract", Resource.Status, new { @class = "requiredform" })
+                            @Html.DropDownList("StatusContract", (IEnumerable<SelectListItem>)ViewBag.ContractStatus, new { @class = "form-control comboBox", @multiple = "multiple" })
+
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Brand">@Resource.Brand</label>
+                                @Html.DropDownList("Brand", (IEnumerable<SelectListItem>)ViewBag.Brands, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Buyer">@Resource.BuyerInitials</label>
+                                @Html.DropDownList("Buyer", (IEnumerable<SelectListItem>)ViewBag.Buyers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Group">@Resource.Group</label>
+                                @Html.DropDownList("Group", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+
+                     
+
+                            @Html.Label("OnlyPOWithComments", Resource.OnlyRecordsWithComments, new { @class = "control-label " })
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButton("OnlyPOWithComments", true, new { id = "OnlyPOWithCommentsT" })
+                                    <label for="OnlyPOWithCommentsT">@Resource.Yes</label>
+                                    @Html.RadioButton("OnlyPOWithComments", false, new { id = "OnlyPOWithCommentsF" })
+                                    <label for="OnlyPOWithCommentsF">@Resource.No</label>
+
+
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+}
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtledgerSimplified"
+                           data-pagination="true"
+                           data-page-list="[5, 10, 25, 50, 100, 200,400,500,1000]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="_@Action"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="state" data-checkbox="true"></th>
+                                <th data-field="id" hidden></th>
+                                <th></th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date PO
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Provider
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+
+                                <th data-sortable="true">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Brand
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.BuyerInitials
+                                </th>
+
+
+                                @if (Action == "LegderByPOSimplifiedForSellers")
+                                {
+                                    <th data-align="right" data-sortable="true">
+                                        @Resource.ExchangeRate PO
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        @Resource.ExchangeRate <br />
+                                        @Resource.Invoice
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        @Resource.UnitCost
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        @Resource.AdditionalCosts<br /> /KG MXN
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        @Resource.TotalCost<br /> /KG MXN
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        KG @Resource.Bought
+                                    </th>
+                                    <th data-align="right" data-sortable="true">
+                                        KG @Resource.Sold
+                                    </th>
+
+                                }
+
+                                <th data-align="right" data-sortable="true">@Resource.Utility </th>
+                                <th data-align="right" data-sortable="true">@Resource.Utility<br /> /KG MXN </th>
+
+                                @if (Action == "LegderByPOSimplifiedForSellers")
+                                {
+                                    <th data-align="right" data-sortable="true">@Resource.Sale <br /> MXN </th>
+                                    <th data-align="right" data-sortable="true">@Resource.Purchase <br /> MXN </th>
+
+
+                                    if (ExpenseGroups != null && ExpenseGroups.Any())
+                                    {
+                                        foreach (var item in ExpenseGroups)
+                                        {
+                                            <th data-align="right" data-sortable="true">@item.Name <br /> MXN </th>
+                                        }
+                                    }
+                                    <th data-align="right" data-sortable="true">@Resource.OtherExpenses <br /> MXN </th>
+
+                                    <th data-align="right" data-sortable="true">@Resource.MarineInsurance </th>
+                                    <th data-align="right" data-sortable="true">@Resource.FinancingCost </th>
+                                    <th data-align="right" data-sortable="true">@Resource.ProfitSplitAdjustment </th>
+                                    <th data-align="right" data-sortable="true">@Resource.CreditInsurance </th>
+                                    <th data-align="right" data-sortable="true">@Resource.DistributionCost </th>
+                                    <th data-align="right" data-sortable="true">@Resource.Profit <br />@Resource.Total<br /> MXN </th>
+
+                                }
+
+                                <th data-align="right" data-sortable="true">@Resource.EstimatedProfit MXN </th>
+
+                                <th>@Resource.Comments </th>
+                                <th data-sortable="true">@Resource.ClosingDate</th>
+                                <th data-sortable="true">@Resource.AdvanceInvoice</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @if (Model != null)
+
+                            {
+                                foreach (var PO in Model)
+                                {
+                                    foreach (var itemPo in PO.LegderItems)
+                                    {
+                                        //Facturas(documentos cfdi)
+                                        List<int> CFDI_key = new List<int>() { 2, 3, 4, 6, 7, 8 };
+                                        List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>
+                                            Cfdis = new List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>();
+                                        List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>
+                                            CfdisP = new List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>();
+
+                                        List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>
+                                            CfdisAdvance = new List<ITNS.ERP.Web.ViewModels.Purchases.PurchaseOrders.MonitoringReportPOEXItemVM>();
+
+
+                                        if (itemPo!=null && itemPo.Items != null)
+                                        {
+                                            Cfdis = itemPo.Items.Where(a => CFDI_key.Contains(a.TypeOperationOP)).ToList();
+
+                                            //Facturas proveedor
+                                            //var CfdisP =itemPo.itemPo.Items.Where(a => a.TypeOperationOP == 11);
+                                            //Facturas proveedor
+                                            CfdisP = itemPo.Items.Where(a => a.TypeOperationOP == 11 || a.TypeOperationOP == 12 || a.TypeOperationOP == 9).ToList();
+
+                                            //Facturas de anticipo
+                                             CfdisAdvance = itemPo.Items.Where(a => a.TypeOperationOP == 13).ToList();
+                                        }
+
+                                        string StatustLedger_Txt = "", badgeClass = "";
+                                        decimal QuantitySold = itemPo.QuantitySold; /*itemPo.AmountWarehouse - (itemPo.AmountWarehouse + itemPo.Items.Sum(a => a.Amount_Warehouse));*/
+                                        decimal OtherCost = CfdisP.Sum(a => a.TotalMNX);// / itemPo.Amount;
+
+                                        // if (OtherCost < 0) se quita por indicaciones de Jorg
+
+                                        OtherCost *= -1;
+
+
+
+
+                                        OtherCost /= itemPo.AmountKG;
+                                        bool IsClosedForce = true;
+
+                                        switch (PO.StatusLedger)
+                                        {
+                                            case 100://1
+                                                StatustLedger_Txt = Resource.Operation;
+                                                badgeClass = "warning";
+                                                break;
+                                            case 101://2
+                                                StatustLedger_Txt = Resource.Sold;
+                                                badgeClass = "info";
+                                                break;
+                                            case 102:
+                                                StatustLedger_Txt = Resource.ReadyToClose;
+                                                badgeClass = "secondary";
+                                                break;
+                                            case 103:
+                                                StatustLedger_Txt = Resource.Authorized;
+                                                badgeClass = "info";
+                                                IsClosedForce = false;
+                                                break;
+                                            case 104:
+                                                StatustLedger_Txt = Resource.AuthorizationDenied;
+                                                badgeClass = "danger";
+                                                IsClosedForce = false;
+                                                break;
+                                            case 105:
+                                                StatustLedger_Txt = Resource.Closed;
+                                                badgeClass = "success";
+                                                IsClosedForce = false;
+                                                break;
+                                        }
+                            <tr>
+
+                                <td></td>
+                                <td>@PO.Id</td>
+                                <td>
+                                    @if (Action == "LegderByPOSimplified" && IsClosedForce)
+                                    {
+                                        <button type="button" onclick="OpenModalClosedForce('@PO.Id','@PO.PrefixFolio')" class="btn btn-outline-danger btn-xs" title="@Resource.Close">
+                                            <i class="far fa-times-circle"></i>
+                                        </button>
+                                    }
+
+                                </td>
+                                <td>
+
+
+                                    <span class="badge badge-@badgeClass">@StatustLedger_Txt</span>
+
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="@Url.Action("LegderByPO", "Report", new {DateStart_i=PO.CreateDate,DateEnd_i=PO.CreateDate, PurchaseOrder=PO.Id,FromHistorics=false, Area = "Finance" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Detail" target="_blank">
+                                            @PO.PrefixFolio
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>@string.Format("{0:yyyy-MM-dd}", PO.CreateDate)</td>
+                                <td>@PO.Provider</td>
+                                <td>@itemPo.Article</td>
+                                <td>@itemPo.Group</td>
+                                <td>@itemPo.Brand</td>
+                                <td>@itemPo.BuyerInitials</td>
+
+                                @if (Action == "LegderByPOSimplifiedForSellers")
+                                {
+                                    <td>@string.Format("{0:c2}", PO.ExchangeRatePO)</td>
+                                    <td>@string.Format("{0:c2}", PO.ExchangeRateInvoicePP)</td>
+                                    <td>@string.Format("{0:c2}", itemPo.UnitCostMNXKG)</td>
+
+                                    <td> @string.Format("{0:c2}", OtherCost) </td>
+                                    <td> @string.Format("{0:c2}", OtherCost + itemPo.UnitCostMNXKG) </td>
+                                    <td>
+
+                                        @itemPo.AmountWarehouse.ToString("0.00")
+
+
+                                    </td>
+                                    <td>
+                                        @string.Format("{0}", QuantitySold.ToString("0.00"))
+                                    </td>
+
+
+
+                                }
+
+                                <td>
+
+                                    @if (PO.ProfitPertsentage < 0)
+                                    {
+                                        <span class="warningProfit">
+                                            @string.Format("{0}", itemPo.ProfitPertsentage.ToString("P"))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @string.Format("{0}", itemPo.ProfitPertsentage.ToString("P"))
+                                        </span>
+                                    }
+
+                                </td>
+                                <td>
+                                    @if (itemPo.ProfitKG < 0)
+                                    {
+                                        <span class="warningProfit">
+                                            @string.Format("{0:c2}", itemPo.ProfitKG)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @string.Format("{0:c2}", itemPo.ProfitKG)
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                @if (Action == "LegderByPOSimplifiedForSellers")
+                                {
+                                    <td align="right"> @string.Format("{0:c2}", Cfdis.Sum(a => a.TotalMNX))</td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.TotalMXN)</td>
+
+                                    if (ExpenseGroups != null && ExpenseGroups.Any())
+                                    {
+                                        foreach (var item in ExpenseGroups)
+                                        {
+
+                                            <td align="right"> @string.Format("{0:c2}", CfdisP.Where(a => a.ExpenseGroupId == item.Id).Sum(a => a.SubTotal_MXN)) </td>
+                                        }
+
+                                    }
+                                    <td align="right"> @string.Format("{0:c2}", CfdisP.Where(a => a.ExpenseGroupId == null).Sum(a => a.TotalMNX)) </td>
+
+                                    <td align="right">@string.Format("{0:c2}", itemPo.Total_MarineInsurance) </td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.FinancingCost) </td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.ValuePOExchangeCoverage) </td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.Total_CreditInsure) </td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.DistributionCost) </td>
+                                    <td align="right">@string.Format("{0:c2}", itemPo.Profit) </td>
+                                }
+
+                                <td>
+                                    @string.Format("{0:c2}", itemPo.EstimatedProfit)
+
+                                </td>
+                                <td>@PO.CommentsReject</td>
+                                <td>
+                                    @if (PO.DateClosePO != null)
+                                    {
+                                        <span>
+                                            @string.Format("{0:yyyy-MM-dd}", PO.DateClosePO)
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (CfdisAdvance != null)
+                                    {
+
+                                        <p style="text-align:right">
+                                            @foreach (var invAdvance in CfdisAdvance)
+                                            {
+                                                <span>@invAdvance.FolioOperation  @string.Format("{0:c2}", invAdvance.TotalMNX) </span>
+                                            }
+                                        </p>
+
+                                    }
+                                </td>
+                            </tr>
+                                    }
+
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("pvModalPOCloseForce")
+
+@section Scripts {
+
+    <script>
+            'use stric';
+            $(start);
+
+            var arrArticle = [];
+
+            function start() {
+                $('#dtledgerSimplified').bootstrapTable('hideColumn', 'id');
+                $('#btnSearch').click(search);
+                $('#btnToPrint').click(printLegder);
+
+
+                if ("@Html.Raw(jsonStatus)" != "") {
+                    $("#StatusContract").val(JSON.parse("@Html.Raw(jsonStatus)")).change();
+                }
+
+                $('#btnSavePOCloseForce').click(Save_SummaryClosedContractsSpecial);
+            }
+
+
+
+            function search() {
+                 showLoading("@Html.Raw(Resource.Processing + "...")");
+
+                     $('#btnSearch').hide();
+
+                $('#ReportsForm').submit();
+            }
+
+
+            function printLegder() {
+
+
+
+                var printPOs = $('#dtledgerSimplified').bootstrapTable('getSelections');
+                var idsPO = [];
+
+                $.each(printPOs, function (index, val) {
+                    idsPO.push(val.id);
+                });
+
+                if (idsPO.length == 0) {
+                    var printPOs = $('input[type="checkbox"]');
+
+                    $.each($('#dtledgerSimplified').bootstrapTable('getData'), function (index, val) {
+                        idsPO.push(val.id);
+                    });
+                }
+
+
+                var DateStart = $('#DateStart').val();
+                var DateEnd = $('#DateEnd').val();
+                var Warehouse = $('#Warehouse').val();
+                var Provider = $('#Provider').val();
+                var Currency = $('#Currency').val();
+                var Article = $('#Article').val();
+                //var ClosedContract = "3"; //$('input[name="ClosedContract"]:checked').val();
+                var ClosedContract = $('#StatusContract').val();
+
+
+
+                if (Warehouse === undefined || Warehouse === null)
+                    Warehouse = "";
+
+                if (Provider === undefined || Provider === null)
+                    Provider = "";
+
+                if (Currency === undefined || Currency === null)
+                    Currency = "";
+                if (Article === undefined || Article === null)
+                    Article = "";
+                if (ClosedContract === undefined || ClosedContract === null)
+                    ClosedContract = "";
+
+
+                var url ="@Url.Action("PrintLedger")"  + '?DateStart=' + DateStart + '&&DateEnd=' + DateEnd;
+                url += '&&Warehouse=' + Warehouse;
+                url += '"&&Provider="' + Provider + '"&&Currency="' + Currency;
+                url += '"&&Article="' + Article + '"&&PurchaseOrder=' + JSON.stringify(idsPO);
+                url += '&&StatusContract=' + JSON.stringify(ClosedContract);
+                //window.location = url;
+                window.open(url, '_blank');
+        }
+
+        function OpenModalClosedForce(Id,folio) {
+            if (Id === null || Id === undefined || Id === 0)
+                return;
+
+            $('#Contract').html(folio);
+            $('#IdContractForce').val(Id);
+            $('#Modal_POClocedForce').appendTo('body').modal('show');
+
+        }
+
+        function Save_SummaryClosedContractsSpecial() {
+            //
+            var Id = $('#IdContractForce').val();
+
+            if (Id === "" || Id === null && Id === undefined) {
+                Alert("@Html.Raw(Resource.AnUnexpectedError)", "error");
+                return;
+            }
+
+            var Authorize = $('input[name="POCloseForce"]:checked').val();
+
+            if (Authorize === "" || Authorize === undefined || Authorize === null) {
+                $('#POCloseForceVal').removeClass("field-validation-valid");
+                $('#POCloseForceVal').addClass("field-validation-error");
+
+                return;
+            } else {
+                $('#POCloseForceVal').addClass("field-validation-valid");
+                $('#POCloseForceVal').removeClass("field-validation-error");
+
+            }
+
+            if (Authorize == "false" || Authorize == false || Authorize == "False") {
+                $('#Modal_POClocedForce').appendTo('body').modal('hide');
+                return;
+            }
+
+            showLoading("@Html.Raw(Resource.Processing)"+"...");
+
+            var request = $.ajax({
+                url:'@Url.Action("Save_SummaryClosedContractsSpecial")'
+                , method: 'POST'
+                , data: {
+                    Id: Id
+                }
+                , cache: false
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    alertModal('@Html.Raw(Resource.Error)','@Html.Raw(Resource.AnUnexpectedError)', 'fa fa-times-circle');
+                    hideLoading();
+                    return;
+                }
+                $('#Modal_POClocedForce').appendTo('body').modal('hide');
+                hideLoading();
+
+                alertModal('OK', '@Html.Raw(Resource.SuccessfullyProcessed)','far fa-check-circle')
+                setTimeout(function () {
+                search();
+                    }, 1500);
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal('@Html.Raw(Resource.Error)','@Html.Raw(Resource.FailConnectServer)', 'fa fa-times-circle');
+
+            });
+        }
+
+        $('#PurchaseOrder').select2({
+            minimumInputLength: 4,
+            ajax: {
+                url: "@Url.Action("GetPOData")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+    </script>
+}

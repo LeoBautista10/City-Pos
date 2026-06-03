@@ -1,0 +1,1341 @@
+﻿
+
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Report.Legder>
+@using ITNS.ERP.Localization
+@{
+
+
+
+    bool addBreackSection = false;
+    string clsBreacksection = "";
+
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="@Server.MapPath("~/favicon.ico")" />
+    <title>Legder</title>
+    <style>
+        @@page {
+            size: letter landscape;
+            margin:0;
+        }
+          @@media print {
+         html, body{
+             width:215.9mm;
+             height:279.4mm;
+         }
+    }
+
+        .headtr > td {
+            background-color: #85929e !important;
+            color: #ffff;
+            font-weight: bold;
+        }
+
+        .totalestr > td {
+            background-color: #ECECEC !important;
+
+        }
+
+        .totalGraltr > td {
+            background-color: #354a5e;
+        }
+
+        .totalSales > td {
+            color: #6d6d6d;
+            font-weight: bold;
+        }
+
+        .HeadSection > td {
+
+            background-color: #eaecee !important;
+            font-weight: bold;
+            color: black;
+        }
+
+        .HeadSectionGral > td {
+            font-weight: bold;
+            color: white;
+            background-color: #196c96 !important;
+        }
+
+
+
+      /*  th {
+            border-right: .4px solid black;
+        }*/
+
+        td {
+            border-bottom: 0.1px solid black;
+
+            height: 25px !important;
+        }
+
+
+        #tb_parent {
+            page-break-after: always;
+            /*width: 320pt;*/
+            font-size: 7px;
+            border-collapse: separate;
+            border-spacing: 0px;
+            border-color:black !important;
+            width:100%;
+        }
+
+        body {
+            font-size: 0.9em !important;
+
+        }
+
+
+        .datagrid table thead th {
+            background-color: @ViewBag.CompanyColorPDF;
+            color: #ffffff;
+            font-size: 0.9em !important;
+            font-style: normal;
+            height: 25px !important;
+        }
+
+
+
+            .datagrid table thead th:first-child {
+                border: none;
+            }
+
+        #tb_parent > td {
+            font-size: 0.9em !important;
+            font-style: normal;
+
+
+        }
+
+
+
+
+    </style>
+  
+</head>
+<body>
+
+
+    @if (Model != null)
+    {
+
+        foreach (var item in Model)
+        {
+            clsBreacksection = addBreackSection ? "HeadSectionBreack" : "";
+
+            addBreackSection = addBreackSection ? false : true;
+    <div class="datagrid">
+        <table id="tb_parent">
+            <thead>
+                <tr>
+                    <th>@Resource.Warehouse</th>
+                    <th>
+                        @Resource.Operation
+                    </th>
+                    <th>
+                        @Resource.Folio
+                    </th>
+                    <th>
+                        @string.Format("{0}/{1}", Resource.Customer, Resource.Provider)
+                    </th>
+                    <th>
+                        <i class="fa fa-calendar"></i>
+                        @Resource.Required2
+                    </th>
+                    <th>
+                        <i class="fa fa-calendar"></i>
+                        @Resource.Delivery1
+                    </th>
+                    <th>
+                        @Resource.Days
+                    </th>
+                    <th>
+                        @Resource.Lot
+                    </th>
+
+                    <th>
+                        @Resource.Amount<br />
+                        @Resource.Operation
+                    </th>
+                    <th>
+                        @Resource.UnitOfMeasureAbbreviated<br />
+                        @Resource.Operation
+                    </th>
+                    <th>
+                        @Resource.Amount<br />
+                        @Resource.Warehouse
+                    </th>
+
+                    <th>
+                        @Resource.UnitOfMeasureAbbreviated<br />
+                        @Resource.Warehouse
+                    </th>
+                    <th>
+                        @Resource.Currency
+                    </th>
+                    <th>
+                        @Resource.UnitValue
+                    </th>
+                    <th >
+                        @Resource.Subtotal
+                    </th>
+                    <th >
+                        @Resource.Tax
+                    </th>
+                    <th >
+                        @Resource.Total
+                    </th>
+                    <th>
+                        @Resource.ER
+                    </th>
+                    <th >
+                        @Resource.Subtotal MXN
+                    </th>
+
+                    <th >
+                        @Resource.Tax MXN
+                    </th>
+
+                    <th >
+                        @Resource.Total MXN
+                    </th>
+
+                    <th >
+                        @Resource.UnitCost<br />
+                        $ / KG
+                    </th>
+                    <th >
+                        @Resource.TotalCost
+                        <br />
+                        MXN
+                    </th>
+                    <th>@Resource.Observations</th>
+                </tr>
+
+
+            </thead>
+            <tbody>
+
+                @foreach (var PoItem in item.LegderItems)
+                {
+                    if (PoItem.Items != null)
+                    {
+                        //Facturas(documentos cfdi)
+                        List<int> CFDI_key = new List<int>() { 2, 3, 4, 6, 7, 8 };
+
+                        var Cfdis = PoItem.Items.Where(a => CFDI_key.Contains(a.TypeOperationOP));
+
+                        //Facturas proveedor
+                        var CfdisP = PoItem.Items.Where(a => a.TypeOperationOP == 11 || a.TypeOperationOP == 12 || a.TypeOperationOP == 9);
+
+                        //Facturas de anticipo
+                        var CfdisAdvance = PoItem.Items.Where(a => a.TypeOperationOP == 13);
+
+                        //Conversion de materia prima
+                        var CfdisCMP = PoItem.Items.Where(a => a.TypeOperationOP == 14).ToList();
+
+                        decimal Amount_Warehouse = PoItem.AmountWarehouse + PoItem.Items.Where(a => a.TypeOperationOP != 14).Sum(a => a.Amount_Warehouse);
+                        decimal PendingReceivable = PoItem.PendingReceivable;// Cfdis.Sum(a => a.Charged);
+                        decimal QuantitySold = PoItem.QuantitySold;// PoItem.AmountWarehouse - (PoItem.AmountWarehouse + PoItem.Items.Sum(a => a.Amount_Warehouse));
+                        bool ClosePO = false;
+                        string StatustLedger_Txt = "";
+                        int StatusLedger = item.StatusLedger;
+
+
+                        //Fila contrato
+                        <tr class="HeadSectionGral @clsBreacksection">
+                            <td>
+                                <input type="checkbox" class="form-check-input printPO" name="printPO" value="@item.Id" title="@Resource.ToPrint" /> <br />
+                                @switch (StatusLedger)
+                                {
+                                    case 100:
+                                        StatustLedger_Txt = Resource.Operation;
+                                        break;
+                                    case 101:
+                                        StatustLedger_Txt = Resource.Sold;
+                                        break;
+                                    case 102:
+                                        StatustLedger_Txt = Resource.ReadyToClose;
+                                        ClosePO = true;
+                                        break;
+                                    case 103:
+                                        StatustLedger_Txt = Resource.Authorized;
+                                        ClosePO = true;
+                                        break;
+                                    case 104:
+                                        StatustLedger_Txt = Resource.AuthorizationDenied;
+                                        ClosePO = true;
+                                        break;
+                                    case 5:
+                                        StatustLedger_Txt = Resource.Closed;
+                                        ClosePO = true;
+                                        break;
+                                }
+                                <span>@StatustLedger_Txt</span>
+
+                            </td>
+                            <td colspan="2">
+                                <b style="font-size: 16px !important; padding-right: 10px !important;">
+                                    <a href="@Url.Action("Detail", "PurchaseOrders", new { item.Id, Area = "Purchases" })" target="_blank" title="@Resource.Detail @Resource.PO">
+                                        @item.PrefixFolio
+                                    </a>
+                                </b>
+
+                                @switch (StatusLedger)
+                                {
+                                    case 100:
+                                        <span class="badge badge-warning"><i class="fab fa-whmcs"></i></span>
+                                        break;
+                                    case 101:
+                                        <span class="badge badge-light">
+                                            <i class="far fa-check-circle"></i>
+                                        </span>
+
+                                        break;
+                                    case 102:
+                                        <button class="btn btn-outline-info btn-xs" id="btn_authorize_@item.Id" title="@Resource.Authorize" onclick="getAuthorizeValidatePO('@item.Id','@item.PrefixFolio') ">
+                                            <i class="fas fa-check-double"></i>
+                                        </button>
+
+                                        break;
+                                    case 103:
+
+                                        <button class="btn btn-outline-info btn-xs" id="btn_closed_@item.Id" onclick="getValidatePO('@item.Id','@item.PrefixFolio')">
+                                            <i class="fas fa-lock-open"></i>
+                                        </button>
+                                        break;
+                                    case 104:
+                                        <button class="btn btn-outline-danger btn-xs" id="btn_authorize_@item.Id" onclick="getAuthorizeValidatePO('@item.Id','@item.PrefixFolio')">
+                                            <i class="fas fa-lock-open"></i>
+                                        </button>
+                                        break;
+                                    case 105:
+                                        <span class="badge badge-success"><i class="fas fa-lock"></i></span>
+                                        break;
+                                }
+                            </td>
+                            <td colspan="2">
+
+                                @Resource.PaymentTerm:  @item.PayTerms
+                            </td>
+                            <td colspan="6">
+                                <b style="font-size:12px !important">
+                                    @Resource.CustomAgent:  @item.CustomsBroker
+                                </b>
+                            </td>
+                            <td>
+                                <!--kg en inventario-->
+                                @Amount_Warehouse.ToString("0.00")
+                            </td>
+                            <td>
+                                @PoItem.UM_Warehouse @Resource.Inventory
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                                @Resource.EstimatedProfit MXN:
+                            </td>
+                            <td>
+                                @string.Format("{0:c2}", PoItem.EstimatedProfit)
+                            </td>
+                            <td>
+                                @Resource.Utility:
+                            </td>
+                            <td>
+
+                                @string.Format("{0:c2}", PoItem.Profit)
+
+                            </td>
+                            <td>
+                                @string.Format("%{0}:", Resource.Utility)
+                            </td>
+                            <td>
+                                @string.Format("{0}", PoItem.ProfitPertsentage.ToString("p"))
+                                @*// (Profit / (Cfdis.Sum(a => a.TotalMNX) == 0 ? 1 : Cfdis.Sum(a => a.TotalMNX))).ToString("P"))*@
+                            </td>
+                            <td>
+                                @Resource.Utility / KG:
+                            </td>
+                            <td>
+                                @string.Format("{0:c2}", PoItem.ProfitKG)
+                                @*Profit  (PoItem.AmountWarehouse == 0 ? 1 : PoItem.AmountWarehouse))*@
+                            </td>
+                            <td>
+                            </td>
+                        </tr>
+
+                        <tr class="HeadSectionGral">
+                            <td colspan="5">
+
+                                @PoItem.Article
+                            </td>
+                            <td class="text-left" colspan="4">
+                                @Resource.Incoterm:  @item.Incoterm
+                            </td>
+                            <td colspan="2">
+                                @Resource.Quantity @Resource.Sale
+                            </td>
+                            <td>
+
+
+                                @string.Format("{0}", QuantitySold.ToString("0.00"))
+                            </td>
+                            <td>
+                                @PoItem.UM_Warehouse @Resource.Sales
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                        </tr>
+                        //Fila ingresos
+                        <tr class="HeadSection">
+                            <td colspan="4">
+                                @Resource.Income
+                            </td>
+                            <td>
+                                @Resource.Invoiced
+                            </td>
+                            <td align="right" colspan="2">
+                                @string.Format("{0:c2}", Cfdis.Sum(a => a.TotalMNX))
+                            </td>
+                            <td>
+                                @Resource.Collected
+                            </td>
+                            <td align="right" colspan="2">
+                                @string.Format("{0:c2}", Cfdis.Sum(a => a.TotalMNX) - Cfdis.Sum(a => a.Charged))
+                            </td>
+                            <td colspan="2">
+                                @Resource.PendingReceivable
+                            </td>
+                            <td align="right" colspan="2">
+                                @string.Format("{0:c2}", PendingReceivable)
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td></td>
+                            <td align="right">@string.Format("{0:c2}", Cfdis.Sum(a => a.SubTotal_MXN))</td>
+                            <td align="right">@string.Format("{0:c2}", Cfdis.Sum(a => a.TotalIVA_MXN)) </td>
+                            <td align="right"> @string.Format("{0:c2}", Cfdis.Sum(a => a.TotalMNX)) </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                        </tr>
+
+                        foreach (var cfdi in Cfdis)
+                        {
+                            <tr class="@clsBreacksection">
+                                <td> @cfdi.Warehouse</td>
+                                <td>@cfdi.TypeOperation</td>
+                                <td>
+                                    @switch (cfdi.TypeOperationOP)
+                                    {
+                                        case 1://Picking sin factura
+                                            <a href="@Url.Action("Detail", "PickingListV2", new {Id= cfdi.Id_Operation, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 2://Factura(picking con factura)
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 3://factura pagada
+                                        case 4://factura pagada parcial
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 5:// Compra realcionada(compra hijo)
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 6://Nota de credito devolucion
+                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = cfdi.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.CreditNoteReturn">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 7://Nota de credito Financiera
+                                            <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = cfdi.Id_Operation, Area = "Finance" }) " class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.CreditNoteFinancial">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 8:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 9:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 10:
+                                            <a href="@Url.Action("Detail", "Return", new { Id=cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @cfdi.CustomerProvider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.RequiredDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.DeliveryDate)
+                                </td>
+                                <td>
+                                    @{
+                                        int DateDiff1 = 0;
+                                        string ColorSpan = "badge-danger";
+
+                                        if (cfdi.RequiredDate != null && cfdi.DeliveryDate != null)
+                                        {
+                                            DateDiff1 = (cfdi.RequiredDate.Value - cfdi.DeliveryDate.Value).Days;
+
+                                            if (cfdi.DeliveryDate <= cfdi.RequiredDate)
+                                            {
+                                                ColorSpan = "badge-success";
+                                            }
+                                        }
+                                    }
+                                    <span class="badge @ColorSpan">
+                                        @DateDiff1
+                                    </span>
+                                </td>
+                                <td>@cfdi.Lote</td>
+                                <td class="text-right">
+                                    @cfdi.Amount.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.Amount_Warehouse.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM_Warehouse
+                                </td>
+                                <td>
+                                    @cfdi.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.UnitValue)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.Total)
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.ExchangeRate.ToString("0.0000")
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal_MXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA_MXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalMNX)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", cfdi.UnitCostMNXKG)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", (cfdi.Total_UnitCostMXN))
+                                </td>
+                                <td>@cfdi.Comments   </td>
+                            </tr>
+                        }
+                        //Compras
+                        <tr class="HeadSection">
+                            <td colspan="11">
+                                @Resource.Purchases
+                            </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td align="right">@string.Format("{0:c2}", PoItem.SubtotalMXN)</td>
+                            <td align="right">@string.Format("{0:c2}", PoItem.TotalIVA_MXN) </td>
+                            <td align="right"> @string.Format("{0:c2}", PoItem.TotalMXN) </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr class="@clsBreacksection">
+                            <td>@item.Warehouse</td>
+                            <td>
+                                @Resource.Purchase
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Detail", "PurchaseOrders", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                    @item.PrefixFolio
+                                </a>
+                            </td>
+                            <td>
+                                @item.Provider
+                            </td>
+                            <td>
+                                @string.Format("{0:yyyy-MM-dd}", item.RequiredDate)
+                            </td>
+                            <td>
+                                @string.Format("{0:yyyy-MM-dd}", item.DeliveryDate)
+                            </td>
+                            <td>
+                                @{
+                                    int DateDiff = 0;
+                                    string ColorSpanPO = "badge-danger";
+
+                                    if (item.RequiredDate != null && item.DeliveryDate != null)
+                                    {
+                                        DateDiff = (item.RequiredDate - item.DeliveryDate).Days;
+
+                                        if (item.DeliveryDate <= item.RequiredDate)
+                                        {
+                                            ColorSpanPO = "badge-success";
+                                        }
+                                    }
+                                }
+                                <span class="badge @ColorSpanPO">
+                                    @DateDiff
+                                </span>
+                            </td>
+                            <td>
+                                @PoItem.Lot
+                            </td>
+                            <td class="text-right">
+                                @PoItem.Amount.ToString("0.00")
+                            </td>
+                            <td>
+                                @PoItem.UM
+                            </td>
+                            <td class="text-right">
+
+                                @{
+                                    decimal restanteWSH = PoItem.AmountWarehouse;
+                                }
+                                @restanteWSH.ToString("0.00")
+                            </td>
+                            <td>
+                                @PoItem.UM_Warehouse
+                            </td>
+                            <td>
+                                @item.Currency
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.UnitValue)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.Subtotal)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.TotalIVA)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.Total)
+                            </td>
+                            <td class="text-right">
+                                @item.ExchangeRate.ToString("0.0000")
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.SubtotalMXN)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.TotalIVA_MXN)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c2}", PoItem.TotalMXN)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c4}", PoItem.UnitCostMNXKG)
+                            </td>
+                            <td class="text-right">
+                                @string.Format("{0:c4}", (PoItem.AmountWarehouse * PoItem.UnitCostMNXKG))
+                            </td>
+                            <td>@item.Comments </td>
+                        </tr>
+                        //Faxcturas de anticipo
+                        <tr class="HeadSection">
+                            <td colspan="11">
+                                @Resource.Invoice @Resource.Advance
+                            </td>
+
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td align="right">@string.Format("{0:c2}", CfdisAdvance.Sum(a => a.SubTotal_MXN))</td>
+                            <td align="right">@string.Format("{0:c2}", CfdisAdvance.Sum(a => a.TotalIVA_MXN)) </td>
+                            <td align="right"> @string.Format("{0:c2}", CfdisAdvance.Sum(a => a.TotalMNX)) </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+
+                        foreach (var cfdi in CfdisAdvance)
+                        {
+                            <tr class="@clsBreacksection">
+                                <td> @cfdi.Warehouse</td>
+                                <td>@cfdi.TypeOperation</td>
+                                <td>
+
+
+                                    @switch (cfdi.TypeOperationOP)
+                                    {
+                                        case 1://Picking sin factura
+                                            <a href="@Url.Action("Detail", "PickingListV2", new {Id= cfdi.Id_Operation, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 2://Factura(picking con factura)
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 3://factura pagada
+                                        case 4://factura pagada parcial
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+
+                                        case 5:// Compra realcionada(compra hijo)
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 6://Nota de credito devolucion
+                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = cfdi.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.CreditNoteReturn">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 7://Nota de credito Financiera
+                                            <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = cfdi.Id_Operation, Area = "Finance" }) " class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.CreditNoteFinancial">
+                                                @cfdi.FolioOperation
+                                            </a>
+
+                                            break;
+                                        case 8:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 9:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 11:
+                                        case 12:
+                                        case 13:
+                                            @*<a href="@Url.Action("Detail", "Return", new { Id=cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">*@
+                                            <span>
+                                                @cfdi.FolioOperation
+                                            </span>
+
+                                            @*</a>*@
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @cfdi.CustomerProvider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.RequiredDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.DeliveryDate)
+                                </td>
+                                <td>
+                                    @{
+                                        int DateDiff1 = 0;
+                                        string ColorSpan = "badge-danger";
+
+                                        if (cfdi.RequiredDate != null && cfdi.DeliveryDate != null)
+                                        {
+                                            DateDiff1 = (cfdi.RequiredDate.Value - cfdi.DeliveryDate.Value).Days;
+
+                                            if (cfdi.DeliveryDate <= cfdi.RequiredDate)
+                                            {
+                                                ColorSpan = "badge-success";
+                                            }
+                                        }
+
+                                    }
+                                    <span class="badge @ColorSpan">
+                                        @DateDiff1
+                                    </span>
+                                </td>
+                                <td>@cfdi.Lote</td>
+
+                                <td class="text-right">
+                                    @cfdi.Amount.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.Amount_Warehouse.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM_Warehouse
+                                </td>
+                                <td>
+                                    @cfdi.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.UnitValue)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.Total)
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.ExchangeRate.ToString("0.0000")
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalMNX)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.UnitCostMNXKG)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.Total_UnitCostMXN)
+                                </td>
+                                <td>@cfdi.Comments   </td>
+                            </tr>
+                        }
+
+                        //Conversion de materiales
+                        <tr class="HeadSection">
+                            <td colspan="11">
+                                @Resource.ConvertMP
+                            </td> 
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td align="right">@string.Format("{0:c2}", CfdisCMP.Sum(a => a.SubTotal_MXN))</td>
+                            <td align="right">@string.Format("{0:c2}", CfdisCMP.Sum(a => a.TotalIVA_MXN)) </td>
+                            <td align="right"> @string.Format("{0:c2}", CfdisCMP.Sum(a => a.TotalMNX)) </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr> 
+                        foreach (var cfdi in CfdisCMP)
+                        {
+                            <tr class="@clsBreacksection">
+                                <td> @cfdi.Warehouse</td>
+                                <td>@cfdi.TypeOperation</td>
+                                <td>
+                                    @switch (cfdi.TypeOperationOP)
+                                    {
+                                        case 1://Picking sin factura
+                                            <a href="@Url.Action("Detail", "PickingListV2", new {Id= cfdi.Id_Operation, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 2://Factura(picking con factura)
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 3://factura pagada
+                                        case 4://factura pagada parcial
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+
+                                        case 5:// Compra realcionada(compra hijo)
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 6://Nota de credito devolucion
+                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = cfdi.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.CreditNoteReturn">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 7://Nota de credito Financiera
+                                            <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = cfdi.Id_Operation, Area = "Finance" }) " class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.CreditNoteFinancial">
+                                                @cfdi.FolioOperation
+                                            </a>
+
+                                            break;
+                                        case 8:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 9:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 11:
+                                        case 12:
+                                        case 13:
+                                            @*<a href="@Url.Action("Detail", "Return", new { Id=cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">*@
+                                            <span>
+                                                @cfdi.FolioOperation
+                                            </span>
+
+                                            @*</a>*@
+                                            break;
+                                        case 14:
+                                            @*<a href="@Url.Action("Detail", "Return", new { Id=cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">*@
+                                            <span>
+                                                @cfdi.FolioOperation
+                                            </span>
+
+                                            @*</a>*@
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @cfdi.CustomerProvider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.RequiredDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.DeliveryDate)
+                                </td>
+                                <td>
+                                    @{
+                                        int DateDiff1 = 0;
+                                        string ColorSpan = "badge-danger";
+
+                                        if (cfdi.RequiredDate != null && cfdi.DeliveryDate != null)
+                                        {
+                                            DateDiff1 = (cfdi.RequiredDate.Value - cfdi.DeliveryDate.Value).Days;
+
+                                            if (cfdi.DeliveryDate <= cfdi.RequiredDate)
+                                            {
+                                                ColorSpan = "badge-success";
+                                            }
+                                        }
+
+                                    }
+                                    <span class="badge @ColorSpan">
+                                        @DateDiff1
+                                    </span>
+                                </td>
+                                <td>@cfdi.Lote</td>
+
+                                <td class="text-right">
+                                    @cfdi.Amount.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.Amount_Warehouse.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM_Warehouse
+                                </td>
+                                <td>
+                                    @cfdi.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.UnitValue)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.Total)
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.ExchangeRate.ToString("0.0000")
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalMNX)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.UnitCostMNXKG)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.Total_UnitCostMXN)
+                                </td>
+                                <td>@cfdi.Comments   </td>
+                            </tr>
+                        }
+
+                        //Otros gastos
+                        <tr class="HeadSection">
+                            <td colspan="11">
+                                @Resource.OtherExpenses
+                            </td>
+
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td align="right">@string.Format("{0:c2}", CfdisP.Sum(a => a.SubTotal_MXN))</td>
+                            <td align="right">@string.Format("{0:c2}", CfdisP.Sum(a => a.TotalIVA_MXN)) </td>
+                            <td align="right"> @string.Format("{0:c2}", CfdisP.Sum(a => a.TotalMNX)) </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+
+                        foreach (var cfdi in CfdisP)
+                        {
+                            <tr class="@clsBreacksection">
+                                <td> @cfdi.Warehouse</td>
+                                <td>@cfdi.TypeOperation</td>
+                                <td>
+
+
+                                    @switch (cfdi.TypeOperationOP)
+                                    {
+                                        case 1://Picking sin factura
+                                            <a href="@Url.Action("Detail", "PickingListV2", new {Id= cfdi.Id_Operation, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 2://Factura(picking con factura)
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 3://factura pagada
+                                        case 4://factura pagada parcial
+                                            <a href="@Url.Action("Detail", "Invoices", new { Id = cfdi.Id_Operation, Area = "Sales" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.Invoice">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+
+                                        case 5:// Compra realcionada(compra hijo)
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PO">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 6://Nota de credito devolucion
+                                            <a href="@Url.Action("Detail", "CreditNoteReturn", new { Id = cfdi.Id_Operation, Area = "Finance" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.CreditNoteReturn">
+                                                @cfdi.FolioOperation
+                                            </a>
+                                            break;
+                                        case 7://Nota de credito Financiera
+                                            <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = cfdi.Id_Operation, Area = "Finance" }) " class="btn btn-outline-info btn-xs" title="@Resource.Detail @Resource.CreditNoteFinancial">
+                                                @cfdi.FolioOperation
+                                            </a>
+
+                                            break;
+                                        case 8:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 9:
+                                            @cfdi.FolioOperation
+                                            break;
+                                        case 11:
+                                            @*<a href="@Url.Action("Detail", "Return", new { Id=cfdi.Id_Operation, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">*@
+                                            <span>
+                                                @cfdi.FolioOperation
+                                            </span>
+
+                                            @*</a>*@
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @cfdi.CustomerProvider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.RequiredDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", cfdi.DeliveryDate)
+                                </td>
+                                <td>
+                                    @{
+                                        int DateDiff1 = 0;
+                                        string ColorSpan = "badge-danger";
+
+                                        if (cfdi.RequiredDate != null && cfdi.DeliveryDate != null)
+                                        {
+                                            DateDiff1 = (cfdi.RequiredDate.Value - cfdi.DeliveryDate.Value).Days;
+
+                                            if (cfdi.DeliveryDate <= cfdi.RequiredDate)
+                                            {
+                                                ColorSpan = "badge-success";
+                                            }
+                                        }
+
+                                    }
+                                    <span class="badge @ColorSpan">
+                                        @DateDiff1
+                                    </span>
+                                </td>
+                                <td>@cfdi.Lote</td>
+
+                                <td class="text-right">
+                                    @cfdi.Amount.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.Amount_Warehouse.ToString("0.00")
+                                </td>
+                                <td>
+                                    @cfdi.UM_Warehouse
+                                </td>
+                                <td>
+                                    @cfdi.Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.UnitValue)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.Total)
+                                </td>
+                                <td class="text-right">
+                                    @cfdi.ExchangeRate.ToString("0.0000")
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.SubTotal_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalIVA_MXN)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", cfdi.TotalMNX)
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.UnitCostMNXKG)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", cfdi.Total_UnitCostMXN)
+                                </td>
+                                <td>@cfdi.Comments   </td>
+                            </tr>
+                        }
+
+                        ///Gastos especificos
+                        //Seguro maritimo
+                        if (ClosePO)
+                        {
+
+                            <tr class="HeadSection">
+                                <td colspan="11">
+                                    Gastos de Contrato Específicos
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.SubTotal_MarineInsurance + PoItem.FinancingCost + PoItem.ValuePOExchangeCoverage)</td>
+                                <td class="text-right">@string.Format("{0:c2}", 0) </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.Total_MarineInsurance + PoItem.FinancingCost + PoItem.ValuePOExchangeCoverage) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            ///seguro maritimo
+                            <tr class="">
+                                <td colspan="8">
+                                    @Resource.MarineInsurance.ToUpper()
+                                </td>
+                                <td>@Resource.Invoice PO</td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.SubtotalMXN)</td>
+                                <td>@Resource.OtherExpenses</td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.TotalOtherExpenses)</td>
+                                <td>@Resource.Percentage </td>
+                                <td class="text-right">@PoItem.MarineInsuranceParameter.ToString("0.0000")%</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.SubTotal_MarineInsurance)</td>
+                                <td class="text-right">@string.Format("{0:c2}", (PoItem.Total_MarineInsurance - PoItem.SubTotal_MarineInsurance)) </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.Total_MarineInsurance) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            //Costo de financiamiento
+                            <tr class="">
+                                <td colspan="8">
+                                    @Resource.CostFinancing.ToUpper()
+                                </td>
+                                <td>@Resource.FirstPaymentDate PO</td>
+                                <td>@string.Format("{0:yyyy-MM-dd}", PoItem.FechaPagoProveedor)</td>
+                                <td>@Resource.LastPaymentDate @Resource.Sale </td>
+                                <td>@string.Format("{0:yyyy-MM-dd}", PoItem.FechaPagoCliente)</td>
+                                <td>@Resource.Percentage </td>
+                                <td class="text-right">@PoItem.FinancingCostParameter.ToString("0.0000")%</td>
+                                <td>@Resource.Total @Resource.Days</td>
+                                <td>
+                                    @{int Dias = 0;
+                                        if (PoItem.FechaPagoProveedor != null && PoItem.FechaPagoCliente != null)
+                                        {
+                                            if (PoItem.FechaPagoCliente < PoItem.FechaPagoProveedor)
+                                            {
+                                                Dias = 0;
+                                            }
+                                            else
+                                            {
+                                                Dias = (PoItem.FechaPagoCliente.Value - PoItem.FechaPagoProveedor.Value).Days;
+                                            }
+                                        }
+                                    }
+                                    @Dias
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.FinancingCost)</td>
+                                <td class="text-right">@string.Format("{0:c2}", 00) </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.FinancingCost) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            //Covertura cambiaria
+                            <tr class="">
+                                <td colspan="8">
+                                    @Resource.ExchangeCoverage.ToUpper()
+                                </td>
+                                <td>@Resource.ExchangeRate PO </td>
+                                <td class="text-right">@PoItem.ExchangeRate.ToString("0.0000") </td>
+                                <td>@Resource.ExchangeCoverage </td>
+                                <td class="text-right">@PoItem.ExchangeCoverage.ToString("0.0000") </td>
+                                <td>@Resource.Total PO </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.SubtotalMXN) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-right"></td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.ValuePOExchangeCoverage)</td>
+                                <td class="text-right">@string.Format("{0:c2}", 00) </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.ValuePOExchangeCoverage) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            ///seguro de credito
+                            <tr class="">
+                                <td colspan="8">
+                                    @Resource.CreditInsurance.ToUpper()
+                                </td>
+                                <td>@Resource.Sale @Resource.Subtotal</td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.CreditInsuranse_SalesSubTotal_MXN)</td>
+                                <td></td>
+                                <td class="text-right"></td>
+                                <td>@Resource.Percentage </td>
+                                <td class="text-right">@PoItem.CreditInsureParameter.ToString("0.0000")%</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-right">@string.Format("{0:c2}", PoItem.SubTotal_CreditInsure)</td>
+                                <td class="text-right">@string.Format("{0:c2}", (PoItem.Total_CreditInsure - PoItem.SubTotal_CreditInsure)) </td>
+                                <td class="text-right"> @string.Format("{0:c2}", PoItem.Total_CreditInsure) </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+                }
+
+
+
+
+                }
+
+        </body>
+</html>

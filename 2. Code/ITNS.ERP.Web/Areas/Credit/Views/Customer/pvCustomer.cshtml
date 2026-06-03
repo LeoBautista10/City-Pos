@@ -1,0 +1,120 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreClienteVM
+@using ITNS.ERP.Localization
+
+
+@{
+    Layout = null;
+
+
+    string Action = ViewBag.Action;
+    string Controll = ViewBag.Controlle;
+
+    int stateId = 0;
+    int cityId = 0;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", Controll, new { Area = "Credit" });
+
+
+    if (Model != null)
+    {
+        stateId = Model.Cat_StateId == null ? 0 : Model.Cat_StateId.Value;
+        cityId = Model.Cat_CityId == null ? 0 : Model.Cat_CityId.Value;
+
+    }
+
+
+}
+
+
+@using (Html.BeginForm(Action, Controll, FormMethod.Post, new { id = "catalogForm", Area = "Catalogs", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.Id)
+    @Html.HiddenFor(a => a.CompanyId_FK)
+    @Html.HiddenFor(a => a.DirEstado)
+    @Html.HiddenFor(a => a.DirCiudad)
+    @Html.HiddenFor(a => a.Created_Date)
+    @Html.HiddenFor(a => a.Created_User)
+
+
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneral.cshtml")
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvINE.cshtml", Model.Comprobantes)
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvAddress.cshtml")
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvAdditionalData.cshtml")
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvComprobantes.cshtml", Model.Comprobantes)
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvReferencias.cshtml", Model.Referencias)
+
+
+}
+
+<template>
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label for="TipoComprobante">Tipo de comprobante</label>
+            <select class="form-control" name="TipoComprobante" id="TipoComprobante">
+                <option value="0">Seleccione una opción...</option>
+                @{
+                    foreach (var item in Enum.GetValues(typeof(ITNS.ERP.Model.TipoComprobante)))
+                    {
+                        <option value="@Convert.ToInt32(item)">@item.ToString()</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label>&nbsp;</label>
+            <input type="file" name="ArchivoComprobante" class="form-control" accept="image/png, image/gif, image/jpeg" />
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center">
+                @Html.ValidationMessage("ArchivoComprobante")
+            </div>
+        </div>
+    </div>
+</template>
+
+
+@section Scripts {
+
+    <script>
+        var ids = {
+           stateId: "@stateId"
+            ,cityId: "@cityId"
+            ,mStateId: 0
+            , mCity: 0
+            , AteriscosRequeridos: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+            , direccionrequeridaalmenos1: "@Html.Raw(Resource.ErrorAddressRequired)"
+            , ErrorShipTo:"@Html.Raw(Resource.ErrorShipTo)"
+            , action: "@Action"
+
+        };
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+
+        };
+        var urls = {
+              GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getShipTo: "@Url.Action("GetShipTo")"
+            , updateShipTo: "@Url.Action("UpdateShipTo")"
+            , addShipTo: "@Url.Action("AddShipTo")"
+            , deleteShipTo: "@Url.Action("DeleteShipTo")"
+            , GetAllShipTo:"@Url.Action("GetAllShipTo")"
+            , CheckIfExists:"@Url.Action("CheckIfExists")"
+        };
+    </script>
+
+    <script src="~/js/Areas/Credit/Customer.js?v=001"></script>
+
+}

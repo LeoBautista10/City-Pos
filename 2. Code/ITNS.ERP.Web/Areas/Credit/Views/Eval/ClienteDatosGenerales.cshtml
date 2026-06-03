@@ -1,0 +1,93 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+
+@{
+    Layout = null;
+    CreClienteVM Cliente = (CreClienteVM)ViewBag.Cliente;
+}
+
+<div class="row">
+    <div class="col">
+        <div class="row">
+            <div class="col-md-6">
+                @Html.Partial("pvTipoCredito")
+            </div>
+            <div class="col-md-6">
+                @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneralReadOnly.cshtml", Cliente)
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="display:none;">
+    @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneral.cshtml", Cliente)
+</div>
+
+
+@{
+    if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <script>
+        window.onload = function () {
+
+            $("#btnEvaluar").hide();
+
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Crédito Total',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                html: `@ViewBag.Error`,
+                reverseButtons: true,
+                animation: false,
+            }).then((result) => {
+                document.location = `/Credit/Eval`
+            });
+        }
+
+        </script>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                @if (ViewBag.CreMontoCreditoPreAutorizado > -1)
+                {
+                    if (ViewBag.CreditoAutorizado != null)
+                    {
+                        if (Convert.ToBoolean(ViewBag.CreditoAutorizado))
+                        {
+                            @Html.Partial("RequestApproval")
+                        }
+                        else
+                        {
+                            <script>
+                                window.onload = function () {
+
+                                    $("#btnEvaluar").hide();
+
+
+                                    Swal.fire({
+                                        icon: 'warning',
+                                        title: 'Crédito Total',
+                                        allowOutsideClick: false,
+                                        allowEscapeKey: false,
+                                        html: `La solicitud de crédito no fue aprobada.`,
+                                        reverseButtons: true,
+                                        animation: false,
+                                    }).then((result) => {
+                                        document.location = `/Credit/Eval`
+                                    });
+                                }
+
+                            </script>
+                        }
+                    }
+                }
+            </div>
+        </div>
+    }
+}
+
+

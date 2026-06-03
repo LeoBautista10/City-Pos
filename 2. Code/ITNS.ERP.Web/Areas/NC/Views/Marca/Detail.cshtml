@@ -1,0 +1,102 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreMarcaVM
+
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Marcas para candado";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/Marca";
+
+    var Enum_TipoCel = from ITNS.ERP.Model.TipoCel e in Enum.GetValues(typeof(ITNS.ERP.Model.TipoCel))
+                       select new
+                       {
+                           ID = (int)e,
+                           Name = e.ToString()
+                       };
+
+    var Tipo_Cel = new SelectList(Enum_TipoCel, "ID", "Name");
+    IEnumerable<SelectListItem> TipoCel = (IEnumerable<SelectListItem>)Tipo_Cel;
+
+
+
+}
+
+
+@{
+    var imagenes = new List<string>();
+    imagenes.Add("Imagen");
+}
+
+
+@Html.Partial("~/Areas/Credit/Views/Shared/_CssImagenes.cshtml", imagenes)
+
+
+<style>
+    #frmCandado .col-md-2 {
+        margin-bottom: 20px;
+    }
+
+    #frmCandado .col-md-3 {
+        margin-bottom: 20px;
+    }
+</style>
+
+<form id="frmCandado" method="post" action="@ViewBag.Action" autocomplete="off" onsubmit="showLoading('Procesando...')">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(a => a.Id)
+
+    <input type="submit" style="display:none" id="btnSubmitForm" value="Guardar" />
+
+    <div class="card mt-3">
+        <div class="card-header bg-dark text-white">
+            @ViewBag.Title
+        </div>
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-3">
+                    @Html.LabelFor(a => a.Nombre, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(a => a.Nombre, new { @class = "form-control", @required = "" })
+                    @Html.ValidationMessageFor(a => a.Nombre)
+                </div>
+                <div class="col-md-2">
+                    @Html.LabelFor(a => a.Activo, new { @class = "control-label" })
+                    @Html.CheckBoxFor(a => a.Activo, new { @class = "form-control custom-switch" })
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+
+</form>
+
+@section Scripts {
+
+    <script>
+        $(function () {
+
+            var Action = "@ViewBag.Action";
+
+            switch (Action) {
+                case 'Detail':
+                    $("input").prop("disabled", true);
+                    $("select").prop("disabled", true);
+                    break;
+            }
+
+            $("#btnSave").on("click", function () {
+                $("#btnSubmitForm").click();
+            })
+
+        });
+    </script>
+    <script src="https://eldoc.dev/components/custom-switch/for-itns-erp/v1.js"></script>
+
+}

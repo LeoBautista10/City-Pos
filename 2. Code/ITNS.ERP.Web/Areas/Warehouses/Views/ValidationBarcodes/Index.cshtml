@@ -1,0 +1,280 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.ApiKeyVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = string.Format("{0} {1}", Resource.Validate, Resource.BarCode);
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+}
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        .scanInfo {
+            font-size: 14px !important;
+        }
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style> 
+}
+
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        @Resource.ScanIds
+    </div>
+    <div>
+        <div class="card-body ">
+            <div class="row pb-3">
+                <div class="col-md-5 col-12 offset-md-1 text-center ">
+
+                    <div class="form-group boxScan ">
+                        <label for="Status">@Resource.BarCode</label>
+                        @Html.TextBox("BarCodeRead", "", new { @class = "form-control  number boxScan" })
+                    </div>
+                </div>
+
+                <div class="col-md-6 ">
+                    <div class="row col-12 pt-4">
+                        <div class="col-md-6 col-12">
+                            <div class="form-group font-weight-bold scanInfo ">
+                                <ul>
+                                    <li>@Resource.Code: <span id="spanCode"></span></li>
+                                    <li>@Resource.ProductionDay: <span id="spanProductionDay"></span></li>
+                                </ul>
+
+
+                            </div>
+                        </div>
+                        <div class=" col-md-6 col-12">
+                            <div class="form-group font-weight-bold scanInfo ">
+                                <ul>
+                                    <li>@Resource.Weight: <span id="spanWeight"></span></li>
+                                    <li>Other data: <span id="spanOtherData"></span></li>
+                                </ul>
+
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div id="cards-container" class="row">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              
+            </div>
+
+       
+              
+            
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+@section Scripts {
+    <script src="~/js/InterpretCodes.js?v=100"></script>
+    <script>
+
+        const container = document.getElementById("cards-container");
+        const labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+             , cancel: "@Html.Raw(Resource.Cancel)"
+             , save: "@Html.Raw(Resource.Save)"
+             , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+             , Description: '@Html.Raw(Resource.Description)'
+             , NoDataFound: "@Html.Raw(Resource.NoDataFound)"
+             , DoesNotAccomplishTheRequirements: "@Html.Raw(Resource.DoesNotAccomplishTheRequirements)"
+             , BarCode: "@Html.Raw(Resource.BarCode)"
+             , BarcodeValidForERPOperations: "@Html.Raw(Resource.BarcodeValidForERPOperations)"
+             , InvalidBarCode: "@Html.Raw(Resource.InvalidBarcode)"
+            , Detail: "@Html.Raw(Resource.Detail)"
+            , Code: "@Html.Raw(Resource.Code)"
+            , Active: "@Html.Raw(Resource.Active)"
+            , Standard: "@Html.Raw(Resource.Standard)"
+            , label: "@Html.Raw(Resource.Label)"
+        }
+
+        const Urls = {
+            DetailItem: "@Url.Action("Detail", "Article", new { Area="Catalog"})"
+        }
+        'use strict';
+        $(start);
+        function start() {
+
+            $('#BarCodeRead').keydown(BarCodeRead);
+            $('#btnSearch').click(search);
+        }
+        function BarCodeRead(e) {
+
+            container.innerHTML = '';
+            var code = e.which || e.keyCode;
+
+            // Backspace and Tab and Enter
+            //code === 8 ||
+            if (code === 9 || code === 13) {
+                let ToSearhData = $(this).val();
+                if (ToSearhData !== "" && ToSearhData !== null)
+                    readBarcode(ToSearhData);
+            }
+
+        }
+        function search() {
+            container.innerHTML = '';
+            let ToSearhData = $('#BarCodeRead').val();
+            if (ToSearhData !== "" && ToSearhData !== null)
+                readBarcode(ToSearhData);
+        }
+
+
+        function readBarcode(BarcodeToSearch) {
+            $('#BarCodeRead').val('');
+
+            const resultado = interpretarGS1(BarcodeToSearch);
+            let ItemCode = resultado.obtenerPorAI("01")?.valor;
+            if (ItemCode == undefined) {
+                beep();
+                Swal.fire({
+                    icon: "warning",
+                    title: `${labels.DoesNotAccomplishTheRequirements} (${labels.BarCode})`,
+                    timer: 5000,
+                    allowOutsideClick: false,
+                });
+                $('#BarCodeRead').val("");
+                $('#BarCodeRead').focus();
+
+                return;
+
+            }
+
+            validateBarcode(ItemCode);
+            let Weight = resultado.obtenerPorAI("320")?.valor;//320=pounds
+            let ProductionDate = resultado.obtenerPorAI("13")?.valor;
+            if (!ProductionDate)
+                ProductionDate = resultado.obtenerPorAI("11")?.valor;
+
+            if (ProductionDate != undefined)
+                ProductionDate = convertirFechaGS1(ProductionDate);
+
+
+            let OtherData = resultado.obtenerPorAI("21")?.valor;
+
+
+
+
+            $('#spanCode').text(ItemCode);
+            $('#spanProductionDay').text(ProductionDate.toISOString().split('T')[0]);
+            $('#spanWeight').text(Weight);
+            $('#spanOtherData').text(OtherData);
+
+
+
+        }
+
+        function validateBarcode(ItemCode) {
+             showLoading(labels.processing);
+
+               let _token = getToken();
+            let request = $.ajax({
+                url: '@Url.Action("GetDataByItemCode")'
+                , method: 'POST'
+                , data: {
+                    ItemCode
+                }
+
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                console.warn(data);
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.InvalidBarCode,
+                        timer: 6000,
+                    });
+
+                    return;
+                }
+
+                data.forEach(item => {
+                    const card = document.createElement("div");
+                    //card.className = "col-md-6 mb-4";
+
+                    card.innerHTML = `
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header ">
+          <h5 class="mb-0">${labels.Detail}</h5>
+        </div>
+        <div class="card-body">
+          <h4 class="card-title text-dark">
+    <a target="_blank" href="${Urls.DetailItem}/${item.Id}">
+    ${item.Name}
+    </a>
+
+    </h4>
+          <p class="card-text text-muted">${item.Description.trim()}</p>
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><strong>ID:</strong> ${item.Id}</li>
+    <li class="list-group-item"><strong>${labels.Code}:</strong> ${item.Code}</li>
+            <li class="list-group-item"><strong>${labels.Active}:</strong> ${item.Active ? "Sí" : "No"}</li>
+            <li class="list-group-item"><strong>${labels.label} ${labels.Standard}:</strong> ${item.StandarLabel}</li>
+          </ul>
+        </div>
+      </div>
+    `;
+
+                    container.appendChild(card);
+                });
+
+
+                Swal.fire({
+                    title: "OK!",
+                    text: labels.BarcodeValidForERPOperations,
+                    icon: "success"
+               });
+
+
+
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+            });
+
+        }
+
+
+
+    </script>
+}

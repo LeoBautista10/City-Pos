@@ -1,0 +1,182 @@
+﻿@model ITNS.ERP.Services.Credit.Info.CreditoPreautorizado
+@{
+    ViewBag.Title = "Búsqueda de crédito";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Breadcrumbs = "Crédito";
+
+    var displayForm = Model == null ? "block;" : "none;";
+    var displayData = Model == null ? "none;" : "block;";
+    var busquedaSinDatos = string.Empty;
+    if (!string.IsNullOrEmpty(ViewBag.CURP) || !string.IsNullOrEmpty(ViewBag.Phone) || !string.IsNullOrEmpty(ViewBag.Credit))
+    {
+        busquedaSinDatos = "La búsqueda '" + ViewBag.CURP + ViewBag.Phone + ViewBag.Credit + "' no obtuvo resultados";
+    }
+    var OrigenCredito = Model == null ? string.Empty : Model.OrigenCredito;
+    var SeleccionEquipoUrl = "Equipo";
+    switch(OrigenCredito)
+    {
+        case "POS":
+            SeleccionEquipoUrl = "POS";
+            break;
+        default:
+            SeleccionEquipoUrl = "Equipo";
+            break;
+    }
+
+    if (displayForm == "block;")
+    {
+        ViewBag.btnSearch = true;
+    }
+    if (displayData == "block;") {
+        ViewBag.btnReturn = true;
+    }
+}
+
+@{ 
+    if (User.IsInRole("CRE_POSVenta"))
+    {
+        @*@Html.Partial("pvSoloFinanciera")
+        return;*@
+    }
+}
+
+
+@if (Model != null && !string.IsNullOrEmpty(Model.Articulo)) {
+<form action="/NC/Sales/Plazos" method="post" id="frm-plazos-credito" onsubmit="showLoading('Procesando...')">
+    <input type="hidden" name="Credito" id="plazos-credito-id" value="@Model.CreditoId" />
+    <input type="hidden" name="Precio" id="plazos-credito-precio" value="@Model.ArticuloPrecio" />
+    <input type="hidden" name="PagoAdicional" value="0" />
+    <input type="hidden" name="Articulo" id="plazos-credito-articulo" value="@Model.Articulo" />
+    <input type="hidden" name="IMEI" value="@ViewBag.IMEI" />
+    <input type="hidden" name="Candado" value="@ViewBag.Candado" />
+    <input type="hidden" name="OrigenCredito" value="@ViewBag.OrigenCredito" />
+</form>
+}
+
+<form action="/NC/Sales/SearchCredit" method="post" onsubmit="showLoading('Procesando...')" autocomplete="off" id="search-credit-form">
+    <input type="hidden" name="Articulo" value="@ViewBag.Articulo" />
+    <input type="hidden" name="Precio" value="@ViewBag.ArticuloPrecio" />
+    <input type="hidden" name="IMEI" value="@ViewBag.IMEI" />
+    <input type="hidden" name="Candado" value="@ViewBag.Candado" />
+    <input type="hidden" name="OrigenCredito" value="@ViewBag.OrigenCredito" />
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-12">
+                    @*<button class="btn btn-sm btn-primary search-form" id="btn-search-button" style="float:right; display:@displayForm">Buscar</button>
+                    <button type="button" class="btn btn-sm btn-primary search-data" id="btn-new-search" style="float:right; display:@displayData" onclick="NewSearch()">Nueva búsqueda</button>*@
+                    @ViewBag.Title
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                <div style="display:@displayForm" class="search-form">
+                    @Html.Partial("pvDatosBusquedaCliente")
+                    @if (!string.IsNullOrEmpty(busquedaSinDatos))
+                    {
+                        <div class="search-data alert alert-warning text-center">@busquedaSinDatos</div>
+                    }
+                </div>
+                <div class="col-12 search-data" style="display:@displayData">
+
+                    <div class="row d-lg-none ">
+                        <div class="col-6">
+                            <div class="small text-muted"><i class="bi bi-person-circle"></i> Cliente</div>
+                            @if (Model != null)
+                            {
+                                <strong>@Model.ClienteNombreCompleto</strong>
+                            }
+                        </div>
+                        <div class="col-6 text-end">
+                            <div class="small text-muted"><i class="bi bi-tag-fill"></i> Crédito @OrigenCredito</div>
+                            @if (Model != null)
+                            {
+                                @Model.CreditoId.ToString("D8")
+                            }
+                        </div>
+                    </div>
+                    <div class="row mt-3 d-lg-none ">
+                        <div class="col-6">
+                            <div class="small text-muted">Monto Pre Autorizado</div>
+                            @if (Model != null)
+                            {
+                                @Model.MontoPreautorizado.ToString("C")
+                            }
+                        </div>
+                        <div class="col-6 text-end">
+                            @if (Model != null)
+                            {
+                                if (string.IsNullOrEmpty(Model.Articulo))
+                                {
+                                    <a class="btn btn-sm btn-primary" href="/NC/Sales/@SeleccionEquipoUrl?cre=@Model.sqid">Seleccionar</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-sm btn-primary" href="javascript:;" onclick="Plazos();">Seleccionar</a>
+                                }
+                            }
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-none d-lg-block">
+                        <table class="table">
+                            <tr>
+                                <td>Cliente</td>
+                                <td>Crédito @OrigenCredito</td>
+                                <td>Monto Preautorizado</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                            @if (Model != null)
+                            {
+                                <tr>
+                                    <td><strong><i class="bi bi-person-circle"></i> @Model.ClienteNombreCompleto</strong></td>
+                                    <td><i class="bi bi-tag-fill"></i> @Model.CreditoId.ToString("D8")</td>
+                                    <td>@Model.MontoPreautorizado.ToString("C")</td>
+                                    <td class="text-end">
+                                        @if (Model != null)
+                                        {
+                                            if (string.IsNullOrEmpty(Model.Articulo))
+                                            {
+                                                <a class="btn btn-sm btn-primary" href="/NC/Sales/@SeleccionEquipoUrl?cre=@Model.sqid">Seleccionar</a>
+                                            }
+                                            else
+                                            {
+                                                <a class="btn btn-sm btn-primary" href="javascript:;" onclick="Plazos();">Seleccionar</a>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $("#btnSearch").on("click", function () {
+            $("#search-credit-form").submit();
+        });
+        $("#btnReturn").text("Nueva búsqueda").on("click", function () {
+            document.location = "/NC/Sales/SearchCredit";
+        });
+        $("#btn-search-button").on("click", function () {
+            $("#search-form").submit();
+        });
+        function NewSearch() {
+            $(".search-form").show();
+            $(".search-data").hide();
+        }
+        function Plazos() {
+            $("#frm-plazos-credito").submit();
+        }
+    </script>
+}
+

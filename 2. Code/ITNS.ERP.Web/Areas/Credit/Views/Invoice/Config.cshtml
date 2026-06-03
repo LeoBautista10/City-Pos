@@ -1,0 +1,127 @@
+﻿@model ITNS.ERP.Services.Credit.Services.CreditInvoiceParams
+@{
+    ViewBag.Title = "Parámetros de facturación";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    var listItems = new List<SelectListItem>
+    {
+          new SelectListItem { Text = "Seleccione una opción", Value="", Selected = ViewBag.Process == ""},
+          new SelectListItem { Text = "Crédito Total", Value="CT", Selected = ViewBag.Process == "CT"},
+          new SelectListItem { Text = "LesPago", Value="LesPago", Selected = ViewBag.Process == "LesPago"},
+    };
+
+    if (Model != null)
+    {
+        ViewBag.btnSave = true;
+
+    }
+    ViewBag.btnExit = true;
+    ViewBag.btnSearch = true;
+
+    ViewBag.btnExitUrl = "/";
+
+
+}
+
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        Procesos de facturación
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3  mb-3">
+                <div class="form-group">
+                    <label>Proceso</label>
+                    @Html.DropDownList("Process", (IEnumerable<SelectListItem>)listItems, new { @class = "form-control" })
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@if (Model != null)
+{
+
+    using (Html.BeginForm("UpdateConfig", "Invoice", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @onsubmit = "showLoading('Procesando...')" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+        @Html.HiddenFor(a => a.ConfigName)
+
+
+        <div class="card mt-3">
+            <div class="card-header text-white bg-dark">
+                @ViewBag.Title
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3  mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Cat_CompanyId_FK, "Empresa que factura", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.Cat_CompanyId_FK, (IEnumerable<SelectListItem>)ViewBag.Companies, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.Cat_CompanyId_FK)
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BankId_FK, "Banco predeterminado para recibir pagos", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.BankId_FK, (IEnumerable<SelectListItem>)ViewBag.Banks, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.BankId_FK)
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BankAccountNumber, "Cuenta de banco para facturar", new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.BankAccountNumber, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.BankAccountNumber)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3  mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CustomerId_FK, "Cliente predeterminado", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.CustomerId_FK, (IEnumerable<SelectListItem>)ViewBag.Customers, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CustomerId_FK)
+                        </div>
+                    </div>
+                    <div class="col-md-3  mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ArticleId_FK, "Artículo predeterminado", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.ArticleId_FK, (IEnumerable<SelectListItem>)ViewBag.Articles, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ArticleId_FK)
+                        </div>
+                    </div>
+                    <div class="col-md-3  mb-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.WarehouseId_FK, "Sucursal predeterminada", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.WarehouseId_FK, (IEnumerable<SelectListItem>)ViewBag.Warehouses, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.WarehouseId_FK)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input type="submit" id="btnSubmit" value="Aceptar" style="opacity:0;" />
+    }
+}
+
+
+
+@section Scripts{
+    <script>
+        $(function () {
+            $("#btnSave").on("click", function () {
+                $("#btnSubmit").click();
+            });
+            $("#btnSearch").on("click", function () {
+                showLoading('Procesando...');
+                document.location = "/Credit/Invoice/Config?Process=" + $("#Process").val();
+            });
+            $("#Process").on("change", function () {
+                $("#btnSave").prop("disabled", true).addClass("disabled");
+            });
+        });
+    </script>
+}

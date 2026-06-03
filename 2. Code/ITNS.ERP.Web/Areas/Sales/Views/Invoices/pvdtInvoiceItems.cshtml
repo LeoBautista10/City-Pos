@@ -1,0 +1,418 @@
+﻿@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM
+@using ITNS.ERP.Localization
+
+@{
+    string Action = ViewBag.Action;
+}
+
+<br />
+<style>
+    tfoot > tr > td {
+        font-size: 12px;
+        color: black;
+        font-weight: bold;
+    }
+
+    .hideTr {
+        display: none !important;
+    }
+</style>
+
+
+<div class="card ShiptoDatas">
+    <div class="card-header bg-dark text-white">
+        @Resource.PickingList
+    </div>
+    <div class="card-body">
+        <div class="row">
+            @Html.ValidationMessageFor(a => a.Lst_items)
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtInvoice" class="table table-sm">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th width="2%">@Resource.Detail</th>
+                                <th width="7%">
+                                    @Resource.Folio
+                                </th>
+                                <th width="15%">
+                                    @Resource.Article
+                                </th>
+                                <th width="10%">
+                                    @Resource.Code SAT
+                                </th>
+                                <th width="5%">
+                                    UM
+                                </th>
+                                <th width="7%">
+                                    @Resource.UnitPrice
+                                </th>
+                                <th width="7%">
+                                    @Resource.Quantity
+                                </th>
+                                <th width="7%">
+                                    @Resource.Tax
+                                </th>
+                                <th width="7%">
+                                    @Resource.Amount2
+                                </th>
+                                <th width="15%">
+                                    @Resource.Remarks
+                                </th>
+                                @if (ViewBag.Action == "Create" || ViewBag.Action == "InvoiceWitPickingList")
+                                {
+                                    <th width="13%">
+                                        @Resource.ToInvoice
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model.Lst_items != null)
+                                {
+
+                                    var Parents = Model.Lst_items.GroupBy(a => new { a.FolioNomenclature, a.PickingListId });
+
+
+                                    int indexParent = 0, indexChildren = 0;
+                                    foreach (var item in Parents)
+                                    {
+                                         indexChildren = 0;
+                                        <tr>
+                                            <td style="text-align:center;">
+                                                <i class="fas fa-plus-square fa-lg plusIcon" id="@item.Key.FolioNomenclature" style="display:none"></i>
+                                                <i class="fas  fa-minus-square fa-lg plusIcon" id="@item.Key.FolioNomenclature"></i>
+                                            </td>
+                                            <td style="text-align:center;">
+                                                <a href="@Url.Action("Detail", "PickingListV2", new { Id = item.Key.PickingListId, Area = "PickingList" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail @Resource.PickingList">
+                                                    @item.Key.FolioNomenclature
+                                                </a>
+                                                @Html.Hidden("Lst_items[" + indexParent + "].FolioNomenclature", item.Key.FolioNomenclature, new { @class = "form-control form-control input-sm ", @disabled = "disabled" })
+                                            </td>
+                                        </tr>
+
+                                        foreach (var subitem in Model.Lst_items.Where(a => a.FolioNomenclature == item.Key.FolioNomenclature).OrderBy(z=>z.ItemSaleIndex))
+                                        {
+                                            <tr class="tooggle_@item.Key.FolioNomenclature">
+                                                <td colspan=" 2">
+                                                    @Html.Hidden("Lst_items[" + indexParent + "].Lst_item_items[" + indexChildren + "].Id", subitem.Id)
+                                                </td>
+                                                <td>
+                                                    @Html.TextArea("Lst_items[" + indexParent + "].Lst_item_items[" + indexChildren + "].Article", subitem.Article, 2, 3, new { @class = "form-control form-control input-sm", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("Code_SAT", subitem.Code_SAT, new { @class = "form-control form-control input-sm", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("UnitOfMeasure", subitem.UnitOfMeasure, new { @class = "form-control form-control input-sm", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("UnitPrice", subitem.UnitPrice, new { @class = "form-control form-control input-sm text-right numeric", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("QuantityToBeSupplied", subitem.QuantityToBeSupplied, new { @class = "form-control form-control input-sm text-right numeric", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("Impuesto", subitem.Impuesto, new { @class = "form-control form-control input-sm text-right numeric", data_Tax = "", @disabled = "disabled" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextBox("Importe", subitem.Importe, new { @class = "form-control form-control input-sm text-right numeric", data_Amount = "", @disabled = "disabled" })
+
+                                                </td>
+                                                <td>
+                                                    @Html.TextArea("Lst_items[" + indexParent + "].Lst_item_items[" + indexChildren + "].Observation", subitem.Observation, 3, 3, new { @class = "form-control  ObsItemInv " })
+
+                                                </td>
+                                            </tr>
+
+                                            indexChildren++;
+                                        }
+                                        indexParent++;
+
+                                    }
+                                }
+                            }
+
+
+                        </tbody>
+                        <tfoot>
+
+
+                            @if (Action == "Detail" || Action == "Edit")
+                            {
+                                <tr>
+                                    <th colspan="8" class="text-right">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th id="tfootSubtotal" class="text-right">
+                                        @string.Format("{0:C" + (ViewBag.DecimalPrecision ?? 4) + "}", Model.Subtotal)
+                                    </th>
+                                </tr>
+                                if (Model.Lst_items != null)
+                                {
+                                    if (Model.Lst_items.Any(a => a.Lst_InvoiceItemTaxVM != null && a.Lst_InvoiceItemTaxVM.Count > 0))
+                                    {
+
+                                        foreach (var IItems in Model.Lst_items)
+                                        {
+                                            List<ITNS.ERP.Web.ViewModels.Invoice.InvoiceItemTaxVM> Tax_local = new List<ITNS.ERP.Web.ViewModels.Invoice.InvoiceItemTaxVM>();
+                                            if (Model.PDFInvoiceTaxDetail)
+                                            {
+                                                Tax_local = IItems.Lst_InvoiceItemTaxVM.Where(a => a.Percentage).ToList();
+                                            }
+                                            else
+                                            {
+                                                Tax_local = IItems.Lst_InvoiceItemTaxVM.ToList();
+                                            }
+
+                                            //foreach (var tax in IItems.Lst_InvoiceItemTaxVM)
+                                            foreach (var tax in Tax_local)
+                                            {
+                                                <tr>
+                                                    <td colspan="8" class="text-right">
+                                                        @tax.TaxName
+
+                                                        @if (!string.IsNullOrEmpty(tax.TaxLabel))
+                                                        {
+                                                            <span>
+                                                                (@tax.TaxLabel)
+                                                            </span>
+                                                        }
+
+                                                        @if (tax.Percentage)
+                                                        {
+                                                            @:@string.Format("{0:p4}", tax.Value / 100)
+                                                        }
+                                                        else
+                                                        {
+                                                            @:@string.Format("{0:c4}", tax.Value)
+                                                        }
+                                                    </td>
+
+                                                    <td id="tfootSubtotal" class="text-right">
+                                                        @string.Format("{0:c4}", tax.Import)
+                                                    </td>
+                                                </tr>
+
+                                            }
+
+                                        }
+                                    }
+                                    else
+                                    {
+
+                                        if (Model.Discount)
+                                        {
+                                            <tr class="">
+                                                <th colspan="8" class="text-right">
+                                                    @Resource.Discount
+                                                </th>
+                                                <th id="tfootDiscountValue" class="text-right">
+                                                    @string.Format("{0:c2}", Model.DiscountAmont)
+
+                                                </th>
+                                            </tr>
+                                            <tr class="">
+                                                <th colspan="8" class="text-right">
+                                                    @Resource.DiscountedSubtotal
+
+                                                </th>
+                                                <th id="" class="text-right">
+                                                    @{
+                                                        decimal SubtotalAfterDiscount = (Model.Subtotal == null ? 0 : Model.Subtotal.Value) - (Model.DiscountAmont == null ? 0 : Model.DiscountAmont.Value);
+
+                                                    }
+                                                    @string.Format("{0:c2}", SubtotalAfterDiscount)
+
+                                                </th>
+                                            </tr>
+                                        }
+
+
+                                        if (Model.WithIVA)
+                                        {
+                                            <tr>
+                                                <th Colspan="8" class="text-right">
+
+                                                    @Resource.VAT (@Html.Raw(ViewBag.TaxIVA) %)
+                                                </th>
+                                                <th id="tfootIva" class="text-right">
+                                                    @string.Format("{0:c2}", Model.IVA)
+                                                </th>
+                                            </tr>
+                                        }
+
+                                        if (Model.Retention == true)
+                                        {
+                                            <tr>
+                                                <th Colspan="8" class="text-right tfootNational no-display">
+                                                    @Resource.Subtotal
+                                                </th>
+                                                <th id="tfootSubtotalWithIVA tfootNational no-display" class="text-right" style="border-top:solid 1px black !important">
+                                                    @string.Format("{0:c2}", Model.IVA + Model.Subtotal)
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th Colspan="8" class="text-right">
+                                                    @Resource.Retention @Resource.VAT (<span id="spanRetentionVAT">@string.Format("{0:n0}", Model.RetentionRate)</span>)
+                                                </th>
+                                                <th id="tfootRetention" class="text-right">
+                                                    @string.Format("{0:c2}", Model.RetentionAmount)
+                                                </th>
+                                            </tr>
+                                        }
+
+                                        if (Model.RetentionLocal == true)
+                                        {
+                                            <tr>
+                                                <th Colspan="8" class="text-right tfootNational no-display">
+                                                    @Resource.Subtotal
+                                                </th>
+                                                <th id="tfootSubtotalWithIVA tfootNational no-display" class="text-right" style="border-top:solid 1px black !important">
+                                                    @string.Format("{0:c2}", Model.IVA + Model.Subtotal)
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th Colspan="8" class="text-right">
+                                                    @Resource.Retention @Resource.VAT (<span id="spanRetentionVAT">@string.Format("{0:n0}", Model.RetentionRate)</span>)
+                                                </th>
+                                                <th id="tfootRetention" class="text-right">
+                                                    @string.Format("{0:c2}", Model.RetentionAmount)
+                                                </th>
+                                            </tr>
+                                        }
+                                    }
+
+                                }
+
+
+                                <tr>
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th id="tfootTotal" class="text-right" style="border-top:solid 1px black !important">
+                                        @string.Format("{0:C" + (ViewBag.DecimalPrecision ?? 4) + "}", Model.Total)
+
+                                    </th>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr class="tfootNational no-display ">
+                                    <th colspan="8" class="text-right">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th id="tfootSubtotal" class="text-right">
+                                    </th>
+                                </tr>
+                                <tr class="tfootDiscount no-display">
+                                    <th colspan="8" class="text-right" id="tfootDiscountText">
+                                        @Resource.Discount
+                                    </th>
+                                    <th id="tfootDiscountValue" class="text-right">
+                                    </th>
+                                </tr>
+                                <tr class="tfootDiscount no-display">
+                                    <th colspan="8" class="text-right">
+                                        @Resource.DiscountedSubtotal
+
+
+                                    </th>
+                                    <th id="tfootSubtotal_discount" class="text-right">
+                                    </th>
+                                </tr>
+
+                                <tr class="tfootNational no-display">
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.VAT (@Html.Raw(ViewBag.TaxIVA) %)
+                                    </th>
+                                    <th id="tfootIva" class="text-right "></th>
+                                </tr>
+                                <tr class="tfootRetencion no-display">
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th id="tfootSubtotalWithIVA" class="text-right" style="border-top:solid 1px black !important">
+                                    </th>
+                                </tr>
+                                <tr class="tfootRetencion no-display">
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.Retention @Resource.VAT (<span id="spanRetentionVAT"></span>)
+                                    </th>
+                                    <th id="tfootRetention" class="text-right"></th>
+                                </tr>
+                                if (ViewBag.InvRetencionLocal)
+                                {
+                                <tr class="tfootRetencionLocal no-display">
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.Retention Local(<span id="spanRetentionVATLocal"></span>)
+                                    </th>
+                                    <th id="tfootRetentionLocal" class="text-right"></th>
+                                </tr>
+                                }
+                                <tr>
+                                    <th Colspan="8" class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th id="tfootTotal" class="text-right" style="border-top:solid 1px black !important">
+                                    </th>
+                                </tr>
+                            }
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card PosDatas">
+    <div class="card-header bg-dark text-white">
+        Tickets
+    </div>
+    <div class="card-body ">
+        <div class="row">
+            <div class="col-md-12">
+                <table id="dtInvoiceItemPOS" class="table table-sm tree-basic">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th width="10%">
+                                @Resource.Ticket
+                            </th>
+                            <th width="35%">
+                                @Resource.Article
+                            </th>
+                            <th width="10%">
+                                @Resource.Code SAT
+                            </th>
+                            <th width="5%">
+                                UM
+                            </th>
+                            <th width="10%">
+                                @Resource.UnitPrice
+                            </th>
+                            <th width="10">
+                                @Resource.Quantity
+                            </th>
+                            <th width="10%">
+                                @Resource.Subtotal
+                            </th>
+                            <th width="10%">
+                                @Resource.Tax
+                            </th>
+                            <th width="10%">
+                                @Resource.Import2
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @Html.Partial("pvTbodyPosItemsToInvoice")
+                    </tbody>
+      
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

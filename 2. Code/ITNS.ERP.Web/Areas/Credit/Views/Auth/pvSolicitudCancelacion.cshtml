@@ -1,0 +1,157 @@
+﻿@model ITNS.ERP.Web.Helpers.Credit.CreditKardexVM
+
+@{
+    Layout = null;
+    ITNS.ERP.Web.ViewModels.Credit.CreFoliosAutorizacionVM Solicitud = ViewBag.FolioAutorizacion;
+    ITNS.ERP.Web.ViewModels.Credit.CreCancelacionCreditoVM CancelacionCredito = ViewBag.CancelacionCredito;
+    ITNS.ERP.Web.ViewModels.Credit.CreDatosArticuloVM DatosEquipo = ViewBag.DatosEquipo;
+    string ImagenesCelular = ViewBag.ImagenesCelular;
+    string ImagenesINE = ViewBag.ImagenesINE;
+    string BadgeStyle = "light";
+    switch (Solicitud.EstatusAprobacion)
+    {
+        case ITNS.ERP.Model.EstatusFolioAutorizacion.Aprobado:
+            BadgeStyle = "success";
+            break;
+        case ITNS.ERP.Model.EstatusFolioAutorizacion.NoAprobado:
+            BadgeStyle = "danger";
+            break;
+        case ITNS.ERP.Model.EstatusFolioAutorizacion.Terminado:
+            BadgeStyle = "info";
+            break;
+    }
+
+    bool MostrarFotos = !string.IsNullOrEmpty(CancelacionCredito.INEFront) || !string.IsNullOrEmpty(CancelacionCredito.INEBack) || !string.IsNullOrEmpty(CancelacionCredito.Selfie);
+
+}
+
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        <div style="float:right;" class="badge badge-@BadgeStyle p-2">
+            @Solicitud.EstatusAprobacion.ToString()
+        </div>
+        Solicitud @Solicitud.Tipo.ToString()
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <table class="table table-bordered table-sm">
+                    <thead>
+                        <tr>
+                            <th class="lead text-center bg-secondary text-white p-2" style="padding:10px !important;">
+                                Solicitante
+                            </th>
+                            @if (Solicitud.Tipo == ITNS.ERP.Model.TipoFolioAutorizacion.PagoAnticipado)
+                            {
+                                <th class="lead text-center bg-secondary text-white p-2" style="padding:10px !important;">
+                                    Monto a pagar solicitado
+                                </th>
+                            }
+                            <th class="lead text-center bg-secondary text-white p-2" style="padding:10px !important;">
+                                Motivo
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="lead" style="width:30%;">
+                                @Solicitud.Solicitante
+                            </td>
+                            @if (Solicitud.Tipo == ITNS.ERP.Model.TipoFolioAutorizacion.PagoAnticipado)
+                            {
+                                <td class="lead text-center">
+                                    @Model.Credito_MontoPagoAutorizado.Value.ToString("C")
+                                </td>
+                            }
+                            <td class="lead text-center">
+                                @Html.Raw(Solicitud.MotivoCancelacion.Replace("|", "<br />"))
+
+                                @*@if (Solicitud.Tipo == ITNS.ERP.Model.TipoFolioAutorizacion.Swap || Solicitud.Tipo == ITNS.ERP.Model.TipoFolioAutorizacion.SwapFinanciera)
+                                {
+                                    <br /><span>IMEI Celular a recibir @CancelacionCredito.IMEI</span>
+                                }
+
+                                @if (Solicitud.Tipo == ITNS.ERP.Model.TipoFolioAutorizacion.SwapFinanciera)
+                                {
+                                    <br /><a class="text-primary" target="_blank" href="/NC/Articulo/Detail/59">Ver información del nuevo equipo</a>
+
+                                }*@
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (MostrarFotos)
+        {
+            <hr />
+            <p class="lead text-center bg-secondary text-white p-2">Fotos</p>
+            <hr />
+            <div class="row">
+
+                @if (!string.IsNullOrEmpty(CancelacionCredito.INEFront))
+                {
+                    <div class="col-md-4 text-center">
+                        <p>INE Vista Frontal</p>
+                        <img src="@ImagenesINE/@CancelacionCredito.INEFront" style="width:350px; height:auto;" />
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(CancelacionCredito.INEBack))
+                {
+                    <div class="col-md-4 text-center">
+                        <p>INE Vista Posterior</p>
+                        <img src="@ImagenesINE/@CancelacionCredito.INEBack" style="width:350px; height:auto;" />
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(CancelacionCredito.Selfie))
+                {
+                    <div class="col-md-4 text-center">
+                        <p>Cliente</p>
+                        <img src="@ImagenesINE/@CancelacionCredito.Selfie" style="width:350px; height:auto;" />
+                    </div>
+                }
+            </div>
+
+        }
+
+
+        @{
+            if (CancelacionCredito.ImagenesCelular != null)
+            {
+                if (CancelacionCredito.ImagenesCelular.Count > 0)
+                {
+                    <hr />
+                    <p class="lead text-center bg-secondary text-white p-2">Celular a recibir<br /> IMEI @CancelacionCredito.IMEI</p>
+                    <hr />
+                    foreach (var imagen in CancelacionCredito.ImagenesCelular)
+                    {
+                        <div class="col-md-4 mb-5" style="float:left;">
+                            <img src="@ImagenesCelular/@imagen.Foto" style="width:150px; height:auto;" />
+                        </div>
+                    }
+                }
+            }
+        }
+
+
+    </div>
+
+
+    @if (DatosEquipo != null)
+    {
+<div>
+    <p class="lead text-center bg-secondary text-white p-2">Datos del Nuevo Equipo</p>
+    @Html.Partial("~/Areas/NC/Views/Articulo/Info.cshtml", DatosEquipo)
+
+</div>
+    }
+
+
+</div>
+
+
+
+
+

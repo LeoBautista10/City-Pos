@@ -1,0 +1,350 @@
+﻿@*@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.CXPVM>*@
+@model ITNS.ERP.Web.ViewModels.Finance.CXPFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AccountsPayed;
+    if (Model.Warranty)
+    {
+        ViewBag.Title = Resource.AccountsPayed + " " + Resource.Warranty;
+    }
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    string Color = "";
+    int CurrencyId = 0;
+    int ProviderId = 0;
+    int Qty = 0;
+    if (Model != null)
+    {
+        Model.BKT.TypeTransactionId = 3;
+        CurrencyId = Model.CXPVM.First().CurrencyId.Value;
+        ProviderId = Model.CXPVM.First().ProviderId;
+        Qty = Model.CXPVM.Count();
+    }
+}
+
+
+@using (Html.BeginForm("Index", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Hidden("CurrencyId", CurrencyId)
+    @Html.Hidden("ProviderId", ProviderId)
+    @Html.HiddenFor(m => m.Tax)
+    @Html.HiddenFor(m => m.InvoiceList)
+    @Html.HiddenFor(m => m.cmbCurrencyId)
+    @Html.HiddenFor(m => m.NoLimitCXP)
+    @Html.HiddenFor(m => m.Warranty)
+    @Html.Hidden("deleteItem")
+    @Html.HiddenFor(m => m.BKT.TypeTransactionId)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Invoice
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-show-footer="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th data-sortable="true" data-footer-Formatter="totalTextFormatter">
+                                        @Resource.DateOf <br /> @Resource.Pay
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatterTotal">
+                                        @Resource.ToPay
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter">
+                                        @Resource.Value MXN
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Warranty
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    for (int i = 0; i < Model.CXPVM.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.HiddenFor(a => a.CXPVM[i].InvoiceId)
+                                                @Html.HiddenFor(a => a.CXPVM[i].CurrencyId)
+                                                @Html.HiddenFor(a => a.CXPVM[i].FolioInvoice)
+
+                                                @Html.DisplayFor(a => a.CXPVM[i].FolioInvoice)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.CXPVM[i].Provider)
+                                                @Html.DisplayFor(a => a.CXPVM[i].Provider)
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.CXPVM[i].PaymentDate)
+                                                @Model.CXPVM[i].PaymentDate.ToShortDateString()
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.CXPVM[i].LimitPaymentDate)
+                                                @Model.CXPVM[i].LimitPaymentDate.ToShortDateString()
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.CXPVM[i].Total)
+                                                @Html.HiddenFor(a => a.CXPVM[i].Amount)
+                                                @string.Format("{0:c4}", Model.CXPVM[i].Total)
+                                            </td>
+
+                                            <td class="text-right">
+                                                @Html.TextBoxFor(a => a.CXPVM[i].ToPay, new { @class = "form-control text-right CapTopPay", @type = "number", @step = "0.01", data_Amount = Model.CXPVM[i].Amount })
+
+                                                @*@string.Format("{0:c4}", item.Amount)*@
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => a.CXPVM[i].Currency)
+                                                @Html.DisplayFor(a => a.CXPVM[i].Currency)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.CXPVM[i].ExchangeRate)
+                                                @string.Format("{0:c4}", Model.CXPVM[i].ExchangeRate)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.CXPVM[i].AmountER)
+                                                @string.Format("{0:c4}", Model.CXPVM[i].AmountER)
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => a.CXPVM[i].WarrantyPaid)
+                                                @string.Format("{0:c4}", Model.CXPVM[i].WarrantyPaid)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="BankTran" class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.BankTran
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+                    <span id="GralVal" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.BKT.BankId, (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                        @Html.ValidationMessageFor(m => m.BKT.BankId)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.Concept, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.BKT.Concept)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Reference)
+                        @Html.TextBoxFor(m => m.BKT.BankReferent, new { @class = "form-control", @maxlength = "50" })
+                        @Html.ValidationMessageFor(m => m.BKT.BankReferent)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Bank</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.BKT.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.BKT.DateBank)
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.ExchangeRate, new { @class = "form-control numeric", @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.BKT.ExchangeRate)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Total, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.Deposit, new { @class = "form-control numeric", @type = "number", @step = "0.01", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.BKT.Deposit)
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group form-group-sm">
+                        <label class="control-label requiredform ">PDF</label>
+                        <div class=" input-group">
+                            <input id="FileNamePDF" type="text" class="form-control" readonly>
+                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.BKT.FilePDF, new { @type = "file", @accept = ".pdf", @style = "width: 210px;" })
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.BKT.FilePDF)
+                    </div>
+                </div>
+                @if (ViewBag.PoliciesDiario)
+                { 
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>@Resource.Policy @Resource.Diary </label>
+                                @Html.DisplayTextFor(a => a.BKT.Pol_diarioId)
+                                @Html.DropDownListFor(m => m.BKT.Pol_diarioId, (IEnumerable<SelectListItem>)ViewBag.Pol_diario, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(a => a.BKT.Pol_diarioId)
+                            </div>
+                        </div> 
+                }
+            </div>
+        </div>
+    </div>
+
+    if (Model.Tax && Model.PolicyProcess != 3)
+    {
+        <div id="Police" class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Movements
+            </div>
+            <div class="card-body">
+                <table class="table table-condensed">
+                    <tbody>
+                        <tr>
+                            <td>@Resource.Concept</td>
+                            <td style="width:600px;">@Resource.Account</td>
+                            <td style="width:150px;">@Resource.Charge</td>
+                            <td style="width:150px;">@Resource.Payment1</td>
+                            <td>&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                @Html.TextBoxFor(a => a.BKT.PolicyVM.Concept2, new { @class = "form-control form-control input-sm" })
+                            </td>
+                            <td>
+                                @Html.DropDownListFor(a => a.BKT.PolicyVM.Account, (IEnumerable<SelectListItem>)ViewBag.Accounts, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessage(Resource.AccountingAccount)
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(a => a.BKT.PolicyVM.Ammount, new { @class = "form-control form-control input-sm text-right" })
+                            </td>
+                            <td>
+                                @Html.TextBoxFor(a => a.BKT.PolicyVM.Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                            </td>
+                            <td class="text-center">
+                                <input class="btn btn-outline-primary btn-xs" type="button" id="btnAddItem" value="@Resource.Add" />
+                            </td>
+                        </tr>
+                        @if (Model.BKT.PolicyVM.PolicyItems != null)
+                        {
+                            for (int i = 0; i < Model.BKT.PolicyVM.PolicyItems.Count(); i++)
+                            {
+                                <tr>
+                                    <td>
+                                        @Html.HiddenFor(a => a.BKT.PolicyVM.PolicyItems[i].MovementType)
+                                        @Html.HiddenFor(a => a.BKT.PolicyVM.PolicyItems[i].Concept)
+                                        @Html.DisplayTextFor(a => a.BKT.PolicyVM.PolicyItems[i].Concept)
+                                    </td>
+                                    <td>
+                                        @Html.HiddenFor(a => a.BKT.PolicyVM.PolicyItems[i].Account)
+                                        @Html.HiddenFor(a => a.BKT.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                        @Html.DisplayTextFor(a => a.BKT.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.TextBoxFor(a => a.BKT.PolicyVM.PolicyItems[i].Ammount1, new { @class = "form-control form-control input-sm text-right" })
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.TextBoxFor(a => a.BKT.PolicyVM.PolicyItems[i].Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                                    </td>
+                                    <td class="text-center">
+                                    </td>
+                                </tr>
+                            }
+                            <tr class="@(@Model.BKT.PolicyVM.PolicyItems.Select(a => a.Ammount1).Sum() != Model.BKT.PolicyVM.PolicyItems.Select(a => a.Ammount2).Sum() ? "bg-warning text-dark" : "bg-success text-white")">
+                                <td colspan="2"></td>
+                                <td class="text-right">
+                                    @Model.BKT.PolicyVM.PolicyItems.Where(a => a.MovementType == 1).Select(a => a.Ammount1).Sum()
+                                </td>
+                                <td class="text-right">
+                                    @Model.BKT.PolicyVM.PolicyItems.Where(a => a.MovementType == 2).Select(a => a.Ammount2).Sum()
+                                </td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/PayInvoiceCXP.js?v=4"></script>
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+        };
+        var urls =
+            {
+                GetBanks: "@Url.Action("GetBanks")",
+                ConcilationInvoice: "@Url.Action("ConcilationInvoice")",
+                PayInvoice: "@Url.Action("PayInvoice")",
+                Conciliation: "@Url.Action("Conciliation")",
+                GetAdvance: "@Url.Action("GetAdvance")",
+                GetCreditNote: "@Url.Action("GetCreditNote")",
+                SaveAssigned: "@Url.Action("SaveAssigned","Advance")",
+                SaveNC: "@Url.Action("SaveNC")",
+                CreatePolicy:"@Url.Action("CreatePolicy")",
+                GetTC:"@Url.Action("GetTC")"
+            };
+    </script>
+}

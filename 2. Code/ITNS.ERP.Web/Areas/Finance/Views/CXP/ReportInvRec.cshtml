@@ -1,0 +1,326 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.ReportInvRec>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.InvoiceReceptionReport;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime Start = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime End = Start.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("ReportInvRec", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateStart</label>
+                        <div class="input-group date">
+                            @Html.TextBox("Start", Start, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.DateEnd</label>
+                        <div class="input-group date">
+                            @Html.TextBox("End", End, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbProviderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("cmbProviderId", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbProviderIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownList("cmbCurrencyId", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("PurchaseOrder", 0, new { id = "PurchaseOrder_0", @checked = "checked" })
+                            <label for="PurchaseOrder_0">@Resource.Full</label>
+                            @Html.RadioButton("PurchaseOrder", 1, new { id = "PurchaseOrder_1"})
+                            <label for="PurchaseOrder_1">@Resource.Without @Resource.PurchaseOrder</label>
+                            @Html.RadioButton("PurchaseOrder", 2, new { id = "PurchaseOrder_2" })
+                            <label for="PurchaseOrder_2">@Resource.With @Resource.PurchaseOrder</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Product", 0, new { id = "Product_0", @checked ="checked" })
+                            <label for="Product_0">@Resource.Full</label>
+                            @Html.RadioButton("Product", 1, new { id = "Product_1" })
+                            <label for="Product_1">@Resource.Product</label>
+                            @Html.RadioButton("Product", 2, new { id = "Product_2" })
+                            <label for="Product_2">@Resource.Service</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPivot"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true" 
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.InvoiceFolio
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateInvoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PolicyInvoice
+                                    </th>
+
+                                    <th data-sortable="true">
+                                     @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DateReception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PolicyReception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TotalInvoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.SubtotalInvoice
+                                    </th>
+                                    <th data-sortable="true">
+                                       @Resource.IVA
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TotalReception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Difference
+                                    </th>
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    if (ViewBag.PurchaseOrder == 1)
+                                    {
+                                        foreach (var item in Model)
+                                        {
+                                <tr>
+                                    <td>
+                                        @item.PO_Folio
+                                    </td>
+                                    <td>
+                                        @item.Prov_Name
+                                    </td>
+                                    <td>
+                                        @item.Inv_Folio
+                                    </td>
+                                    <td>
+                                        @item.Inv_Date.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @item.Inv_Pol_Folio
+                                    </td>
+                                    <td>
+                                        @item.Rec_Folio
+                                    </td>
+                                    <td>
+                                        @if (item.Rec_Date != null)
+                                        {
+                                            @:@item.Rec_Date.Value.ToShortDateString()
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.Rec_Pol_Folio
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Inv_Total)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Inv_Subtotal)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Inv_IVA)
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.Rec_Total != 0)
+                                        {
+                                            @: @string.Format("{0:c4}", item.Rec_Total)
+                                        }
+
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.Rec_Total != 0)
+                                        {
+                                            @:  @string.Format("{0:c4}", item.Inv_Subtotal - item.Rec_Total)
+                                        }
+
+                                    </td>
+                                </tr>
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        foreach (var item in Model.Where(s=> s.PO_Folio!=null).Select(s=> s.PO_Folio).Distinct())
+                                        {
+                            <tr>
+                                <td>
+                                    @item
+                                </td>
+                                <td>
+                                    @foreach (var Prov_Name in Model.Where(s => s.PO_Folio == item).Select(s => s.Prov_Name).Distinct())
+                                    {
+                                        @Prov_Name <br />
+                                    }
+                                </td>
+                                <td>
+                                    @foreach (var Inv_Folio in Model.Where(s => s.PO_Folio == item).Select(s => s.Inv_Folio).Distinct())
+                                    {
+                                        @Inv_Folio <br />
+                                    }
+                                </td>
+                                <td>
+                                    @foreach (var Inv_Date in Model.Where(s => s.PO_Folio == item).Select(s => s.Inv_Date))
+                                    {
+                                        @Inv_Date.ToShortDateString() <br />
+                                    }
+                                </td>
+                                <td>
+                                    @foreach (var Inv_Pol_Folio in Model.Where(s => s.PO_Folio == item).Select(s => s.Inv_Pol_Folio).Distinct())
+                                    {
+                                        @Inv_Pol_Folio <br />
+                                    }
+                                </td>
+                                <td>
+                                    @if (Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Folio != null)
+                                    {
+                                        foreach (var Inv_Pol_Folio in Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Folio.Split('|'))
+                                        {
+                                            @Inv_Pol_Folio <br />
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Date != null)
+                                    {
+                                        @Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Date.Value.ToShortDateString()
+                                    }
+                                </td>
+                                <td>
+                                    @Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Pol_Folio
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", Model.Where(s => s.PO_Folio == item).Sum(s => s.Inv_Total))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", Model.Where(s => s.PO_Folio == item).Sum(s => s.Inv_Subtotal))
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", Model.Where(s => s.PO_Folio == item).Sum(s => s.Inv_IVA))
+                                </td>
+
+                                <td class="text-right">
+                                    @if (Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Total != 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Total)
+                                    }
+
+                                </td>
+                                <td class="text-right">
+                                    @if (Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Total != 0)
+                                    {
+                                        @:@string.Format("{0:c4}", Model.Where(s => s.PO_Folio == item).Sum(s => s.Inv_Subtotal) - @Model.FirstOrDefault(s => s.PO_Folio == item).Rec_Total)
+                                    }
+
+                                </td>
+                            </tr>
+
+                                        }
+
+                                    }
+                                }
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7"></td>
+                                    <td class="text-right"> <b>TOTAL</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_Total))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_Subtotal))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_IVA))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Rec_Total))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_Subtotal - s.Rec_Total))</b></td>
+
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                </div>
+            </div> 
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+
+        $('#btnSearch').click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#CXPForm').submit();
+        });
+
+    </script>
+}

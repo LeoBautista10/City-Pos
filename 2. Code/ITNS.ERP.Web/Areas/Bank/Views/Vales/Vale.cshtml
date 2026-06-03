@@ -1,0 +1,381 @@
+﻿@model ITNS.ERP.Web.ViewModels.Vales.ValesVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Vales", new { Area = "Bank" });
+
+    string Action = ViewBag.Action;
+
+    if (Action == "Detail")
+    {
+        Model.Status = Model.Status == ITNS.ERP.Model.System.enums.Vale.StatusVale.Deposit ? ITNS.ERP.Model.System.enums.Vale.StatusVale.Authorized : Model.Status;
+    }
+
+}
+
+<style>
+
+    .disabled-link {
+        pointer-events: none;
+        opacity: 0.5; /* Agrega opacidad para indicar que está deshabilitado */
+    }
+</style>
+
+
+@using (Html.BeginForm(Action, "Vales", FormMethod.Post, new { id = "ValeForm", Area = "Bank", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+
+    if (Action == "Detail" || Action == "Authorize" || Action == "Assign")
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Folio, Resource.Folio, new { @class = "" })
+                            @Html.TextBoxFor(m => m.Folio, "{0:D4}", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CreateDate, Resource.CreatedDate, new { @class = "" })
+                            @Html.TextBoxFor(m => m.CreateDate, new { @class = "form-control" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CreateUser, Resource.CreatedBy, new { @class = "" })
+                            @Html.TextBoxFor(m => m.CreateUser, new { @class = "form-control" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.StatusName, Resource.Status, new { @class = "" })
+                            @Html.TextBoxFor(m => m.StatusName, new { @class = "form-control" })
+                        </div>
+                    </div>
+
+                    @*<div class="col-md-2">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.UserAuthorization, Resource.ModifiedBy, new { @class = "" })
+                                @Html.TextBoxFor(m => m.UserAuthorization, new { @class = "form-control" })
+                            </div>
+                        </div>*@
+
+
+
+                </div>
+            </div>
+        </div>
+        <br />
+
+
+
+        if (Action != "Assign")
+        {
+            <div class="card ">
+                <div class="card-header bg-dark text-white">
+                    @Resource.Authorization
+                </div>
+                <div class="card-body CardAuthorization">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Status, Resource.Authorize, new { @class = "requiredform" })
+                                <div class="RadioCheckboxStyle">
+                                    <div class="radio">
+                                        @Html.RadioButtonFor(m => m.Status, ITNS.ERP.Model.System.enums.Vale.StatusVale.Authorized, new { id = "StatusT", @class = "AppliesTo" })
+                                        <label for="StatusT">@Resource.Authorize</label>
+                                        @Html.RadioButtonFor(m => m.Status, ITNS.ERP.Model.System.enums.Vale.StatusVale.Rejected, new { id = "StatusF", @class = "AppliesTo" })
+                                        <label for="StatusF">@Resource.Reject</label>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(a => a.Status)
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.CommentsAuthorization, Resource.Comments, new { @class = "" })
+                                @Html.TextAreaFor(m => m.CommentsAuthorization, 3, 3, new { @class = "form-control", @maxlength = "300" })
+                                @Html.ValidationMessageFor(m => m.CommentsAuthorization)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <br />
+    }
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.GeneralData
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 rowsp">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.AppliesTo, Resource.ApplayTo, new { @class = "requiredform" })
+                            <div class="RadioCheckboxStyle">
+                                <div class="radio">
+                                    @Html.RadioButtonFor(m => m.AppliesTo, ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.PurchaseOrder, new { id = "AppliesToP", @class = "AppliesTo" })
+                                    <label for="AppliesToP">@Resource.Purchase</label>
+                                    @Html.RadioButtonFor(m => m.AppliesTo, ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.SaleOrder, new { id = "AppliesToS", @class = "AppliesTo" })
+                                    <label for="AppliesToS">@Resource.Sale</label>
+                                    @Html.RadioButtonFor(m => m.AppliesTo, ITNS.ERP.Model.System.enums.Vale.ValeApplyTo.None, new { id = "AppliesToN", @class = "AppliesTo" })
+                                    <label for="AppliesToN">@Resource.None</label>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(a => a.AppliesTo)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 AppliesToPO AppliesToFKs ">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Cat_ProviderId, Resource.Provider, new { @class = "requiredform" })
+                            @if (Action == "Create" || Action == "Assign")
+                            {
+                                @Html.DropDownListFor(m => m.Cat_ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select, new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.HiddenFor(a => a.Cat_ProviderId)
+                                @Html.TextBoxFor(a => a.Provider, new { @class = "form-control readonly" })
+                            }
+                            @Html.ValidationMessageFor(m => m.Cat_ProviderId)
+                        </div>
+                    </div>
+                    <div class="col-md-2 AppliesToPO AppliesToFKs">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.PO_PurchaseOrderId, Resource.PurchaseOrder, new { @class = "requiredform" })
+                            @if (Action == "Create" || Action == "Assign")
+                            {
+                                @Html.DropDownListFor(m => m.PO_PurchaseOrderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select, new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.HiddenFor(a => a.PO_PurchaseOrderId)
+                                @Html.TextBoxFor(a => a.PurchaseOrder, new { @class = "form-control readonly" })
+                            }
+
+
+                            @Html.ValidationMessageFor(m => m.PO_PurchaseOrderId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 AppliesToSale AppliesToFKs">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "requiredform" })
+                            @if (Action == "Create" || Action == "Assign")
+                            {
+                                @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select, new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.HiddenFor(a => a.CustomerId)
+                                @Html.TextBoxFor(a => a.CustomerId, new { @class = "form-control readonly" })
+                            }
+
+                            @Html.ValidationMessageFor(m => m.CustomerId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 AppliesToSale AppliesToFKs">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.PIC_PickingListId, Resource.PickingList, new { @class = "requiredform" })
+                            @if (Action == "Create" || Action == "Assign")
+                            {
+
+                                @Html.DropDownListFor(m => m.PIC_PickingListId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select, new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.HiddenFor(a => a.PIC_PickingListId)
+                                @Html.TextBoxFor(a => a.PickingList, new { @class = "form-control readonly" })
+                            }
+
+                            @Html.ValidationMessageFor(m => m.PIC_PickingListId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Ammount, string.Format("{0} MXN", Resource.Amount), new { @class = "requiredform" })
+                            <div class="input-group">
+
+                                <div class="input-group-append">
+                                    <span class="input-group-text ">
+                                        $
+                                    </span>
+
+                                </div>
+
+                                @Html.TextBoxFor(m => m.Ammount, new { @class = "form-control numeric text-right", @type = "number", @step = "0.01" })
+
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Ammount)
+                        </div>
+
+
+
+
+
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ClassificationVale_Id, Resource.Classification, new { @class = "requiredform" })
+                            @if (Action == "Create" || Action == "Assign")
+                            {
+                                @Html.DropDownListFor(m => m.ClassificationVale_Id, (IEnumerable<SelectListItem>)ViewBag.ClassificationVale, Resource.Select, new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.HiddenFor(a => a.ClassificationVale_Id)
+                                @Html.TextBoxFor(a => a.ClassificationVale, new { @class = "form-control readonly" })
+                            }
+                            @Html.ValidationMessageFor(m => m.ClassificationVale_Id)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Comments, Resource.Concept, new { @class = "" })
+                            @Html.TextAreaFor(m => m.Comments, 3, 3, new { @class = "form-control", @maxlength = "300" })
+                            @Html.ValidationMessageFor(m => m.Comments)
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <br />
+
+
+
+
+    <div class="modal-content CardAuthorization">
+        @Html.ValidationSummary(true)
+        <div style="display: block;" class="modal-header bg-dark text-white bold">
+            <span>@Resource.File</span>
+            <br />
+        </div>
+
+        <div class="card-body">
+            <form id="fileForm" action="/ContractController/SaveFile" method="post" enctype="multipart/form-data">
+                <input type="hidden" id="IdHidden" name="IdHiddenFolio2" value="" />
+
+                @if (Action != "Detail" || Action != "Assign")
+                {
+                    <span class="btn btn-outline-success btn-upload btn-md" type="button" id="inputsFile">
+                        <i class="fas fa-plus"></i>
+                        <input type="file" id="fileToUpload[0]" name="fileUpload" class="btnAddUploadDirect" />
+                    </span>
+                }
+
+
+
+                <div class="row">
+                    <div class="col-md-12">
+
+
+                        <div class="table-responsive">
+                            <table id="selectedFiles" class="table table-striped table-bordered table-sm">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th class="text-center">@Resource.Name</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.FileVM != null)
+                                    {
+                                        foreach (var item in Model.FileVM)
+                                        {
+                                            <tr>
+                                                <td>@item.Name</td>
+                                                <td>
+                                                    <div class='widget-toolbar' role='menu'>
+
+                                                        <a target="_blank" href="@Url.Content(item.URL)" class='fa fa-download text-success btn-xs' title="@Resource.Download">
+
+                                                        </a>
+
+                                                        <a class='btn btn-outline-danger btn-xs disabled-link' onclick="OpenModalConfirmDelete('@item.Id')" title="@Resource.Delete">
+                                                            <i class="far fa-trash-alt"></i>
+                                                        </a>
+
+
+                                                    </div>
+
+
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+                @*<div class="modal-footer">
+                        <a id="btnAddDoument" class="btn btn-outline-success btn-sm">@Resource.Add</a>
+                        <a class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Close</a>
+                    </div>*@
+            </form>
+        </div>
+
+    </div>
+
+
+
+
+}
+
+@Html.Partial("pvModalDeleteImages")
+@section Scripts {
+    <script src="~/js/Areas/Bank/Vales/UploadFiles.js?v=2"></script>
+
+    <script>
+        var dataValues = {
+            Action: "@Action"
+        };
+
+        var urls = {
+            GetPosByProvider: "@Url.Action("GetPosByProvider")"
+            , GetPickingLisByCustomer: "@Url.Action("GetPickingLisByCustomer")"
+            , DeleteImage: '@Url.Action("DeleteImage")'
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+
+
+    </script>
+    <script src="~/js/Areas/Bank/Vales/vale.js?v=107"></script>
+}

@@ -1,0 +1,179 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Report.InventoryLotVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + Resource.Lot + "s";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    bool ValueWithExistence = ViewBag.ValueWithExistence;
+}
+
+@using (Html.BeginForm("InventoryLot", "Report", FormMethod.Post, new { ID = "LotForm", Area = "Warehouses" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Warehouse</label>
+                        @Html.DropDownList("Warehouse", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Provider</label>
+                        @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <label>@Resource.Lot</label>
+                        @Html.TextBox("Lot", null, new { @class = "form-control text-right integer" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label>@Resource.WithExistence</label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("WithExistence", true, new { id = "WithExistence_true" })
+                            <label for="WithExistence_true">@Resource.Yes</label>
+                            @Html.RadioButton("WithExistence", false, new { id = "WithExistence_false" })
+                            <label for="WithExistence_false">@Resource.No</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="dtLots"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtLots"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Resource.Warehouse
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.PO
+                                </th>
+                                <th>
+                                    @Resource.Provider
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Reception
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Lot
+                                </th>
+                                <th>
+                                    UM
+                                </th>
+                                <th>
+                                    @Resource.Quantity
+                                </th>
+                                <th>
+                                    @Resource.Pallet<br />@Resource.Content
+                                </th>
+                                <th>
+                                    @Resource.Reception<br />@Resource.Date
+                                </th>
+                                <th>
+                                    @Resource.Invoice<br />@Resource.Date
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.GroupBy(a=> new { a.Lot, a.WarehouseName,a.POFolio,a.POId,a.ProviderName,a.ReceptionFolio, a.ReceptionId,a.ReceptionDate,a.UM,a.Quantity ,a.LastBillDate, a.PalletDescription}))
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.Key.WarehouseName
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="@Url.Action("Detail", "PurchaseOrders", new { Id = item.Key.POId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                <i class="fas fa-search-plus"></i>
+                                                @item.Key.POFolio
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @item.Key.ProviderName
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="@Url.Action("Detail", "Receptions", new { Id = item.Key.ReceptionId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                <i class="fas fa-search-plus"></i>
+                                                @item.Key.ReceptionFolio
+                                            </a>
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Key.Lot
+                                        </td>
+                                        <td>
+                                            @item.Key.UM
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:.##}", item.Key.Quantity)
+                                        </td>
+                                        <td>
+                                            @item.Key.PalletDescription
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0: yyyy-MM-dd}", item.Key.ReceptionDate)
+                                        </td>
+                                        <td>
+                                            @if (item.Key.LastBillDate != null)
+                                            {
+                                                <span>
+                                                    @string.Format("{0: yyyy-MM-dd}", item.Key.LastBillDate)
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts
+{
+    <script src="~/js/Areas/Warehouses/InventoryLot.js"></script>
+    <script>
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#LotForm').submit();
+        });
+
+        var dataValues = {
+            ValueWithExistence: "@Html.Raw(ValueWithExistence)"
+        };
+    </script>
+}

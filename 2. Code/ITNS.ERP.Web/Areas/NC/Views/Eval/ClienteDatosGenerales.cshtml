@@ -1,0 +1,112 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+
+@{
+    Layout = null;
+    CreClienteVM Cliente = (CreClienteVM)ViewBag.Cliente;
+}
+
+
+@*@if (!Cliente.Vigencia_Comprobante && !Cliente.Vigencia_INE)
+    {
+        @Html.Partial("ClienteRenovarDatos")
+        return;
+    }
+
+    @if (!Cliente.Vigencia_Comprobante)
+    {
+        @Html.Partial("ScriptClienteRenovarComprobante")
+        return;
+    }
+
+    @if (!Cliente.Vigencia_INE)
+    {
+        @Html.Partial("ScriptClienteRenovarINE")
+        return;
+    }*@
+
+
+
+@if (Cliente.Creditos.Where(a => a.Activo && a.EstatusCredito == ITNS.ERP.Model.EstatusCredito.ActivoEnTiempo).Count() > 0)
+{
+    @Html.Partial("ScriptClienteCreditoActivo")
+}
+
+@if (Cliente.CreditoPreAutorizadoId != 0)
+{
+    if (!string.IsNullOrEmpty(Cliente.CreditoSqid))
+    {
+        @Html.Partial("ScriptVenta", @Cliente.CreditoSqid)
+    }
+    else
+    {
+        @Html.Partial("ScriptCreditoOtraSucursal", @Cliente.CreditoSucursalNombre)
+    }
+}
+
+
+@if (Cliente.EnBuroInterno)
+{
+    @Html.Partial("ScriptClienteBuroInterno", @Cliente.NombreCompleto)
+}
+
+<p>Cliente: @Cliente.NombreCompleto | @Cliente.CURP</p>
+
+<form action="/NC/Eval/ProductosCredito" method="post" autocomplete="off" id="EvalForm" onsubmit="showLoading('Procesando...')">
+    <input type="submit" id="btnGenericSearch" style="display:none;" />
+    <div class="row">
+        <div class="col">
+            @if (Cliente.Creditos.Where(a => a.Activo).Count() == 0 && !Cliente.EnBuroInterno)
+            {
+            <div class="row">
+                <div class="col-md-12">
+                    @Html.Partial("pvTipoCredito")
+                </div>
+            </div>
+            } else
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneralReadOnly.cshtml", Cliente)
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div style="display:none;">
+        @Html.Partial("~/Areas/Credit/Views/Customer/pvGeneral.cshtml", Cliente)
+    </div>
+</form>
+
+@{
+    if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <script>
+        window.onload = function () {
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Crédito Total',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                html: `@ViewBag.Error`,
+                reverseButtons: true,
+            });
+        }
+
+        </script>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                @if (ViewBag.CreMontoCreditoPreAutorizado > 0)
+                {
+                    @Html.Partial("RequestApproval")
+                }
+            </div>
+        </div>
+    }
+}
+
+

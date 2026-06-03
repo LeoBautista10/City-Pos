@@ -1,0 +1,166 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.Comisiones.ReviewTransactionVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = @Resource.Review + " " + @Resource.Of2 + " " + @Resource.Transactions;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnGeneric = !Model.TodasRevisadas;
+
+
+}
+@section Styles {
+    <style>
+        .table-navy thead {
+            background-color: #354A5E !important;
+            color: white !important;
+        }
+
+        .table-navy th {
+            text-align: center !important;
+        }
+
+        .table-navy td.text-start {
+            text-align: left !important;
+/*            text-indent: 20px;
+*/        }
+
+        .table-navy td {
+            vertical-align: middle !important;
+        }
+
+        .table.table-sm.table-navy thead th {
+            padding: 5px !important;
+        }
+    </style>
+}
+
+@using (Html.BeginForm("Invoice", "Comisiones", FormMethod.Post, new { id = "FormReviewTransactions", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+                        <input type="hidden" name="Date" value="@ViewBag.Date" />
+                        <input type="hidden" name="SocioId" value="@ViewBag.SocioId" />
+                        <input type="hidden" name="ConvenioId" value="@ViewBag.ConvenioId" />
+                        <div style="display: grid; grid-template-columns: 140px auto; gap: 5px;">
+                            <div><strong>@Resource.Agreement</strong></div>
+                            <div>:@(Model.Convenio ?? Resource.NA)</div>
+
+                            <div><strong>@Resource.Partner</strong></div>
+                            <div>:@(Model.Socio ?? Resource.NA)</div>
+
+                            <div><strong>@Resource.Date</strong></div>
+                            <div id="FechaTransaccion">:@(Model.Fecha ?? Resource.NA )</div>
+
+                            <div><strong>No. @Resource.Of2 @Resource.Transactions</strong></div>
+                            <div id="Transactions">:@(Model.TotalTransacciones)</div>
+
+                            <div><strong>@Resource.TotalAmount</strong></div>
+                            <div id="TotalTransaccion">
+                                :@String.Format("{0:C}", Model.Total)
+                            </div>
+
+                            <div><strong>@Resource.Total @Resource.Sale</strong></div>
+                            <div id="TotalTransaccion">
+                                :@String.Format("{0:C}", Model.TotalVentas)
+                            </div>
+                            <div><strong>@Resource.Total  @Resource.Payment</strong></div>
+                            <div id="TotalTransaccion">
+                                :@String.Format("{0:C}", Model.TotalPagos)
+                            </div>
+                        </div>
+                        <br />
+                        <table id="dtReviewTransactions"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-search="true"
+                               class="table table-striped table-bordered table-sm table-navy">
+
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" class="text-center">@Resource.Status</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Transaction2</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Amount</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.TransaccionesRevision != null)
+                                {
+                                    foreach (var item in Model.TransaccionesRevision)
+                                    {
+                                        <tr id="row-@item.Id" data-id="@item.Id">
+
+                                            <td>
+                                                <span class="badge @(item.Revisado ? "badge-success" : "badge-danger")">
+                                                    @(item.Revisado ? Resource.Revised : Resource.No + " " + Resource.Revised)
+                                                </span>
+                                            </td>
+                                            <td class="text-start">@item.Transaccion</td>
+                                            <td>@String.Format("{0:C}", item.Monto)</td>
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+
+
+    @section Scripts {
+        <script src="~/js/Areas/Credit/Comisiones/ReviewTransactions.js?=20"></script>
+        <script>
+
+            var ApproveReview = "@Html.Raw(Resource.ApproveReview)";
+            var Processing = "@Html.Raw(Resource.Processing)" + ". . .";
+            var Refresh = "@Html.Raw(Resource.Refresh)";
+
+
+            var urls = {
+                ReviseTransactions: "@Url.Action("ReviseTransactions", "Comisiones", new { Area = "Credit" })",
+                DownLoadReportIndex:"@Url.Action("GetExcelReviewTransactions")",
+            };
+
+
+            function SwalError() {
+                @Html.SwalError(Resource.AnUnexpectedError, Resource.CommissionRecord);
+            }
+
+            $(function () {
+                $("#btnGeneric").on("click", function () {
+                    @Html.SwalConfirm(Resource.ReviewApprovalMessage,
+                    "FReviewTransactions();", "Swal.close();", Resource.TotalCredit, "Sí, aprobar revisión", Resource.Cancel);
+
+
+                });
+            });
+
+
+        @if (TempData["Error"] != null)
+        {
+            <text>
+                @Html.SwalError(@TempData["Error"] as string, Resource.CommissionRecord);
+            </text>
+        }
+        </script>
+    }
+}
+
+

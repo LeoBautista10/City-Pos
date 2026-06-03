@@ -1,0 +1,225 @@
+﻿@model ITNS.ERP.Services.Credit.ViewModels.ReportsCredits.FinancialPortfolioDashboardSummaryVM
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Dashboard Financiero Cartera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    DateTime DateStartSale = ViewBag.DateStartSale;
+    DateTime DateEndSale = ViewBag.DateEndSale;
+    DateTime DateStartPayment = ViewBag.DateStartPayment;
+    DateTime DateEndPayment = ViewBag.DateEndPayment;
+}
+
+<link rel="stylesheet" href="~/Content/css/litepicker-global.css" />
+
+@using (Html.BeginForm("FinancialPortfolioDashboard", "ReportCR", FormMethod.Post,
+    new { id = "FormFinancialPortfolioDashboard", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <!-- ================= FILTROS ================= -->
+    <div class="card">
+        <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+
+        <div class="collapse show" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <!-- RANGO VENTAS -->
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>Rango Ventas</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       class="datepicker-range form-control"
+                                       readonly
+                                       data-start="DateStartSale"
+                                       data-end="DateEndSale"
+                                       data-start-value="@DateStartSale.ToString("yyyy-MM-dd")"
+                                       data-end-value="@DateEndSale.ToString("yyyy-MM-dd")" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text btn btn-primary btn-calendar">
+                                        <i class="fa fa-calendar"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.Hidden("DateStartSale")
+                            @Html.Hidden("DateEndSale")
+                        </div>
+                    </div>
+
+                    <!-- RANGO PAGOS -->
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>Rango Pagos</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       class="datepicker-range form-control"
+                                       readonly
+                                       data-start="DateStartPayment"
+                                       data-end="DateEndPayment"
+                                       data-start-value="@DateStartPayment.ToString("yyyy-MM-dd")"
+                                       data-end-value="@DateStartPayment.ToString("yyyy-MM-dd")" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text btn btn-primary btn-calendar">
+                                        <i class="fa fa-calendar"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.Hidden("DateStartPayment")
+                            @Html.Hidden("DateEndPayment")
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RESUMEN ================= -->
+    if (Model != null)
+    {
+        <div class="row mt-4">
+
+            <div class="col-md-3">
+                <div class="card border-primary text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Capital Créditos</h6>
+                        <h4 class="text-primary">@Model.CapitalCreditosPeriodo.ToString("C2")</h4>
+                        <small class="text-muted">Créditos: @Model.CantidadCreditosPeriodo</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-warning text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Deuda Exigible</h6>
+                        <h4 class="text-warning">@Model.DeudaExigible.ToString("C2")</h4>
+                        <small class="text-muted">Intereses: @Model.DeudaExigibleIntereses.ToString("C2")</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-success text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pagos Recibidos</h6>
+                        <h4 class="text-success">@Model.PagosRecibidos.ToString("C2")</h4>
+                        <small class="text-muted">Intereses: @Model.PagosRecibidosIntereses.ToString("C2")</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-danger text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pagos Vencidos</h6>
+                        <h4 class="text-danger">@Model.PagosVencidos.ToString("C2")</h4>
+                        <small class="text-muted">Incobrable: @Model.TotalIncobrable.ToString("C2")</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= GRÁFICA ZONA POLAR ================= -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        Proporción Pagos Recibidos vs Deuda Exigible
+                    </div>
+                    <div class="card-body text-center">
+                        <div style="max-width: 320px; margin: 0 auto;">
+                            <canvas id="chartDeudaVsPagos" height="160"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    }
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/litepicker/dist/litepicker.js"></script>
+    <script src="~/js/litepicker-init.js?v=4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#FormFinancialPortfolioDashboard").submit();
+        });
+    </script>
+
+    @if (Model != null)
+    {
+        <script>
+        const pagos = @Model.PagosRecibidos;
+        const deuda = @Model.DeudaExigible;
+
+        const total = pagos + deuda;
+        const porcentaje = total > 0 ? ((pagos / total) * 100).toFixed(1) : 0;
+
+        const ctx = document.getElementById('chartDeudaVsPagos').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'doughnut', // Cambiamos a gráfica de dona
+            data: {
+                labels: ['Pagos Recibidos', 'Deuda Exigible'],
+                datasets: [{
+                    data: [pagos, deuda],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.5)', // azul translúcido
+                        'rgba(255, 99, 132, 0.5)'   // rojo translúcido
+                    ],
+                    borderColor: [
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '70%', // Ajusta el grosor de la dona
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                return ctx.label + ': $ ' + ctx.raw.toLocaleString('es-MX');
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [{
+                id: 'centerText',
+                afterDraw(chart) {
+                    const { ctx, width, height } = chart;
+                    ctx.save();
+                    ctx.font = 'bold 22px Arial';
+                    ctx.fillStyle = '#333';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(porcentaje + '%', width / 2, height / 2);
+                    ctx.restore();
+                }
+            }]
+        });
+        </script>
+    }
+
+}

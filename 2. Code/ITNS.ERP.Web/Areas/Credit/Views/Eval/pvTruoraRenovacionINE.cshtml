@@ -1,0 +1,509 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = null;
+    var ModalName = "pvModalCreditoTotalQR";
+    var ModalTitle = "Registro de cliente";
+    var IsScrollable = false;
+    var AcceptBtnId = "btnContinuarRegistro";
+    var CloseBtnId = "btnCerrarModalQR";
+    var ModalScrollable = IsScrollable ? "modal-dialog-scrollable" : string.Empty;
+
+
+    var MetaMapReferenciaId = 0;
+    var MetaMapReferencia = string.Empty;
+    var MetaMapInterval = 5000;
+    if (ViewBag.MetaMapInterval != null)
+    {
+        MetaMapInterval = (int)ViewBag.MetaMapInterval * 1000;
+    }
+    if (ViewBag.MetaMapReferencia != null)
+    {
+        MetaMapReferencia = ViewBag.MetaMapReferencia;
+        MetaMapReferenciaId = (int)ViewBag.MetaMapReferenciaId;
+    }
+
+    var TruoraQR = "";
+    var TruoraURL = "";
+    var TruoraProcessId = "";
+
+    if (ViewBag.TruoraQR != null)
+    {
+        TruoraQR = ViewBag.TruoraQR;
+    }
+    if (ViewBag.TruoraURL != null)
+    {
+        TruoraURL = ViewBag.TruTruoraURLoraQR;
+    }
+    if (ViewBag.TruoraProcessId != null)
+    {
+        TruoraProcessId = ViewBag.TruoraProcessId;
+    }
+
+
+    var ProofOfLifeAttempts = 30;
+    var ProofOfLifeInterval = 5000;
+
+    if (ViewBag.ProofOfLifeInterval != null)
+    {
+        ProofOfLifeInterval = (int)ViewBag.ProofOfLifeInterval * 1000;
+    }
+    if (ViewBag.ProofOfLifeAttempts != null)
+    {
+        ProofOfLifeAttempts = (int)ViewBag.ProofOfLifeAttempts;
+    }
+
+    string ExitUrl = "/Credit/Eval/";
+    //if (Model != null)
+    //{
+    //    ExitUrl = Model;
+    //}
+
+}
+
+<style>
+    #InstruccionesRegistro li {
+        font-size: 16px;
+    }
+</style>
+
+<div class="modal fade" id="@ModalName" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog @ModalScrollable modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@ModalTitle</h4>
+            </div>
+            <div class="modal-body">
+
+                <div class="text-center">
+                    <img src="data:image/png;base64, @ViewBag.TruoraQR" id="codigo-qr" style="width:280px!important; height:auto;" />
+                </div>
+                <ol id="InstruccionesRegistro">
+                    <li>Inicia el registro del cliente leyendo el QR</li>
+                    <li>Sigue las instrucciones en el celular</li>
+                    <li>Al terminar el proceso en el celular, da clic en "Continuar"</li>
+                </ol>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="@CloseBtnId" class="btn btn-outline-danger btn-sm right" data-dismiss="modal">
+                    @Resource.Cancel
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+    .loader {
+        width: 32px;
+        height: 32px;
+        border: 3px solid green;
+        border-bottom-color: transparent;
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+    }
+
+    @@keyframes rotation {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+
+    .info-icon {
+        width: 100px;
+        height: 100px;
+        border: 5px solid #4bb4d8;
+        border-radius: 50%;
+        position: relative;
+        box-sizing: border-box;
+        margin: 0 auto;
+        margin-top: 15px;
+    }
+
+        /* Punto de la "i" */
+        .info-icon::before {
+            content: "";
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background-color: #4bb4d8;
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Cuerpo de la "i" */
+        .info-icon::after {
+            content: "";
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            width: 10px;
+            height: 30px;
+            background-color: #4bb4d8;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+</style>
+
+
+<div class="modal fade" id="pvModalMensaje" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog  modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content" style="background-color: rgb(230, 238, 231);">
+            <div class="modal-header">
+                <h4 class="modal-title" id="TituloPantalla">
+                    Registro de cliente
+                </h4>
+            </div>
+            <div class="modal-body" id="MensajePantalla">
+                Verificación de biométricos en proceso...
+            </div>
+            <div class="modal-footer">
+                <span class="loader" style="position:absolute; left: 20px;"></span>
+                <button type="button" class="btn" style="opacity: 0;;">&nbsp;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<form method="post" action="/Credit/Customer/DataTruoraRenovacionINEEx" id="TruoraData">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="TruoraDocumentResultVM" name="TruoraData" value="" />
+</form>
+
+
+<script>
+    function InicioRegistroTruora() {
+        $("#@ModalName").appendTo('body').modal('show'); SinDatos();
+    }
+</script>
+
+<script>
+    function PantallaEstatusPending() {
+        $("#pvModalCreditoTotalQR").modal('hide');
+        showLoading(`Verificación de biométricos en proceso...`);
+
+    }
+
+    function OcultarPantallas() {
+        clearInterval(nIntervId);
+        nIntervId = null;
+        hideLoading();
+    }
+
+
+</script>
+
+
+<script>
+
+        var _i = 0;
+        var _limite = @ProofOfLifeAttempts;
+        var _result = "";
+        var _verificationId = "";
+        var _interval = @ProofOfLifeInterval;
+        var _referencia = "@MetaMapReferencia";
+
+    let nIntervId;
+
+        function porcentaje(n) {
+            var v = (n * 100);
+            if (v > 100) {
+                v = 100;
+            }
+            return parseFloat(v).toFixed(0) + "%";
+        }
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function Validar() {
+            if (_i > _limite) { ErrorValidacion(); return; }
+            _i++;
+            setTimeout(function () {
+                GetResultVerifications();
+            }, _interval);
+        }
+
+        function GetResultVerifications() {
+
+            _result = "";
+
+            const formData = new FormData();
+            formData.append("Id", "@TruoraProcessId");
+            CRE_POS_RequestData(formData, "/Credit/Eval/GetTruoraResult", function (result) {
+
+                if (result.EstatusVerificacion == null) {
+
+                    //SinDatos();
+
+                } else {
+
+                    var _status = parseInt(result.EstatusVerificacion);
+
+                    switch (_status) {
+
+                        case 0:
+                            //SinDatos();
+                            break;
+
+                        case 1: // Pending
+
+                            //SinDatos();
+                            PantallaEstatusPending();
+
+
+                            break;
+
+                        case 2: // Success
+
+                            OcultarPantallas();
+
+
+                            if (validar_datos(result.DocumentResult)) {
+
+                                _result = result;
+
+
+                                var mensaje = "Prueba de vida finalizada. <hr/>";
+                                mensaje += "Continuará la captura de información adicional requerida.";
+
+                                Swal.fire({
+                                    icon: "info",
+                                    title: "Crédito Total",
+                                    html: mensaje,
+                                    allowOutsideClick: false,
+                                    confirmButtonColor: "green",
+                                    confirmButtonText: "Continuar",
+                                }).then((result) => {
+                                    EnviarDatosTruora();
+                                });
+
+                            } else {
+
+                                ErrorValidacion();
+
+                            }
+
+
+                            break;
+
+                        case 3: // Failure
+
+                            ErrorValidacion();
+
+                            break;
+
+                        case 100: // Unknown
+
+                            ErrorDesconocido();
+
+                            break;
+
+                        default:
+
+                            //SinDatos();
+
+                            break;
+
+                    }
+
+
+                }
+
+            });
+
+
+
+
+    }
+
+        function validar_datos(result) {
+
+            /*
+
+CURP(string): CURP de la persona del documento del INE.
+Direccion(string): Dirección de la persona del documento del INE.
+FechaNacimiento(string): Fecha nacimiento de la persona del documento del INE.
+NumeroIne(string): Clave electoral del documento del INE.
+FechaEmision(DateTime): Fecha de emisión del documento del INE.
+FechaExipracion(DateTime): Fecha de expiración del documento del INE.
+Nombres(string): Nombres de la persona del documento del INE.
+Apellidos(string): Apellidos de la persona del documento del INE.
+ApellidoPaterno(string): Apellido paterno de la persona del documento del INE.
+ApellidoMaterno(string): Apellido materno de la persona del documento del INE.
+IneFrente(string): URL de la foto del frente del INE..
+IneReverso(string): URL de la foto del reverso del INE.
+Sexo(string): Genero de la persona del documento del INE, los regresa de la siguiente manera, Male y female
+CodigoPostal(string): Codigo postal del documento del INE.
+
+             */
+
+            if (result == null) return false;
+
+            var datos_validos = true;
+            datos_validos &= (result.CURP != undefined && result.CURP != '');
+            datos_validos &= (result.Direccion != undefined && result.Direccion != '');
+            datos_validos &= (result.FechaNacimiento != undefined && result.FechaNacimiento != '');
+            datos_validos &= (result.NumeroIne != undefined && result.NumeroIne != '');
+            datos_validos &= (result.Nombres != undefined && result.Nombres != '');
+            datos_validos &= (result.Apellidos != undefined && result.Apellidos != '');
+            datos_validos &= (result.IneFrente != undefined && result.IneFrente != '');
+            datos_validos &= (result.IneReverso != undefined && result.IneReverso != '');
+            datos_validos &= (result.ApellidoPaterno != undefined && result.ApellidoPaterno != '');
+            datos_validos &= (result.Sexo != undefined && result.Sexo != '');
+            datos_validos &= (result.CodigoPostal != undefined && result.CodigoPostal != '');
+
+            // Se comenta la siguiente línea porque se detectó que
+            // una persona nacida en el extranjero puede no tener Apellido Materno
+            //datos_validos &= (result.ApellidoMaterno != undefined && result.ApellidoMaterno != '');
+
+            return datos_validos;
+        }
+
+        function SinDatos() {
+            if (!nIntervId) {
+                nIntervId = setInterval(GetResultVerifications, @ProofOfLifeInterval);
+            }
+
+        }
+
+        function ErrorDesconocido() {
+            _i = 100;
+            OcultarPantallas();
+            Swal.fire({
+                icon: "error",
+                title: "Crédito Total",
+                html: "Ocurrió un error en el servidor durante el proceso de validación.",
+                allowOutsideClick: false,
+                confirmButtonColor: "green",
+                confirmButtonText: "Continuar",
+            }).then((result) => {
+                @{
+                    if (string.IsNullOrEmpty(ExitUrl))
+                    {
+
+                    }
+                    else
+                    {
+                        <text>
+                        document.location = '@ExitUrl';
+                        </text>
+                    }
+                }
+            });
+
+        }
+
+        function ErrorValidacion() {
+            _i = 100;
+            OcultarPantallas();
+            Swal.fire({
+                icon: "error",
+                title: "Crédito Total",
+                html: "La validación de prueba de vida no fue aprobada. El proceso de validación se cancelará.",
+                allowOutsideClick: false,
+                confirmButtonColor: "green",
+                confirmButtonText: "Continuar",
+            }).then((result) => {
+                @{
+                    if (string.IsNullOrEmpty(ExitUrl))
+                    {
+
+                    }
+                    else
+                    {
+                        <text>
+                        document.location = '@ExitUrl';
+                        </text>
+                    }
+                }
+            });
+
+        }
+
+
+        function EnviarDatosTruora() {
+
+
+            //var rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[0];
+            //var _rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[1];
+
+            //_rvt.value = rvt.value;
+            document.getElementById("TruoraDocumentResultVM").value = JSON.stringify(_result);
+
+            $("#TruoraData").submit();
+
+        }
+
+
+        function EnviarDatosTruoraA() {
+
+            showLoading("Verificando...");
+
+            const formData = new FormData();
+            formData.append("ClienteId", "@ViewBag.CreClienteId");
+            formData.append("ProcessId", "@TruoraProcessId");
+            CRE_POS_RequestData(formData, "/Credit/Customer/ActualizarINETruora", function (result) {
+
+
+                hideLoading();
+
+                var mensaje = "Prueba de vida finalizada. <hr/>";
+                mensaje += "La información se actualizó con éxito en el servidor.";
+
+                Swal.fire({
+                    icon: "info",
+                    title: "Crédito Total",
+                    html: mensaje,
+                    allowOutsideClick: false,
+                    confirmButtonColor: "green",
+                    confirmButtonText: "Aceptar",
+                }).then((result) => {
+                });
+
+
+            });
+
+        }
+
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            var btn = document.getElementById("btnContinuarRegistro");
+            if (btn != undefined) {
+                btn.addEventListener("click", function () {
+                    Validar();
+                });
+            }
+        });
+
+
+
+
+
+</script>

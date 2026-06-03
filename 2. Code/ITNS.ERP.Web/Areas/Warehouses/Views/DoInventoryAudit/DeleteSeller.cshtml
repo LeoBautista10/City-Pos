@@ -1,0 +1,83 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "DoInventoryAudit", new { Area = "Warehouses" });
+
+    string Action = ViewBag.Action;
+
+    IEnumerable<int> UserinChargeIds = new List<int>();
+
+
+    if (Model != null)
+    {
+
+
+
+        if (Model.UserInCharge != null)
+        {
+            UserinChargeIds = Model.UserInCharge;
+        }
+
+
+
+    }
+
+}
+@Html.Partial("pvHeader")
+<br />
+@using (Html.BeginForm(Action, "DoInventoryAudit", FormMethod.Post, new { id = "catalogForm", Area = "Warehouses", @class = "form-horizontal", role = "form" }))
+{
+    <br />
+    <div class="card ">
+        <div class="card-body">
+
+
+           
+
+
+            <div class="row" style="height:100px;">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.UserInCharge, Resource.Sellers, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.UserInCharge, (IEnumerable<SelectListItem>)ViewBag.Users, new { @class = "form-control comboBox", multiple = "multiple" })
+                        @*@Html.DropDownListFor(m => m.RoleIds, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })*@
+                        @Html.ValidationMessageFor(m => m.UserInCharge)
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+        });
+
+
+
+        let usersInCharge = JSON.parse('@Html.Raw(Json.Encode(UserinChargeIds))');
+        $('#UserInCharge').val(usersInCharge).change();
+
+    </script>
+}

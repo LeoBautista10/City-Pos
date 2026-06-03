@@ -1,0 +1,151 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.CreditInvoice.GetAllInvoicesVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.PaymentComplements;
+    if (ViewBag.TitleOverrun != null)
+    {
+        ViewBag.Title = ViewBag.TitleOverrun;
+
+    }
+    string _Layout = "_Layout";
+    if (!string.IsNullOrEmpty(ViewBag.Layout))
+    {
+        _Layout = ViewBag.Layout;
+    }
+    Layout = "~/Views/Shared/" + _Layout + ".cshtml";
+}
+
+@using (Html.BeginForm("GetAllInvoices", "Invoice", FormMethod.Post, new { id = "FormFacturas", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <div style="display: grid; grid-template-columns: 80px auto; gap: 5px;">
+
+                        <div><strong>@Resource.TotalAmount</strong></div>
+                        <div id="TotalTransaccion">
+                            @String.Format("{0:C}", Model !=null ?Model.Sum(x=>x.Total):0)
+                        </div>
+
+                    </div>
+                    <table id="dtGetAllInvoice"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtGetAllInvoices"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true">@Resource.CreatedDate</th>
+                                <th data-sortable="true">@Resource.Id</th>
+                                <th data-sortable="true">#@Resource.CreditNumber</th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true">@Resource.Folio</th>
+                                <th data-sortable="true">UUID</th>
+                                <th ddata-sortable="true">@Resource.Name @Resource.Document</th>
+                                <th ddata-sortable="true">@Resource.Name CFDI</th>
+                                <th data-sortable="true">#@Resource.Invoice</th>
+                                <th data-sortable="true">@Resource.Observations</th>
+                                <th data-sortable="true">@Resource.Total</th>
+                                <th data-sortable="true">@Resource.Subtotal</th>
+                                <th data-sortable="true">IVA</th>
+                                <th data-sortable="true">% IVA</th>
+                                <th>@Resource.PaymentComplement</th>
+
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@Utilities.DateFormatViews(item.FechaCreacion)</td>
+
+                                        <td>@item.Id</td>
+                                        <td>@item.CreditoId</td>
+
+                                        <td>
+                                            @{
+                                                string badgeClass = "";
+                                                string badgeText = Utilities.GetDisplayName(item.Estatus);
+
+                                                switch (item.Estatus)
+                                                {
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.Solicitado:
+                                                        badgeClass = "badge badge-info";      // azul
+                                                        break;
+
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.Enproceso:
+                                                        badgeClass = "badge badge-warning";   // amarillo
+                                                        break;
+
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.Generado:
+                                                        badgeClass = "badge badge-success";   // verde
+                                                        break;
+
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.Error:
+                                                        badgeClass = "badge badge-danger";    // rojo
+                                                        break;
+
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.Cancelado:
+                                                        badgeClass = "badge badge-dark";      // negro
+                                                        break;
+
+                                                    case ITNS.ERP.Model.CreFacturacionEstatus.ReferenciaFacturaPendiente:
+                                                        badgeClass = "badge badge-secondary";
+                                                        break;
+
+                                                    default:
+                                                        badgeClass = "badge badge-secondary"; // gris
+                                                        break;
+                                                }
+                                            }
+                                            <span class="@badgeClass">@badgeText</span>
+                                        </td>
+                                        <td>@item.Folio</td>
+                                        <td>@item.UUID</td>
+                                        <td>@item.NombreDocumento</td>
+                                        <td>@item.NombreCFDI</td>
+                                        <td>@item.IdFactura</td>
+                                        <td>@item.Observaciones</td>
+                                        <td>@item.Total.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                        <td>@item.Subtotal.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                        <td>@item.IVA.ToString("C", new System.Globalization.CultureInfo("es-MX"))</td>
+                                        <td>@(item.PorcentajeIVA.ToString("P0"))</td>
+                                        <td>
+                                            <a href="@Url.Action("GetPdfInvoiceId", "CXC", new {Id =item.IdFactura, Area = "Finance" })" target="_blank" class="btn btn-outline-primary btn-sm" role="button" title="@("PDF "+Resource.PaymentComplement)">
+                                                <i class="fas fa-file-invoice"></i>
+                                            </a>
+                                            <a href="@Url.Action("DowloadXMLId", "CXC", new { Id =item.IdFactura ,Area = "Finance" })" target="_blank" class="btn btn-outline-success btn-sm" role="button" title="@("XML "+Resource.PaymentComplement)">
+                                                <i class="fas fa-file-code"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,251 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+@model List<CreLesPagoCargaDetalleVM>
+@{
+    ViewBag.Title = "Carga y solicitud de facturación Les Pago";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/LesPago";
+
+    bool Error = Model.Any(a => a.PathFactura == "0");
+    if (Error)
+    {
+        ViewBag.btnGeneric = true;
+    }
+
+    CreLesPagoCargaVM Carga = (CreLesPagoCargaVM)ViewBag.Carga;
+
+}
+
+<h4>Detalle de carga #@Carga.Id / Fecha: @Carga.Created_Date.ToString("dd/MM/yyyy") / Total registros: @Carga.RegistrosTotales.ToString("N0")</h4>
+
+<div class="table-responsive">
+    <table id="dtDetalleCarga"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtDetalleCarga"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable table-sm">
+        <thead>
+            <tr>
+                <th>Factura</th>
+                <th>Cfdi</th>
+                <th>NumeroPedido</th>
+                <th>TiempoPedido</th>
+                <th>NombreCliente</th>
+                <th>Monto</th>
+                @*<th>Estado</th>
+                <th>Ciudad</th>
+                <th>Colonia</th>
+                <th>CodigoPostal</th>
+                <th>DiasRetraso</th>*@
+                @*<th>Imei</th>
+                <th>IdDispositivo</th>
+                <th>CantidadVencida</th>
+                <th>PlazosPagados</th>
+                <th>MontoPagado</th>
+                <th>ImporteDeuda</th>
+                <th>DeudaPendiente</th>
+                <th>NumeroTelefonoAntiguo</th>
+                <th>NumeroTelefonoActual</th>
+                <th>SegundoContacto</th>
+                <th>NumeroTelefonoSegundoContacto</th>
+                <th>MarcaCelular</th>
+                <th>ModeloCelular</th>
+                <th>PrecioConIva</th>
+                <th>PrimerPagoCelular</th>
+                <th>MontoFinanciado</th>
+                <th>PlanDePagoMontoAdeudado</th>
+                <th>MontoAdeudado</th>
+                <th>NombreTienda</th>
+                <th>EmpleadoVentas</th>
+                <th>CorreoCliente</th>
+                <th>CreLesPagoCargaId_FK</th>
+                <th>Created_User</th>
+                <th>Created_Date</th>
+                <th>Modified_User</th>
+                <th>Modified_Date</th>*@
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                var Pdf = "";
+                var Cfdi = "";
+                foreach (var detalle in Model)
+                {
+
+                    switch(detalle.TipoOperacion)
+                    {
+                        case ITNS.ERP.Model.LesPagoTipoOperacion.Venta:
+                            Pdf = "/Finance/ManualInv/GetPdfInvoice/" + detalle.PathFactura;
+                            Cfdi = "/Finance/ManualInv/DowloadXML/" + detalle.PathFactura;
+                            break;
+                        case ITNS.ERP.Model.LesPagoTipoOperacion.Pagos:
+                            Pdf = "/Finance/CxC/GetPdfInvoiceId/" + detalle.PathFactura;
+                            Cfdi = "/Finance/CxC/DowloadXMLId/" + detalle.PathFactura;
+                            break;
+                    }
+
+
+            <tr>
+                <td class="text-center">
+                    @if (!string.IsNullOrEmpty(detalle.PathFactura))
+                    {
+                        if (detalle.PathFactura == "0")
+                        {
+                    <label style="display:block; cursor:pointer;">
+                        <input type="checkbox" value="@detalle.Id" class="reprocesar"/><br/>
+                        Reprocesar
+                    </label>
+                            @*<span class="text-danger">@detalle.ResultadoProcesoFacturacion</span>*@
+                }
+                        else
+                        {
+                            <a target="_blank" href="@Pdf">
+                                <i class="fa fa-2x fa-file-invoice-dollar"></i>
+                            </a>
+                        }
+                    }
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(detalle.PathFactura))
+                    {
+                        if (detalle.PathFactura == "0")
+                        {
+                            <span class="text-danger">Error</span>
+                        }
+                        else
+            {
+                            <a target="_blank" href="@Cfdi">
+                                <i class="fa fa-2x fa-code"></i>
+                            </a>
+
+                        }
+                    }
+                </td>
+                <td>@detalle.NumeroPedido</td>
+                <td>@detalle.TiempoPedido.ToString("dd/MM/yyyy")</td>
+                <td>@detalle.NombreCliente</td>
+                <td>
+                    @if(detalle.TipoOperacion == ITNS.ERP.Model.LesPagoTipoOperacion.Venta)
+                    {
+                        detalle.ImporteDeuda.ToString("C");
+                    } 
+                    else
+                    {
+                        detalle.MontoPagado.ToString("C");
+                    }
+                </td>
+                @*<td>@detalle.Estado</td>
+                <td>@detalle.Ciudad</td>
+                <td>@detalle.Colonia</td>
+                <td>@detalle.CodigoPostal</td>*@
+@*                <td class="text-right text-end">@detalle.DiasRetraso.ToString("N0")</td>*@
+                @*<td>@carga.Imei</td>
+                <td>@carga.IdDispositivo</td>
+                <td>@carga.CantidadVencida</td>
+                <td>@carga.PlazosPagados</td>
+                <td>@carga.MontoPagado</td>
+                <td>@carga.ImporteDeuda</td>
+                <td>@carga.DeudaPendiente</td>
+                <td>@carga.NumeroTelefonoAntiguo</td>
+                <td>@carga.NumeroTelefonoActual</td>
+                <td>@carga.SegundoContacto</td>
+                <td>@carga.NumeroTelefonoSegundoContacto</td>
+                <td>@carga.MarcaCelular</td>
+                <td>@carga.ModeloCelular</td>
+                <td>@carga.PrecioConIva</td>
+                <td>@carga.PrimerPagoCelular</td>
+                <td>@carga.MontoFinanciado</td>
+                <td>@carga.PlanDePagoMontoAdeudado</td>
+                <td>@carga.MontoAdeudado</td>
+                <td>@carga.NombreTienda</td>
+                <td>@carga.EmpleadoVentas</td>
+                <td>@carga.CorreoCliente</td>
+                <td>@carga.CreLesPagoCargaId_FK</td>
+                <td>@carga.Created_User</td>
+                <td>@carga.Created_Date</td>
+                <td>@carga.Modified_User</td>
+                <td>@carga.Modified_Date</td>*@
+            </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts{
+
+    <script>
+        let seleccionados = [];
+        $(function () {
+            $("#btnGeneric").addClass("mr-2 ml-2").text("Reprocesar").prop("disabled", true).show().on("click", function () {
+                @Html.SwalConfirm("¿Reprocesar las facturas seleccionadas?", "ReprocesarFacturas()")
+            });
+
+            $(".reprocesar").on("click", function () {
+                let checked = true;
+                seleccionados = [];
+                let elements = document.querySelectorAll(".reprocesar");
+                elements.forEach((element) => {
+                    checked &= element.checked;
+                    if (element.checked) {
+                        seleccionados.push(element.value);
+                    }
+                });
+                console.table(seleccionados);
+                $("#btnGeneric").prop("disabled", checked == 0);
+            })
+        })
+
+        function Reload() {
+            document.location.reload();
+        }
+
+        function ReprocesarFacturas() {
+
+            if (seleccionados.length == 0) {
+                seleccionados = [];
+                $("#btnGeneric").prop("disabled", true);
+                @Html.SwalError("No hay facturas seleccionadas.")
+                return;
+            }
+
+            var request = $.ajax({
+                url: "/Credit/LesPago/ReFacturar"
+                , method: 'POST'
+                , cache: false
+                , data: { Id: seleccionados.join(',') }
+            });
+            request.done(function (result) {
+                seleccionados = [];
+                $("#btnGeneric").prop("disabled", true);
+                if (result == null) {
+                    @Html.SwalError("Se presentó un error al solicitar el reproceso.", "", "Reload()")
+                    return;
+                }
+                if (result == true) {
+                    @Html.SwalSuccess("La solicitud de reproceso recibió con éxito.","","Reload()")
+                    return;
+                } else {
+                    @Html.SwalError("Se presentó un error al solicitar el reproceso.", "", "Reload()")
+                    return;
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        }
+
+    </script>
+
+}

@@ -1,0 +1,149 @@
+﻿@using ITNS.ERP.Localization
+@model  List<ITNS.ERP.Web.ViewModels.Credit.CreComprobantesVM>
+
+@{
+    int i = 0;
+    Layout = null;
+    string Action = ViewBag.Action;
+    string ProofOfAddress = ViewBag.ProofOfAddress;
+    string ArchivoComprobanteBase64 = string.Empty;
+    if (ViewBag.ArchivoComprobanteBase64 != null)
+    {
+        ArchivoComprobanteBase64 = ViewBag.ArchivoComprobanteBase64;
+    }
+    int TipoComprobante = 0;
+    if (ViewBag.TipoComprobante != null)
+    {
+        TipoComprobante = (int)ViewBag.TipoComprobante;
+    }
+
+    bool Vigencia_Comprobante = false;
+
+    if (ViewBag.Vigencia_Comprobante != null)
+    {
+        Vigencia_Comprobante = Convert.ToBoolean(ViewBag.Vigencia_Comprobante);
+    }
+
+}
+
+<style>
+
+    #FechaEmisionComprobanteA {
+        opacity: 0;
+        height: 0;
+    }
+
+    .datepicker-inline {
+        margin: 0 auto;
+        font-size:120%;
+    }
+</style>
+
+<input type="hidden" id="ArchivoComprobanteBase64" name="ArchivoComprobanteBase64" value="@ArchivoComprobanteBase64" />
+<input type="hidden" id="TipoComprobante" name="TipoComprobante" value="@TipoComprobante" />
+
+<div class="card">
+    <div class="card-header text-white bg-dark">
+        Comprobante de domicilio
+    </div>
+    <div class="card-body">
+
+        @{
+            if (!Vigencia_Comprobante)
+            {
+                <div id="archivos">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="TipoComprobante" class="control-label requiredform">Tipo de comprobante</label>
+                            <select class="form-control" id="TipoArchivoComprobante">
+                                <option value="0">Seleccione una opción...</option>
+                                @{
+                                    foreach (var item in Enum.GetValues(typeof(ITNS.ERP.Model.TipoComprobante)))
+                                    {
+                                        if (
+                                            item.ToString() == ITNS.ERP.Model.TipoComprobante.Agua.ToString() ||
+                                            item.ToString() == ITNS.ERP.Model.TipoComprobante.Luz.ToString() ||
+                                            item.ToString() == ITNS.ERP.Model.TipoComprobante.Telefono.ToString()
+                                            )
+                                        {
+                                            string selected = @Convert.ToInt32(item) == TipoComprobante ? "selected" : string.Empty;
+
+                                            <option value="@Convert.ToInt32(item)" @selected>@item.ToString()</option>
+                                        }
+
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessage("ArchivoComprobante")
+                            <label class="label-form btn btn-outline-primary btn-block mt-3 requiredform" style="cursor:pointer" for="ArchivoComprobante">Tomar fotografía de comprobante de domicilio</label>
+                            <input type="file" name="ArchivoComprobante" id="ArchivoComprobante" class="form-control _img_" accept="image/jpeg;capture=camera" />
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <p><strong>Vista previa</strong></p>
+                            <div id="ArchivoComprobante_image" style="border: solid 1px var(--success); padding:10px;">
+                                @{
+                                    if (!string.IsNullOrEmpty(ArchivoComprobanteBase64))
+                                    {
+                                        <img src="data:image/jpeg;base64, @ArchivoComprobanteBase64" style="width:50%; height:auto;" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/Content/img/icono-domicilio.jpg" style="width:50%; height:auto;" />
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            @Html.Label("Fecha de emisión del comprobante", new { @class = "control-label requiredform" })
+                            <div class="input-group date fecha-comprobante text-center">
+                                @Html.TextBox("FechaEmisionComprobante", string.Empty, "{0:yyyy-MM-dd}", new { @class = "form-control ", @required = "required", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessage("FechaEmisionComprobante")
+                        </div>
+                    </div>
+                </div>
+
+            }
+        }
+
+
+        <div class="row">
+            @foreach (var comprobante in Model.Where(a => a.Tipo != ITNS.ERP.Model.TipoComprobante.INE))
+            {
+                var Id = comprobante.Id;
+                string cssClass = "bg-warning";
+                if (DateTime.Now <= comprobante.Vigencia)
+                {
+                    cssClass = "bg-success text-white";
+                }
+                <input type="hidden" name="@String.Format("{0}{1}{2}{3}.{4}", "Comprobantes", "[", i, "]", "Tipo")" value="@Convert.ToInt32(comprobante.Tipo)" />
+                <div class="card mr-3 mb-3">
+                    <div class="card-body">
+                        <img style="width:350px; height:auto;" src="@string.Format("{0}{1}", ProofOfAddress, comprobante.ImagePath)" />
+
+                    </div>
+                    <div class="card-footer @cssClass">
+                        <p class="mt-2 small text-center">
+                            @comprobante.Tipo.ToString()
+                            @{
+                                if (comprobante.FechaEmision != null)
+                                {
+                                    <br />
+                                    <p>Fecha emisión de comprobante:</p>
+                                    <p>@comprobante.FechaEmision.Value.ToString("dd/MM/yyyy")</p>
+                                    
+                                }
+                            }
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,196 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Bank.BankVM>
+@using ITNS.ERP.Localization
+
+@{
+
+    string Action = ViewBag.Actions;
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPettyCash"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="false"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           data-unique-id="Id"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+
+                                <th>
+
+                                </th>
+                                <th data-sortable="true">@Resource.Status</th>
+                                <th data-sortable="true"> ID @Resource.Box</th>
+                                <th data-sortable="true">
+                                    @Resource.ResponsibleUser
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Bank
+                                </th>
+                                <th>
+                                    Clabe
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Limit
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Responsibility
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    Pendiente por depositar
+                                </th>
+
+                                @*<th class="text-right" data-sortable="true">
+
+                                    @Resource.Balance<br />
+                                    @Resource.Cash
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Balance<br />
+                                    @Resource.Documents
+                                </th>
+                                <th class="text-right" data-sortable="true">
+
+                                    @Resource.Balance<br />
+                                    @Resource.Technicians
+                                </th>*@
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+
+                                                @if (Action == "Index")
+                                                {
+                                                    <a href="@Url.Action("Edit", "PettyCash", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    if (item.Active)
+                                                    {
+
+                                                        if (item.PettyCashVM.Responsability > 0)
+                                                        {
+                                                            <button type="button" onclick="openModalRefoundToPettyCash('@item.Code', '@item.PettyCashVM.PettyCashManager', '@item.Id', '@item.PettyCashVM.AnyMovement.ToString()')" class="btn btn-outline-danger btn-xs" title="@Resource.Refound">
+                                                                &nbsp;  <i class="fas fa-dollar-sign"> </i>&nbsp;
+                                                            </button>
+                                                        }
+                                                        if (item.PettyCashVM.PendingDeposit != 0)
+                                                        {
+                                                            <button type="button" onclick="openModalNeteoCero( @item.Id ,  @item.PettyCashVM.PendingDeposit )" class="btn w3-text-purple w3-hover-purple  border-dark btn-xs" title="@Resource.Send 0">
+                                                                &nbsp;0&nbsp;
+                                                            </button>
+                                                        }
+                                                        <button type="button" onclick="openModalDepositToPettyCash('@item.Code', '@item.PettyCashVM.PettyCashManager', '@item.Id', '@item.PettyCashVM.AnyMovement.ToString()')" class="btn btn-outline-primary btn-xs" title="@Resource.BankDeposit @Resource.PettyCash">
+                                                            &nbsp;  <i class="fas fa-dollar-sign"> </i>&nbsp;
+                                                        </button>
+
+                                                        <button type="button" onclick="openModalModifiedLimit('@item.Id')" class="btn btn-outline-success btn-xs" title="@Resource.CreditLimit @Resource.PettyCash">
+                                                            <b style="font-size:16px;">+/-</b>
+                                                        </button>
+
+
+                                                        <button type="button" onclick="OpenModalCancelPettyCash('@item.Code', '@item.PettyCashVM.PettyCashManager', '@item.Id')" class="btn btn-outline-danger btn-xs" title="@Resource.Cancel @Resource.PettyCash">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    }
+
+
+
+                                                }
+                                                else
+                                                {
+                                                    if (item.Is_PettyCash && item.PettyCashVM.PendingTransactions > 0)
+                                                    {
+                                                        <button type="button" onclick="openModalPendingTransactions('@item.Id')" class="btn btn-outline-info btn-xs" title="@Resource.Authorize @Resource.Transaction">
+                                                            <i class="fas fa-hand-holding-usd"></i>
+                                                        </button>
+                                                    }
+
+                                                }
+
+                                                <a href="@Url.Action("TransactionHistory", "PettyCash", new { PettyCashId=item.Id, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.TransactionHistory" target="_blank">
+                                                    <i class="fas fa-list-ul"></i>
+                                                </a>
+
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (item.Active)
+                                            {
+                                                <span class="badge badge-success">@Resource.Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-danger">@Resource.Closed </span>
+                                            }
+                                        </td>
+                                        <td>@item.Code</td>
+
+                                        <td>
+                                            @item.PettyCashVM.PettyCashManager
+                                        </td>
+                                        <td>
+                                            @item.Bank_Name
+                                        </td>
+                                        <td>
+                                            @item.Bank_Key
+                                        </td>
+                                        <td>
+                                            @item.PettyCashVM.CreditLimit.Value.ToString("N2")
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.PettyCashVM.Responsability)
+                                            @if (item.Is_PettyCash && item.PettyCashVM.PendingTransactions > 0)
+                                            {
+                                                <span>*</span>
+                                            }
+
+                                        </td>
+                                        <td>
+
+                                          @string.Format("{0:c2}", item.PettyCashVM.PendingDeposit)
+                                        </td>
+                                        @*<td>
+                                            @string.Format("{0:c2}", item.PettyCashVM.BalanceCash)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.PettyCashVM.BalanceInDocuments)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.PettyCashVM.BalanceInTechnicians)
+                                        </td>*@
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

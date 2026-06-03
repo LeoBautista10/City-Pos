@@ -1,0 +1,126 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.CustomerVM
+@using ITNS.ERP.Localization
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+
+
+    string Action = ViewBag.Action;
+    
+
+    int stateId = 0;
+    int cityId = 0;
+    int customerBillToStateId = 0;
+    int customerBillToCityId = 0;
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Customer", new { Area = "Catalog" });
+
+
+
+
+    if (Model != null)
+    {
+        stateId = Model.Cat_StateId == null ? 0 : Model.Cat_StateId.Value;
+        cityId = Model.Cat_CityId == null ? 0 : Model.Cat_CityId.Value;
+
+        if (Model.CustomerBillTo != null)
+        {
+            customerBillToStateId = Model.CustomerBillTo.Cat_StateId == null ? 0 : Model.CustomerBillTo.Cat_StateId.Value;
+            customerBillToCityId = Model.CustomerBillTo.Cat_CityId == null ? 0 : Model.CustomerBillTo.Cat_CityId.Value;
+        }
+    }
+}
+
+
+@using (Html.BeginForm(Action, "Customer", FormMethod.Post, new { id = "catalogForm", Area = "Catalogs", role = "form" }))
+{
+
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.AutogenerateFoliolCode)
+    @Html.HiddenFor(a => a.Id)
+
+    <br />
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="home-tab" data-toggle="tab" href="#general" role="tab" aria-controls="home" aria-selected="true">@Resource.General</a>
+        </li>
+        @if (Action == "Edit")
+        {
+            <li class="nav-item">
+                <a class="nav-link" id="profile-tab" data-toggle="tab" href="#shipTo" role="tab" aria-controls="profile" aria-selected="false">@Resource.DeliveryAddresses</a>
+            </li>
+        }
+
+    </ul>
+
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="home-tab">
+            @Html.Partial("pvGeneral")
+
+            @Html.Partial("pvBillto")
+            <br />
+            @Html.Partial("pvAccountingInformation")
+            <br />
+            @Html.Partial("pvLogisticsInfromation")
+        </div>
+        @if (Action == "Edit")
+        {
+            <div class="tab-pane fade" id="shipTo" role="tabpanel" aria-labelledby="profile-tab">
+                @Html.Partial("pvShipTo")
+            </div>
+        }
+    </div>
+
+}
+
+@Html.Partial("pvModalShipTo")
+
+@section Scripts {
+    <script src="~/js/Areas/Catalog/Customer.js?v=112"></script>
+    <script>
+
+
+
+        var ids = {
+           stateId: "@stateId"
+            ,cityId: "@cityId"
+            ,customerBillToStateId: "@customerBillToStateId"
+            ,customerBillToCityId: "@customerBillToCityId"
+            ,mStateId: 0
+            , mCity: 0
+            , AteriscosRequeridos: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)"
+            , direccionrequeridaalmenos1: "@Html.Raw(Resource.ErrorAddressRequired)"
+            , ErrorShipTo:"@Html.Raw(Resource.ErrorShipTo)"
+            , action: "@Action"
+
+        };
+
+
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , Edit: "@Html.Raw(Resource.Edit)"
+
+        };
+
+        var urls = {
+              GetStatesForCountry: "@Url.Action("GetStatesForCountry")"
+            , getCitysForState: "@Url.Action("GetCitysForState")"
+            , getShipTo: "@Url.Action("GetShipToV2")"
+            , updateShipTo: "@Url.Action("UpdateShipTo")"
+            , addShipTo: "@Url.Action("AddShipTo")"
+            , deleteShipTo: "@Url.Action("DeleteShipTo")"
+            , GetAllShipTo:"@Url.Action("GetAllShipTo")"
+        };
+    </script>
+}

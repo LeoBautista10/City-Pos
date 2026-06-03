@@ -1,0 +1,51 @@
+﻿@using ITNS.ERP.Localization
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.VideoTutorialsVM>
+@{
+    ViewBag.Title = Resource.ERPVideoTutorials;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string path = ViewBag.PathVideo;
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        @if (Model != null)
+        {
+            foreach (var item in Model.Where(a => a.ParentId == null).GroupBy(a => new { a.Id, a.Name }))
+            {
+                <h1 class="my-4">
+                    <small>@item.Key.Name </small>
+                </h1>
+                <div class="row">
+                    @foreach (var item2 in Model.Where(a => a.ParentId == item.Key.Id))
+                    {
+                        <div class="col-md-3">
+                            <video style="max-width:350px; max-height:250px" controls="controls">
+                                <source src="@string.Format("{0}{1}/{2}",Url.Content( ViewBag.PathVideo),item.Key.Id,item2.NameFile)" type="video/mp4" />
+                                @Resource.YourbrowserdoesnotsupportHTML5video
+                            </video>
+                            <br />
+                        </div>
+                        <div class="col-md-3">
+                            <h3>@string.Format("{0} || {1}", item2.Code, item2.Name)</h3>
+                            <p>
+                                @item2.Description
+                            </p>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        $('video').on('play', function () {
+            var current = this;
+            $('video').each(function () {
+                if (this !== current) { this.pause(); }
+            });
+        });
+    </script>
+}

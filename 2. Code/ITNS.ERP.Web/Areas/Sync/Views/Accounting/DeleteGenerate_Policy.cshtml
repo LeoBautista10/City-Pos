@@ -1,0 +1,181 @@
+﻿
+
+@model List<ITNS.ERP.Web.ViewModels.Sync.DeleteCreatePolicy>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Delete + "/" + Resource.Create + " " + Resource.Policies;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    ViewBag.btnSave = true;
+    string Action = ViewBag.Action;
+
+
+}
+@using (Html.BeginForm(Action, "Accounting", FormMethod.Post, new { id = "OpenExcelForm", Area = "Sync", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary()
+
+    <div class="card">
+        <div class="card-body">
+            <div class="card-title">
+                <h5>
+                    @Resource.Add @Resource.File
+                </h5>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="requiredform">@Resource.Excel</label>
+                    <br />
+                    <input type="file" id="fileToUpload" name="fileToUpload" />
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="card-title">
+                <h5>
+                    @Resource.Data
+                </h5>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label("ProcessId", Resource.PolicyProcessType, new { @class = "control-label requiredform" })
+                        @Html.DropDownList("ProcessId", (IEnumerable<SelectListItem>)ViewBag.Process, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessage("ProcessId")
+
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <div class="table-responsive">
+                        <table id="ExcelRead" class="table table-striped table-bordered table-sm">
+                            <caption style="caption-side: top; font-size:14px;">@Resource.PoliciesToCreateDelete</caption>
+                            <thead class="thead-dark">
+
+                                <tr>
+                                    <th>
+                                        @Resource.Id @Resource.Invoice
+                                    </th>
+                                    <th>@Resource.Folio @Resource.Invoice</th>
+                                    <th>
+                                        @Resource.Id @Resource.Policy
+                                    </th>
+                                    <th>@Resource.Folio @Resource.Policy</th>
+                                    <th>@Resource.Total</th>
+                                    <th>@Resource.Date</th>
+                                    <th>@Resource.Id @Resource.New2 @Resource.Policy</th>
+                                    <th>@Resource.Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    for (int i = 0; i < Model.Count(); i++)
+                                    {
+                                        <tr>
+                                            <td class="text-center">
+                                                @Html.HiddenFor(a => Model[i].FacturaId)
+                                                @Model[i].FacturaId
+                                            </td>
+                                            <td class="text-center">
+                                                @Html.HiddenFor(a => Model[i].FolioFactura)
+                                                @Model[i].FolioFactura
+                                            </td>
+                                            <td class="text-center">
+                                                @Html.HiddenFor(a => Model[i].PolizaId)
+                                                @Model[i].PolizaId
+                                            </td>
+                                            <td class="text-center">
+                                                @Html.HiddenFor(a => Model[i].FolioPoliza)
+                                                @Model[i].FolioPoliza
+                                            </td>
+                                            <td class="text-right">
+                                                @Html.HiddenFor(a => Model[i].Total)
+                                                @Model[i].Total
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].Fecha)
+                                                @string.Format("{0:yyyy-MM-dd}",Model[i].Fecha)
+                                            </td>
+                                            <td>
+                                                @if (Model[i].Status != 0)
+                                                {
+                                                    if (Model[i].Status == -1)
+                                                    {
+                                                        <span class="badge badge-danger">@Resource.Error</span>
+                                                    }
+                                                    else
+                                                    {
+
+                                                       <span>@Model[i].Status</span>
+                                                    }
+                                                }
+                                            </td>
+                                            <td>
+                                                @Html.HiddenFor(a => Model[i].Status)
+                                                <div class="btn-group" role="group">
+                                                    
+                                                    @if (Model[i].Status != 0)
+                                                    {
+                                                        if (Model[i].Status == -1)
+                                                        {
+                                                        <span class="badge badge-danger">@Resource.Error</span>
+                                                        }
+                                                        else
+                                                        {
+
+                                                        <a href="@Url.Action("Detail", "Accounting", new { Id = Model[i].Status, Area = "Sync" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                            <i class="fa fa-search-plus"></i>
+                                                        </a>
+                                                        }
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+
+
+    <script>
+
+        var $table =
+            $('#fileToUpload').change(function () {
+                var File = $('#fileToUpload').val();
+                if (File === null || File === "") {
+                    Alert("Seleccione Un archivo", "error");
+                    return;
+                }
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#OpenExcelForm').submit();
+        });
+
+
+        $('#btnSave').click(function () {
+            $('#OpenExcelForm').attr('action','@Url.Action("DeleteGenerate")');
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#OpenExcelForm').submit();
+        });
+    </script>
+}

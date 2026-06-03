@@ -1,0 +1,142 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Quotations.DirectQuotationVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("SemiDirectIndex", "Quotations", new { Area = "Purchases" });
+
+    string Action = ViewBag.Action;
+
+    if (Action == "SemiDirectCreate")
+    {
+        ViewBag.BtnSave = true;
+    }
+}
+
+@using (Html.BeginForm(Action, "Quotations", FormMethod.Post, new { id = "SemiDirectQuotationForm", Area = "Purchases", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="infoReadOnly">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Information
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.GroupId, Resource.Group, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.GroupId, (IEnumerable<SelectListItem>)ViewBag.GroupByUser, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.GroupId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                            @if (ViewBag.Action == "SemiDirectCreate")
+                            {
+                                @Html.DropDownListFor(m => Model.ProviderId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            }
+                            else
+                            {
+                                @Html.DropDownListFor(m =>Model.ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, new { @class = "form-control comboBox" })
+                            }
+
+                            @Html.ValidationMessageFor(m => m.ProviderId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CurrencyId, Resource.Currency, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CurrencyId)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtSemiDirectQuotation" class="table table-striped table-bordered table-sm">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>
+                                    <input id="checkSelect" type="checkbox" />
+                                </th>
+                                <th>
+                                    @Resource.Requisition
+                                </th>
+                                <th>
+                                    @Resource.RequiredDate
+                                </th>
+                                <th>
+                                    @Resource.Article
+                                </th>
+                                <th>
+                                    @Resource.UnitOfMeasure
+                                </th>
+                                <th>
+                                    @Resource.Requisition
+                                    <br />
+                                    @Resource.Quantity
+                                </th>
+                                <th class="widthNumberGroup">
+                                    @Resource.Quantity
+                                </th>
+                                <th class="widthNumberGroup">
+                                    @Resource.UnitCost
+                                </th>
+                                <th>
+                                    @Resource.Subtotal
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @Html.Partial("dtSemiDirectQuotation")
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/SemiDirectQuotation.js?v=100"></script>
+    <script>
+        var dataValues = {
+            Action: "@Action"
+        };
+
+        var urls = {
+            GetProviders: "@Url.Action("GetProviders")"
+            ,GetDefaultProviderCurrency: "@Url.Action("GetDefaultProviderCurrency")"
+            ,GetSemiDirectRequsitionItems: "@Url.Action("GetSemiDirectRequsitionItems")"
+
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,UnitCost: "@Html.Raw(Resource.UnitCost)"
+            ,Quantity: "@Html.Raw(Resource.Quantity)"
+            ,GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+            ,DirectQuotationError2: "@Html.Raw(Resource.DirectQuotationError2)"
+        };
+    </script>
+}

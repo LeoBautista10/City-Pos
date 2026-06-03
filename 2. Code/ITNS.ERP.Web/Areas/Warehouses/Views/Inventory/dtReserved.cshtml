@@ -1,0 +1,100 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.InventoryReservedVM>
+@using ITNS.ERP.Localization
+
+@{ 
+    var colspan = 3;
+    if (Model.Count()!=0)
+    {
+        if( Model.First().IsPOSTicket == true || Model.First().showBranch)
+        {
+            colspan--;
+        }
+       
+    }
+}
+@if (Model != null && Model.Count() > 0)
+{
+    <div class="table-responsive">
+        <table id="dtInventoryReserved"
+               data-pagination="true"
+               data-page-size="100"
+               data-page-list="[5, 10, 25, 50, 100, 200]"
+               data-show-export="true"
+               data-show-columns="true"
+               data-cookie="true"
+               data-cookie-id-table="dtInventoryReserved"
+               data-row-style="rowStyle"
+               data-toggle="table"
+               data-click-to-select="true"
+               data-select-item-name="state"
+               data-search="true"
+               class="bootstrapTable">
+            <thead>
+                <tr>
+                    <th data-sortable="true">
+                        @Resource.Folio
+                    </th>
+                    @if (Model.First().IsPOSTicket || Model.First().showBranch)
+                    {
+                        <th data-sortable="true">
+                            @Resource.BranchOffice
+                        </th>
+                    }
+                    @if (Model.First().IsPOSTicket==false && Model.First().showBranch==false)
+                    {
+                        <th data-sortable="true">
+                            @Resource.SO
+                        </th>
+                        <th data-sortable="true">
+                            @Resource.Customer
+                        </th>
+                    }
+
+                        <th data-sortable="true">
+                            @Resource.Quantity
+                        </th>
+                    </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                <tr>
+                    <td>
+                        @item.Folio
+                    </td>
+                    @if (item.IsPOSTicket || item.showBranch)
+                    {
+                        <td data-sortable="true">
+                            @item.Branch
+                        </td>
+                    }
+                    @if (item.IsPOSTicket == false && item.showBranch == false)
+                    {
+                        <td>
+                            @item.OV
+                        </td>
+                        <td>
+                            @item.Customer
+                        </td>
+                    }
+                        <td class="text-right">
+                            @string.Format("{0:n6}", item.Quantity)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="@colspan" class="text-right">
+                        <strong>
+                            @Resource.Total:
+                        </strong>
+                    </td>
+                    <td class="text-right">
+                        @string.Format("{0:n6}", Model.Sum(a => a.Quantity))
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

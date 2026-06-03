@@ -1,0 +1,211 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Credit.CreClienteExVM
+
+
+@{
+    Layout = null;
+    string Action = ViewBag.Action;
+    int i = 0;
+
+    var Caller = string.IsNullOrEmpty(ViewBag.Caller) ? string.Empty : "MetaMap";
+    var DireccionMetaMap = string.Empty;
+    if (Caller == "MetaMap")
+    {
+        if (!string.IsNullOrEmpty(ViewBag.Direccion))
+        {
+            DireccionMetaMap = ViewBag.Direccion;
+        }
+    }
+
+    IEnumerable<SelectListItem> ComboColonias = null;
+    if (Model != null)
+    {
+        if (ViewBag.ComboColonias != null)
+        {
+            ComboColonias = (IEnumerable<SelectListItem>)ViewBag.ComboColonias;
+        }
+    }
+
+}
+<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        @Resource.Address
+    </div>
+    <div class="card-body">
+
+
+        @if (Caller == "MetaMap")
+        {
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label">Dirección de referencia:</label>
+                    <textarea class="form-control" rows="2" disabled>@DireccionMetaMap</textarea>
+                </div>
+            </div>
+        }
+
+
+        <div class="row">
+            <div class="col-12">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.CodigoPostal, Resource.PostalCode, new { @class = "control-label requiredform" })
+                    @if (ComboColonias==null)
+                    {
+                        @Html.TextBoxFor(m => m.CodigoPostal, new { @class = "form-control integer required", @minlength = "5", @maxlength = "5", @required = "required" })
+                    }
+                    else
+                    {
+                        <div class="input-group ">
+                            @Html.TextBox("CodigoPostal", Model.CodigoPostal, "", new { @class = "form-control required", @required = "required", @minlength = "5", @maxlength = "5" })
+                            <div class="input-group-append add-on" onclick="ValidarCodigoPostal();" style="cursor:pointer;">
+                                <span class="input-group-text">
+                                    Verificar
+                                </span>
+                            </div>
+                        </div>
+                    }
+
+                    @Html.ValidationMessageFor(m => m.CodigoPostal)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Cat_CountryId, Resource.Country, new { @class = "control-label requiredform" })
+                    @if (string.IsNullOrEmpty(Model.DirEstado))
+                    {
+                        @Html.DropDownListFor(m => m.Cat_CountryId, (IEnumerable<SelectListItem>)ViewBag.Country, Resource.Select + "...", new { @class = "form-control comboBox required" })
+                        @Html.HiddenFor(m => m.Cat_CountryId)
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.Cat_CountryId, (IEnumerable<SelectListItem>)ViewBag.Country, Resource.Select + "...", new { @class = "form-control comboBox required", @disabled = "disabled" })
+                        <input type="hidden" name="Cat_CountryId" value="1" />
+                    }
+                    @Html.ValidationMessageFor(m => m.Cat_CountryId)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Cat_StateId, Resource.State, new { @class = "control-label requiredform" })
+                    @if (string.IsNullOrEmpty(Model.DirEstado))
+                    {
+                        @Html.DropDownListFor(m => m.Cat_StateId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox required" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.Cat_StateId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox required", @disabled="disabled" })
+                        <input type="hidden" name="Cat_StateId" id="Cat_StateId_Val" value="@Model.Cat_StateId" />
+                    }
+                    @Html.ValidationMessageFor(m => m.Cat_StateId)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Cat_CityId, Resource.City, new { @class = "control-label requiredform" })
+                    @if (string.IsNullOrEmpty(Model.DirCiudad))
+                    {
+                        @Html.DropDownListFor(m => m.Cat_CityId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox required" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.Cat_CityId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox required", @disabled = "disabled" })
+                        <input type="hidden" name="Cat_CityId" id="Cat_CityId_Val" value="@Model.Cat_CityId" />
+                    }
+                    @Html.ValidationMessageFor(m => m.Cat_CityId)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.DirCalle, Resource.Street, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.DirCalle, new { @class = "form-control required" })
+                    @Html.ValidationMessageFor(m => m.DirCalle)
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.NumeroExterior, Resource.OutdoorNumber, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.NumeroExterior, new { @class = "form-control required" })
+                    @Html.ValidationMessageFor(m => m.NumeroExterior)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.NumeroInterior, Resource.InteriorNumber, new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.NumeroInterior, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.NumeroInterior)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.CalleReferencia, Resource.ReferenceStreet, new { @class = "control-label" })
+                    @Html.TextBoxFor(m => m.CalleReferencia, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.CalleReferencia)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.DirCol, Resource.Colony, new { @class = "control-label requiredform" })
+                    @if (ComboColonias == null)
+                    {
+                        @Html.TextBoxFor(m => m.DirCol, new { @class = "form-control required" })
+                    }
+                    else
+                    {
+                        var reference = ComboColonias.FirstOrDefault();
+                        <select class="form-control comboBox required" name="DirCol" id="DirCol" required>
+                            <option value="">Seleccione una colonia</option>
+                            @foreach (var colonia in ComboColonias)
+                            {
+                                if (colonia.Selected)
+                                {
+                                    <option value="@colonia.Value" selected>@colonia.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@colonia.Value">@colonia.Text</option>
+                                }
+                            }
+                        </select>
+                    }
+                    @Html.ValidationMessageFor(m => m.DirCol)
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Telefono, Resource.Phone, new { @class = "control-label requiredform" })
+                    @*@Html.TextAreaFor(m => m.Telefono, 1, 1, new { @class = "form-control integer required", @type = "tel", @minlength = "10", @maxlength = "10", @required = "required", @onblur = "CheckIfExists(this)" })*@
+                    @Html.TextAreaFor(m => m.Telefono, 1, 1, new { @class = "form-control integer required", @type = "tel", @minlength = "10", @maxlength = "10", @required = "required" })
+                    @Html.ValidationMessageFor(m => m.Telefono)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group form-group-sm">
+                    @Html.LabelFor(m => m.Email, Resource.Email, new { @class = "control-label requiredform" })
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control required", @type = "email" })
+                    @Html.ValidationMessageFor(m => m.Email)
+                </div>
+            </div>
+        </div>
+
+        @if (Caller == "MetaMap")
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="alert alert-info">
+                        <p><strong>Dirección extraída mediante proceso automatizado</strong></p>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+<br />

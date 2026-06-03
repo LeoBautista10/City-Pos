@@ -1,0 +1,476 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.WarehouseVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Warehouse", new { Area = "Warehouses" });
+    string Action = ViewBag.Action;
+
+    IEnumerable<int> TypeProduct = new List<int>();
+    IEnumerable<int> RolesInCharge = new List<int>();
+    int StateId = 0;
+    int CityId = 0;
+    int WarehouseId = Model.Id??0;
+    int PlazaId = 0;
+    int SocioId = 0;
+
+    int PStateId = 0;
+    int PCityId = 0;
+
+    if (Model != null)
+    {
+       
+
+        if (Model.TypeProductIds != null)
+        {
+            TypeProduct = Model.TypeProductIds;
+        }
+        RolesInCharge = Model.WarehouseRolesInCharge ?? Model.WarehouseRolesInCharge;
+        StateId = Model.StateId ?? 0; ;
+        CityId = Model.CityId ?? 0;
+        PStateId = Model.PlazaStateId??0;
+        PCityId = Model.PlazaCityId ?? 0; ;
+        PlazaId = Model.PlazaId ?? 0; ;
+        SocioId = Model.Cre_SocioId ?? 0;
+        
+    }
+    }
+
+@using (Html.BeginForm(Action, "Warehouse", FormMethod.Post, new { id = "warehouseForm", Area = "Warehouses", @enctype = "multipart/form-data" }))
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Comlogistic)
+        @Html.HiddenFor(m => m.Id)
+
+    @Html.HiddenFor(m => m.JsonDevice)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.General
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Code, Resource.Code, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Code, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.Code)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Name, Resource.Name, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.Name)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.InitialReceipt, Resource.InitialReception, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.InitialReceipt, new { @class = "form-control text-right integer", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.InitialReceipt)
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.InitialLot, Resource.InitialLot, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.InitialLot, new { @class = "form-control text-right integer", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.InitialLot)
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.LimitCash, Resource.Limit + " " + Resource.Cash, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.LimitCash, new { @class = "form-control text-right integer", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.LimitCash)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.LimitEqCredential, Resource.Limit + " " + Resource.Devices, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.LimitEqCredential, new { @class = "form-control text-right integer", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.LimitEqCredential)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.POS_NextFolio, Resource.Next + " " + Resource.Folio, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.POS_NextFolio, new { @class = "form-control text-right integer", @readonly = "readonly", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.POS_NextFolio)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.AccountId, Resource.Account, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.AccountId, (IEnumerable<SelectListItem>)ViewBag.Account, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.AccountId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "" })
+                        @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.CustomerId)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.TypeWarehouseId, Resource.TypeWarehouse, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.TypeWarehouseId, (IEnumerable<SelectListItem>)ViewBag.TypeWarehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.TypeWarehouseId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.TypeProductIds, Resource.TypeProduct, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.TypeProductIds, (IEnumerable<SelectListItem>)ViewBag.TypeProduct, new { @class = "form-control comboBox", @multiple = "multiple" })
+                        @Html.ValidationMessageFor(a => a.TypeProductIds)
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Active, Resource.Active, new { @class = "requiredform" })
+                        @Html.CheckBoxFor(m => m.Active, new { @class = "form-control", @checked = "checked" })
+                        @Html.ValidationMessageFor(a => a.Active)
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SecondFiscalAddress, Resource.SecondFiscalAddress, new { @class = "requiredform" })
+                        @Html.CheckBoxFor(m => m.SecondFiscalAddress, new { @class = "form-control", @id = "SecondFiscalAddress" })
+                        @Html.ValidationMessageFor(a => a.SecondFiscalAddress)
+                    </div>
+                </div>
+
+                <div class="col-md-3" id="fiscalAddressContainer" style="display:none;">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Cat_FiscalAddressId, Resource.FiscalAddress, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.Cat_FiscalAddressId, (IEnumerable<SelectListItem>)ViewBag.FiscalAddress, Resource.Select + "...", new { @class = "form-control comboBox", @id = "Cat_FiscalAddressId" })
+                        @Html.ValidationMessageFor(a => a.Cat_FiscalAddressId)
+                    </div>
+                </div>
+
+
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.NoEDR, "Descartar en EDR ", new { @class = "requiredform" })
+                        @Html.CheckBoxFor(m => m.NoEDR, new { @class = "form-control", @checked = "checked" })
+                        @Html.ValidationMessageFor(a => a.NoEDR)
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.BranchOffice
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BranchTypeId, Resource.BranchType, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.BranchTypeId, (IEnumerable<SelectListItem>)ViewBag.BranchType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.BranchTypeId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BranchClassificationId, Resource.BranchClassification, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.BranchClassificationId, (IEnumerable<SelectListItem>)ViewBag.BranchClassification, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.BranchClassificationId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DivisionId, Resource.Division, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.DivisionId, (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.DivisionId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ZonaId, Resource.Zone, new { @class = "" })
+                        @Html.DropDownListFor(m => m.ZonaId, (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.ZonaId)
+                    </div>
+                </div>
+               
+              
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PlazaId, Resource.Plaza, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.PlazaId, (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.PlazaId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.TimeZoneId, "Zona horario", new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.TimeZoneId, (IEnumerable<SelectListItem>)ViewBag.TimeZone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.TimeZoneId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Cat_PriceListId, Resource.PriceList, new { @class = "requiredform" })
+                        @Html.TextBoxFor(a => a.PriceList, new { @class = "form-control disabled", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(a => a.Cat_PriceListId)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PLSpecialOffer, "Lista promociones", new { @class = "requiredform" })
+                        @Html.TextBoxFor(a => a.PLSpecialOffer, new { @class = "form-control ", @readonly = "readonly" })
+                        @Html.ValidationMessageFor(a => a.PLSpecialOffer)
+                    </div>
+                </div>
+
+
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ValueTaxesId, Resource.Tax, new { @class = "" })
+                        @Html.DropDownListFor(m => m.ValueTaxesId, (IEnumerable<SelectListItem>)ViewBag.ValueTaxes, Resource.Select , new { @class = "form-control comboBox" })
+                        @Html.ValidationMessageFor(a => a.ValueTaxesId)
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SalesWithin_Soriana, string.Format("{0} (Soriana)", Resource.Inside), new { @class = "" })
+                        @Html.CheckBoxFor(m => m.SalesWithin_Soriana, new { @class = "form-control", @checked = "checked" })
+                        @Html.ValidationMessageFor(a => a.SalesWithin_Soriana)
+                    </div>
+                </div>
+                <div class="col-md-2 divSorianaId">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SorianaId, string.Format("{0} Soriana", Resource.Identifier), new { @class = "" })
+                        @Html.TextBoxFor(m => m.SorianaId, new { @class = "form-control text-right ", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.SorianaId)
+                    </div>
+                </div>
+
+                <div class="col-md-1">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Limit_TAE, Resource.Limit + " TAE" , new { @class = "" })
+                        @Html.TextBoxFor(m => m.Limit_TAE, new { @class = "form-control text-right ", @type = "number" })
+                        @Html.ValidationMessageFor(a => a.Limit_TAE)
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>@Resource.Devices <button id="btnDevices" type="button" class="btn btn-success btn-xs float-right">@Resource.Add</button></h6>
+                    <div class="table-responsive">
+                        <table id="dtWarehouseDevice"
+                               data-unique-id="Cat_DeviceId_FK"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="ButtonSelectD"></th>
+                                    <th data-field="Id" data-visible="false">
+                                    <th data-field="Cat_DeviceId_FK" data-visible="false">
+                                    </th>
+                                    <th data-sortable="true" data-field="Device">
+                                        @Resource.Name
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6>@Resource.Financial <button id="btnFinancial" type="button" class="btn btn-success btn-xs float-right">@Resource.Add</button></h6>
+                    <div class="table-responsive">
+                        <table id="dtWarehouseFinancial" class="table table-striped table-bordered table-sm " >
+                            <thead>
+                                <tr style=" background: rgba(52,73,94,.94) !important; color: #ECF0F1 !important; text-align: center !important; border-left: 1px solid #dddddd;">
+                                    <th></th>
+                                    <th>
+                                        @Resource.Financial
+                                    </th>
+                                    <th>
+                                        @Resource.Crencial 
+                                    </th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Financial_keys != null)
+                                {
+                                    for (int i = 0; i < Model.Financial_keys.Count; i++)
+                                    {
+                                        <tr>
+                                            <td><button type="button" onclick="removeFinancialTr(this)" class="btn btn-outline-danger btn-xs"> @Resource.Delete</button></td>
+                                            <td>
+                                                @Html.HiddenFor(a=>Model.Financial_keys[i].Id)
+                                                @Html.HiddenFor(a=>Model.Financial_keys[i].Retail_FinancialKeyId, new { @class= "Retail_FinancialKeyId" })
+                                                @Html.HiddenFor(a=>Model.Financial_keys[i].Cat_FinancialId)
+                                                @Html.HiddenFor(a=>Model.Financial_keys[i].Credential)
+                                                @Html.DisplayTextFor(a=>Model.Financial_keys[i].Financial)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayTextFor(a => Model.Financial_keys[i].Credential)-@Html.DisplayTextFor(a => Model.Financial_keys[i].CredentialId)
+
+                                            </td>
+                                            @*
+                                            <td>
+                                               
+                                            </td>
+                                            <td>@FKeys.CredentialId</td>*@
+
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+
+    @Html.Partial("pvAddress")
+    <br />
+    <br />
+
+    @Html.Partial("pvCredit")
+    <br />
+
+
+}
+
+
+@* Agregar Dispositivo *@
+<div class="modal fade" id="MAddDevice" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.Devices</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.DeviceId, Resource.Devices, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.DeviceId, Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(a => a.DeviceId)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnSaveMDevice" type="button" class="btn btn-outline-success btn-xs">@Resource.Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* Agregar financiera *@
+<div class="modal fade" id="MAddFinancial" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 id="MAddFileTitle" class="modal-title no-margin no-padding">@Resource.Add @Resource.Financial</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            @Html.Label("FinancialId", Resource.Financial, new { @class = "requiredform" })
+                            @Html.DropDownList("FinancialId", (IEnumerable<SelectListItem>)ViewBag.Financial, Resource.Select, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessage("FinancialId")
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            @Html.Label("FinancialKeyId", "Credencial", new { @class = "requiredform" })
+                            @Html.DropDownList("FinancialKeyId", Enumerable.Empty<SelectListItem>(), Resource.Select, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessage("FinancialKeyId")
+
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="_btnSaveMFinancial" onclick="addFinancialTB()" type="button" class="btn btn-outline-success btn-xs">@Resource.Add</button>
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Warehouses/Warehouse.js?v=104"></script>
+    <script src="~/js/Areas/Warehouses/Branch.js?v=22"></script>
+    <script>
+        var dataValues = {
+            TypeProduct: JSON.parse('@Html.Raw(Json.Encode(TypeProduct))')
+            , StateId: '@StateId'
+            , CityId: '@CityId'
+            , PStateId: '@PStateId'
+            , PCityId: '@PCityId'
+            , PlazaId: '@PlazaId'
+            , WarehouseId: '@WarehouseId'
+            , Action: "@Action"
+            , RolesInCharge: JSON.parse("@Html.Raw(Json.Encode(RolesInCharge))")
+            , SocioId: '@SocioId'
+
+        };
+
+        var urls = {
+            GetStateForCountry: "@Url.Action("GetStateForCountry")"
+            ,GetCityForState: "@Url.Action("GetCityForState")"
+            , GetArticles: "@Url.Action("GetArticles")"
+            , GetPlazaForCity: "@Url.Action("GetPlazaForCity")"
+
+            , GetDevice: "@Url.Action("GetDevice")"
+            , GetFinances: "@Url.Action("GetFinances")"
+            , GetDataDevice: "@Url.Action("GetDataDevice")"
+            , GetDataFinances: "@Url.Action("GetDataFinances")"
+            , GetSociosForInversionista: "@Url.Action("GetSociosForInversionista")"
+            , GetSociosForConvenio: "@Url.Action("GetSociosForConvenio")"
+            , GetFinancialKeys: "@Url.Action("GetFinancialKeys")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , delete: "@Html.Raw(Resource.Delete)"
+        };
+    </script>
+}

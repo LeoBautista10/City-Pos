@@ -1,0 +1,128 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreFoliosAutorizacionVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Autorización de folios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+    //ViewBag.BtnNew = true;
+    //ViewBag.btnNewUrl = Url.Action("AddCustomer", "Bureau", new { Area = "Credit" });
+    //ViewBag.btnExitUrl = Url.Action("Contratos", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+    bool IsAdmin = false;
+    string Seconds = string.Empty;
+    int Interval = 0;
+    int Refresh = Interval * 1000;
+
+
+    if (ViewBag.IsAdmin != null)
+    {
+        IsAdmin = Convert.ToBoolean(ViewBag.IsAdmin);
+    }
+    if (IsAdmin)
+    {
+        Interval = Convert.ToInt32(ViewBag.Refresh);
+        Refresh = Interval * 1000;
+        Seconds = Interval.ToString() + "s";
+    }
+
+}
+
+@{
+    if (IsAdmin)
+    {
+        <style>
+    #countdown {
+        float: right;
+        top:2px;
+    }
+
+    #countdown-number {
+        color: white;
+        display: inline-block;
+        /*line-height: 40px;*/
+    }
+
+    svg {
+        position: absolute;
+        top: 2px;
+        right: 6px;
+        width: 40px;
+        height: 40px;
+        transform: rotateY(-180deg) rotateZ(-90deg);
+    }
+
+        svg circle {
+            stroke-dasharray: 113px;
+            stroke-dashoffset: 0px;
+            stroke-linecap: round;
+            stroke-width: 2px;
+            stroke: white;
+            fill: none;
+            animation: countdown @Seconds linear infinite forwards;
+        }
+
+    @@keyframes countdown {
+        from {
+            stroke-dashoffset: 113px;
+        }
+
+        to {
+            stroke-dashoffset: 0px;
+        }
+    }
+        </style>
+
+    }
+}
+
+
+
+@using (Html.BeginForm("Index", "Auth", FormMethod.Post, new { id = "frmAuth", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.Partial("pvFiltros")
+    @Html.Partial("pvIndex")
+
+}
+
+
+
+
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#frmAuth").submit();
+        });
+
+        @if (IsAdmin) {
+        <text>
+
+        var countdownNumberEl = document.getElementById('countdown-number');
+        var countdown = @Interval;
+
+        countdownNumberEl.textContent = countdown;
+
+        setInterval(function () {
+            countdown = --countdown <= 0 ? @Interval : countdown;
+
+            countdownNumberEl.textContent = countdown;
+        }, 1000);
+
+
+            setTimeout(function() {
+                $("#frmAuth").submit();
+            },@Refresh);
+        </text>
+        }
+
+
+    </script>
+}

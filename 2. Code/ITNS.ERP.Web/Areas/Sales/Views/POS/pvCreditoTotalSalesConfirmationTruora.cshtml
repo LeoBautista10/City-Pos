@@ -1,0 +1,397 @@
+﻿@using ITNS.ERP.Localization
+@model ITNS.ERP.Web.ViewModels.Sales.POS.POSVM
+@{
+    var SalesConfirmationInterval = 15000;
+    var SalesConfirmationProcessId = string.Empty;
+
+    var CreClienteId = 0;
+    if (ViewBag.CreClienteId != null)
+    {
+        CreClienteId = ViewBag.CreClienteId;
+    }
+
+    if (ViewBag.TruoraProcessId != null)
+    {
+        SalesConfirmationProcessId = ViewBag.TruoraProcessId;
+    }
+    if (ViewBag.SalesConfirmationInterval != null)
+    {
+        SalesConfirmationInterval = ViewBag.SalesConfirmationInterval * 1000;
+    }
+
+    var ModalName = "pvModalSelfieCierreVenta";
+    var ModalTitle = "Confirmación de venta";
+    var IsScrollable = false;
+    var AcceptBtnId = "btnConfirmarVenta";
+    var CloseBtnId = "btnCerrarModalQR";
+    var ModalScrollable = IsScrollable ? "modal-dialog-scrollable" : string.Empty;
+
+
+}
+
+
+
+<tr>
+    <td>
+
+        <h5>
+            Fotografía de cliente *
+        </h5>
+    </td>
+    <td>
+        <h4 class="text-success text-center" id="selfie-verificada" style="display:none;"></h4>
+
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnSelfieTruora" onclick="InicioRegistroTruora()">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="icon icon-tabler icons-tabler-outline icon-tabler-camera">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" />
+                <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+            </svg>
+
+            Tomar fotografía al cliente...
+
+        </button>
+
+        <div class="modal fade" id="@ModalName" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+            <div class="modal-dialog @ModalScrollable modal-dialog-centered modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">@ModalTitle</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <img src="data:image/png;base64, @ViewBag.TruoraQR" id="codigo-qr" style="width:280px!important; height:auto;" />
+                                </div>
+                                <ul id="InstruccionesRegistro">
+                                    <li>Use el dispositivo móvil para leer el código QR.</li>
+                                    <li>Sigas las instrucciones para tomar una fotografía del cliente para confirmar la compra.</li>
+                                    <li>Una vez terminado ese proceso, oprima el botón Continuar.</li>
+                                </ul>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-success btn-sm left" id="@AcceptBtnId">
+                                    Continuar
+                                </button>
+                                <button type="button" id="@CloseBtnId" class="btn btn-outline-warning btn-sm right" data-dismiss="modal">
+                                    @Resource.Exit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </td>
+</tr>
+
+
+<script>
+    function InicioRegistroTruora() {
+        $("#@ModalName").appendTo('body').modal('show');
+    }
+</script>
+
+
+<script>
+
+    var _isVideoAgreementValid = false;
+
+    function ParametrosVideo() {
+        CRE_POS_RequestData(null, "/Credit/CreditPOS/VideoAgreementParams", function (result) {
+            console.table(result);
+            _limite = result.Attempts;
+            _interval = result.Interval * 1000;
+        });
+    }
+
+    function CT_CambiarAccion_btnSave() {
+
+        $("#btnSave").off();
+        $("#btnSave").on("click", function () {
+            var _guardarDatos = true;
+
+            if (!CT_VerificarArchivosAuditoria() && !_isVideoAgreementValid) {
+                _guardarDatos = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "Todos los archivos de auditoría y la <strong>selfie</strong> son requeridos.",
+                    allowOutsideClick: false,
+                });
+                return;
+            }
+            if (!_isVideoAgreementValid) {
+                _guardarDatos = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "La <strong>selfie</strong> es requerida.",
+                    allowOutsideClick: false,
+                });
+                return;
+            }
+
+            if (!CT_VerificarArchivosAuditoria()) {
+                _guardarDatos = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "Todos los archivos de auditoría son requeridos.",
+                    allowOutsideClick: false,
+                });
+                return;
+            }
+            if (!_isVideoAgreementValid) {
+                _guardarDatos = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "La <strong>selfie</strong> es requerida.",
+                    allowOutsideClick: false,
+                });
+                return;
+            }
+
+            if (_guardarDatos) {
+
+                $('#btnSave').hide();
+                showLoading(labels.processing);
+                $('#POSForm :input').prop('disabled', false);
+                $('#POSForm').submit();
+
+                //Swal.fire({
+                //    icon: "success",
+                //    title: "Crédito Total",
+                //    html: "Validación correcta",
+                //    allowOutsideClick: false,
+                //    animation: false,
+                //});
+
+
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "Todos los archivos de auditoría y la <strong>selfie</strong> son requeridos.",
+                    allowOutsideClick: false,
+                    animation: false,
+                });
+            }
+        });
+
+    }
+
+    function CT_VerificarArchivosAuditoria() {
+        let result = true;
+        let auditFile = document.querySelectorAll('.auditFile');
+        for (var i = 0; i < auditFile.length; i++) {
+            if (auditFile[i].files.length == 0) {
+                result = false;
+            }
+        }
+        return result;
+    }
+
+</script>
+
+<script>
+
+    var _i = 0;
+    var _limite = 30;
+    var _verificationId = "";
+    var _interval = @SalesConfirmationInterval;
+    var _referencia = "@SalesConfirmationProcessId";
+
+    function porcentaje(n) {
+        var v = (n * 100);
+        if (v > 100) {
+            v = 100;
+        }
+        return parseFloat(v).toFixed(0) + "%";
+    }
+
+    function Validar() {
+        _isVideoAgreementValid = false;
+        if (_i > _limite) { ErrorValidacion(); return; }
+        _i++;
+        //showLoading("Verificando... " + porcentaje(_i / _limite));
+        showLoading("Verificando... ");
+        setTimeout(function () {
+            GetResultVerifications();
+        }, _interval);
+    }
+
+
+    async function CRE_POS_RequestData(formData, url, callback) {
+        const response = await fetch(url, {
+            method: "POST",
+            body: formData,
+        });
+        const result = await response.json();
+        callback(result);
+    }
+
+    function GetResultVerifications() {
+
+        _result = "";
+
+        const formData = new FormData();
+        formData.append("Id", "@SalesConfirmationProcessId");
+        CRE_POS_RequestData(formData, "/Credit/Eval/GetTruoraResult", function (result) {
+
+            if (result.EstatusVerificacion == null) {
+
+                SinDatos();
+
+            } else {
+
+                var _status = parseInt(result.EstatusVerificacion);
+
+                switch (_status) {
+
+                    case 1: // Pending
+
+                        SinDatos();
+
+                        break;
+
+                    case 2: // Success
+
+                        SelfieVerificada();
+
+
+                        break;
+
+                    case 3: // Failure
+
+                        ErrorValidacion();
+
+                        break;
+
+                    case 100: // Unknown
+
+                        ErrorDesconocido();
+
+                        break;
+
+                    default:
+
+                        SinDatos();
+
+                        break;
+
+                }
+
+
+            }
+
+        });
+
+
+
+
+}
+
+    function ErrorValidacion() {
+        _i = 100;
+        hideLoading();
+        Swal.fire({
+            icon: "error",
+            title: "Crédito Total",
+            html: "La validación de la fotografía no fue aprobada.",
+            allowOutsideClick: false,
+            confirmButtonColor: "red",
+            confirmButtonText: "OK",
+        }).then((result) => {
+            _i = 0;
+        });
+
+    }
+
+    function ErrorDesconocido() {
+    _i = 100;
+    hideLoading();
+    Swal.fire({
+        icon: "error",
+        title: "Crédito Total",
+        html: "Ocurrió un error en el servidor durante el proceso de validación.",
+        allowOutsideClick: false,
+        confirmButtonColor: "green",
+        confirmButtonText: "Continuar",
+    }).then((result) => {
+    });
+
+}
+
+    function SelfieVerificada() {
+        _i = 100;
+        hideLoading();
+        _isVideoAgreementValid = true;
+        $("#@ModalName").modal('hide');
+        Swal.fire({
+            icon: "success",
+            title: "Crédito Total",
+            html: "Validación correcta",
+            allowOutsideClick: false,
+            animation: false,
+        });
+        document.getElementById("btnSelfieTruora").style.display = 'none';
+        document.getElementById("selfie-verificada").style.display = 'block';
+        document.getElementById("selfie-verificada").innerHTML = " &#10004; Selfie verificada.";
+        GuardarSelfie();
+    }
+
+    function SinDatos() {
+        Validar();
+    }
+
+
+    function GuardarSelfie() {
+
+        const formData = new FormData();
+        formData.append("ClienteId", "@CreClienteId");
+        formData.append("ProcessId", "@SalesConfirmationProcessId");
+        CRE_POS_RequestData(formData, "/Credit/Customer/GetTruoraImages", function (result) {
+
+
+        });
+
+
+
+    }
+
+
+</script>
+
+
+
+
+
+<script>
+
+    setTimeout(function () {
+
+        ParametrosVideo();
+
+        $("#btnConfirmarVenta").on("click", function () {
+            Validar();
+        });
+
+        CT_CambiarAccion_btnSave();
+
+    }, 5000);
+
+
+
+</script>
+
+
+

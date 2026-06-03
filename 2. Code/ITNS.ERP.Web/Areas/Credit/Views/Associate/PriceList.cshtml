@@ -1,0 +1,148 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+@model  ITNS.ERP.Web.Areas.Credit.Controllers.AssociateController.ProductosPorSocio
+
+
+
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.Title = "Artículo Precio";
+    ViewBag.Breadcrumbs = ViewBag.Title;
+
+    ViewBag.btnSearch = true;
+
+
+    IEnumerable<SelectListItem> Socios = null;
+    if (ViewBag.Socios != null)
+    {
+        Socios = (IEnumerable<SelectListItem>)ViewBag.Socios;
+    }
+
+}
+
+<style>
+    #tabla-articulos {
+        border-collapse: collapse;
+        width: 750px;
+    }
+
+    td[colspan="6"] {
+        background-color: var(--light);
+    }
+
+
+
+    #tabla-articulos > tbody > tr > td:nth-child(1) {
+        width: 24px;
+        border: none !important;
+    }
+
+
+
+    .toggle {
+        cursor: pointer;
+    }
+
+        .toggle:before {
+            content: " \2BC8";
+            padding-right: 6px;
+        }
+
+        .toggle.clicked:before {
+            content: " \2BC6";
+        }
+
+    td {
+        padding: 5px 2px;
+        margin: 0;
+        border-bottom: solid 1px #ccc;
+    }
+</style>
+
+<div class="card mt-3 card-dropdown">
+    <div class="card-header bg-dark text-white">
+        @Resource.Filters
+    </div>
+    <div class="card-body">
+        @if (Socios != null)
+        {
+            <label class="form-label" for="socio">Socio</label>
+
+            using (Html.BeginForm("PriceList", "Associate", FormMethod.Post, new { id = "frmAssociate", Area = "Credit" }))
+            {
+
+
+                <select class="form-control comboBox required" name="Id" id="socio" required onchange="DisableSaveButton()">
+                    <option value="">Seleccione un socio</option>
+                    @foreach (var socio in Socios)
+                    {
+                        if (socio.Selected)
+                        {
+                            <option value="@socio.Value" selected>@socio.Text</option>
+                        }
+                        else
+                        {
+                            <option value="@socio.Value">@socio.Text</option>
+                        }
+                    }
+                </select>
+            }
+        }
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header bg-dark text-white">
+        @ViewBag.Title
+    </div>
+    <div class="card-body">
+        @if (Model == null)
+        {
+            <div class="alert alert-info text-center'">Sin información para mostrar.</div>
+        }
+        else
+        {
+            if (Socios != null)
+            {
+                @Html.Partial("pvPriceList", Model)
+
+            }
+        }
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+    <script>
+        function DisableSaveButton() {
+            $("#btnSave").prop("disabled", true);
+            $("#lista_articulos_socio").hide();
+        }
+        setTimeout(function () {
+            $("#btnSearch").on("click", function () {
+                showLoading("Procesando...");
+                $("#frmAssociate").submit();
+            })
+        }, 1000);
+    </script>
+
+
+    <script>
+        var toggles = document.querySelectorAll('.toggle');
+        if (toggles != undefined) {
+            for (var i = 0; i < toggles.length; i++) {
+                toggles[i].addEventListener('click', function () {
+                    this.classList.toggle('clicked');
+                    var root = (this.getAttribute('root'));
+                    var display = !this.classList.contains('clicked') ? "none" : "table-row";
+                    document.querySelectorAll("." + root).forEach(function (e) {
+                        e.style.display = display;
+                    })
+                });
+            }
+        }
+    </script>
+}

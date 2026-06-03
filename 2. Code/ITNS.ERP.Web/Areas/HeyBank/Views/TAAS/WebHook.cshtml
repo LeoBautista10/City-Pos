@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ITNS.ERP.Services.Credit.ViewModels.HeyBank.WebHooks.Queries.GetWebHookVM>
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "TAAS - WebHook";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Modules", "TAAS", new { Area = "HeyBanK" });
+    ViewBag.btnNewUrl = Url.Action("WebHookCreate", "TAAS", new { Area = "HeyBank" });}
+
+@using (Html.BeginForm("Index", "TAAS", FormMethod.Post, new { id = "TAASGetWebHook", Area = "HeyBank", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("_WebHook", Model);
+
+
+    @section Scripts {
+        <script>
+
+            var Yes = "@Html.Raw(Resource.Yes)";
+            var No = "@Html.Raw(Resource.No)";
+
+            $(function () {
+                $(".btn_WHDelete").on("click", function () {
+                    let WebHookId = $(this).data("id");
+                    var mensaje = "¿Estás seguro de que deseas eliminar el WebHook No. " + WebHookId + "?";
+                    Swal.fire({
+                        title: "TAAS - WebHook",
+                        text: mensaje,
+                        icon: "warning",
+                        showCancelButton: true,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        confirmButtonColor: 'green',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: Yes,
+                        cancelButtonText: No,
+                        reverseButtons: true,
+                        animation: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            FWebHookDelete(WebHookId);
+                        }
+
+                    });
+                });
+
+            });
+            function FWebHookDelete(WebHookId) {
+
+
+                let request = $.ajax({
+                    url: '@Url.Action("WebHookDelete", "TAAS", new { Area = "HeyBank" })',
+                    method: 'POST',
+                    cache: false,
+                    data: { Id: WebHookId},
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus) {
+                        document.location = '/HeyBank/TAAS/WebHook';
+                    } else {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "TAAS - WebHook",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });                    }
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    @Html.SwalError(Resource.AnUnexpectedError, "TAAS - WebHook");
+                });
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+             {
+               @Html.SwalError(@TempData["ErrorMessage"].ToString(), "TAAS - WebHook");
+
+             }
+
+        </script>
+    }
+}

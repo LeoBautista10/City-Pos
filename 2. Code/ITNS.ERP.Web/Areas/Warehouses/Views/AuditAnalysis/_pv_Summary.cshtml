@@ -1,0 +1,136 @@
+﻿
+
+@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+
+@using ITNS.ERP.Localization
+@{
+
+
+    string Action = "";
+    if (ViewBag.Action != null)
+    {
+        Action = ViewBag.Action;
+    }
+    int colspan = 4;
+    decimal TotalMultas = 0;
+}
+
+
+<table id="dtSummaryAudit"
+       class="table table-striped table-bordered table-sm ">
+    <thead class="thead-dark">
+        <tr>
+            <th data-sortable="true">
+                LINEA
+            </th>
+            <th data-sortable="true">
+                @Resource.Total @Resource.Pieces
+            </th>
+            <th data-sortable="true">
+                FALTANTE
+            </th>
+            <th data-sortable="true" data-sorter="priceSorter">
+                SOBRANTE
+            </th>
+            <th data-sortable="true" data-sorter="priceSorter">
+                DIFERENCIA
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.LstInventoryDifferenceVM != null)
+        {
+
+            for (int i = 0; i < Model.LstInventoryDifferenceVM.Where(a => a.CatMissingId == null).Count(); i++)
+            {
+                <tr>
+                    <td>
+                        @Html.HiddenFor(a => a.LstInventoryDifferenceVM[i].Id)
+                        @Html.HiddenFor(a => a.LstInventoryDifferenceVM[i].Group)
+                        @Html.DisplayFor(a => a.LstInventoryDifferenceVM[i].Group)
+                    </td>
+                    <td class="text-right">
+                        @Html.HiddenFor(a => a.LstInventoryDifferenceVM[i].CurrentQuantityInventory)
+                        @Html.DisplayFor(a => a.LstInventoryDifferenceVM[i].CurrentQuantityInventory)
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <div class="input-group-append">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            @Html.TextBoxFor(a => a.LstInventoryDifferenceVM[i].MissingMoney, string.Format("{0:0.00}", Model.LstInventoryDifferenceVM[i].MissingMoney), new { @class = "form-control  text-right numeric MissingOrSurplus MissingMoney" })
+                        </div>
+                        
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <div class="input-group-append">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            @Html.TextBoxFor(a => a.LstInventoryDifferenceVM[i].SpareMoney, string.Format("{0:0.00}", Model.LstInventoryDifferenceVM[i].SpareMoney), new { @class = "form-control  text-right numeric MissingOrSurplus SpareMoney" })
+                        </div>
+                        @*@Html.HiddenFor(a => a.LstInventoryDifferenceVM[i].SpareMoney)*@
+                        
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <div class="input-group-append">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            @Html.TextBoxFor(a => a.LstInventoryDifferenceVM[i].ToPay, string.Format("{0:0.00}", Model.LstInventoryDifferenceVM[i].ToPay), new { @class = "form-control  text-right numeric ToPay", @disabled="" })
+                        </div>
+
+                        
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+    <tfoot>
+        @if (Model != null && Model.LstInventoryDifferenceVM != null)
+        {
+            <tr>
+                <td colspan="@colspan" class="text-right"><strong>FALTANTE DE INVENTARIO :</strong></td>
+                <td class="text-right">
+                    <strong id="FaltanteInvetario_txt">
+                        @String.Format("${0:N2}", Model.LstInventoryDifferenceVM.Where(a => a.CatMissingId == null && a.ToPay<0)
+                                                                                                        .Sum(a => a.ToPay))
+                    </strong>
+                </td>
+            </tr>
+
+            if (Model.LstInventoryDifferenceVM.Any(a => a.CatMissingId != null))
+            {
+                foreach (var item in Model.LstInventoryDifferenceVM.Where(a => a.CatMissingId != null))
+                {
+                    <tr>
+                        <td colspan="@colspan" class="text-right"><strong>@item.missingLabel :</strong></td>
+                        <td class="text-right">
+                            <strong>
+                                @String.Format("${0:N2}", item.MissingMoney)
+                            </strong>
+                        </td>
+                    </tr>
+                }
+                 TotalMultas = Model.LstInventoryDifferenceVM.Where(a => a.CatMissingId != null)
+                                      .Sum(a => a.ToPay)??0;
+            }
+            <tr>
+                <td colspan="@colspan" class="text-right"><strong>DIRERENCIA A PAGAR :</strong></td>
+                <td class="text-right">
+                    <input type="hidden" id="TotalMultas" value="@TotalMultas"/>
+                    <strong id="diferenciaPagarTxt">
+                        @String.Format("${0:N2}", Model.LstInventoryDifferenceVM.Where(a=>a.ToPay<0).Sum(a => a.ToPay)+ TotalMultas)
+                    </strong>
+                </td>
+            </tr>
+        }
+    </tfoot>
+</table>
+
+
+
+
+
+
+

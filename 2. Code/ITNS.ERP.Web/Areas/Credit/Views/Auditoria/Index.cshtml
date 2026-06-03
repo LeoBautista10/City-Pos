@@ -1,0 +1,120 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.CreAuditoriaVM>
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Audit;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.btnBasic = true;
+
+    ViewBag.btnGenericUrl = Url.Action("Consultation", "Auditoria", new { Area = "Credit" });
+    ViewBag.btnBasicUrl = Url.Action("SendExcel", "Auditoria", new { Area = "Credit" });
+    ViewBag.btnNewUrl = Url.Action("Create", "Auditoria", new { Area = "Credit" });}
+
+@using (Html.BeginForm("Index", "Auditoria", FormMethod.Post, new { id = "FormAuditoria", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreAuditoria"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true" class="text-center">@Resource.Name Script</th>
+                                    <th data-sortable="true">@Resource.Name @Resource.Table</th>
+                                    <th data-sortable="true" class="text-center">@Resource.Type Script @Resource.Audit</th>
+                                    <th data-sortable="true" class="text-center">Campos</th>
+                                    <th data-sortable="true" class="text-center">Script SQL</th>
+                                    <th data-sortable="true" class="text-center">@Resource.CreatedDate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="widget-toolbar d-flex" role="menu">
+                                                <a href="@Url.Action("Edit", "Auditoria", new { ID = item.Id, Area = "Credit"}) " class="btn btn-sm btn-outline-warning btn-xs me-10" role="button" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                <a class="btn btn-sm btn-outline-danger btn-xs me-1" role="button" title="@Resource.Delete" onclick="if (confirm('@Resource.AreYouSureToDeleteThisInformation')) { window.location.href='@Url.Action("Delete", "Auditoria", new { ID = item.Id, Area = "Credit"})';}">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>@item.NameScript</td>
+                                        <td>@item.NameTable</td>
+                                        <td>@System.Text.RegularExpressions.Regex.Replace(item.TypeScript.ToString(), "(?<!^)([A-Z])", " $1")</td>
+                                        <td>@(item.Campos != null && item.Campos.Any() ? string.Join(",", item.Campos) : "")</td>
+                                        <td>@item.ScriptSQL</td>
+                                        <td>@item.CreateDate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @section Scripts {
+        <script>
+
+            var Consultation = "@Html.Raw(@Resource.Consultation)";
+            var sendExcel = "@Html.Raw(@Resource.Send + Resource.Excel)";
+
+            $(function () {
+
+                $("#btnGeneric")
+                    .html('<i class="fas fa-search"></i> ' + Consultation);
+
+                $("#btnBasic")
+                    .removeClass()
+                    .addClass("btn btn-outline-success btn-xs")
+                    .html('<i class="fas fa-file-excel"></i> ' + sendExcel);
+
+
+            });
+            function SwalError() {
+                @Html.SwalError(Resource.FailedToSendTheExcelFile, Resource.Audit);
+            }
+            function SwalSuccess() {
+                @Html.SwalSuccess(Resource.Excel + " " + Resource.Sent, Resource.Audit);
+            }
+
+            @if (ViewBag.Successfull == true)
+            {
+                <text>
+                     SwalSuccess();
+                </text>
+            }
+            @if (ViewBag.Successfull == false)
+            {
+                <text>
+                  SwalError();
+                </text>
+            }
+
+        </script>
+    }
+}

@@ -1,0 +1,202 @@
+﻿@model ITNS.ERP.Web.ViewModels.Warehouses.DocumentWarehouses.ReturnDocumentWarehouseVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool WarehouseInInventory = ViewBag.WarehouseInInventory;
+
+    if (!WarehouseInInventory)
+    {
+        ViewBag.BtnSave = true;
+    }
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("SupplyIndex", "DocumentWarehouses", new { Area = "Warehouses" });
+}
+
+@using (Html.BeginForm("Return", "DocumentWarehouses", FormMethod.Post, new { id = "DocumentWarehouseForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(a => a.DocumentWarehouseId)
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PrefixFolio, Resource.Folio, new { @class = "" })
+                        @Html.TextBoxFor(m => m.PrefixFolio, new { @class = "form-control", @readonly = true })
+                        @Html.HiddenFor(m => m.PrefixFolio)
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Created_User, Resource.User, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Created_User, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Created_Date, Resource.Date, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Created_Date, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Planning, Resource.Planning, new { @class = "" })
+                        @Html.TextBoxFor(m => m.Planning, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Information
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Location, Resource.Location, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Location, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.Location)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Department, Resource.Department, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Department, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.Department)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Warehouse, Resource.Warehouse, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Warehouse, new { @class = "form-control", @readonly = true })
+                        @Html.HiddenFor(m => m.WarehouseId)
+                        @Html.ValidationMessageFor(m => m.Warehouse)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Observations, Resource.Observations, new { @class = "" })
+                        @Html.TextAreaFor(m => m.Observations, 1, 1, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.Observations)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Articles
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div id="divOpenModal" class="col-md-4 no-display">
+                    <button type="button" id="btnOpenModal" class="btn btn-success" title="@Resource.Add">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtSupplyArticle" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>@Resource.Article</th>
+                                    <th>@Resource.Id</th>
+                                    <th>@Resource.Shelf</th>
+                                    <th>@Resource.Lot</th>
+                                    <th>@Resource.Requested</th>
+                                    <th>@Resource.Delivered</th>
+                                    <th>@Resource.Returned</th>
+                                    <th>@Resource.ForReturning</th>
+                                    <th>@Resource.ToReturn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    if (Model.Item != null)
+                                    {
+                                        for (int i = 0; i < Model.Item.Count; i++)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @Html.HiddenFor(a => a.Item[i].Id)
+                                                    @Html.HiddenFor(a => a.Item[i].Article)
+                                                    @Html.HiddenFor(a => a.Item[i].LotItemId)
+                                                    @Html.DisplayFor(a => a.Item[i].Article)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].LotItemFolio)
+                                                    @String.Format("{0:n0}", Model.Item[i].LotItemFolio)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Shelf)
+                                                    @Html.DisplayFor(a => a.Item[i].Shelf)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Lot)
+                                                    @String.Format("{0:n0}", Model.Item[i].Lot)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Quantity)
+                                                    @String.Format("{0:n6}", Model.Item[i].Quantity)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Delivered)
+                                                    @String.Format("{0:n6}", Model.Item[i].Delivered)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].Returned)
+                                                    @String.Format("{0:n6}", Model.Item[i].Returned)
+                                                </td>
+                                                <td class="text-right">
+                                                    @Html.HiddenFor(a => a.Item[i].ForReturning)
+                                                    @String.Format("{0:n6}", Model.Item[i].ForReturning)
+                                                </td>
+                                                <td>
+                                                    @Html.TextBoxFor(a => a.Item[i].ToReturn, new { @class = "form-control text-right numeric" })
+                                                    @Html.ValidationMessageFor(a => a.Item[i].ToReturn)
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#DocumentWarehouseForm").submit();
+        });
+
+        if ("@WarehouseInInventory"== "True") {
+            $('#DocumentWarehouseForm :input').prop('disabled', true);
+            alertModal("@Html.Raw(Resource.Error)", "@Html.Raw(Resource.WarehouseInventory)", 'fa fa-times-circle');
+        }
+    </script>
+}

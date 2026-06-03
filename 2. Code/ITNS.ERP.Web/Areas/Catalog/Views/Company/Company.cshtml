@@ -1,0 +1,356 @@
+﻿@model ITNS.ERP.Web.ViewModels.Catalog.CompanyVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Company", new { Area = "Catalog" });
+
+    string Action = ViewBag.Action;
+    IEnumerable<SelectListItem> Users = new List<SelectListItem>();
+    if (ViewBag.User != null)
+    {
+        Users = ViewBag.User;
+    }
+
+    IEnumerable<int> MTGroupIds = new List<int>();
+
+    IEnumerable<int> IndexPOStatuaId = new List<int>();
+    IEnumerable<int> IndexSAStatuaId = new List<int>();
+    int StateId = 0;
+    int CityId = 0;
+    int PT_StateId = 0;
+    int PT_CityId = 0;
+    int MP_StateId = 0;
+    int MP_CityId = 0;
+
+    string Tab1 = "show active";
+    string Tab2 = "";
+    string Tab3 = "";
+    string Tab4 = "";
+    string Tab5 = "";
+    string Tab6 = "";
+    string Tab7 = "";
+    string Tab8 = "";
+
+    switch (Model.TabNumber)
+    {
+        case 1:
+            Tab1 = "show active";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab5 = "";
+            Tab6 = "";
+            break;
+        case 2:
+            Tab1 = "";
+            Tab2 = "show active";
+            Tab3 = "";
+            Tab4 = "";
+            Tab5 = "";
+            Tab6 = "";
+            break;
+        case 3:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "show active";
+            Tab4 = "";
+            Tab5 = "";
+            Tab6 = "";
+            break;
+        case 4:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "show active";
+            Tab5 = "";
+            Tab6 = "";
+            break;
+        case 5:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab5 = "show active";
+            Tab6 = "";
+            break;
+        case 6:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab6 = "show active";
+            break;
+        case 7:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab7 = "show active";
+            break;
+        case 8:
+            Tab1 = "";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab7 = "";
+            Tab8 = "show active";
+            break;
+        default:
+            Tab1 = "show active";
+            Tab2 = "";
+            Tab3 = "";
+            Tab4 = "";
+            Tab5 = "";
+            Tab6 = "";
+            break;
+
+    }
+
+    if (Model != null)
+    {
+        if (Model.POS != null)
+        {
+            MTGroupIds = Model.POS.MTGroupId;
+        }
+
+        if (Model.SystemAlteration != null)
+        {
+            IndexPOStatuaId = Model.SystemAlteration.ListIndexPO_StatusId;
+            IndexSAStatuaId = Model.SystemAlteration.ListIndexSA_StatusId;
+        }
+        if (Model.StateId != null)
+        {
+            StateId = Model.StateId.Value;
+        }
+
+        if (Model.CityId != null)
+        {
+            CityId = Model.CityId.Value;
+        }
+
+        if (Model.Default != null)
+        {
+            if (Model.Default.PT_WHS_StateId != null)
+            {
+                PT_StateId = Model.Default.PT_WHS_StateId.Value;
+            }
+
+            if (Model.Default.PT_WHS_CityId != null)
+            {
+                PT_CityId = Model.Default.PT_WHS_CityId.Value;
+            }
+
+            if (Model.Default.PT_WHS_StateId != null)
+            {
+                MP_StateId = Model.Default.MP_WHS_StateId.Value;
+            }
+
+            if (Model.Default.PT_WHS_CityId != null)
+            {
+                MP_CityId = Model.Default.MP_WHS_CityId.Value;
+            }
+        }
+    }
+    }
+@section Styles {
+    <link href="~/Content/Plugins/colorpicker/bootstrap-colorpicker.css" rel="stylesheet" />
+    <style>
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .upload-container .btn {
+            border: 2px solid gray;
+            color: gray;
+            background-color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+}
+
+@using (Html.BeginForm(Action, "Company", FormMethod.Post, new { id = "companyForm", Area = "Cat", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    if (ViewBag.Action == "Edit")
+    {
+        @Html.HiddenFor(m => m.Id)
+        @Html.HiddenFor(m => m.TabNumber)
+    }
+
+    <div class="card">
+        <div class="card-body">
+            
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link @Tab1" id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                        @Resource.General
+                    </a>
+                </li>
+
+                @if (Action != "Create")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link  @Tab2" id="structure-tab" data-toggle="tab" href="#structure" role="tab" aria-controls="structure" aria-selected="false">
+                            @Resource.Structure
+                        </a>
+                    </li>
+                }
+
+                <li class="nav-item">
+                    <a class="nav-link  @Tab3" id="parameter-tab" data-toggle="tab" href="#parameter" role="tab" aria-controls="parameter" aria-selected="false">
+                        @Resource.Parameters
+                    </a>
+                </li>
+
+                @if (Action == "Create")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link  @Tab4" id="default-tab" data-toggle="tab" href="#default" role="tab" aria-controls="default" aria-selected="false">
+                            @Resource.Defaults
+                        </a>
+                    </li>
+                }
+
+                @if (Action != "Create")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link  @Tab5" id="ExtraField-tab" data-toggle="tab" href="#ExtraField" role="tab" aria-controls="ExtraField" aria-selected="false">
+                            @Resource.ExtraField
+                        </a>
+                    </li>
+                }
+                <li class="nav-item">
+                    <a class="nav-link  @Tab6" id="LogoImage-tab" data-toggle="tab" href="#LogoImage" role="tab" aria-controls="LogoImage" aria-selected="false">
+                        @Resource.LogoImage
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link  @Tab7" id="POS-tab" data-toggle="tab" href="#POS" role="tab" aria-controls="POS" aria-selected="false">
+                        POS
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link  @Tab8" id="CompanyColors-tab" data-toggle="tab" href="#CompanyColors" role="tab" aria-controls="CompanyColors" aria-selected="false">
+                        @Resource.CompanyColors
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+                <br />
+
+                <div class="tab-pane fade  @Tab1" id="general" role="tabpanel" aria-labelledby="general-tab">
+                    @Html.Partial("pvCard1")
+                    <br />
+                    @Html.Partial("pvAddress")
+                    <br />
+                    @Html.Partial("pvBillingInformation")
+
+                </div>
+
+                @if (Action != "Create")
+                {
+                    <div class="tab-pane fade  @Tab2" id="structure" role="tabpanel" aria-labelledby="structure-tab">
+                        @Html.Partial("pvCard2")
+                    </div>
+                }
+
+                <div class="tab-pane fade  @Tab3" id="parameter" role="tabpanel" aria-labelledby="parameter-tab">
+                    @Html.Partial("pvSystemAlteration")
+                    <br />
+                    @Html.Partial("pvStartFolio")
+                    <br />
+
+                    @if (Action != "Create")
+                    {
+                        @Html.Partial("pvAuthorizationRange")
+                    }
+                </div>
+
+                @if (Action == "Create")
+                {
+                    <div class="tab-pane fade  @Tab4" id="default" role="tabpanel" aria-labelledby="default-tab">
+                        @Html.Partial("pvDefault")
+                    </div>
+                }
+
+                @if (Action != "Create")
+                {
+                    <div class="tab-pane fade  @Tab5" id="ExtraField" role="tabpanel" aria-labelledby="ExtraField-tab">
+                        @Html.Partial("pvExtraField")
+                    </div>
+                }
+                <div class="tab-pane fade  @Tab6" id="LogoImage" role="tabpanel" aria-labelledby="LogoImage-tab">
+                    @Html.Partial("pvLogo")
+                </div>
+                <div class="tab-pane fade  @Tab7" id="POS" role="tabpanel" aria-labelledby="POS-tab">
+                    @Html.Partial("pvPOS")
+                </div>
+                <div class="tab-pane fade  @Tab8" id="CompanyColors" role="tabpanel" aria-labelledby="CompanyColors-tab">
+                    @Html.Partial("pvCompanyColors")
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvCompanyStructureModal")
+
+@section Scripts {
+    <script src="~/js/Areas/Catalog/Company.js?v=143"></script>
+    <script src="~/Content/Plugins/colorpicker/bootstrap-colorpicker.js"></script> 
+    <script>
+        var dataValues = {
+        Users: JSON.parse('@Html.Raw(Json.Encode(Users))')
+            ,StateId: '@StateId'
+            ,CityId: '@CityId'
+            ,PT_StateId: '@PT_StateId'
+            ,PT_CityId: '@PT_CityId'
+            ,MP_StateId: '@MP_StateId'
+            ,MP_CityId: '@MP_CityId'
+            ,Action: "@Action"
+            , MTGroupIds: '@Html.Raw(Json.Encode(MTGroupIds))'
+            , IndexPOStatuaId: '@Html.Raw(Json.Encode(IndexPOStatuaId))'
+            , IndexSAStatuaId: '@Html.Raw(Json.Encode(IndexSAStatuaId))'
+        };
+
+        var urls = {
+        GetStateForCountry: "@Url.Action("GetStateForCountry")"
+            ,GetCityForState: "@Url.Action("GetCityForState")"
+            , AddExtraField: "@Url.Action("AddExtraField")"
+        };
+
+        var labels = {
+        select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+        $('.divColorpicker').colorpicker({
+            format: 'auto'
+        });
+    </script>
+} 

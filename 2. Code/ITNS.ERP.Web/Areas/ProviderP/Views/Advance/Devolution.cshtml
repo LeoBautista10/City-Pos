@@ -1,0 +1,130 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CXPFilterVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Devolution + " " + Resource.Advance;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Advance", new { Area = "ProviderP" });
+}
+
+@using (Html.BeginForm("Devolution", "Advance", FormMethod.Post, new { id = "bankTransactionForm", Area = "ProviderP" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(h => h.Id)
+    @Html.HiddenFor(h => h.Warranty)
+    @Html.HiddenFor(h => h.BKT.TypeTransactionId)
+    <div id="BankTran" class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.BankTran
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+                    <span id="GralVal" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                        @Html.DropDownListFor(m => m.BKT.BankId, (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                        @Html.ValidationMessageFor(m => m.BKT.BankId)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.Concept, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.BKT.Concept)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Reference)
+                        @Html.TextBoxFor(m => m.BKT.BankReferent, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.BKT.BankReferent)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Bank</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.BKT.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.BKT.DateBank)
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.ExchangeRate, new { @class = "form-control numeric", @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.BKT.ExchangeRate)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Total, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.BKT.Deposit, new { @class = "form-control numeric", @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.BKT.Deposit)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section Scripts {
+    <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+            };
+        $('#btnSave').click(save);
+
+        function save() {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        $('#BKT_DateBank , #BKT_BankId').change(function () {
+                showLoading(labels.processing);
+                var model = {
+                    Date: $("#BKT_DateBank").val()
+                    , BankId: $("#BKT_BankId").val()
+                    , BankDesId: $("#BKT_BankId").val()
+                };
+            var request = $.ajax({
+                   url: "@Url.Action("GetTC", "Bank", new { Area="Bank"})"
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+                request.done(function (data) {
+                    $("#BKT_ExchangeRate").val(data);
+                    hideLoading();
+                });
+                request.fail(function (jqXHR, textStatus) {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                });
+        });
+    </script>
+}
+

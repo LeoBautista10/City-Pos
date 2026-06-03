@@ -1,0 +1,146 @@
+﻿@using ITNS.ERP.Localization
+
+@* Conciliacion de Pagos. *@
+<div class="modal fade" id="MAddTrans" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Conciliate @Resource.Payment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="InvoiceId" />
+                <input type="hidden" id="ToPayInvoice" />
+                <div class="row">
+                    <div class="col-12">
+                        <span id="GralVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Bank, new { @class = "requiredform" })
+                            @Html.DropDownList("BankId", Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                            <span id="BankIdVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.TransactionType, new { @class = "requiredform" })
+                            @Html.DropDownList("TypeTransactionId", (IEnumerable<SelectListItem>)ViewBag.TypeTransaction, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            <span id="TypeTransactionIdVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Concept, new { @class = "requiredform" })
+                            @Html.TextBox("Concept", "", new { @class = "form-control" })
+                            <span id="ConceptVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Reference, new { @class = "requiredform" })
+                            @Html.TextBox("BankReferent", "", new { @class = "form-control" })
+                            <span id="BankReferentVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row"> 
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                            @Html.TextBox("ExchangeRate", "", new { @class = "form-control", @readonly = true })
+                            <span id="ExchangeRateVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Subtotal, new { @class = "requiredform" })
+                            @Html.TextBox("Deposit", "", new { @class = "form-control numeric", @type = "number", @step = "0.01"})
+                            <span id="DepositVal" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label(Resource.Total, new { @class = "requiredform" })
+                            @Html.TextBox("Total", "", new { @class = "form-control numeric", @type = "number", @step = "0.01", @readonly = true })
+                            <span id="TotalVal" class="field-validation-error"></span>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button id="btnSaveConcilation" type="button" class="btn btn-success btn-xs left">@Resource.Save</button>
+                <button type="button" class="btn btn-danger btn-xs left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Conciliacion de Pagos. *@
+<div class="modal fade" id="MAShearTrans" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <input type="hidden" id="ConAmount" />
+                <input type="hidden" id="ConInvoiceID" />
+                <h5 class="modal-title no-margin no-padding">Conciliar Pago</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dtBankTransaction"
+                                   data-show-export="true"
+                                   data-row-style="rowStyle"
+                                   data-toggle="table"
+                                   data-click-to-select="true"
+                                   data-select-item-name="state"
+                                   data-search="true"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-formatter="ButtonSelect">
+                                        </th>
+                                        <th data-sortable="true" data-field="Folio">
+                                            @Resource.Folio
+                                        </th>
+                                        <th data-sortable="true" data-field="TypeTransactionName">
+                                            @Resource.TypeOperation
+                                        </th>
+                                        <th data-sortable="true" data-field="BankReferent">
+                                            @Resource.Reference
+                                        </th>
+                                        <th data-sortable="true" data-field="DateTransaction">
+                                            @Resource.MovementDay
+                                        </th>
+                                        <th data-sortable="true" data-field="Concept">
+                                            @Resource.Concept
+                                        </th>
+                                        <th data-sortable="true" data-field="Text_Withdraw" data-align="right">
+                                            @Resource.Amount3
+                                        </th>
+                                        <th data-sortable="true" data-field="Text_Amount" data-align="right">
+                                            @Resource.Available2
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-danger btn-xs left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+ 

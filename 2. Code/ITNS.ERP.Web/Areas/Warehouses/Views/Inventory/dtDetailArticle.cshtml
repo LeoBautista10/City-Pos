@@ -1,0 +1,217 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.WarehouseLotVM>
+@using ITNS.ERP.Localization
+@{
+    string Action = ViewBag.Action;
+    bool ExpireDate = false;
+    if (Model != null)
+    {
+        ExpireDate = Model.FirstOrDefault().Expires;
+    }
+}
+
+@if (Model != null && Model.Count() > 0)
+{
+    <table id="dtArticleDetail"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtArticleDetail"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable">
+        <thead>
+            <tr>
+                @if (Action == "IndexAdjust")
+                {
+                    <th width="4%"></th>
+                }
+
+                <th width="5%" data-sortable="true">
+                    @Resource.Id
+                </th>
+
+                <th width="5%" data-sortable="true">
+                    @Resource.Lot
+                </th>
+                <th width="5%" data-sortable="true">
+                    @Resource.Serie
+                </th>
+                <th width="5%" data-sortable="true">
+                    @Resource.Shelf
+                </th>
+                <th width="5%" data-sortable="true" data-halign="center" data-align="center">
+                    @Resource.Temporary
+                    <br />
+                    @Resource.Import
+                </th>
+                <th width="5%" data-sortable="true" data-halign="center" data-align="center">
+                    @Resource.Integration
+                    <br />
+                    @Resource.Complete
+                </th>
+                @if (ExpireDate)
+                {
+                    <th data-sortable="true">
+                        @Resource.ExpirationDate
+                    </th>
+                }
+                <th data-sortable="true">
+                    @Resource.Initial
+                </th>
+                <th data-sortable="true">
+                    @Resource.Balance
+                </th>
+                <th data-sortable="true">
+                    @Resource.Reserved
+                </th>
+                <th data-sortable="true">
+                    @Resource.Total
+                    <br />
+                    @Resource.Quantity
+                </th>
+                <th data-sortable="true">
+                    @Resource.Unitary
+                    <br />
+                    @Resource.Cost
+                </th>
+                <th data-sortable="true">
+                    @Resource.Subtotal
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+            <tr>
+                @if (Action == "IndexAdjust")
+                {
+                    <td>
+                        <button type="button" class="btn btn-outline-success btn-xs" onclick="openModalAdjust('@item.Article.Replace("'","\"")', '@item.ArticleId', '@item.WarehouseId', '@item.LotItemId', '@item.Quantity', '@item.CurrentQuantity','@item.Json_Lst_LotItemId')" title="@Resource.Adjust">
+                            <i class="fas fa-clipboard-check"></i>
+                        </button>
+                    </td>
+                }
+
+                <td class="text-right">
+                    @item.Folio
+                </td>
+
+                <td class="text-right">
+                    @item.Lot
+                </td>
+                <td class="text-right">
+                    @item.NoSerie
+                </td>
+                <td>
+                    @item.Shelf
+                </td>
+                <td class="text-center">
+                    @Html.DisplayFor(m => item.TemporaryImport)
+                </td>
+                <td class="text-center">
+                    @Html.DisplayFor(m => item.IntegratedCost)
+                </td>
+                @if (ExpireDate)
+                {
+                    <td>
+                        @string.Format("{0: yyyy-MM-dd}", item.ExpireDate)
+                    </td>
+                }
+                <td class="text-right">
+                    @item.Quantity
+                </td>
+                <td class="text-right">
+                    @item.CurrentQuantity
+                </td>
+                <td class="text-right">
+                    @item.Reserved
+                </td>
+                <td class="text-right">
+                    @item.TotalCurrentQuantity
+                </td>
+                <td class="text-right">
+                    @string.Format("{0:c6}", item.UnitCost)
+                </td>
+                <td class="text-right">
+                    @string.Format("{0:c6}", item.Subtotal)
+                </td>
+            </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                @if (ExpireDate)
+                {
+                    if (Action == "IndexAdjust")
+                    {
+                        <th class="text-right" colspan="7">
+                            <strong>
+                                @Resource.Total
+                            </strong>
+                        </th>
+                    }
+                    else
+                    {
+                        <th class="text-right" colspan="6">
+                            <strong>
+                                @Resource.Total
+                            </strong>
+                        </th>
+                    }
+
+                }
+                else
+                {
+                    if (Action == "IndexAdjust")
+                    {
+                        <th class="text-right" colspan="7">
+                            <strong>
+                                @Resource.Total
+                            </strong>
+                        </th>
+                    }
+                    else
+                    {
+                        <th class="text-right" colspan="6">
+                            <strong>
+                                @Resource.Total
+                            </strong>
+                        </th>
+                    }
+                }
+                <th class="text-right">
+                    <strong>
+                        @string.Format("{0:n6}", Model.Sum(a => a.Quantity))
+                    </strong>
+                </th>
+                <th class="text-right">
+                    <strong>
+                        @string.Format("{0:n6}", Model.Sum(a => a.CurrentQuantity))
+                    </strong>
+                </th>
+                <th class="text-right">
+                    <strong>
+                        @string.Format("{0:n6}", Model.Sum(a => a.Reserved))
+                    </strong>
+                </th>
+                <th class="text-right">
+                    <strong>
+                        @string.Format("{0:n6}", Model.Sum(a => a.TotalCurrentQuantity))
+                    </strong>
+                </th>
+                <th></th>
+                <th class="text-right">
+                    <strong>
+                        @string.Format("{0:c6}", Model.Sum(a => a.Subtotal))
+                    </strong>
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+}

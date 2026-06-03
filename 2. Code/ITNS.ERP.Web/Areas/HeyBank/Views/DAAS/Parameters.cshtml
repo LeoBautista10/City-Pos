@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.HeyBank.ParametersVM>
+@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "DAAS - " + Resource.Parameters;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.BtnNew = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Modules", "DAAS", new { Area = "HeyBanK" });
+    ViewBag.btnNewUrl = Url.Action("ParametersCreate", "DAAS", new { Area = "HeyBank" });}
+
+@using (Html.BeginForm("Index", "DAAS", FormMethod.Post, new { id = "DAASParameters", Area = "HeyBank", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.Partial("_Parameters", Model);
+
+
+    @section Scripts {
+        <script>
+
+            var Yes = "@Html.Raw(Resource.Yes)";
+            var No = "@Html.Raw(Resource.No)";
+
+            $(function () {
+                $(".btn_PDelete").on("click", function () {
+                    let ParameterId = $(this).data("id");
+                    var mensaje = "¿Estás seguro de que deseas eliminar el Parametro?";
+                    Swal.fire({
+                        title: "DAAS - Parámetros",
+                        text: mensaje,
+                        icon: "warning",
+                        showCancelButton: true,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        confirmButtonColor: 'green',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: Yes,
+                        cancelButtonText: No,
+                        reverseButtons: true,
+                        animation: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            FParameterDelete(ParameterId);
+                        }
+
+                    });
+                });
+
+            });
+            function FParameterDelete(ParameterId) {
+
+
+                let request = $.ajax({
+                    url: '@Url.Action("ParametersDelete", "DAAS", new { Area = "HeyBank" })',
+                    method: 'POST',
+                    cache: false,
+                    data: { Id: ParameterId},
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus) {
+                        document.location = '/HeyBank/DAAS/Parameters';
+                    } else {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "DAAS - Parámetros",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });                    }
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    @Html.SwalError(Resource.AnUnexpectedError, "DAAS - " + Resource.Parameters);
+                });
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+             {
+               @Html.SwalError(@TempData["ErrorMessage"].ToString(), "DAAS - " + Resource.Parameters);
+
+             }
+
+        </script>
+    }
+}

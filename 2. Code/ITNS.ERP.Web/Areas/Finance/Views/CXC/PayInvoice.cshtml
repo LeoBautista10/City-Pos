@@ -1,0 +1,400 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.CXCVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.AccountsReceivable;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    string Color = "";
+    string Exchange = "1";
+    int CurrencyId = 0;
+    int CustomerId = 0;
+    int Qty = 0;
+    if (Model != null)
+    {
+        CurrencyId = Model.First().CurrencyId.Value;
+        CustomerId = Model.First().CustomerId;
+        Exchange = ViewBag.Exchange+"";
+        Qty = Model.Count();
+    }
+}
+<style>
+ 
+</style>
+
+@using (Html.BeginForm("Index", "CXC", FormMethod.Post, new { id = "CXCForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true) 
+    @Html.Hidden("CurrencyId", CurrencyId)
+    @Html.Hidden("CustomerId", CustomerId)
+
+    <div class="card"> 
+        <div class="card-header text-white bg-dark">
+            @Resource.Invoice
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoiceP" 
+                               data-row-style="rowStyle"
+                               data-toggle="table"  
+                               data-show-footer="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="CurrencyId" data-visible="false"></th>
+                                    <th data-field="InvoiceId" data-visible="false"></th>
+                                    <th data-field="ToPay" data-visible="false"></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                       @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th data-sortable="true" data-footer-Formatter="totalTextFormatter">
+                                        @Resource.CollectionDate
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Amount
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatterTotal">
+                                        @Resource.ToPayAmount
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-align="right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-align="right" data-footer-Formatter="sumFormatter">
+                                        @Resource.Amount
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>@item.CurrencyId</td>
+                                    <td>@item.InvoiceId</td>
+                                    <td>@item.ToPay</td>
+                                    <td>
+                                        @switch (item.StatusID)
+                                        {
+                                            case 1:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 2:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-info";
+                                                break;
+                                            case 5:
+                                                Color = "badge-success";
+                                                break;
+                                            case 6:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 7:
+                                                Color = "badge-info";
+                                                break;
+                                        }
+                                        <h6 class="no-margin no-padding">
+                                            <span class="badge @Color">@item.Status</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("DetailEXT", "Invoices", new { Id=item.InvoiceId, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                            @item.FolioInvoice
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @item.Customer
+                                    </td>
+                                    <td>
+                                        @item.PaymentDate
+                                    </td>
+                                    <td>
+                                        @item.LimitPaymentDate.ToShortDateString()
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Total)
+                                    </td>
+                                    <td class="text-right">
+                                        <input class="form-control text-right CapTopPay" id="Amount_@item.InvoiceId" name="Amount" type="number" value="@item.ToPay" data-Amount="@item.Amount">
+                                        @*@string.Format("{0:c4}", item.Amount)*@
+                                    </td>
+                                    <td>
+                                        @item.Currency
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                    </td>
+                                    <td class="text-right">@string.Format("{0:c4}", item.AmountER)</td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div> 
+                </div>
+            </div> 
+        </div>
+    </div>
+
+    <div claas="row"> 
+         <div class="col-md-6">
+             <div class="form-group form-group-sm">
+                 <br />
+                 <div class="RadioCheckboxStyle">
+                     <div class="radio">
+                         @Html.RadioButton("typePay", 0, new { id = "typePay_0", @checked= "checked" })
+                         <label for="typePay_0">@Resource.BankTran</label>
+                         @if (Qty == 1)
+                         {
+                             @Html.RadioButton("typePay", 1, new { id = "typePay_1" })
+                             <label for="typePay_1">@Resource.Advance</label>
+                             @Html.RadioButton("typePay", 2, new { id = "typePay_2" })
+                             <label for="typePay_2">@Resource.CreditNote</label>
+                         }
+                     </div>
+                 </div>
+             </div>
+         </div>
+    </div>
+
+    <div id="BankTran" class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.BankTran
+        </div>
+        <div class="card-body"> 
+            <div class="row">
+                <div class="col-12">
+                    <span id="GralVal" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.WayToPay, new { @class = "requiredform" })
+                        @Html.DropDownList("WayToPayId", (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        <span id="BankIdVal" class="field-validation-error"></span>
+                    </div>
+                </div> 
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Bank +" " +Resource.Account, new { @class = "requiredform" })
+                        @Html.DropDownList("BankId", Enumerable.Empty<SelectListItem>(), Resource.Select + "...", new { @class = "form-control comboBox" })
+                        <span id="BankIdVal" class="field-validation-error"></span>
+                    </div>
+                </div> 
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBox("Concept", "", new { @class = "form-control" })
+                        <span id="ConceptVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.Reference)
+                        @Html.TextBox("BankReferent", "", new { @class = "form-control", @maxlength = "50" })
+                        <span id="BankReferentVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.OperationNumber)
+                        @Html.TextBox("OperationNumber", "", new { @class = "form-control" })
+                        <span id="OperationNumberVal" class="field-validation-error"></span>
+                    </div>
+                </div> 
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.DateOfBank</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateBank",DateTime.Now, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <span id="DateBankVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.ExchangeRate, new { @class = "requiredform" })
+                        @Html.TextBox("ExchangeRate", Exchange, new { @class = "form-control", @type = "number", @step = "0.01" })
+                        <span id="ExchangeRateVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label(Resource.ToPayAmount, new { @class = "requiredform" })
+                        @if (Model != null && Model.Count() != 0)
+                        {
+                            if (Model.Select(s => s.CurrencyId).Distinct().Count() > 1)
+                            {
+                                @Html.TextBox("Deposit", "", new { @class = "form-control numeric", @type = "number", @step = "0.01" })
+                            }
+                            else
+                            {
+                                @Html.TextBox("Deposit", "", new { @class = "form-control numeric", @type = "number", @step = "0.01", @readonly = true })
+                            }
+                        }
+                        <span id="DepositVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="Advance" class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Advance
+        </div>
+        <div class="card-body">
+        <div class="row"> 
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Label(Resource.Total, new { @class = "requiredform" })
+                    @Html.TextBox("TotalA", "", new { @class = "form-control ", @type = "number", @step = "0.01" })
+                    <span id="TotalAVal" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+            <table id="dtAdvance"
+                   data-show-export="true"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-search="true" 
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th data-field="Id" data-visible="false"></th>
+                        <th data-radio="true" data-field="Select"></th>  
+                        <th data-field="Status">@Resource.Status</th>
+                        <th data-field="UUID"> UUID</th>
+                        <th data-field="FolioNomenclature">
+                            @Resource.Folio
+                        </th> 
+                        <th data-field="Customer">
+                            @Resource.Customer
+                        </th>
+                        <th data-field="Created_Date">
+                            @Resource.BillingDate
+                        </th>
+                        <th data-field="Currency">
+                            @Resource.Currency
+                        </th>
+                        <th data-field="ExchangeRate" class="text-right">
+                            @Resource.ExchangeRate
+                        </th>
+                        <th data-field="Total" class="text-right">
+                            @Resource.Amount
+                        </th>
+                        <th data-field="AmounMNX" class="text-right">
+                            @Resource.Amount MNX
+                        </th> 
+                    </tr>
+                </thead>
+                <tbody> 
+                </tbody>
+            </table> 
+        </div>
+    </div>
+
+    <div id="CreditNote" class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.CreditNote
+        </div>
+        <div class="card-body">
+            <table id="dtCreditNT"
+                   data-show-export="true"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-search="true"
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th data-field="Id" data-visible="false"></th>
+                        <th data-radio="true" data-field="Select"></th>
+                        <th data-field="Status">@Resource.Status</th>
+                        <th data-field="UUID"> UUID</th>
+                        <th data-field="FolioNomenclature">
+                            @Resource.Folio
+                        </th>
+                        <th data-field="Customer">
+                            @Resource.Customer
+                        </th>
+                        <th data-field="Created_Date">
+                            @Resource.BillingDate
+                        </th>
+                        <th data-field="Currency">
+                            @Resource.Currency
+                        </th>
+                        <th data-field="ExchangeRate" class="text-right">
+                            @Resource.ExchangeRate
+                        </th>
+                        <th data-field="ToPay" class="text-right">
+                            @Resource.Amount
+                        </th>
+                        <th data-field="AmounMNX" class="text-right">
+                            @Resource.Amount MNX
+                        </th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+} 
+
+@section Scripts {
+ <script src="~/js/Areas/Finance/PayInvoice.js?v=104"></script>
+ <script>
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , Cancel: "@Html.Raw(Resource.Cancel)"
+            , SelectFacture:"@Html.Raw(Resource.SelectFacture)"
+        };
+        var urls =
+            {
+                GetBanks: "@Url.Action("GetBanks")",
+                ConcilationInvoiceClient: "@Url.Action("ConcilationInvoiceClient")",
+                PayInvoice: "@Url.Action("PayInvoice")",
+                Conciliation: "@Url.Action("ConcilationC")",
+                GetAdvance: "@Url.Action("GetAdvance")",
+                GetCreditNote: "@Url.Action("GetCreditNote")",
+                SaveAssigned: "@Url.Action("SaveAssigned","Advance")",
+                SaveNC: "@Url.Action("SaveNC")",
+                GetTC:"@Url.Action("GetTC")"
+            };
+ </script>
+}

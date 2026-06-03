@@ -1,0 +1,112 @@
+﻿@model  List<ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Configuration;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    List<ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM> Operacion = (List<ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM>)ViewBag.Operacion;
+
+    ViewBag.btnSave = true;
+}
+
+<style>
+    select {
+        padding: 6px 4px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="row">
+    <div class="col">
+    </div>
+</div>
+
+<div class="card mt-3 mt-3">
+    <div class="card-header text-white bg-dark">
+        Parámetros de operación
+    </div>
+    <div class="card-body">
+
+        <form action="/Credit/Config/ActualizarParametros" method="post" id="frmOperacion">
+            @Html.AntiForgeryToken()
+
+            <table>
+                @foreach (var item in Operacion)
+                {
+                    var ControlName = item.Categoria + "." + item.Nombre;
+                    <tr style="border-bottom:solid 1px #ccc;">
+                        <td style="width: 300px; vertical-align: top; padding-top: 15px;">
+                            <label for="@ControlName" class="control-label">@Html.Raw(item.Descripcion.Replace("(", "<br/>("))</label>
+                        </td>
+                        <td style="max-width:200px !important; padding-top:10px;">
+
+                            @switch (item.Tipo)
+                            {
+                                case "select":
+                                    @ComboTemplate(item)
+                                    break;
+                                default:
+                                    if (item.Valor.Length > 1)
+                                    {
+                                        var IsChecked = item.Valor == "True" ? "checked" : string.Empty;
+                                        @Html.CheckBox(ControlName, item.Valor == "True", new { @class = "form-control custom-switch" })
+                                    }
+                                    else
+                                    {
+                                        <input type="text" style="width:40px; padding:15px; margin-left:10px; margin-bottom:20px;" class="form-control integer text-right text-end" name="@ControlName" value="@item.Valor" />
+                                    }
+                                    break;
+                            }
+
+                        </td>
+                    </tr>
+                }
+
+            </table>
+
+        </form>
+
+
+    </div>
+</div>
+
+@helper ComboTemplate(ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM item, int? Selected = 0)
+{
+
+//Ejemplo de uso
+//Proveedor de datos biométricos (0 - MetaMap, 1 - Truora)
+var Valor = item.Valor; // 1
+var Descripcion = item.Descripcion; //Proveedor de datos biométricos (0 - MetaMap, 1 - Truora)
+var a = Descripcion.Split('('); // 0 - MetaMap, 1 - Truora)
+var b = a[1].Trim().Replace(")", string.Empty); // 0 - MetaMap, 1 - Truora
+var c = b.Split(','); // [0] 0 - MetaMap [1] 1 - Truora
+
+var ControlName = item.Categoria + "." + item.Nombre;
+
+    <select name="@ControlName">
+        @for(var i = 0; i < c.Count(); i++)
+        {
+            var d = c[i].Trim().Split('-');
+            var optionValue = d[0].Trim();
+            var optionLabel = d[0].Trim() + " | " + d[1].Trim();
+            string selected = Valor == optionValue ? "selected" : "";
+            <option @selected value="@optionValue">@optionLabel</option>
+        }
+    </select>
+}
+
+
+@section Scripts{
+    <script src="https://eldoc.dev/components/custom-switch/for-itns-erp/v1.js"></script>
+    <script>
+        $(function () {
+            $("#btnSave").on("click", function () {
+                showLoading("Procesando...");
+                $("#frmOperacion").submit();
+            })
+        });
+    </script>
+}
+
+

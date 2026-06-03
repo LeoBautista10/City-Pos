@@ -1,0 +1,313 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Report.HistoricWarehouseVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Historical + " " + Resource.Warehouse;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    bool ShowCosts = bool.Parse(ViewBag.ShowCosts);
+}
+
+@using (Html.BeginForm("HistoricWarehouse", "Report", FormMethod.Post, new { id = "CyclicForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters_HistoricWarehouse")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            @if (ViewBag.SPGetPCI != 0)
+            {
+                <div class="row">
+                    <h4>@Resource.Pending @Resource.IntegratedCost:  @string.Format("{0:c6}", ViewBag.SPGetPCI) </h4>
+                </div>
+            }
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtHistoricWarehouse"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtHistoricWarehouse"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Code
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Name
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Brand
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.UnitOf
+                                        <br />
+                                        @Resource.Measure
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Quantity
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reserved
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                        <br />
+                                        @Resource.Quantity
+                                    </th>
+                                    @if (ShowCosts)
+                                    {
+                                        <th data-sortable="true">
+                                            @Resource.Average
+                                            <br />
+                                            @Resource.Cost
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Total  @Resource.Average
+                                            <br />
+                                            @Resource.Cost
+                                        </th>
+                                    }
+
+                                    @if (ViewBag.HistoricGeneral == false)
+                                    {
+                                        <th data-sortable="true">
+                                            @Resource.Lot
+                                            <br />
+                                            @Resource.Id
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Lot
+                                        </th>
+                                        if (ShowCosts)
+                                        {
+                                            <th data-sortable="true">
+                                                @Resource.SpecificCost
+                                            </th>
+                                            <th data-sortable="true">
+                                                @Resource.Subtotal
+                                            </th>
+                                        }
+
+                                        <th data-sortable="true">
+                                            @Resource.PurchaseOrder
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Reception
+                                        </th>
+                                        <th data-sortable="true">
+                                            # @Resource.Day
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Provider
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.TypeProduct
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Country
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Expenses x KG.
+                                        </th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        @string.Format("{0: yyyy-MM-dd}", item.Date)
+                                    </td>
+                                    <td>
+                                        @item.Warehouse
+                                    </td>
+                                    <td>
+                                        @item.ArticleCode
+                                    </td>
+                                    <td>
+                                        @item.ArticleName
+                                    </td>
+                                    <td>
+                                        @item.Brand
+                                    </td>
+                                    <td>
+                                        @item.UM
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n6}", item.Quantity)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n6}", item.Reserved)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:n6}", item.Total)
+                                    </td>
+                                    @if (ShowCosts)
+                                    {
+
+                                        <td class="text-right">
+                                            @string.Format("{0:c6}", item.AverageCost)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c6}", item.Amount)
+                                        </td>
+                                    }
+                                    @if (ViewBag.HistoricGeneral == false)
+                                    {
+                                        <td class="text-right">
+                                            @item.ID_Lot
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Lot
+                                        </td>
+                                        if (ShowCosts)
+                                        {
+                                            <td class="text-right">
+                                                @string.Format("{0:c6}", @item.SpecificCost)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c6}", item.Total * item.SpecificCost)
+                                            </td>
+
+                                        }
+
+                                        <td>
+
+                                            @if (item.DirectPurchase == true)
+                                            {
+                                                <a href="@Url.Action("DetailPODirect", "PurchaseOrders", new { Id=item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                    @item.PO_Folio
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("Detail", "PurchaseOrders", new {Id= item.PurchaseOrderId, Area = "Purchases" })" class="btn btn-outline-info btn-xs" target="_blank" title="@Resource.Detail">
+                                                    @item.PO_Folio
+                                                </a>
+                                            }
+
+
+                                        </td>
+                                        <td class="text-right">
+                                            @if (item.ReceptionDate != null)
+                                            {
+                                                @item.ReceptionDate.Value.ToShortDateString()
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            @item.DaysPassed
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Provider
+                                        </td>
+                                        <td class="text-right">
+                                            @item.TypeProduct
+                                        </td>
+                                        <td class="text-right">
+                                            @item.Country
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c6}", item.Cost)
+                                        </td>
+                                    }
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="text-right" colspan="5">
+                                        <strong>
+                                            @Resource.Total
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.Quantity))
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.Reserved))
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:n6}", Model.Sum(a => a.Total))
+                                        </strong>
+                                    </th>
+                                    <th class="text-right">
+
+                                    </th>
+                                    <th class="text-right">
+                                        <strong>
+                                            @string.Format("{0:c6}", Model.Sum(a => a.Amount))
+                                        </strong>
+                                    </th>
+                                    @if (ViewBag.HistoricGeneral == false)
+                                    {
+
+
+                                <th class="text-right" colspan="4">
+                                    @if (ShowCosts)
+                                    {
+                                        <strong>
+                                            @string.Format("{0:c6}", Model.Sum(a => a.Total * a.SpecificCost))
+                                        </strong>
+                                    }
+
+                                </th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    }
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSearch").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#CyclicForm").submit();
+        });
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelHistoricWarehouse")"
+        };
+    </script>
+}

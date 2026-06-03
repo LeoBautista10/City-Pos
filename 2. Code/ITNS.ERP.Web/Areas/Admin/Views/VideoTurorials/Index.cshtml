@@ -1,0 +1,135 @@
+﻿@using ITNS.ERP.Localization
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.VideoTutorialsVM>
+@{
+    ViewBag.Title = Resource.VideoTutorialMenu;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "VideoTurorials", new { Area = "Admin" });
+    string path = ViewBag.PathVideo;
+    //path=path!="" && path!=null?path.Replace('9','7'):"";
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCompany"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtArticleType"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                
+                                <th>
+                                    @Resource.Code
+                                </th>
+                                <th>
+                                    @Resource.Name
+                                </th>
+                                <th>
+                                    @Resource.Description
+                                </th>
+                                <th>
+                                    @Resource.Video
+                                </th>
+                                <th>
+                                    @Resource.Active
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+
+                                foreach (var item in Model.Where(a => a.ParentId == null).GroupBy(a => new { a.Id, a.Name }))
+                                {
+
+                                    <tr>
+                                        <td class="text-center">
+                                            <div class="widget-toolbar" role="menu">
+                                                <a href="@Url.Action("Edit", "VideoTurorials", new { Id = item.Key.Id, Area = "Admin" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>                                              
+                                            </div>                                           
+                                        </td>
+                                        <td>
+                                            @item.Key.Name
+
+                                        </td>
+                                    </tr>
+                                    foreach (var item2 in Model.Where(a => a.ParentId == item.Key.Id))
+                                    {
+                                        <tr>
+                                            
+                                            <td class="text-center">
+                                                @item2.Code
+                                            </td>
+                                            <td>
+                                                @item2.Name
+                                            </td>
+                                            <td>
+                                                @item2.Description
+                                            </td>
+                                            <td>
+                                                <a href="#" title="Ver video" class="viewVideo">
+                                                    <i class="fas fa-film fa-3x"></i>
+                                                </a>
+                                                <input type="hidden" value="@string.Format("{0}/{1}",item2.ParentId,item2.NameFile)" data-video=""/>
+                                                <input type="hidden" value="@item2.Name" data-Name=""/>
+
+                                            </td>
+                                            <td>
+                                                @if (item2.Active)
+                                                {
+                                                    @Resource.Yes
+                                                }
+                                                else
+                                                {
+                                                    @Resource.No}
+                                                @*@Html.DisplayFor(m => item2.Active)*@
+                                            </td>
+                                             
+                                            @*<td>
+                                                <a href="#" class="btn btn-outline-danger btn-xs" role="button" title="@Resource.Delete">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </a>
+                                            </td>*@
+
+                                        </tr>
+                                    }
+                                }
+
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@Html.Partial("pvModalVideo")
+@section Scripts {
+    <script src="~/js/Areas/Admin/VideoTutorial_index.js"></script>
+
+    <script>
+       
+
+        var js_data = {
+            path:'@Url.Content(path)'
+        };
+    </script>
+}
+

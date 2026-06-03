@@ -1,0 +1,73 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Identificar cliente";
+    ViewBag.btnSearch = true;
+
+}
+
+
+<style>
+    #Cliente_CURP {
+        text-transform: uppercase;
+    }
+</style>
+
+@*@Html.Partial("pvCreditSteps")*@
+
+
+<form action="/NC/Eval/Customer" method="post" autocomplete="off" onsubmit="showLoading('Procesando...')">
+    <div class="card mt-3">
+        <div class="card-header bg-primary text-white text-center">
+            Verificar si el cliente ya está registrado
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    @Html.Partial("pvDatosBusquedaClienteCURP")
+                </div>
+            </div>
+            <input type="submit" id="btnGenericSearch" style="display:none;" />
+        </div>
+    </div>
+
+</form>
+
+
+<form method="post" action="/NC/Eval/Customer/Data" id="MetaMapCustomerData" onsubmit="showLoading('Procesando...')">
+    <input type="hidden" name="__RequestVerificationToken" value="" />
+    <input type="hidden" id="MetaMapData" name="MetaMapData" value="" />
+    <input type="submit" id="btnSubmitMetaMapData" style="opacity:0;" />
+</form>
+
+@section Scripts {
+
+    <script>
+
+        var Resource = {
+            "Processing": "@Html.Raw(Resource.Processing)",
+            "Error": "@Html.Raw(Resource.Error)",
+            "ServerFailure": "@Html.Raw(Resource.FailConnectServer)",
+            "SelectAnOption": "@Html.Raw(Resource.SelectAnOption)",
+            "AnUnexpectedError" : "@Html.Raw(Resource.AnUnexpectedError)"
+        }
+
+        var url = {
+            "Cliente" : "@Url.Action("Customer", "Eval", new { Area = "Credit" })",
+        }
+
+        $("#btnSearch").on("click", function () {
+            $("#EvalForm").attr("action", url.Cliente);
+            $("#btnGenericSearch").click();
+        });
+        setTimeout(function () { $(`input[name="CURP"]`).focus(); }, 100);
+
+        Breadcrumb("@ViewBag.Title");
+
+
+    </script>
+
+}
+

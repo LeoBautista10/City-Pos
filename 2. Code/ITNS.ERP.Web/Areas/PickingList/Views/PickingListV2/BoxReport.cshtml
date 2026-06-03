@@ -1,0 +1,244 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.PickingList.PakingBoxVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Box;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = DateTime.Now.AddDays(-21);
+    DateTime DateEnd = DateTime.Now;
+
+    ViewBag.btnSearch = true;
+}
+@using (Html.BeginForm("BoxReport", "PickingListV2", FormMethod.Post, new { id = "FormPickingList", Area = "PickingList", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header  bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+
+            </div>
+
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("cmbProvider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-12 col-12">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Status, new { @class = "control-label" })
+                        @Html.DropDownList("cmbStatus", (IEnumerable<SelectListItem>)ViewBag.StatusBox, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtCustomerRequest"
+                           data-pagination="true"
+                           data-page-size="50"
+                           data-page-list="[10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="false"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th></th>
+                                <th>@Resource.Status</th>
+                                <th>Caja</th>
+                                <th>@Resource.Provider</th>
+                                <th>@Resource.ShipTo</th>
+                                <th>@Resource.TrackingNumber</th>
+                                <th class="text-right">@Resource.Weight</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a href="@Url.Action("PackingBox", "PickingListV2", new { Id= item.PickingId, Area = "PickingList" })" class="btn btn-outline-success btn-xs" title="@Resource.PackagingID">
+                                                    <i class="fas fa-box-open"></i>
+                                                </a>
+                                                @if (item.StatusId != 1 && item.StatusId != 3)
+                                                {
+                                                    <a href="@Url.Action("PackingBoxLogistic", "PickingListV2", new {Id= item.PickingId, Area = "PickingList" })" class="btn btn-outline-info btn-xs" title="@Resource.Logistic">
+                                                        <i class="fas fa-train"></i>
+                                                    </a>
+                                                }
+                                                <button type="button" onclick="LogSee(@item.Id)" class="btn btn-outline-primary btn-xs" title="@Resource.Log">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">  <span class="badge badge-primary">  @item.Status  </span>  </h6>
+                                            </td>
+                                            <td style=" text-align:center; font-weight: bold;  ">
+                                                @item.FolioComplet
+                                            </td>
+                                            <td>
+                                                @item.PrviderName
+                                            </td>
+                                            <td>
+                                                @item.Shipto.FullAddres
+                                            </td>
+                                            <td class="text-right">
+                                                @item.NoTracking
+                                            </td>
+                                            <td class="text-right">
+                                                @item.Weight
+                                            </td>
+                                        </tr>
+
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ 
+<div class="modal fade" id="MPOLog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white no-margin">
+                <h5 class="modal-title no-margin no-padding">@Resource.Tracing</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <table id="dtLoadLog"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" data-field="User">
+                                        @Resource.User
+                                    </th>
+                                    <th data-sortable="true" data-field="Status">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true" data-field="Comment">
+                                        @Resource.Information
+                                    </th>
+                                    <th data-sortable="true" data-field="CreateDate">
+                                        @Resource.Date
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="Alertfooter">
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        var urls = {
+            LogSee: "@Url.Action("PackingBoxLogSee")",
+        };
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            ,errorSendMail: "@Html.Raw(Resource.AnErrorOccurredWhileSendingTheMail)"
+        };
+
+        $("#btnSearch").click(function () {
+            $("#FormPickingList").submit();
+        });
+
+        function LogSee(Id) {
+            showLoading(labels.processing);
+
+            var model = {
+                Id: Id
+            };
+
+            var request = $.ajax({
+                url: urls.LogSee
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+                    $('#MPOLog').appendTo("body").modal("show");
+                    $("#dtLoadLog").bootstrapTable('load', data);
+
+                } else {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+        }
+    </script>
+}

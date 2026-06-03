@@ -1,0 +1,273 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ContractVM>
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = Resource.OperationsContract;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Contract", new { Area = "Service" });
+    ViewBag.btnSync = true;
+    ViewBag.btnSend = true;
+    ViewBag.btnSearch = true;
+}
+
+
+@using (Html.BeginForm("Index", "Contract", FormMethod.Post, new { id = "ContractForm", Area = "Service" }))
+{
+
+    @Html.Partial("pvFilters")
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="table-responsive">
+                        <table id="dtReceipt"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header="true"
+                               data-show-footer="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="Id" data-visible="false"></th>
+                                    <th data-checkbox="true"></th>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Contract
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.TypeContract
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.EndOfValidity
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Customer
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Serie
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.Id</td>
+                                            <td></td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Detail", "Contract", new { item.Id, Area = "Service" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+                                                    @if (ViewBag.HD_Admin)
+                                                    {
+                                                        <a href="@Url.Action("Edit", "Contract", new { item.Id, Area = "Service" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.ContractStatusId_FK)
+                                                    {
+                                                        case 1:
+                                                            <span class="badge badge-info">@Resource.Active</span>
+                                                            break;
+                                                        case 2:
+                                                            <span class="badge badge-warning">@Resource.To2 @Resource.Expire</span>
+                                                            break;
+                                                        case 3:
+                                                            <span class="badge badge-danger">@Resource.Defeated</span>
+                                                            break;
+
+                                                    }
+                                                </h6>
+                                                @*@item.ContractStatus*@
+                                            </td>
+                                            <td>
+                                                @item.Prefix
+                                            </td>
+                                            <td>
+                                                @item.TypeContract
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", @item.EndDate)
+                                            </td>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @item.Serial
+
+                                                @for (int i = 0; i < item.Series.Count; i++)
+                                                {
+                                                    <div>@item.Series[i].Serie | @item.Series[i].Code | @item.Series[i].Name</div>
+                                                }
+
+                                            </td>
+
+
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+@section Scripts {
+    <script>
+        var labels = {
+    select: "@Html.Raw(Resource.Select)"
+    ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+    ,warning: "@Html.Raw(Resource.Warning)"
+    ,error: "@Html.Raw(Resource.Error)"
+    ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+    ,processing: "@Html.Raw(Resource.Processing)"
+    ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+    ,information: "@Html.Raw(Resource.Information)"
+    , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+    , CurrencyRequired: "@Html.Raw(Resource.Currency + " " + Resource.Required2)"
+    , EstimatedProfit: "@Html.Raw(Resource.EstimatedProfit)"
+    , Sending: "@Html.Raw(Resource.Sending)"
+
+        };
+
+      
+    </script>
+    <script>
+            $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+                $('#ContractForm').submit();
+
+
+
+            });
+
+
+         var urls =
+            {
+             SendEmail: "@Url.Action("send")",
+            index: "@Url.Action("/Index")",
+            sync:  "@Url.Action("sync")",
+             @*validateArticleInContract: "@Url.Action("ValidateSerie")",*@
+            };
+
+
+
+        $('#btnSend').click(sendMessage);
+
+        function sendMessage() {
+            console.log("ENTRO");
+            var list = [];
+            $.each($("#dtReceipt").bootstrapTable('getSelections'), function (i, item) {
+                console.log(item.Id);
+                list.push(item.Id);
+            });
+
+            console.log(list);
+
+            var model = {
+                Ids: list
+            };
+
+            var request = $.ajax({
+                url: urls.SendEmail
+                , method: "POST"
+                , data: model
+                , cache: false
+            });
+
+            request.done(function (data) {
+                hideLoading();
+                if (data) {
+                    //$("#btnSearch").click();
+                    showLoading(labels.Sending);
+
+                    setTimeout(function () {
+                        hideLoading();
+                    }, 10000); // 10 seconds
+                    $("#dtReceipt").bootstrapTable('uncheckAll');
+                } else {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                }
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+            });
+        }
+
+
+        $('#btnSync').click(syncZoho);
+
+        function syncZoho() {
+
+            showLoading(labels.processing);
+            $('#btnSync').hide();
+
+            var request = $.ajax({
+                url: urls.sync,
+                method: 'POST',
+                cache: false
+            });
+
+            request.done(function (data) {
+                if (data) {
+                    showLoading(labels.processing);
+                    setTimeout(function () {
+                        hideLoading();
+                        window.location.href = urls.index;
+                    }, 1000); // 10 seconds
+
+
+                }
+                else {
+                    hideLoading();
+                    return;
+                }
+
+            });
+
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+            });
+        }
+
+
+
+
+
+
+    </script>
+
+
+
+
+    @*<script src="~/js/Areas/Service/Contract/ContractIndex.js"></script>*@
+}
+
+

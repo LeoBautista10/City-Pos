@@ -1,0 +1,194 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = "Cambio de equipo. Crédito " + ViewBag.CreditoId;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnExit = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExitUrl = "javascript:;";// Url.Action("CURP", "Cancel", new { Area = "Credit", Id = @ViewBag.CURP });
+
+    bool CreditoActivo = ViewBag.CreditoActivo == null ? false : Convert.ToBoolean(ViewBag.CreditoActivo);
+    int Paso = ViewBag.CreditStep == null ? 1 : (int)ViewBag.CreditStep;
+    List<string> Pasos = new List<string>();
+    Pasos.Add("Identificación de cliente y motivo");
+
+    string MensajeConfirmacion = "Confirmo la presencia del cliente en sucursal";
+
+    if (CreditoActivo)
+    {
+        Pasos.Add("Información del equipo");
+        MensajeConfirmacion += " y equipo en devolución";
+
+    }
+    MensajeConfirmacion += ".";
+
+    ViewBag._Steps = Pasos;
+    ViewBag._Step = Pasos.Count;
+
+
+    var imagenes = new List<string>();
+    imagenes.Add("f1");
+    imagenes.Add("f2");
+    imagenes.Add("f3");
+    imagenes.Add("f4");
+    imagenes.Add("f5");
+    imagenes.Add("f6");
+
+
+}
+
+@Html.Partial("_CssImagenes", imagenes)
+
+<style>
+    .base64_img {
+        width: 50%;
+        height: auto;
+    }
+
+    .ct_hidden {
+        opacity: 0;
+        height: 0;
+    }
+</style>
+
+@Html.Partial("pvSteps")
+
+
+@using (Html.BeginForm("ApprovalRequest", "Swap", FormMethod.Post, new { Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+
+    @Html.Partial("pvIMEI")
+
+    <input type="submit" id="btnApprovalRequest" class="ct_hidden" />
+}
+
+
+<!--<div class="card mt-3">
+    <div class="card-header text-white bg-dark">
+        Identificación de equipo
+    </div>
+    <div class="card-body">-->
+        @*<div class="row">
+                <div class="col-md-6">
+                    <h4><strong>Escriba el IMEI del equipo que se está regresando *</strong></h4>
+                    <input type="text" id="imei" class="form-control integer" required minlength="15" maxlength="15" autocomplete="off" />
+                    <span data-valmsg-for="imei" />;
+                    <br />
+                    <input id="btnValidarIMEI" type="button" value="Validar IMEI" class="btn btn-primary" onclick="ValidarIMEI();" />
+                </div>
+            </div>
+
+            <hr />*@
+
+
+
+
+
+
+    <!--</div>
+</div>-->
+
+
+
+
+
+@section Scripts {
+
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+
+    <script>
+
+        var URL = {
+            "ApprovalRequest":  "@Url.Action("ApprovalRequest", "Cancel", new { Area = "Credit" })",
+            "CheckRequest": "@Url.Action("CheckRequest", "Cancel", new { Area = "Credit" })",
+            "CheckIMEI": "@Url.Action("IMEICredito", "Cancel", new { Area = "Credit" })"
+        }
+
+        $(start);
+        function start() {
+
+            $("#btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Salir del proceso de cambio de equipo?", "document.location='/Credit/Swap'")
+            });
+
+
+            $("#btnGeneric").removeClass("btn-outline-info").addClass("btn-danger mr-3").text("Cambiar Equipo");
+
+
+            $("#btnGeneric").on("click", function () {
+                var imei = document.getElementById("imei");
+                if (imei.value == '') {
+                    @Html.SwalError("El IMEI está vacío.")
+                    return;
+                } else {
+                    if (!CT_CheckRequired()) {
+                        @Html.SwalError("Se requieren los campos marcados con <span style='color:red;'>*</span>.")
+                        return;
+                    } else {
+                        var imei = document.getElementById("imei");
+                        if (imei.value == '') {
+                            @Html.SwalError("El IMEI está vacío.");
+                            return;
+                        } else {
+                            showLoading("Procesando");
+                            $("#btnApprovalRequest").click();
+                        }
+                    }
+                }
+            });
+
+
+        }
+
+
+
+        function ValidarIMEI() {
+            $("#btnValidarIMEI").removeClass("btn-success").removeClass("btn-danger");
+            $("#btnValidarIMEI").addClass("btn-primary");
+            var imei = document.getElementById("imei");
+            if (imei.value==''){
+                $("#btnValidarIMEI").removeClass("btn-primary");
+                $("#btnValidarIMEI").addClass("btn-danger");
+                @Html.SwalError("El IMEI está vacío.")
+                return false;
+            }
+
+
+            const formData = new FormData();
+            formData.append("CreditoId", "@ViewBag.CreditoId");
+            formData.append("IMEI", imei.value);
+            CheckIMEI(formData).then(result => {
+                hideLoading();
+                if (result.dispositivo == 0) {
+                    $("#btnValidarIMEI").removeClass("btn-primary").removeClass("btn-success");
+                    $("#btnValidarIMEI").addClass("btn-danger");
+                    @Html.SwalError("IMEI no encontrado.")
+                } else {
+                    $("#btnValidarIMEI").removeClass("btn-primary").removeClass("btn-danger");
+                    $("#btnValidarIMEI").addClass("btn-success");
+                    $(`input[name="imei"]`).val(document.getElementById("imei").value);
+                    $("#imei").prop("disabled", true);
+                    $("#btnValidarIMEI").prop("disabled", true);
+                    @Html.SwalSuccess("IMEI válido.")
+                }
+            });
+        }
+
+        async function CheckIMEI(formData) {
+            const response = await fetch(URL.CheckIMEI, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            return result;
+        }
+
+
+    @{
+    }
+    </script>
+
+    @Html.Partial("_ScriptImagenes", imagenes);
+
+}

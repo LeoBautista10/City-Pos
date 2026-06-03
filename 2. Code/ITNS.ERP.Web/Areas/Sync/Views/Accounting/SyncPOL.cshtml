@@ -1,0 +1,295 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Sync.SyncPOLVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ERPJournalEntries;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("ManualPolyce", "PolicyProcess");
+
+    string Action = ViewBag.Action;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    string Color = "";
+
+}
+
+@using (Html.BeginForm("SyncPOL", "Accounting", FormMethod.Post, new { id = "SyncPOLForm", Area = "Sync" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header  bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+
+            </div>
+
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("TypeDate", 0, new { id = "TypeDate_0", @checked = "checked" })
+                            <label for="TypeDate_0">@Resource.DatePolicy</label>
+                            @Html.RadioButton("TypeDate", 1, new { id = "TypeDate_1" })
+                            <label for="TypeDate_1">@Resource.CreatedDate</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.PolicyProcessType, new { @class = "control-label" })
+                        @Html.DropDownList("PolicyProcessType", (IEnumerable<SelectListItem>)ViewBag.PolicyProcess, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.PolicyType, new { @class = "control-label" })
+                        @Html.DropDownList("PolicyType", (IEnumerable<SelectListItem>)ViewBag.PolicyType, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.Status, new { @class = "control-label" })
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="Search">@Resource.Search</label>
+                        @Html.TextBox("Search", "", new { @class = "form-control " })
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtSyncPOL"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-cookie="true"
+                               data-cookie-id-table="dtSyncPOL"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.CreatedDate
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DatePolicy
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PolicyType
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PolicyProcessType
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th data-sortable="true" style="400px;">
+                                        @Resource.Concept
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true" data-sorter="priceSorter" data-field="Ammount">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true" data-field="ExchangeRate">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td class="text-center">
+                                        @if (item.Record_Type == 251)
+                                        {
+                                            <div class="btn-group" role="group">
+                                                <a href="@Url.Action("Edit", "PolicyProcess", new { item.Id, Area = "Sync" })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                    <i class="fa fa-edit"></i>
+                                                </a> <a href="@Url.Action("Clone", "PolicyProcess", new { item.Id, Area = "Sync" })" class="btn btn-outline-primary btn-xs" title="@Resource.Clone">
+                                                    <i class="fa fa-copy"></i>
+                                                </a>
+                                            </div>
+
+                                        }
+
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("Detail", "Accounting", new { item.Id, Area = "Sync" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                <i class="fa fa-search-plus"></i>
+                                            </a>
+                                        </div>
+                                        @if (item.ProcessCodeType == 210)
+                                        {
+                                            <a href="@Url.Action("CPDetail", "PettyCash", new { Id =item.ReferenceId, Area = "Finance" })" class="btn btn-outline-primary btn-xs" title="@Resource.Detail @Resource.PettyCash" target="_blank">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        }
+                                        else
+                                        if (item.ProcessCodeType == 190 || item.ProcessCodeType == 230|| item.ProcessCodeType == 234 || item.ProcessCodeType == 240)
+                                        {
+                                            <a href="@Url.Action("CPDetail", "Bank", new { Id =item.ReferenceId, Area = "Bank" })" class="btn btn-outline-primary btn-xs" title="@Resource.Detail @Resource.Bank"  target="_blank">
+                                                <i class="fas fa-search-plus"></i>
+                                            </a>
+                                        } 
+                                    </td>
+                                    <td>
+                                        @item.Created_Date.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @item.Record_Original_Date.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @item.PolicyType
+                                    </td>
+                                    <td>
+                                        @item.ProcessType
+                                    </td>
+                                    <td>
+                                        @item.Folio
+                                    </td>
+                                    <td>
+                                        @item.Concept
+                                    </td>
+                                    <td>
+                                        @switch (item.Sys_SyncPOLStatusId_FK)
+                                        {
+                                            case 100:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 1:
+                                                Color = "badge-success";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-primary";
+                                                break;
+
+                                        } 
+                                        <h6  data-toggle="tooltip" title="@item.SyncPOLResult" class="no-margin no-padding">
+                                            <span class="badge @Color">@item.StatusDescription</span>
+                                        </h6> 
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c2}", item.Ammount) 
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="text-right" colspan="6">
+                                        <h5 class="no-padding no-margin">
+                                            <strong>
+                                                @Resource.Total:
+                                            </strong>
+                                        </h5>
+                                    </th>
+                                    <th class="text-right">
+                                        <h5 class="no-padding no-margin">
+                                            <strong>
+                                                @string.Format("{0:c2}", Model.Sum(a => a.Ammount))
+                                            </strong>
+                                        </h5>
+                                    </th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        function start() {
+            $('[data-toggle="tooltip"]').tooltip()
+            $("#btnSearch").click(search);
+            $("#btnGeneric").html("<i class='fa fa-search-plus'></i> @Resource.Log")
+                .attr("title", "actualizar información")
+                .click(function () { document.location = '@Url.Action("SeeLog")'; });
+        }
+        function search() {
+            showLoading("@Resource.Processing");
+            $('#btnSearch').hide();
+            $("#SyncPOLForm").submit();
+        }
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelPolicies")"
+        };
+    </script>
+}
+

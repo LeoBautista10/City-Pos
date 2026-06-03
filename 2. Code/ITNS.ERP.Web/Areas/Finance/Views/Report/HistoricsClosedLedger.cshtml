@@ -1,0 +1,492 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Report.Ledger_SummaryClosedContractsVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Ledger cerrados";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    ViewBag.btnToPrint = true;
+
+}@using (Html.BeginForm("HistoricsClosedLedger", "Report", FormMethod.Post, new { id = "ReportsForm", Area = "Finance" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateStart">@Resource.DateStart</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="DateEnd">@Resource.DateEnd</label>
+                                <div class="input-group date">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.PurchaseOrder</label>
+                                @Html.DropDownList("PurchaseOrder", (IEnumerable<SelectListItem>)ViewBag.PurchaseOrders, Resource.Select + "...", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Currency PO</label>
+                                @Html.DropDownList("Currency", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Article</label>
+                                @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Status">@Resource.Provider</label>
+                                @Html.DropDownList("Provider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="Buyer">@Resource.Buyer</label>
+                                @Html.DropDownList("Buyer", (IEnumerable<SelectListItem>)ViewBag.Buyers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtHistoriClosedLedger"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtLedgerHistorics"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="state" rowspan="2" data-checkbox="true"></th>
+                                <th data-field="id" rowspan="2"></th>
+                                <th rowspan="2"></th>
+                                <th rowspan="2" data-sortable="true"> @Resource.PO</th>
+                                <th rowspan="2" data-sortable="true">
+                                    @Resource.BuyerInitials
+                                </th>
+                                <th colspan="2">@Resource.Product</th>
+                                <th data-sortable="true" rowspan="2">
+                                    @Resource.Provider
+                                </th>
+
+                                <th data-sortable="true" rowspan="2">
+                                    @Resource.ContractClosingDate
+                                </th>
+                                <th data-sortable="true" rowspan="2">
+                                    @Resource.Date
+                                    @Resource.Payment
+                                </th>
+                                <th colspan="12">
+                                    @Resource.Sale
+                                </th>
+
+                                <th colspan="6">
+                                    @Resource.Purchase
+                                </th>
+
+                                <th colspan="6">@Resource.Costs</th>
+                                <th colspan="3">@Resource.Total KG</th>
+                                <th rowspan="2"> @Resource.Cost @Resource.Total MXN</th>
+                                <th rowspan="2">@Resource.Cost/KG MXN </th>
+
+                                <th rowspan="2"> @Resource.Price @Resource.Weighted/KG MXN</th>
+                                <th rowspan="2"> @Resource.Profit/KG MXN</th>
+                                <th rowspan="2"> @Resource.Profit @Resource.Total MXN</th>
+                                <th rowspan="2">@Resource.EstimatedProfit</th>
+                                <th rowspan="2"> @Resource.DistributionCost</th>
+                            </tr>
+                            <tr>
+
+                                <th data-sortable="true">
+                                    @Resource.Description
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Code
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Last2
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Last2
+                                    @Resource.Paidout
+                                </th>
+                                <th data-sortable="true">
+                                    USD
+                                </th>
+                                <th data-sortable="true">
+                                    USD @Resource.Weighted
+                                </th>
+                                <th data-sortable="true">
+                                    EUR
+                                </th>
+                                <th data-sortable="true">
+                                    EUR @Resource.Weighted
+                                </th>
+                                <th data-sortable="true">
+                                    MXN
+                                </th>
+                                @*<th data-sortable="true">
+            MXN-NC
+        </th>*@
+                                <th data-sortable="true">
+                                    @Resource.Quantity
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Paidout 100%
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Paidout
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.AverageCollectionDays
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Total
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ExchangeRate @Resource.Agreed
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Total MXN
+                                </th>
+                                <th>@Resource.Other </th>
+
+
+
+                                <th> @Resource.MarineInsurance</th>
+                                <th> @Resource.FinancialExpenses</th>
+                                <th> @Resource.ProfitSplitAdjustment</th>
+                                <th> @Resource.CreditInsurance</th>
+                                <th> @Resource.Total MXN</th>
+
+                                <th> @Resource.Sale </th>
+                                <th>@Resource.Purchase </th>
+                                <th> @Resource.Adjustment </th>
+                                <th> @Resource.RemainingInventory </th>
+                                <th ></th>
+
+
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr>
+                                <td></td>
+                                <td>
+                                    @item.Id
+                                </td>
+                                <td>
+
+                                    <div class="btn-group" role="group">
+                                        <a href="@Url.Action("LegderByPO", "Report", new {DateStart_i=item.PO_CreatedDate,DateEnd_i=item.PO_CreatedDate, PurchaseOrder=item.PO_Id, Article=item.ArticleId,FromHistorics=true, Area = "Finance" }) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Detail" target="_blank">
+                                            <i class="fas fa-search-plus"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    @item.Folio_PO
+                                </td>
+                                <td>
+                                    @item.Buyer
+                                </td>
+                                <td>
+                                    @item.ArticleDescription
+                                </td>
+                                <td>
+                                    @item.Article
+                                </td>
+
+                                <td>
+                                    @item.Provider
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.CreatedDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.InvoicePaid)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.LastSaleDate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.DateLastPaidSale)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.SaleCurrency_USD)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalSales_USD_Weighted)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.SaleCurrency_EUR)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalSales_EUR_Weighted)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.SaleCurrency_MXN)
+                                </td>
+                                @*<td class="text-right">
+            @string.Format("{0:c2}", item.TotalSales_MXN)
+        </td>*@
+                                <td class="text-right">
+                                    @item.NumberOfSales.ToString("#.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.TotalSalesPaidFull.ToString("#.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.NumberPaidSales.ToString("#.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.AverageCollectionDays.ToString("#.##")
+                                </td>
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd}", item.PO_CreatedDate)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.PO_Total)
+                                </td>
+                                <td>
+                                    @item.PO_Currency
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.PO_ExchangeRate)
+                                </td>
+                                <td>
+                                    @string.Format("{0:c4}", item.PO_ExchangeRateAgreed)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.PO_TotalMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.OE_TotalMXN)
+                                </td>
+
+
+
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.MI_TotalMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.FC_TotalMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.LossGain_Money)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.CreditInsurance_TotalMXN)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c2}", item.TotalCosts_MXN)
+                                </td>
+                                <td class="text-right">
+                                    @item.SaleQuantity.ToString("#.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.PO_Quantity.ToString("#.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.Adjustment.ToString("0.##")
+                                </td>
+                                <td class="text-right">
+                                    @item.RemainingInventory.ToString("0.##")
+                                </td>
+                                <td class="text-right">
+                                    @{
+                                        var CostTotalKG = item.PO_TotalMXN + item.TotalCosts_MXN;
+
+                                    }
+                                    @string.Format("{0:c4}", CostTotalKG)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", CostTotalKG / (item.SaleQuantity == 0 ? 1 : item.SaleQuantity))
+                                </td>
+
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.WeightedSalPriceKGMXN)
+
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.UtilityKG)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:c4}", item.Utility_Money)
+                                </td>
+                                <td>@string.Format("{0:c4}", item.EstimatedProfit)</td>
+                                <td>@string.Format("{0:c4}", item.DistributionCost_TotalMXN)</td>
+
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/ExchangeCoverage.js"></script>
+    <script>
+        'use stric';
+        $(start);
+
+        function start() {
+            $('#btnToPrint').click(printLegder);
+            $("#btnSearch").click(search);
+            $('#dtHistoriClosedLedger').bootstrapTable('hideColumn', 'id')
+        }
+        function search () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSearch").hide();
+            $("#ReportsForm").submit();
+        };
+           function printLegder() {
+
+                var printPOs = $('#dtledgerSimplified').bootstrapTable('getSelections');
+                var idsPO = [];
+
+                $.each(printPOs, function (index, val) {
+                    idsPO.push(val.id);
+                });
+
+                if (idsPO.length == 0) {
+                    var printPOs = $('input[type="checkbox"]');
+
+                    $.each($('#dtledgerSimplified').bootstrapTable('getData'), function (index, val) {
+                        idsPO.push(val.id);
+                    });
+                }
+
+
+                var DateStart = $('#DateStart').val();
+                var DateEnd = $('#DateEnd').val();
+                var Warehouse = $('#Warehouse').val();
+                var Provider = $('#Provider').val();
+                var Currency = $('#Currency').val();
+                var Article = $('#Article').val();
+                //var ClosedContract = "3"; //$('input[name="ClosedContract"]:checked').val();
+               var ClosedContract = $('#StatusContract').val();
+               let Buyer = $('#Buyer').val();
+
+
+                if (Warehouse === undefined || Warehouse === null)
+                    Warehouse = "";
+
+                if (Provider === undefined || Provider === null)
+                    Provider = "";
+
+                if (Currency === undefined || Currency === null)
+                    Currency = "";
+                if (Article === undefined || Article === null)
+                    Article = "";
+                if (ClosedContract === undefined || ClosedContract === null)
+                    ClosedContract = "";
+
+
+                var url ="@Url.Action("PrintLedger")"  + '?DateStart=' + DateStart + '&&DateEnd=' + DateEnd;
+                url += '&&Warehouse=' + Warehouse;
+                url += '"&&Provider="' + Provider + '"&&Currency="' + Currency;
+                url += '"&&Article="' + Article + '"&&PurchaseOrder=' + JSON.stringify(idsPO);
+               url += '&&StatusContract=' + JSON.stringify(ClosedContract);
+               url += '&&Buyer=' + Buyer;
+
+                //window.location = url;
+                window.open(url, '_blank');
+        }
+
+             $('#PurchaseOrder').select2({
+            minimumInputLength: 4,
+            ajax: {
+                url: "@Url.Action("GetPOData")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+    </script>
+}

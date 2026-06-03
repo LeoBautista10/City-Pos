@@ -1,0 +1,434 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@model ITNS.ERP.Web.ViewModels.Credit.CreTemplateCreditoVM
+@{
+    ViewBag.Title = "Template";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Breadcrumbs = "<a href='/NC/TemplateCredito'>Templates para Crédito</a>";
+    if (Model != null)
+    {
+        ViewBag.Breadcrumbs += "|" + Model.Code;
+        ViewBag.Title += " " + Model.Code;
+    }
+    ViewBag.btnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/NC/TemplateCredito";
+
+    var sucursales = string.Empty;
+    //bool SucursalesAsignadas = false;
+    var sucursales_actuales = string.Empty;
+    var Sucursales = (List<ITNS.ERP.Web.Areas.NC.Controllers.TemplateCreditoController.ItemVM>)ViewBag.SucursalesTemplate;
+    if (Sucursales != null)
+    {
+        if (Sucursales.Count > 0)
+        {
+            foreach (var sucursal in Sucursales)
+            {
+                sucursales += sucursal.id + ",";
+            }
+            //SucursalesAsignadas = true;
+            sucursales_actuales = "(" + Sucursales.Count.ToString() + ")";
+        }
+    }
+
+}
+
+<style>
+    .card-plazos .card-header {
+        background-color: #000;
+        color: #fff;
+    }
+</style>
+
+
+<form action="/NC/TemplateCredito/@ViewBag.Action" method="post" id="frmTemplateCredito">
+
+
+    <div class="card mt-3 mt-3">
+        <div class="card-header text-white bg-dark">
+            Definición de Template
+        </div>
+        <div class="card-body">
+
+            @Html.Partial("pvTemplateGeneral")
+            <div id="datos-plazos"></div>
+            <input type="hidden" name="modelos" id="modelos" value="" />
+            <input type="hidden" name="sucursales" id="sucursales" value="@sucursales" />
+
+
+        </div>
+    </div>
+
+    @Html.Partial("pvTemplatePlazos", Model.Plazos)
+
+    <input type="hidden" name="modelos" id="modelos" value="" />
+    <input type="submit" id="btnSubmitForm" value="" style="opacity:0;" />
+
+
+</form>
+
+
+
+
+@*<ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home-tab-pane" type="button" role="tab" aria-controls="home-tab-pane" aria-selected="true">Datos Generales</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-tab-pane" type="button" role="tab" aria-controls="profile-tab-pane" aria-selected="false">Plazos</button>
+        </li>
+        <li class="nav-item" role="presentation">
+                <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-tab-pane" type="button" role="tab" aria-controls="contact-tab-pane" aria-selected="false">Marcas</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="sucursales-actuales" data-bs-toggle="tab" data-bs-target="#sucursales-actuales-tab-pane" type="button" role="tab" aria-controls="disabled-tab-pane" aria-selected="false">Sucursales asignadas <span class="sucursales-actuales">@sucursales_actuales</span></button>
+            </li>
+        @if (!SucursalesAsignadas)
+        {
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="seleccionar-sucursales" data-bs-toggle="tab" data-bs-target="#seleccionar-sucursales-tab-pane" type="button" role="tab" aria-controls="disabled-tab-pane" aria-selected="false">Seleccionar sucursales</button>
+            </li>
+        }
+    </ul>
+
+    <form action="/NC/TemplateCredito/@ViewBag.Action" method="post" id="frmTemplateCredito">
+
+        <div class="tab-content" id="myTabContent">
+
+            <div class="tab-pane fade show active p-5" id="home-tab-pane" role="tabpanel" aria-labelledby="home-tab" tabindex="0">
+
+                @Html.Partial("pvTemplateGeneral")
+                <div id="datos-plazos"></div>
+                <input type="hidden" name="modelos" id="modelos" value="" />
+                <input type="hidden" name="sucursales" id="sucursales" value="@sucursales" />
+
+
+
+            </div>
+
+            <div class="tab-pane fade p-5" id="profile-tab-pane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+
+                @Html.Partial("pvTemplatePlazos", Model.Plazos)
+
+
+            </div>
+
+            <div class="tab-pane fade p-5" id="contact-tab-pane" role="tabpanel" aria-labelledby="contact-tab" tabindex="0">
+
+                @if (Model.Id != 0)
+                {
+                    <div class="text-right text-end"><a target="_blank" href="/NC/TemplateCredito/Modelos/@Model.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-list"></i> Ver detalle de modelos</a></div>
+
+                    <div class="dx-viewport">
+                        <div id="treeview"></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center">Guarde el template para ver los modelos disponibles.</div>
+                }
+
+
+            </div>
+
+            <div class="tab-pane fade p-5" id="sucursales-actuales-tab-pane" role="tabpanel" aria-labelledby="contact-tab" tabindex="0">
+
+                @Html.Partial("pvSucursalesTemplate")
+
+            </div>
+
+            @if (!SucursalesAsignadas)
+            {
+                <div class="tab-pane fade p-5" id="seleccionar-sucursales-tab-pane" role="tabpanel" aria-labelledby="disabled-tab" tabindex="0">
+
+                    @if (Model.Id != 0)
+                    {
+                        @Html.Partial("pvFiltrosSucursal")
+
+                        <br />
+
+                        <div class="dx-viewport">
+                            <div id="treeview2"></div>
+                        </div>
+
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">Guarde el template para poder seleccionar sucursales.</div>
+                    }
+
+                </div>
+
+            }
+
+        </div>
+
+        <input type="hidden" name="modelos" id="modelos" value="" />
+        <input type="submit" id="btnSubmitForm" value="" style="opacity:0;" />
+
+    </form>*@
+
+
+
+<form action="/NC/TemplateCredito/EliminarSucursales/" id="frmEliminarSucursales" method="post">
+    <input type="hidden" name="Id" value="@Model.Id" />
+</form>
+
+
+
+@{
+    if (Model.Id == -50)
+    {
+        <div class="card mt-3">
+            <div class="card-header text-white bg-dark">
+                <div style="float:right;"><a href="/NC/TemplateCredito/Display/@Model.Id" class="btn btn-primary btn-sm">Mostrar</a></div>
+                Modelos
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="dx-viewport">
+                            <div id="treeview"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-center">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+}
+
+
+
+@Html.Partial("pvModalTemplatePlazo")
+
+
+
+<link rel="stylesheet" href="~/Content/libs/dx/dev-extreme/css/dx.softblue.css" />
+
+
+
+@section Scripts{
+
+    <script></script>
+
+    <script src="~/js/Areas/Credit/CreditTemplate.js"></script>
+
+
+    <script src="~/Content/libs/dx/dev-extreme/js/dx.all.js"></script>
+    <script src="~/Content/libs/dx/js/dx.aspnet.data.js"></script>
+
+
+
+    <script>
+
+        var productos = @Html.Raw(ViewBag.Articulos);
+
+        function syncSelection(treeView) {
+            var selectedEmployees = treeView.getSelectedNodes()
+                .map(function (node) { return node.itemData; });
+
+            GetSelected(treeView.getSelectedNodes());
+        }
+
+        function GetSelected(items) {
+            var c = 0;
+            selected = '';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                if (item.parent != undefined) {
+                    if (item.text != undefined) {
+                        c++;
+                        selected += item.text + ",";
+                    }
+                }
+            }
+            if (selected.length > 0) {
+                selected = selected.substring(0, selected.length - 1);
+            }
+
+            let modelos = document.getElementById("modelos");
+            if (modelos != undefined) {
+                modelos.value = selected;
+            }
+
+            var root = document.getElementById("TELEFONIA");
+            if (root != undefined)
+                root.innerHTML = `TELEFONIA (${c} de 110 seleccionados)`;
+        }
+
+        function obtener_plazos() {
+            let datos_plazos = document.getElementById("datos-plazos");
+            let component = document.querySelector("plazos-component");
+            if (component != undefined) {
+                plazos = component.get_data();
+                console.table(plazos);
+                if (plazos.length > 0) {
+                    let idx = -1;
+                    datos_plazos.innerHTML = "";
+                    plazos.forEach(element => {
+                        idx++;
+                        semanas_value = element.semanas;
+                        enganche_value = element.enganche;
+                        interes_value = element.interes;
+                        let semanas = `<input type="text" value="${semanas_value}" name="Plazos[${idx}].Semanas"/>`;
+                        let enganche = `<input type="text" value="${enganche_value}" name="Plazos[${idx}].Enganche"/>`;
+                        let interes = `<input type="text" value="${interes_value}" name="Plazos[${idx}].Interes" />`;
+
+                        datos_plazos.innerHTML += semanas + enganche + interes;
+                    });
+                }
+            }
+        }
+
+    </script>
+
+    <!-- Sucursales -->
+    <script>
+
+        function resetFilter() {
+            let filter_params = document.querySelectorAll(".warehouse-filter");
+            filter_params.forEach(element => {
+                element.value = "";
+                $("#" + element.getAttribute("id")).trigger('change');
+            });
+
+            document.getElementById("treeview2").innerHTML = "";
+
+            getWarehouses();
+
+        }
+
+        function getWarehouses() {
+
+            let filters = 0;
+            let params = "?TemplateId=@Model.Id&CompanyId_FK=@Model.CompanyId_FK";
+            let filter_params = document.querySelectorAll(".warehouse-filter");
+            filter_params.forEach(element => {
+                if (element.value != '') {
+                    filters++;
+                }
+                params += "&" + element.getAttribute("name") +  "=" + element.value;
+            });
+
+            //if (filters == 0) {
+            //    resetFilter();
+            //    //return;
+            //}
+
+            fetch("/NC/TemplateCredito/SucuralesTemplate/" + params, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => showWarehouses(data))
+                .catch(error => console.log(error))
+
+        }
+
+        function syncSelection2(treeView) {
+            var selectedEmployees2 = treeView.getSelectedNodes()
+                .map(function (node) { return node.itemData; });
+
+            GetSelected2(treeView.getSelectedNodes());
+        }
+
+        function GetSelected2(items) {
+            var c = 0;
+            selected2 = '';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                if (item.parent != undefined) {
+                    if (item.text != undefined) {
+                        c++;
+                        selected2 += item.key + ",";
+                    }
+                }
+            }
+            if (selected2.length > 0) {
+                selected2 = selected2.substring(0, selected2.length - 1);
+            }
+
+            let sucursales = document.getElementById("sucursales");
+            if (sucursales != undefined) {
+                sucursales.value = selected2;
+            }
+        }
+
+        function showWarehouses(data) {
+            var treeView2 = $("#treeview2").dxTreeView({
+                items: data.items,
+                showCheckBoxesMode: "normal",
+                selectByClick: true,
+                onSelectionChanged: function (e) {
+                    syncSelection2(e.component);
+                },
+                onContentReady: function (e) {
+                    syncSelection2(e.component);
+                },
+                itemTemplate: function (item) {
+                    if (item.position == '')
+                        return "<div>" + item.fullName + "</div>";
+                    else
+                        return "<div id='" + item.fullName + "'" + ">" + item.fullName + " (" + item.position + ")</div>";
+                }
+            }).dxTreeView('instance');
+
+        }
+
+    </script>
+
+    <script>
+
+        function EliminarSucursales() {
+            showLoading('Procesando...');
+            document.getElementById("frmEliminarSucursales").submit();
+        }
+
+        function ConfirmarEliminarSucursales() {
+            @Html.SwalConfirm("¿Eliminar las sucursales asignadas al template?", "EliminarSucursales()")
+        }
+
+    </script>
+
+    <script>
+
+        //document.addEventListener("DOMContentLoaded", function () {
+
+
+        //    var treeView = $("#treeview").dxTreeView({
+        //        items: productos.items,
+        //        showCheckBoxesMode: "normal",
+        //        selectByClick: true,
+        //        onSelectionChanged: function (e) {
+        //            syncSelection(e.component);
+        //        },
+        //        onContentReady: function (e) {
+        //            syncSelection(e.component);
+        //        },
+        //        itemTemplate: function (item) {
+        //            if (item.position == '')
+        //                return "<div>" + item.fullName + "</div>";
+        //            else
+        //                return "<div id='" + item.fullName + "'" + ">" + item.fullName + " (" + item.position + ")</div>";
+        //        }
+        //    }).dxTreeView('instance');
+
+
+        //    getWarehouses();
+
+        //});
+
+    </script>
+
+}
+
+
+
+
+
+

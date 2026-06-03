@@ -1,0 +1,1252 @@
+﻿@model ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Bank", new { Area = "Bank" });
+
+    string Action = ViewBag.Action;
+    if (Model.DateBank.Year == 1)
+    {
+        Model.DateBank = DateTime.Now;
+    }
+    DateTime Start = ViewBag.DateStart;
+    int poid = Model == null ? 0 : Model.PurchaseOrderId == null ? 0 : Model.PurchaseOrderId.Value;
+    int valeid = Model == null ? 0 : Model.ValeId == null ? 0 : Model.ValeId.Value;
+ 
+    if (ViewBag.BK_CenterCost)
+    {
+        ViewBag.btnDowload = true;
+        ViewBag.btnDowloadUrl = Url.Action("DownloadPolicyLayout", "CostCenter", new { Area = "ProviderP" });
+    }
+}
+
+@using (Html.BeginForm(Action, "Bank", FormMethod.Post, new { id = "bankTransactionForm", Area = "Bank", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.BankId)
+    @Html.HiddenFor(m => m.TypePolyce)
+
+    @Html.Hidden("deleteItem")
+    <div class="card">
+        <a data-toggle="collapse" href="#CollapseInformation" aria-controls="CollapseInformation">
+            <div class="card-header bg-dark text-white">
+                @Resource.Bank
+            </div>
+        </a>
+        <div class="collapse multi-collapse show" id="CollapseInformation">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Name, Resource.Name, new { @readonly = "readonly" })
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @readonly = true })
+                            @Html.ValidationMessageFor(m => m.Name)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.AccountNumber, Resource.AccountNumber, new { @readonly = "readonly" })
+                            @Html.TextBoxFor(m => m.AccountNumber, new { @class = "form-control", @readonly = true })
+                            @Html.ValidationMessageFor(m => m.AccountNumber)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CurrencyName, Resource.Currency, new { @readonly = "readonly" })
+                            @Html.TextBoxFor(m => m.CurrencyName, new { @class = "form-control", @readonly = true })
+                            @Html.ValidationMessageFor(m => m.CurrencyName)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BalanceBank, Resource.Balance2, new { @readonly = "readonly" })
+                            @Html.TextBoxFor(m => m.BalanceBank, new { @class = "form-control", @readonly = true, @type = "number", @step = "0.01" })
+                            @Html.ValidationMessageFor(m => m.BalanceBank)
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.AddTransactions
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.TypeTransactionId, Resource.TransactionType, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.TypeTransactionId, (IEnumerable<SelectListItem>)ViewBag.TypeTransaction, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.TypeTransactionId)
+                        </div>
+                    </div>
+                    <div class="col-md-3 pnlProviderValeId">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ValeApplyTo, Resource.AppliedTo, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.ValeApplyTo, (IEnumerable<SelectListItem>)ViewBag.ValeApplyTo, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ValeApplyTo)
+                        </div>
+                    </div>
+                    <div class="col-md-3 colProvider pnlProviderId ">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ProviderId, Resource.Provider, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.ProviderId, (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select, new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ProviderId)
+                        </div>
+                    </div>
+                    <div class="col-md-3  pnlProviderId colPurchaseId">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.PurchaseOrderId, Resource.PurchaseOrder, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.PurchaseOrderId)
+                        </div>
+                    </div>
+                    <div class="col-md-3 pnlProviderValeId">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ValeId, "Vale", new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.ValeId, new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.ValeId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Concept, Resource.Concept, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.Concept, new { @class = "form-control", @maxlength = "300" })
+                            @Html.ValidationMessageFor(m => m.Concept)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BankReferent, Resource.Reference, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.BankReferent, new { @class = "form-control", @maxlength = "50" })
+                            @Html.ValidationMessageFor(m => m.BankReferent)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.Date @Resource.Bank</label>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.DateBank)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Deposit, Resource.Quantity, new { @class = "requiredform " })
+                            @Html.TextBoxFor(m => m.Deposit, new { @class = "form-control text-right", @type = "number", @step = "0.01" })
+                            @Html.ValidationMessageFor(m => m.Deposit)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ExchangeRate, Resource.ExchangeRate, new { @class = "" })
+                            @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control text-right", @type = "number", @step = "0.01" })
+                            @Html.ValidationMessageFor(m => m.ExchangeRate)
+                        </div>
+                    </div>
+                    <div class="col-md-3" id="pnlTemplate">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.TemplateId, Resource.Template, new { @class = "requiredform" })
+                            @Html.DropDownListFor(m => m.TemplateId, (IEnumerable<SelectListItem>)ViewBag.Template, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.TemplateId)
+                        </div>
+                    </div>
+                    <div class="col-md-3" id="pnl_CVD">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CVD_TOTAL, Resource.TotalTo, new { @class = "" })
+                            @Html.TextBoxFor(m => m.CVD_TOTAL, new { @class = "form-control", @type = "number", @step = "0.01" })
+                            @Html.ValidationMessageFor(m => m.CVD_TOTAL)
+                        </div>
+                    </div>
+                    <div class="col-md-3" id="Transaccion">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BankDesId, Resource.Bank, new { @class = "" })
+                            @Html.DropDownListFor(m => m.BankDesId, (IEnumerable<SelectListItem>)ViewBag.Bank, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.BankDesId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label requiredform ">PDF</label>
+                            <div class=" input-group">
+                                <input id="FileNamePDF" type="text" class="form-control" readonly>
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span> @Html.TextBoxFor(m => m.FilePDF, new { @type = "file", @accept = ".pdf", @style = "width: 210px;" })
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.FilePDF)
+                        </div>
+                    </div>
+                    @if (ViewBag.PoliciesDiario)
+                    { 
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>@Resource.Policy @Resource.Diary </label>
+                                    @Html.DisplayTextFor(a => a.Pol_diarioId)
+                                    @Html.DropDownListFor(m => m.Pol_diarioId, (IEnumerable<SelectListItem>)ViewBag.Pol_diario, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                    @Html.ValidationMessageFor(a => a.Pol_diarioId)
+                                </div>
+                            </div> 
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card "id="pnlRetiro">
+        <a data-toggle="collapse" href="#BranchOfficeColap" aria-controls="BranchOfficeColap">
+            <div class="card-header bg-dark text-white">
+                @Resource.Expenses
+            </div>
+        </a>
+        <div class="collapse multi-collapse show" id="BranchOfficeColap">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label class="requiredform">@Resource.CostCenter</label>
+                            @Html.DropDownList("CostCenter", (IEnumerable<SelectListItem>)ViewBag.CostCenter, new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.User</label>
+                            @Html.DropDownList("User", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            <label class="requiredform">@Resource.Account</label>
+                            @Html.DropDownList("Account", (IEnumerable<SelectListItem>)ViewBag.Account, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Expenses</label>
+                            @Html.TextBox("ExpenseAmount", "", new { @class = "form-control text-right numeric", @type = "number", @step = "0.01" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm ">
+                            <label class="requiredform">@Resource.Comments</label>
+                            @Html.TextBox("Comments", "", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group form-group-sm ">
+                            <br />
+                            <button type="button" class="btn btn-primary btn-xs margin-top" id="btnCCAdd">@Resource.Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8"></div>
+                    <div class="col-sm-3">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label  ">@Resource.Excel</label>
+                            <div class=" input-group">
+                                <input id="FileNameExcel" type="text" class="form-control" readonly>
+                                <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                    <span class="fa fa-folder"></span>  @Html.TextBox("ReclassInvoices", "", new { @type = "file", @style = "width: 210px;" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group form-group-sm ">
+                            <br />
+                            <button type="button" class="btn btn-success btn-xs margin-top" id="btnLoadExcel">Subir Excel</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table id="dtCenterCostExpense"
+                                   data-toggle="table"
+                                   class="bootstrapTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true" class="justify-content-center">
+                                            @Resource.CostCenter
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Department
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.User
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Expenses
+                                        </th>
+                                        <th data-sortable="true">
+                                            @Resource.Comments
+                                        </th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.CC != null)
+                                        {
+                                            for (int i = 0; i < Model.CC.Count(); i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].IdCuentaContable)
+                                                        @Html.HiddenFor(a => a.CC[i].CostCenterId)
+                                                        @Html.HiddenFor(a => a.CC[i].UserId)
+                                                        @Html.HiddenFor(a => a.CC[i].CostCenter)
+                                                        @Html.DisplayTextFor(a => a.CC[i].CostCenter)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Department)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Department)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].User)
+                                                        @Html.DisplayTextFor(a => a.CC[i].User)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Expenses)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Expenses)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.CC[i].Comments)
+                                                        @Html.DisplayTextFor(a => a.CC[i].Comments)
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="Police" class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Movements
+        </div>
+        <div class="card-body">
+         
+            <table id="dtPolicy" class="table table-condensed">
+                <tbody>
+                    <tr>
+                        <td>@Resource.Concept</td>
+                        <td style="width:600px;">@Resource.Account</td>
+                        <td style="width:150px;">@Resource.Charge</td>
+                        <td style="width:150px;">@Resource.Payment1</td>
+                        <td>
+                            &nbsp;
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnLoadItem" value="Actualizar" />
+                        </td>
+                    </tr>
+                    <tr id="AddPolicy">
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Concept2, new { @class = "form-control form-control input-sm" })
+                        </td>
+                        <td>
+                            @Html.DropDownListFor(a => a.PolicyVM.Account, new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control" })
+                            @Html.ValidationMessage("Cuenta contable")
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td class="text-center">
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnAddItem" value="@Resource.Add" />
+                        </td>
+                    </tr>
+                    @if (Model.PolicyVM.PolicyItems != null)
+                    {
+                        for (int i = 0; i < Model.PolicyVM.PolicyItems.Count(); i++)
+                        {
+                            <tr class="ItemPol">
+                                <td>
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].MovementType) 
+                                    @*@Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Concept, new { @class = "form-control form-control input-sm  " })*@
+                                </td>
+                                <td>
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Account)
+                                    @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                    @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                                </td>
+                                <td class="text-right">
+                                    @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount1, new { @class = "form-control form-control input-sm text-right Ammount1", @readOnly = "readOnly" })
+                                </td>
+                                <td class="text-right">
+                                    @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount2, new { @class = "form-control form-control input-sm text-right Ammount2", @readOnly = "readOnly" })
+                                </td>
+                                <td class="text-center">
+                                    @if (i != 0)
+                                    {
+                                        if (Model.TypeTransactionId != 5)
+                                        {
+                                            <a class="btn btn-outline-warning btn-sm btn-delete" data-ref="@i"><i class="fas fa-trash"></i></a>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr id="tfoot" class="bg-warning">
+                        <td> </td>
+                        <td style="width:600px;"> </td>
+                        <td style="width:150px;"><input id="SumChargeAmount" class="form-control form-control input-sm text-right" readonly /></td>
+                        <td style="width:150px;"><input id="SumPayment1Amount" class="form-control form-control input-sm text-right" readonly /></td>
+                        <td>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+     $(start)
+         
+        var dataValues = {
+             Action: "@Action",
+            BK_CenterCost: "@ViewBag.BK_CenterCost"
+        };
+
+        var urls = {
+                GetTC:"@Url.Action("GetTC")",
+            LoadPO:"@Url.Action("LoadPO")",
+            GetVales: "@Url.Action("GetVales")",
+            GetValeData: "@Url.Action("GetValeData")",
+            LoadManualCC: "@Url.Action("LoadManualCC")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+
+
+        function start() {
+           
+            $('#dtCenterCostExpense>tbody').empty();
+            $('#PurchaseOrderId').html('');
+
+            $('#PurchaseOrderId').append($('<option>', {
+                value: ""
+                , text: labels.select
+            }));
+
+            $('#ValeId').html('');
+
+            $('#ValeId').append($('<option>', {
+                value: ""
+                , text: labels.select
+            }));
+
+            if ('@poid' != '0') {
+                getPO();
+            }
+
+            $("#PolicyVM_Concept2").val('');
+            $("#PolicyVM_Account").val('');
+            $("#PolicyVM_Ammount").val('0');
+            $("#PolicyVM_Ammount2").val('0');
+            $('#PolicyVM_Account').val('').trigger('change');
+            $("#deleteItem").val('');
+            $('#btnAddItem').click(addItem);
+            $('#btnSave').click(save);
+            $('.btn-delete').click(markItem);
+            $('#TypeTransactionId').change();
+            $('#ProviderId').change();
+        $("#DateBank").datepicker({
+                autoclose: true
+            , language: Language
+                , format: 'yyyy-mm-dd'
+        }).datepicker('setStartDate', new Date(@Start.Year,@(Start.Month-1), 1))
+
+
+
+        }
+
+        $('#TypeTransactionId').change(function () {
+
+            let TypeTrasacction = $('#TypeTransactionId').val();
+
+            switch (TypeTrasacction) {
+                case "4":
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').hide();
+                    $('#Transaccion').show();
+                    $('#Police').hide();
+                    $('#pnlTemplate').hide();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').hide();
+                    $('#pnlRetiro').hide();
+                    break;
+                case "5":
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').hide();
+                    $('#pnlTemplate').show();
+                    $('#Police').show();
+                    $('#Transaccion').hide();
+                    $('#AddPolicy').hide();
+                    $('#btnLoadItem').show();
+                    $('#pnl_CVD').hide();
+                    $('#pnlRetiro').hide();
+                    break;
+                case "6":
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').hide();
+                    $('#pnlTemplate').hide();
+                    $('#Police').hide();
+                    $('#Transaccion').hide();
+                    $('#AddPolicy').hide();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').hide();
+                    $('#pnlRetiro').hide();
+                    break;
+                case "7":
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').show();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').show();
+                    $('#Transaccion').show();
+                    $('#Police').hide();
+                    $('#pnlTemplate').hide();
+                    $('#pnlRetiro').hide();
+                    break;
+                case "8":
+                    $('#Deposit').change();
+                    $('#AddPolicy').show();
+                    $('#pnlTemplate').hide();
+                    $('#Transaccion').hide();
+                    $('#Police').show();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').hide();
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').show();
+                    $('#pnlRetiro').hide();
+                    break;
+                case "9"://Vales
+
+                    $('#Deposit').change();
+                    $('#AddPolicy').show();
+                    $('#pnlTemplate').hide();
+                    $('#Transaccion').hide();
+                    $('#Police').show();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').hide();
+                    $('.pnlProviderId').hide();
+                    $('.pnlProviderValeId').show();
+                    $('#pnlRetiro').hide();
+                    ValeApplyToChange();
+                    break;
+                default:
+                    $('.pnlProviderValeId').hide();
+                    $('.pnlProviderId').hide();
+                    $('#Deposit').change();
+                    $('#AddPolicy').show();
+                    $('#pnlTemplate').hide();
+                    $('#Transaccion').hide();
+                    $('#Police').show();
+                    $('#btnLoadItem').hide();
+                    $('#pnl_CVD').hide();
+                    $('#pnlRetiro').hide();
+
+                    if (TypeTrasacction == "2" && dataValues.BK_CenterCost=="True") {
+                        $('#pnlRetiro').show();
+                    }
+
+                    break;
+
+            }
+
+
+
+        });
+
+        $('#TemplateId').change(function () {
+            if ($('#TypeTransactionId').val() == "5") {
+                   $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+                    showLoading("@Html.Raw(Resource.Processing)");
+                    $("#bankTransactionForm").submit();
+            }
+        });
+
+        function addItem() {
+            if ($("#PolicyVM_Ammount").val() == '0' && $("#PolicyVM_Ammount2").val() == '0')
+                return;
+
+            var Accoimu = $("#PolicyVM_Account option:selected").text().split('|');
+            var stringAccout = "";
+            if (Accoimu.length == 2) {
+                $.each(Accoimu[0].split('-'), function (i, item) {
+                    stringAccout += item;
+                });
+            }
+
+            var tbody = $('#dtPolicy>tbody');
+            var index = tbody.children().length-2;
+            var html = htmlToAddMT(
+                index,
+                $("#PolicyVM_Ammount").val() == "" || $("#PolicyVM_Ammount").val()=="0"? 2:1,
+                $("#PolicyVM_Concept2").val(),
+                stringAccout.trim(),
+                $("#PolicyVM_Account option:selected").text(),
+                $("#PolicyVM_Ammount").val(),
+                $("#PolicyVM_Ammount2").val(),
+            );
+            $(html).appendTo(tbody);
+            SumPolicy();
+            $("#PolicyVM_Ammount").val('0');
+            $("#PolicyVM_Ammount2").val('0');
+            $('.PosItemDeleteRow').click(removeRowTbPoItems);
+        }
+
+        function reloadAmount() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        function save() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("Transaction"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#bankTransactionForm :input').prop('disabled', false);
+            $("#bankTransactionForm").submit();
+        }
+
+        function markItem() {
+            $("#deleteItem").val($(this).attr("data-ref"));
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicy"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        function ChangePolice()
+        {
+            var MXN = (parseFloat($("#Deposit").val()) * parseFloat($("#ExchangeRate").val())).toFixed(2);
+            if ($("#TypePolyce").val() == 3)
+            {
+                MXN = parseFloat($("#Deposit").val());
+            }
+            if ($('#TypeTransactionId').val() == "2") {
+                $('#PolicyVM_PolicyItems_0__Ammount1').val("0").text("0");
+                $('#PolicyVM_PolicyItems_0__Ammount2').val(MXN).text(MXN);
+                $('#PolicyVM_PolicyItems_0__MovementType').val("2").text("2");
+            }
+            else if ($('#TypeTransactionId').val() == "3") {
+                $('#PolicyVM_PolicyItems_0__Ammount1').val(MXN).text(MXN);
+                $('#PolicyVM_PolicyItems_0__Ammount2').val("0").text("0");
+                $('#PolicyVM_PolicyItems_0__MovementType').val("1").text("1");
+            }
+            else if ($('#TypeTransactionId').val() == "5") {
+                $('#PolicyVM_PolicyItems_0__Ammount1').val(MXN).text(MXN);
+                $('#PolicyVM_PolicyItems_0__Ammount2').val("0").text("0");
+                $('#PolicyVM_PolicyItems_0__MovementType').val("1").text("1");
+            }
+            else
+                if ($('#TypeTransactionId').val() == "8" || $('#TypeTransactionId').val() == "9") {
+                    $('#PolicyVM_PolicyItems_0__Ammount1').val("0").text("0");
+                    $('#PolicyVM_PolicyItems_0__Ammount2').val(MXN).text(MXN);
+                    $('#PolicyVM_PolicyItems_0__MovementType').val("2").text("2");
+                }
+            SumPolicy();
+        }
+
+        $('#Deposit').change(function () {
+            ChangePolice();
+        });
+        $('#btnLoadItem').click(function () {
+            reloadAmount();
+        });
+        $('#ExchangeRate').change(function () {
+            ChangePolice();
+        });
+        $('#DateBank, #BankDesId').change(function () {
+
+            if ($('#TypeTransactionId').val() == "7" && $("#BankId").val() != "" && $("#BankDesId").val() != "" ) {
+                showLoading(labels.processing);
+                var model = {
+                    Date: $("#DateBank").val()
+                    , BankId: $("#BankId").val()
+                    , BankDesId: $("#BankDesId").val()
+                };
+                var request = $.ajax({
+                    url: urls.GetTC
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+                request.done(function (data) {
+                    $("#ExchangeRate").val(data);
+                    hideLoading();
+                });
+                request.fail(function (jqXHR, textStatus) {
+                    alertModal(labels.error, labels.anUnexpectedError, "fa fa-check-circle");
+                });
+            }
+        });
+        $('#FilePDF').change(function () {
+            var fileExtension = ['pdf'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+
+                return false;
+            } else {
+                var file = $('#FilePDF')[0].files[0]
+                if (file) {
+                    $("#FileNamePDF").val(file.name);
+                }
+            }
+        });
+        $('#ProviderId').change(function () {
+            getPO();
+            getVale();
+        });
+
+
+        $('#ValeApplyTo').change(getVale);
+
+        function ValeApplyToChange() {
+            let ValeApplyTo = $('#ValeApplyTo').val();
+
+            switch (ValeApplyTo) {
+                case 'PurchaseOrder':
+                    //$('.colProvider').show();
+                    //$('.colPurchaseId').show();
+                    $('.collCustomerId').hide();
+                    $('.colSalesOrderId').hide();
+                    break;
+                case 'SaleOrder':
+                    $('.colProvider').hide();
+                    $('.colPurchaseId').hide();
+                    //$('.collCustomerId').show();
+                    //$('.colSalesOrderId').show();
+                    break;
+                case 'None':
+                    $('.colProvider').hide();
+                    $('.colPurchaseId').hide();
+                    $('.collCustomerId').hide();
+                    $('.colSalesOrderId').hide();
+                    break;
+                default:
+                    $('.colProvider').hide();
+                    $('.colPurchaseId').hide();
+                    $('.collCustomerId').hide();
+                    $('.colSalesOrderId').hide();
+                    break;
+            }
+
+
+        }
+
+        $('#ValeId').change(getValeData);
+
+        function getPO() {
+
+            if ($('#ProviderId').val() != "") {
+
+                showLoading(labels.processing);
+                $('#PurchaseOrderId').html('');
+                var model = {
+                    Cat_ProviderId_FK: $('#ProviderId').val(),
+                    TypeTransactionId: $('#TypeTransactionId').val()
+                };
+
+                var request = $.ajax({
+                    url: urls.LoadPO
+                    , method: "POST"
+                    , data: model
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    hideLoading();
+                    if (data) {
+
+                        $('#PurchaseOrderId').html('');
+
+                        $('#PurchaseOrderId').append($('<option>', {
+                            value: ""
+                            , text: labels.select
+                        }));
+
+                        $.each(data, function (i, item) {
+                            $('#PurchaseOrderId').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                            }));
+                        });
+                        if ('@poid' != '0') {
+                            $('#PurchaseOrderId').val('@poid').trigger('change')
+                        }
+
+                    } else {
+                    }
+                });
+                request.fail(function (jqXHR, textStatus) {
+                });
+            }
+            else {
+                $('#PurchaseOrderId').html('');
+
+                $('#PurchaseOrderId').append($('<option>', {
+                    value: ""
+                    , text: labels.select
+                }));
+            }
+        }
+
+        function getVale() {
+
+            $('#ValeId').html('');
+
+            let ValeApplyTo = $('#ValeApplyTo').val();
+
+            if (!ValeApplyTo)
+                return;
+
+                showLoading(labels.processing);
+                var request = $.ajax({
+                    url: urls.GetVales
+                    , method: "POST"
+                    , data: { ApplyTo: ValeApplyTo}
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    hideLoading();
+
+                    if (data === 0) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            html: labels.anUnexpectedError,
+                            timer: 2000,
+                        });
+                        return;
+                    }
+
+
+                        $('#ValeId').append($('<option>', {
+                            value: ""
+                            , text: labels.select
+                        }));
+
+                        $.each(data, function (i, item) {
+                            $('#ValeId').append($('<option>', {
+                                value: item.Value
+                                , text: item.Text
+                                , selected: item.Selected
+                            }));
+                        });
+
+                        if ('@valeid' != '0') {
+                            $('#ValeId').val('@valeid').trigger('change')
+                        }
+
+                    getValeData();
+                });
+            request.fail(function (jqXHR, textStatus) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+                });
+
+        }
+
+        function getValeData() {
+            let valeId = $('#ValeId').val();
+
+            if (!valeId)
+                return;
+
+
+              showLoading(labels.processing);
+            var request = $.ajax({
+                url: urls.GetValeData
+                    , method: "POST"
+                , data: { ValeId: valeId}
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    hideLoading();
+
+                    if (data === 0) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            html: labels.anUnexpectedError,
+                            timer: 2000,
+                        });
+                        return;
+                    }
+
+                    $('#Concept').val(data.Comments);
+                    $('#Deposit').val(data.Ammount);
+                    $('#Deposit').prop('disabled', true);
+                    $('#ExchangeRate').val(1);
+                    $('#ExchangeRate').prop('disabled', true);
+                    ChangePolice();
+
+                });
+            request.fail(function (jqXHR, textStatus) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+                });
+        }
+
+        function htmlToAddMT(index, MovementType, Concept, Account, AccountWithDescription, Ammount1, Ammount2) {
+            var html = '';
+            html += '<tr class="ItemPol">';
+            html += '<td>';
+            html += '<input type="hidden" name="PolicyVM.PolicyItems[' + index + '].MovementType" value="' + MovementType + '" />';
+            html += '<input type="hidden" name="PolicyVM.PolicyItems[' + index + '].Concept" value="' + Concept + '" />';
+            html += '<input type="hidden" name="PolicyVM.PolicyItems[' + index + '].Account" value="' + Account + '" />';
+            html += Concept + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="PolicyVM.PolicyItems[' + index + '].AccountWithDescription" value="' + AccountWithDescription + '" />';
+            html += AccountWithDescription + '</td>';
+            html += '<td><input type="number" step="0.01" name="PolicyVM.PolicyItems[' + index + '].Ammount1" value="' + (Ammount1 == "" ? 0 : Ammount1) + '" class="form-control text-right Ammount1 " readOnly = "readOnly"  />';
+            html += '</td>';
+            html += '<td><input type="number" step="0.01" name="PolicyVM.PolicyItems[' + index + '].Ammount2" value="' + (Ammount2 == "" ? 0 : Ammount2) + '" class="form-control text-right Ammount2 " readOnly = "readOnly" />';
+            html += '</td>';
+            html += '<td>';
+            html += ' <a class="btn btn-outline-warning btn-sm btn-delete PosItemDeleteRow" data-ref="' + index + '"><i class="fas fa-trash"></i></a>';
+            html += '</td>';
+            html += '</tr>';
+
+            return html;
+        }
+
+
+        function htmlToAddCC(index, IdCuentaContable, CostCenterId, UserId, CostCenter, Department, User, Expenses, Comments) {
+            var html = '';
+            html += '<tr>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].IdCuentaContable" value="' + IdCuentaContable + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].CostCenterId" value="' + CostCenterId + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].UserId" value="' + UserId + '" />';
+            html += '<input type="hidden" name="CC[' + index + '].CostCenter" value="' + CostCenter + '" />';
+            html += CostCenter + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Department" value="' + Department + '" />';
+            html += Department + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].User" value="' + User + '" />';
+            html += User + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Expenses" value="' + Expenses + '" />';
+            html += Expenses + '</td>';
+            html += '<td>';
+            html += '<input type="hidden" name="CC[' + index + '].Comments" value="' + Comments + '" />';
+            html += Comments + '</td>';
+            html += '</tr>';
+
+            return html;
+        }
+
+        function removeRowTbPoItems(e) {
+
+            showLoading(labels.processing);
+            e.preventDefault();
+
+            var parent = $(this).parent().parent();
+            parent.remove();
+
+            var index = 0;
+            var tbody = $("#dtPolicy tbody tr.ItemPol");
+
+
+            $.each(tbody, function (a, b) {
+                var tr = $(b);
+                tr.attr('data-index', index);
+
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+                    var name = input.attr('name');
+
+                    if (id !== undefined) {
+                        id = id.replace(/\d+/, index);
+                    }
+
+                    if (name !== undefined) {
+                        name = name.replace(/\d+/, index);
+                    }
+
+                    input.attr('id', id).attr('name', name);
+                });
+                index++;
+
+            });
+            SumPolicy();
+            hideLoading();
+        }
+
+        function SumPolicy() {
+            var Ammount1 = $('#dtPolicy>tbody>tr>td>input.Ammount1');
+            var Ammount2 = $('#dtPolicy>tbody>tr>td>input.Ammount2');
+
+            var SumAmmount1 = 0;
+            var SumAmmount2 = 0;
+            $.each(Ammount1, function (i, item) {
+                if (item.value != "")
+                    SumAmmount1 += parseFloat(item.value);
+            });
+
+            $.each(Ammount2, function (i, item) {
+                if (item.value != "")
+                    SumAmmount2 += parseFloat(item.value);
+            });
+
+            if (SumAmmount1.toFixed(2) == SumAmmount2.toFixed(2))
+            {
+                $("#tfoot").addClass('bg-success');
+                $("#tfoot").removeClass('bg-warning');
+            }
+            else {
+                $("#tfoot").removeClass('bg-success');
+                $("#tfoot").addClass('bg-warning');
+            }
+            $("#SumChargeAmount").val(SumAmmount1.toFixed(2));
+            $("#SumPayment1Amount").val(SumAmmount2.toFixed(2));
+        }
+
+
+        $('#PolicyVM_Account').select2({
+            minimumInputLength: 4,
+            ajax: {
+                url: "@Url.Action("GetAccountData")",
+                type: 'POST',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        type: 'public'
+                    }
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.Text,
+                                id: item.Value
+                            }
+                        })
+                    };
+                }
+
+            }
+        });
+
+
+        $('#ReclassInvoices').change(function (e) {
+            var fileExtension = ['xlsx'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                return false;
+            } else {
+                var file = this.files[0]
+                if (file) {
+                    $("#FileNameExcel").val(file.name);
+                }
+            }
+        });
+        $('#btnLoadExcel').click(function (e) {
+            var file = $('#ReclassInvoices')[0].files[0];
+
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+
+                formdata.append("ID", $('#ID').val());
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.LoadManualCC);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "")
+                                alertModalMD(labels.error, error, "fa fa-check-circle");
+                            else {
+                                $('#dtCenterCostExpense>tbody').empty();
+                                $.each(xhr.response.CC, function (i, item) {
+                                    var tbody = $('#dtCenterCostExpense>tbody');
+                                    var index = tbody.children().length;
+                                    var html = htmlToAddCC(
+                                        index,
+                                        item.IdCuentaContable,
+                                        item.CostCenterId,
+                                        item.UserId,
+                                        item.CostCenter,
+                                        item.Department,
+                                        item.User,
+                                        item.Expenses,
+                                        item.Comments
+                                    );
+                                    $(html).appendTo(tbody);
+
+                                });
+
+                                $.each(xhr.response.PolicyItems, function (i, item) {
+                                    var tbody = $('#dtPolicy>tbody');
+                                    var index = tbody.children().length - 2;
+                                    var html = htmlToAddMT(
+                                        index,
+                                        item.MovementType, // $("#PolicyVM_Ammount").val() == "" || $("#PolicyVM_Ammount").val() == "0" ? 2 : 1,
+                                        item.Concept, //   $("#PolicyVM_Concept2").val(),
+                                        item.Account, //  stringAccout.trim(),
+                                        item.AccountWithDescription, //    $("#PolicyVM_Account option:selected").text(),
+                                        item.Ammount1, // $("#PolicyVM_Ammount").val(),
+                                        item.Ammount2, //  $("#PolicyVM_Ammount2").val(),
+                                    );
+                                    $(html).appendTo(tbody);
+                                    SumPolicy();
+                                    $("#PolicyVM_Ammount").val('0');
+                                    $("#PolicyVM_Ammount2").val('0');
+                                    $('.PosItemDeleteRow').click(removeRowTbPoItems);
+                                });
+
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            alertModal(labels.information, labels.anUnexpectedError, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+
+        });
+
+
+        $('#btnCCAdd').click(function (e) {
+            var length = $("#dtCenterCostExpense").bootstrapTable('getData').length;
+            var index = length + 1;
+            var row = []
+            var CapExpense = 0;
+
+            var data = $('#dtCenterCostExpense').bootstrapTable('getData');
+            $.each(data, function (i, item) {
+                CapExpense += item.Expenses;
+            });
+            CapExpense += parseFloat($('#ExpenseAmount').val());
+
+            var CostCenter = $('#CostCenter option:selected').text().split('|')
+            var User = $('#User').val() == '' ? '' : $('#User option:selected').text().split('|')
+
+            var CostCenterCode = parseInt(CostCenter[0]) + ($('#User').val() == '' ? 0 : parseInt(User[0]));
+
+            row.push({
+                CostCenter: CostCenterCode + '',
+                UserId: $('#User').val() == '' ? '' : parseInt($('#User').val()),
+                User: $('#User').val() == '' ? '' : $('#User option:selected').text(),
+                CostCenterId: parseInt($('#CostCenter').val()),
+                Department: $('#CostCenter option:selected').text(),
+                Expenses: parseFloat($('#ExpenseAmount').val()),
+                Comments: $('#Comments').val()
+            });
+
+           if ($('#ExpenseAmount').val() == '' || $('#Comments').val() == '' || $('#Account').val() == '') {
+                alertModal(labels.information, '@Resource.Required', 'fa fa-times-circle');
+            }
+            else {
+                $.each(row, function (i, item) {
+                    var tbody = $('#dtCenterCostExpense>tbody');
+                    var index = tbody.children().length;
+                    var html = htmlToAddCC(
+                        index,
+                        $('#Account').val() ,
+                        item.CostCenterId,
+                        item.UserId,
+                        item.CostCenter,
+                        item.Department,
+                        item.User,
+                        item.Expenses,
+                        item.Comments
+                    );
+                    $(html).appendTo(tbody);
+                });
+
+                var Accoimu = $("#Account option:selected").text().split('|');
+                var stringAccout = "";
+                if (Accoimu.length == 2) {
+                    $.each(Accoimu[0].split('-'), function (i, item) {
+                        stringAccout += item;
+                    });
+                }
+
+                var tbody = $('#dtPolicy>tbody');
+                var index = tbody.children().length - 2;
+                var html = htmlToAddMT(
+                    index,
+                    1,
+                    $('#Comments').val(),
+                    stringAccout.trim(),
+                    $('#Account option:selected').text(),
+                    parseFloat($('#ExpenseAmount').val()),
+                    0,
+                );
+                $(html).appendTo(tbody);
+                SumPolicy();
+                $("#PolicyVM_Ammount").val('0');
+                $("#PolicyVM_Ammount2").val('0');
+                $('.PosItemDeleteRow').click(removeRowTbPoItems);
+            }
+        });
+    </script>
+}

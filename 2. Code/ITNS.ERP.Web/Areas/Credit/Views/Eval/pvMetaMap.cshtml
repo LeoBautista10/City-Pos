@@ -1,0 +1,420 @@
+﻿@model string
+@{
+    Layout = null;
+
+    string MetaMapUrl = "/Credit/Customer/DataEx";
+
+    var MetaMapReferenciaId = 0;
+    var MetaMapReferencia = string.Empty;
+    var MetaMapInterval = 5000;
+    if (ViewBag.MetaMapInterval != null)
+    {
+        MetaMapInterval = (int)ViewBag.MetaMapInterval * 1000;
+    }
+    if (ViewBag.MetaMapReferencia != null)
+    {
+        MetaMapReferencia = ViewBag.MetaMapReferencia;
+        MetaMapReferenciaId = (int)ViewBag.MetaMapReferenciaId;
+    }
+
+
+    var ProofOfLifeAttempts = 30;
+    var ProofOfLifeInterval = 5000;
+
+    if (ViewBag.ProofOfLifeInterval != null)
+    {
+        ProofOfLifeInterval = (int)ViewBag.ProofOfLifeInterval * 1000;
+    }
+    if (ViewBag.ProofOfLifeAttempts != null)
+    {
+        ProofOfLifeAttempts = (int)ViewBag.ProofOfLifeAttempts;
+    }
+
+
+    string ExitUrl = "/Credit/Eval";
+    if (Model != null)
+    {
+        ExitUrl = Model;
+    }
+}
+
+
+
+<form method="post" action="@MetaMapUrl" id="MetaMapCustomerData">
+    <input type="hidden" name="__RequestVerificationToken" value="" />
+    <input type="hidden" id="MetaMapData" name="MetaMapData" value="" />
+</form>
+
+<script>
+
+    function InicioRegistroMetaMap() {
+        _result = "";
+        _verificationId = "";
+        document.querySelector("metamap-button").click();
+    }
+
+</script>
+
+
+<script>
+
+        var _i = 0;
+        var _limite = @ProofOfLifeAttempts;
+        var _result = "";
+        var _verificationId = "";
+        var _interval = @ProofOfLifeInterval;
+        var _referencia = "@MetaMapReferencia";
+
+        function porcentaje(n) {
+            var v = (n * 100);
+            if (v > 100) {
+                v = 100;
+            }
+            return parseFloat(v).toFixed(0) + "%";
+        }
+
+
+        async function CRE_POS_RequestData(formData, url, callback) {
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData,
+            });
+            const result = await response.json();
+            callback(result);
+        }
+
+        function UpdateReference() {
+            const formData = new FormData();
+            formData.append("Id", "@MetaMapReferenciaId");
+            formData.append("Referencia", "@MetaMapReferencia");
+            formData.append("VerificationId", _verificationId);
+            $(`input[name="POS_CreditoTotalVM.MetaMapReferencia"]`).val("@MetaMapReferencia");
+            $(`input[name="POS_CreditoTotalVM.MetaMapReferenciaId"]`).val("@MetaMapReferenciaId");
+            CRE_POS_RequestData(formData, "/Credit/Eval/ActualizarReferenciaMetaMap", function (result) { });
+        }
+
+        function Validar() {
+            if (_i > _limite) { ErrorValidacion(); return; }
+            _i++;
+            showLoading("Verificando... " + porcentaje(_i / _limite));
+            setTimeout(function () {
+                GetResultVerifications();
+            }, _interval);
+        }
+
+        function GetResultVerifications() {
+
+            _result = "";
+
+            const formData = new FormData();
+            formData.append("Id", _verificationId);
+            CRE_POS_RequestData(formData, "/Credit/Eval/GetMetaMapResult", function (result) {
+
+                if (result.EstatusVerificacion == undefined) {
+
+                    SinDatos();
+
+                } else {
+
+                    if (validar_datos(result)) {
+
+                        var _status = parseInt(result.EstatusVerificacion);
+
+                        //public enum Cre_MetaMapEnums {
+                        //    LecturaDocumentos = 01,
+                        //    VerificacionCompletada = 02,
+                        //    ClienteVerificado = 03,
+                        //    ClienteRevisionNecesaria = 04,
+                        //    ClienteRechazado = 05,
+                        //    ClienteRevisionEnProceso = 06,
+                        //    ClienteRevisionPendiente = 07,
+                        //    ClienteVerificacionEliminada = 08,
+                        //    ClienteVerificacionPospuesta = 09,
+                        //    ClienteRevisionVerificacionEnProceso = 10
+                        //}
+
+                        switch (_status) {
+
+                            case 3: // ClienteVerificado
+                            //case 6: // ClienteRevisionEnProceso
+                            //case 7: // ClienteRevisionPendiente
+                            //case 9: // ClienteVerificacionPospuesta
+                            //case 10: // ClienteRevisionVerificacionEnProceso
+
+                                _result = result;
+
+                                hideLoading();
+
+                                var mensaje = "Prueba de vida finalizada. <hr/>";
+                                mensaje += "Continuará la captura de información adicional requerida.";
+
+                                Swal.fire({
+                                    icon: "info",
+                                    title: "Crédito Total",
+                                    html: mensaje,
+                                    allowOutsideClick: false,
+                                    confirmButtonColor: "green",
+                                    confirmButtonText: "Continuar",
+                                }).then((result) => {
+                                    EnviarDatosMetaMap();
+                                });
+
+                                break;
+                            case 10:
+                            case 9:
+                            case 8:
+                            case 7:
+                            case 4:
+                                ErrorValidacion();
+                                break;
+                            case 6:
+                                SinDatos();
+                                break;
+                            default:
+                                SinDatos();
+                                //ErrorValidacion();
+                                break;
+
+                        }
+
+                    } else {
+
+                        SinDatos();
+
+                    }
+
+                }
+
+            });
+
+
+
+
+    }
+
+        function GetResultVerificationsA(i) {
+
+            _result = "";
+
+            if (i == undefined) { i = 1; }
+
+            if (i > 20) {
+                ErrorValidacion();
+            } else {
+
+                const formData = new FormData();
+                formData.append("Id", _verificationId);
+                CRE_POS_RequestData(formData, "/Credit/Eval/GetMetaMapResult", function (result) {
+
+                    if (result.EstatusVerificacion == undefined) {
+
+                        setTimeout(function () { GetResultVerifications(i + 1); }, _interval);
+
+                    } else {
+
+                        if (validar_datos(result))
+                        {
+
+                            var _status = parseInt(result.EstatusVerificacion);
+
+                            switch (_status) {
+                                case 3:
+                                case 6:
+                                case 7:
+                                case 9:
+                                case 10:
+
+                                    _result = result;
+
+                                    hideLoading();
+
+                                    var mensaje = "Prueba de vida finalizada. <hr/>";
+                                    mensaje += "Continuará la captura de información adicional requerida.";
+
+                                    Swal.fire({
+                                        icon: "info",
+                                        title: "Crédito Total",
+                                        html: mensaje,
+                                        allowOutsideClick: false,
+                                        confirmButtonColor: "green",
+                                        confirmButtonText: "Continuar",
+                                    }).then((result) => {
+                                        EnviarDatosMetaMap();
+                                    });
+
+                                    break;
+                                case 7:
+                                    setTimeout(function () { GetResultVerifications(i + 1); }, _interval);
+                                    break;
+                                default:
+                                    ErrorValidacion();
+                                    break;
+
+                            }
+
+                        } else {
+
+                            setTimeout(function () { GetResultVerifications(i + 1); }, _interval);
+                        }
+
+
+                    }
+
+                });
+            }
+
+        }
+
+        function validar_datos(result) {
+            var datos_validos = true;
+            datos_validos &= (result.CURP != undefined && result.CURP != '');
+            datos_validos &= (result.Direccion != undefined && result.Direccion != '');
+            datos_validos &= (result.FechaNacimiento != undefined && result.FechaNacimiento != '');
+            datos_validos &= (result.NumeroIne != undefined && result.NumeroIne != '');
+            datos_validos &= (result.Nombres != undefined && result.Nombres != '');
+            datos_validos &= (result.Apellidos != undefined && result.Apellidos != '');
+            datos_validos &= (result.IneFrente != undefined && result.IneFrente != '');
+            datos_validos &= (result.IneReverso != undefined && result.IneReverso != '');
+            datos_validos &= (result.ApellidoPaterno != undefined && result.ApellidoPaterno != '');
+            datos_validos &= (result.Sexo != undefined && result.Sexo != '');
+            datos_validos &= (result.CodigoPostal != undefined && result.CodigoPostal != '');
+
+            // Se comenta la siguiente línea porque se detectó que
+            // una persona nacida en el extranjero puede no tener Apellido Materno
+            //datos_validos &= (result.ApellidoMaterno != undefined && result.ApellidoMaterno != '');
+
+            return datos_validos;
+        }
+
+        function SinDatos() {
+            Validar();
+            //hideLoading();
+            //Swal.fire({
+            //    icon: "error",
+            //    title: "Crédito Total",
+            //    html: "No se ha recibido el dato del CURP.",
+            //    allowOutsideClick: false,
+            //    confirmButtonColor: "green",
+            //    confirmButtonText: "Reintentar",
+            //}).then((result) => {
+            //    Validar();
+            //});
+
+        }
+
+        function ErrorValidacion() {
+            _i = 100;
+            hideLoading();
+            Swal.fire({
+                icon: "error",
+                title: "Crédito Total",
+                html: "La validación de prueba de vida no fue aprobada. El proceso de validación se cancelará.",
+                allowOutsideClick: false,
+                confirmButtonColor: "green",
+                confirmButtonText: "Continuar",
+            }).then((result) => {
+                @{
+                    if (string.IsNullOrEmpty(ExitUrl))
+                    {
+
+                    }
+                    else
+                    {
+                        <text>
+                        document.location = '@ExitUrl';
+                        </text>
+                    }
+                }
+            });
+
+        }
+
+        function EnviarDatosMetaMap() {
+
+            showLoading("Verificando...");
+
+            var rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[0];
+            var _rvt = document.querySelectorAll(`input[name="__RequestVerificationToken"]`)[1];
+
+            _rvt.value = rvt.value;
+            document.getElementById("MetaMapData").value = JSON.stringify(_result);
+
+            $("#MetaMapCustomerData").submit();
+
+    }
+
+
+
+
+
+
+</script>
+
+<script src="https://web-button.metamap.com/button.js"></script>
+
+
+<script>
+
+
+    window.onload = function () {
+
+        const metamapButton = document.querySelector('metamap-button');
+        metamapButton.addEventListener('metamap:userFinishedSdk', ({ detail }) => {
+            Validar();
+        });
+        metamapButton.addEventListener('metamap:exitedSdk', ({ detail }) => {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "El proceso de registro fue cancelado.",
+                allowOutsideClick: false,
+            }).then((result) => {
+                @{
+                    if (string.IsNullOrEmpty(ExitUrl))
+                    {
+
+                    }
+                    else
+                    {
+                        <text>
+                        document.location = '@ExitUrl';
+                        </text>
+                    }
+                }
+            });
+        });
+        metamapButton.addEventListener('metamap:userStartedSdk', ({ detail }) => {
+            _verificationId = detail.verificationId;
+            UpdateReference();
+        });
+        metamapButton.addEventListener('metamap:continuedOnAnotherDevice', ({ detail }) => {
+        });
+        metamapButton.addEventListener('metamap:loaded', ({ detail }) => {
+        });
+
+    };
+
+</script>
+
+
+
+@if (MetaMapReferenciaId == 0)
+{
+    return;
+}
+
+
+
+<div class="text-center">
+
+    <metamap-button clientid="66cd03939ee067001de7447d"
+                    flowId="66cfa12d2cfa22001c756205"
+                    color="#000000"
+                    textcolor="#ffffff"
+                    icon="https://citycellmx.com/wp-content/uploads/2024/02/logo-Citycell-1-108x32.png"
+                    language="es"
+                    metadata='{"Referencia": "@MetaMapReferencia","Id":"@MetaMapReferenciaId", "fixedLanguage":"es"}' />
+
+
+</div>
+

@@ -1,0 +1,199 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Credit.CreBuroInternoCelularVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Buró celulares";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("AddDevice", "Bureau", new { Area = "Credit" });
+    //ViewBag.btnExitUrl = Url.Action("Contratos", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+}
+
+
+
+@using (Html.BeginForm("Devices", "Bureau", FormMethod.Post, new { id = "frmBureauCustomers", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+
+    @Html.Partial("pvFilterDevice")
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtBuroCelulares"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtBuroCelulares"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Number
+                                    </th>
+                                    <th data-sortable="true">
+                                        IMEI
+                                    </th>
+                                    <th data-sortable="true">
+                                        Ingreso
+                                    </th>
+                                    <th>Motivo Ingreso</th>
+                                    <th data-sortable="true">
+                                        Salida
+                                    </th>
+                                    <th>Motivo Salida</th>
+                                    <th data-sortable="true">Bloqueo</th>
+                                    <th>@Resource.Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        var css = item.EstatusBuro.ToString() == "EnBuro" ? "text-danger" : "text-success";
+                                        <tr class="@css">
+                                            <td>
+                                                @item.NumCelular
+                                            </td>
+                                            <td>
+                                                @item.IMEI1
+                                            </td>
+                                            <td>
+                                                @item.FechaIngreso
+                                            </td>
+                                            <td>
+                                                @item.ComentarioIngreso
+                                            </td>
+                                            <td fecha-salida="customer-@item.Id">
+                                                @item.FechaSalida
+                                            </td>
+                                            <td>
+                                                @item.ComentarioLiberacion
+                                            </td>
+                                            <td class="text-center">
+                                                @item.TipoBloqueo
+                                            </td>
+                                            <td class="text-center" estatus-buro="customer-@item.Id">
+                                                @item.EstatusBuro
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                        @if (item.EstatusBuro == ITNS.ERP.Model.TipoEstatusBuroCelular.EnBuro)
+                                                        {
+                                                            <a href="javascript:;" data-ref="@item.Id" class="btn btn-outline-success btn-xs liberar-cliente" role="button" title="liberar">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-phone-call"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" /><path d="M15 7a2 2 0 0 1 2 2" /><path d="M15 3a6 6 0 0 1 6 6" /></svg>
+                                                            </a>
+                                                        }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvModalDevice")
+
+
+
+@section Scripts {
+    <script>
+
+        var celularId = 0;
+
+        $(function () {
+
+            $(".liberar-cliente").on("click", function () {
+
+                celularId = $(this).attr("data-ref");
+                console.log(celularId);
+
+                var $row = $(this).closest("tr"),
+                    $telefono = $row.find("td:nth-child(1)"),
+                    $bloqueo = $row.find("td:nth-child(7)");
+
+                    $("#numero_telefono").text($telefono.text());
+                    $("#tipo_bloqueo_cliente").text($bloqueo.text());
+
+                $("#modalDevice").appendTo('body').modal('show');
+
+
+            });
+
+            $("#btnLiberarCelular").on("click", function () {
+                LiberarCelular();
+            });
+
+            function LiberarCelular() {
+
+                var comentario_liberacion = $("#comentario_liberacion").val().trim();
+
+                if (comentario_liberacion.length == 0) {
+                    $("#comentario_liberacion").addClass("border border-danger");
+                    return;
+                }
+
+                hideModal('modalDevice');
+
+                showLoading("@Html.Raw(Resource.Processing)");
+
+                var request = $.ajax({
+                    url: '/Credit/Bureau/LiberarCelular'
+                    , method: 'POST'
+                    , data: { Id: celularId, Comentario: comentario_liberacion }
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    document.location.reload();
+
+                    //hideLoading();
+
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    alertModal(labels.error, '@Html.Raw(Resource.FailConnectServer)', 'fa fa-times-circle');
+                });
+
+
+
+            }
+
+            $("#btnSearch").on("click", function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#btnSearch").hide();
+                $("#frmBureauCustomers").submit();
+            });
+
+
+        });
+
+
+
+
+    </script>
+}

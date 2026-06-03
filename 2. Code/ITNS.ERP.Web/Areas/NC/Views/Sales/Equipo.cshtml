@@ -1,0 +1,97 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+@model CreDatosCreditoVM
+
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = "Equipos";
+    ViewBag.Breadcrumbs = ViewBag.Title + "|Crédito|" + @ViewBag.OrigenCredito;
+    decimal MontoPreAutorizado = Model == null ? 0 : Model.MontoPreAutorizado;
+    int credito = Model == null ? 0 : Model.CreditoId;
+    int SocioId_FK = ViewBag.SocioId_FK == null ? 0 : Convert.ToInt32(ViewBag.SocioId_FK);
+}
+
+@Html.Partial("pvEquipos")
+@Html.Partial("pvDetalleArticulo")
+@Html.Partial("pvArticulo")
+
+@if (Model == null)
+{
+<form action="/NC/Sales/FindCredit" method="post" id="frm-plazos-credito" onsubmit="showLoading('Procesando...')">
+    <input type="hidden" name="Articulo" id="plazos-credito-articulo" value="" />
+    <input type="hidden" name="Precio" id="plazos-credito-precio" value="" />
+    <input type="hidden" name="IMEI" id="plazos-credito-imei" value="" />
+    <input type="hidden" name="Candado" id="plazos-credito-candado" value="" />
+    <input type="hidden" name="OrigenCredito" id="plazos-credito-origen" value="@ViewBag.OrigenCredito" />
+</form>
+}
+else
+{
+<form action="/NC/Sales/Plazos" method="post" id="frm-plazos-credito" onsubmit="showLoading('Procesando...')">
+    <input type="hidden" name="Credito" id="plazos-credito-id" value="" />
+    <input type="hidden" name="Precio" id="plazos-credito-precio" value="" />
+    <input type="hidden" name="PagoAdicional" value="0" />
+    <input type="hidden" name="Articulo" id="plazos-credito-articulo" value="" />
+    <input type="hidden" name="Candado" id="plazos-credito-candado" value="" />
+    <input type="hidden" name="IMEI" id="plazos-credito-imei" value="" />
+    <input type="hidden" name="OrigenCredito" id="plazos-credito-origen" value="@ViewBag.OrigenCredito" />
+</form>
+
+}
+
+
+
+@section Scripts {
+    <script>
+
+        var MontoCredito = 0;
+
+        var _sqid = '@ViewBag.cre';
+        var _item = '';
+        var _imei = '';
+        var _credito = '@credito';
+        var _precio = 0;
+        var _candado = 0;
+        var _sucursal = '@ViewBag.SucursalId_FK';
+        var _origen_credito = '@ViewBag.OrigenCredito';
+        var SocioId_FK = '@ViewBag.SocioId_FK';
+
+
+        var CurrentUserWarehouseId = '@ViewBag.CurrentUserWarehouseId';
+
+        var urls = {
+            PlazosCredito : "@Url.Action("PlazosCredito", "CreditPOS", new { area = "Credit" })",
+            DatosCredito: "@Url.Action("DatosCredito", "CreditPOS", new { area = "Credit" })",
+            ClientesCredito : "@Url.Action("ClientesCredito", "CreditPOS", new { area = "Credit" })",
+            CreditoTotalID: "@Url.Action("CreditoTotalID", "CreditPOS", new { area = "Credit" })",
+            CreditoTotalID: "@Url.Action("CreditoTotalID", "CreditPOS", new { area = "Credit" })",
+            InstruccionesApps: "@Url.Action("AppsCredito", "CreditPOS", new { area = "Credit" })",
+            EnviarContrato: "@Url.Action("EnviarContrato", "CreditPOS", new { area = "Credit" })",
+            ValidarCodigoAceptacion: "@Url.Action("ValidarCodigoAceptacion", "CreditPOS", new { area = "Credit" })",
+            DatosClienteVenta : "@Url.Action("DatosClienteVenta", "CreditPOS", new { area = "Credit" })",
+            DatosClienteCredito : "@Url.Action("DatosClienteCredito", "CreditPOS", new { area = "Credit" })",
+            SearchDevice: "@Url.Action("SearchDevice", "CreditPOS", new { area = "Credit" })",
+            SwapDeviceRequest: "@Url.Action("SwapDeviceRequest", "Swap", new { area = "Credit" })",
+            CheckRequest : "@Url.Action("CheckRequest", "Cancel", new { area = "Credit" })",
+            QRCode: "@Url.Action("CodigoQR", "CreditPOS", new { area = "Credit" })",
+            CantidadMaximaPagosDiarios: "@Url.Action("CantidadMaximaPagosDiarios", "CreditPOS", new { area = "Credit" })",
+            EnviarCodigoAceptacion: "@Url.Action("EnviarCodigoAceptacion", "CreditPOS", new { area = "Credit" })",
+            CTSwap: "@Url.Action("CTSwap", "POS", new { area = "Sales" })",
+            ValidarPago: "@Url.Action("ValidarPago", "CreditPOS", new { area = "Credit" })",
+            ValidarIMEI: "@Url.Action("IMEIActivo", "Sales", new { area = "NC" })",
+
+        };
+        var l = document.getElementById("priceRange"); if (l) { noUiSlider.create(l, { connect: !0, behaviour: "tap", start: [0, MontoCredito], range: { min: [0], max: [MontoCredito] }, format: wNumb({ decimals: 1, thousand: ".", prefix: "$" }) }); var s = document.getElementById("priceRange-value"); l.noUiSlider.on("update", (function (e) { s.innerHTML = e.join(" - ") })) }
+
+        let FormatoMoneda = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+        });
+
+
+    </script>
+
+    @Html.Partial("pvScripts")
+
+}
+

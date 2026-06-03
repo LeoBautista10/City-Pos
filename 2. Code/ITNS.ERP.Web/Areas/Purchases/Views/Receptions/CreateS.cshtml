@@ -1,0 +1,450 @@
+﻿@model ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM
+@using ITNS.ERP.Localization
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = ViewBag.Title;
+    ViewBag.btnExit = true;
+
+    ViewBag.btnExitUrl = Url.Action((Model.ArticleService ? "Index" : "IndexService"), "Receptions", new { Area = "Purchases" });
+
+    string Action = ViewBag.Action;
+    bool showColumsSeries = Model.Item.Any(a => a.Serialized || a.LotProvider);
+
+
+    ViewBag.btnDowload = true;
+    ViewBag.btnDowloadUrl = Url.Action("DownloadSeriesLayout", new { Area = "Purchases" });
+
+
+    if (Action != "Detail")
+    {
+        ViewBag.BtnSave = true;
+    }
+}
+
+@using (Html.BeginForm(Action, "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    if (Action == "EditPallet")
+    {
+        @Html.HiddenFor(m => m.ReceptionId)
+    } 
+    @Html.HiddenFor(m => m.PurchaseOrderId)
+    @Html.HiddenFor(m => m.ExchangeRate)
+    @Html.HiddenFor(m => m.DirectPurchase)
+    @Html.HiddenFor(m => m.ArticleService)
+    @Html.HiddenFor(m => m.Inspection)
+    @Html.HiddenFor(m => m.Ubications)
+    @Html.HiddenFor(m => m.QualityCertificate)
+    @Html.HiddenFor(m => m.OriginCertificate)
+
+<div class="infoReadOnly">
+    @Html.Partial("pvCardInfo")
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Articles
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    @Html.ValidationMessageFor(m => m.Item)
+                    <div class="table-responsive">
+                        <table id="dtArticles" class="table table-striped table-bordered table-sm">
+                            <thead class="thead-dark">
+                                <tr>
+                                    @if (Action == "Detail" || Action == "EditPallet")
+                                    {
+                                        <th></th>
+                                        <th>
+                                            @Resource.Article
+                                        </th>
+                                        <th>
+                                            @Resource.Lot
+                                        </th>
+                                        <th>
+                                            @Resource.Id
+                                        </th>
+                                    }
+                                    else
+                                    {
+                                        <th>
+                                            @Resource.Article
+                                        </th>
+                                    }
+                                    <th>
+                                        @Resource.UnitOfMeasure
+                                    </th>
+                                    <th>
+                                        @Resource.Quantity
+                                    </th>
+                                    <th>
+                                        @Resource.Received
+                                    </th>
+                                    <th>
+                                        @Resource.ToReceive
+                                    </th>
+                                    <th width="8%">
+                                        @Resource.Receive
+                                    </th>
+                                    <th width="20%">
+                                        
+                                        @Resource.NoSerie
+                                    </th>
+                                    <th width="20%">
+                                        IMEI 2
+                                    </th>
+                                    <th>
+                                        @Resource.Observations
+                                    </th>
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Item != null)
+                                {
+                                    for (int i = 0; i < Model.Item.Count; i++)
+                                    {
+                                <tr>
+                                    @Html.HiddenFor(a => a.Item[i].PurchaseOrderItemId)
+                                    @Html.HiddenFor(a => a.Item[i].UnitCost)
+                                    @Html.HiddenFor(a => a.Item[i].ArticleService)
+                                    @if (Action == "Detail" || Action == "EditPallet")
+                                    {
+                                        <td>
+                                            <a href="@Url.Action("GetLabelReceptionByItem", new {ReceptionItemId=Model.Item[i].ReceptionItemId,area="Warehouses", controller="Labels" })" target="_blank" class="btn btn-outline-info">
+                                                <i class="fas fa-tag"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(a => a.Item[i].ArticleId)
+                                            @Html.HiddenFor(a => a.Item[i].Article)
+                                            @Html.DisplayFor(a => a.Item[i].Article)
+                                        </td>
+                                        <td class="text-right">
+                                            @Html.HiddenFor(a => a.Item[i].Lot)
+                                            @Html.DisplayFor(a => a.Item[i].Lot)
+                                        </td>
+                                        <td class="text-right">
+                                            @Html.HiddenFor(a => a.Item[i].Folio)
+                                            @Html.DisplayFor(a => a.Item[i].Folio)
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>
+                                            @Html.HiddenFor(a => a.Item[i].ArticleId)
+                                            @Html.HiddenFor(a => a.Item[i].Article)
+                                            @Html.DisplayFor(a => a.Item[i].Article)
+                                        </td>
+                                    }
+                                    <td>
+                                        @Html.HiddenFor(a => a.Item[i].UnitOfMeasureConversionId)
+                                        @Html.DisplayFor(a => a.Item[i].UnitOfMeasureConversion)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Quantity)
+                                        @string.Format("{0:n6}", Model.Item[i].Quantity)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].Delivered)
+                                        @string.Format("{0:n6}", Model.Item[i].Delivered)
+                                    </td>
+                                    <td class="text-right">
+                                        @Html.HiddenFor(a => a.Item[i].ToDeliver, new { data_ToDeliver = "" })
+                                        @string.Format("{0:n6}", Model.Item[i].ToDeliver)
+                                    </td>
+                                    <td>
+                                        @*<div class="input-group">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fas fa-parachute-box"></i>
+                                                </span>
+                                            </div>
+                                        </div>*@
+                                            @Html.HiddenFor(a => a.Item[i].Serialized)
+                                            @Html.HiddenFor(a => a.Item[i].LotProvider)
+                                            @Html.HiddenFor(a => a.Item[i].Ubication)
+                                            @Html.HiddenFor(a => a.Item[i].Shelf)
+                                            @if (Model.Item[i].Serialized)
+                                            {
+                                                @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right numeric ToReceive", @type = "number", @min = "0", @max = "1", data_ToReceive = "" })
+                                            }
+                                            else
+                                            {
+                                                @Html.TextBoxFor(a => a.Item[i].ToReceive, new { @class = "form-control text-right numeric ToReceive", @type = "number", @step = "0.01", data_ToReceive = "" })
+                                            }
+                                       
+                                        <br />
+                                        @Html.ValidationMessageFor(a => a.Item[i].ToReceive)
+                                    </td>
+                                    <td>
+                                        @if (showColumsSeries)
+                                        {
+                                            if (Model.Item[i].Serialized || Model.Item[i].LotProvider)
+                                            {
+                                        <div class="input-group">
+                                            @*@Html.TextAreaFor(m => m.Item[i].NoSerie, 2, 3, new { @class = "form-control", id = "noSerieTextArea_" + i })*@
+
+                                            @Html.TextAreaFor(m => m.Item[i].NoSerie, 2, 3, new { @class = "form-control" })
+                                            <div class="input-group-append" style="display: block;">
+                                                <div style="margin-bottom: 5px;">
+                                                    <button type="button" class="btn btn-xs btn-success" style="width: 30px;" onclick="AddSerie(@i,1)"><i class="fa fa-plus"></i></button>
+                                                </div>
+                                                <div class="btn btn-xs btn-success btn-upload" style="width: 30px;">
+                                                    <span class="fa fa-folder"></span> @Html.TextBox("ReclassInvoices", "", new { @type = "file", @style = "width: 210px;" })
+                                                    <input type="file" accept=".xlsx, .xls" onchange="handleFile(event, @i)" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                                @Html.ValidationMessageFor(a => a.Item[i].NoSerie)
+                                            }
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (showColumsSeries)
+                                        {
+                                            if (Model.Item[i].Serialized || Model.Item[i].LotProvider)
+                                            {
+                                        <div class="input-group">
+                                            @*@Html.TextAreaFor(m => m.Item[i].IMEI2, 2, 3, new { @class = "form-control", id = "imei2Textaera_" + i })*@
+                                            @Html.TextAreaFor(m => m.Item[i].IMEI2, 2, 3, new { @class = "form-control" })
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-xs btn-success" onclick="AddSerie(@i,2)"><i class="fa fa-plus"></i></button>
+                                            </div>
+                                        </div>
+                                                @Html.ValidationMessageFor(a => a.Item[i].IMEI2)
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @Html.TextAreaFor(m => m.Item[i].Observations, 2, 3, new { @class = "form-control" })
+                                    </td>
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalUploadFile" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <input type="hidden" id="MReceptionItemId" />
+                    <input type="hidden" id="Type" />
+                    <h4 class="modal-title">@Resource.UploadFiles</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group form-group-sm">
+                        <label id="Title" class="control-label requiredform "></label>
+                        <div class=" input-group">
+                            <input id="FileName" type="text" class="form-control" readonly>
+                            <div class="input-group-prepend btn-dark btn-sm btn-upload">
+                                <span class="fa fa-folder"></span>
+                                @Html.TextBox("File", "", new { @type = "file", @style = "width: 210px;" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSaveFile" class="btn btn-outline-success btn-sm left Inspection">@Resource.Save</button>
+                    <button type="button" id="Close" class="btn btn-outline-danger btn-sm right Inspection" data-dismiss="modal">@Resource.Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+<div class="modal fade" id="ModalSerie" tabindex="-1" data-backdrop='static'>
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                @Resource.Add @Resource.Serie
+                <span class="text-left" id="IndexSerie"></span>
+            </div>
+            <div class="modal-body">
+                <div class="row"> 
+                    <div class="col-md-12">
+                        <label>Digito verificador</label>
+                        <input id="digVer" type="checkbox" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>@Resource.Prefix</label>
+                            <input class="form-control" id="Prefix" type="text" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>@Resource.Start</label>
+                            <input class="form-control  text-right integer" id="StartNum" type="text" maxlength="19" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>@Resource.Quantity</label>
+                            <input class="form-control text-right integer" id="EndNum" type="text" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-outline-danger btn-sm" data-dismiss="modal">@Resource.Close</a>
+                <a id="btnSaveIMEI2" class="btn btn-outline-success btn-sm">@Resource.Save</a>
+                <a id="btnSaveSerie" class="btn btn-outline-success btn-sm">@Resource.Save</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("pvModalDeleteFile")
+@section Scripts {
+    <script src="~/js/Areas/Purchases/Reception.js?v=104"></script>
+    <script>
+        var dataValues = {
+            Action: "@Action"
+        };
+
+        var urls = {
+            UploadFile: "@Url.Action("UploadFile")"
+            , DeleteFile:"@Url.Action("DeleteFile")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , Inspection: "@Html.Raw(Resource.Inspection)"
+            , Quality: "@Html.Raw(Resource.QualityCertificate)"
+            , Origin: "@Html.Raw(Resource.CertificateOfOrigin)"
+            , ConfirmFileDeletion : "@Html.Raw(Resource.ConfirmFileDeletion)"
+        };
+
+        function AddSerie(i,type)
+        {
+            $("#StartNum").val('');
+            $("#EndNum").val('');
+            $("#Prefix").val('');
+            $('#digVer').prop('checked', false);
+            $("#IndexSerie").val(i);
+            $('#ModalSerie').appendTo('body').modal('show');
+            if (type == 1) {
+                $("#btnSaveIMEI2").hide(); 
+                $("#btnSaveSerie").show();
+            }
+            else {
+                $("#btnSaveIMEI2").show();
+                $("#btnSaveSerie").hide();
+            }
+            integer();
+        }
+
+        $('#btnSaveSerie').click(function () {
+
+            if ($("#StartNum").val() != "" && $("#EndNum").val() != "") {
+                var star = BigInt($("#StartNum").val());
+                var End = BigInt($("#EndNum").val());
+                var Pref = $("#Prefix").val();
+                var Serie = $("#Item_" + $("#IndexSerie").val() + "__NoSerie").val();
+                for (var i = 0; i < End; i++) {
+
+                    var Result = (star + BigInt(i));
+                    if ($('#digVer').is(':checked')) {
+                        var numero = calcularDigitoVerificador(Result+'');
+                        //var numero = Result;
+                        //while (numero >= 10) {
+                        //    numero = numero.toString()
+                        //        .split('')
+                        //        .map(x => BigInt(x))
+                        //        .reduce((x, y) => x + y);
+                        //}
+                        Serie += (Pref + Result + numero + ",");
+                    }
+                    else { 
+                        Serie += (Pref + Result + ",");
+                    }
+                }
+
+                $("#Item_" + $("#IndexSerie").val() + "__NoSerie").val(Serie);
+                $('#ModalSerie').appendTo('body').modal('hide');
+            }
+            else
+            {
+                alertModal(labels.error, 'Inicio y Cantidad son requeridos', "fa fa-check-circle");
+            }
+        });
+
+        function calcularDigitoVerificador(iccid18) {
+           
+            let suma = 0;
+            for (let i = 0; i < (iccid18).length ; i++) {
+                let digito = parseInt(iccid18.charAt(i));
+                let peso = (i % 2 === 0) ? 1 : 2;
+                let producto = digito * peso;
+
+                // Si el producto es mayor a 9, sumamos sus dígitos
+                if (producto > 9) {
+                    producto = Math.floor(producto / 10) + (producto % 10);
+                }
+
+                suma += producto;
+            }
+
+            let resto = suma % 10;
+            let digitoVerificador = (resto === 0) ? 0 : (10 - resto);
+            return digitoVerificador;
+        }
+
+        $('#btnSaveIMEI2').click(function () {
+
+            if ($("#StartNum").val() != "" && $("#EndNum").val() != "") {
+                var star = BigInt($("#StartNum").val());
+                var End = BigInt($("#EndNum").val());
+                var Pref = $("#Prefix").val();
+                var Serie = $("#Item_" + $("#IndexSerie").val() + "__IMEI2").val();
+                for (var i = 0; i <  End; i++) { 
+                    var Result = (star + BigInt(i));
+                    if ($('#digVer').is(':checked')) {
+                        var numero = Result;
+                        while (numero >= 10) {
+                            numero = numero.toString()
+                                .split('')
+                                .map(x => BigInt(x))
+                                .reduce((x, y) => x + y);
+                        }
+                        Serie += (Pref + Result + numero + ",");
+                    }
+                    else {
+                        Serie += (Pref + Result + ",");
+                    }
+                }
+
+                $("#Item_" + $("#IndexSerie").val() + "__IMEI2").val(Serie);
+                $('#ModalSerie').appendTo('body').modal('hide');
+            }
+            else {
+                alertModal(labels.error, 'Inicio y Cantidad son requeridos', "fa fa-check-circle");
+            }
+        });
+         
+    </script>
+}

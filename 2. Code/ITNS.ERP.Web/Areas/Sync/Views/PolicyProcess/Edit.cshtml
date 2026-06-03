@@ -1,0 +1,207 @@
+﻿@model ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("SyncPOL", "Accounting");
+
+    string Action = ViewBag.Action;
+
+}
+
+@using (Html.BeginForm(Action, "Bank", FormMethod.Post, new { id = "bankTransactionForm", Area = "Bank" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.BankId)
+    @Html.HiddenFor(m => m.TypePolyce)
+    @Html.HiddenFor(m => m.Id)
+    @Html.Hidden("deleteItem")
+    <div id="" class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Movements
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Concept, Resource.Concept, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Concept, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Concept)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date</label>
+                        <div class="input-group date">
+                            @Html.TextBoxFor(m => m.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.DateBank)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ExchangeRate, Resource.ExchangeRate, new { @class = "" })
+                        @Html.TextBoxFor(m => m.ExchangeRate, new { @class = "form-control", @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.ExchangeRate)
+                    </div>
+                </div>
+            </div>
+            <table class="table table-condensed">
+                <tbody>
+                    <tr>
+                        <td>@Resource.Concept</td>
+                        <td style="width:600px;">@Resource.Account</td>
+                        <td style="width:150px;">@Resource.Reference</td>
+                        <td style="width:150px;">@Resource.Charge</td>
+                        <td style="width:150px;">@Resource.Payment1</td>
+                        <td>
+                            &nbsp;
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnLoadItem" value="Actualizar" />
+                        </td>
+                    </tr>
+                    <tr id="">
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Concept2, new { @class = "form-control form-control input-sm" })
+                        </td>
+                        <td>
+                            @Html.DropDownListFor(a => a.PolicyVM.Account, (IEnumerable<SelectListItem>)ViewBag.Accounts, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessage("Cuenta contable")
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Reference, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(a => a.PolicyVM.Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                        </td>
+                        <td class="text-center">
+                            <input class="btn btn-outline-primary btn-xs" type="button" id="btnAddItem" value="@Resource.Add" />
+                        </td>
+                    </tr>
+                    @if (Model.PolicyVM.PolicyItems != null)
+                    {
+                        for (int i = 0; i < Model.PolicyVM.PolicyItems.Count(); i++)
+                        {
+                <tr>
+                    <td>
+                        @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Id)
+                        @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].MovementType)
+                        @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Concept)
+                        @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].Concept)
+                    </td>
+                    <td>
+                        @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].Account)
+                        @Html.HiddenFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                        @Html.DisplayTextFor(a => a.PolicyVM.PolicyItems[i].AccountWithDescription)
+                    </td>
+                    <td class="text-right">
+                        @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Reference, new { @class = "form-control form-control input-sm text-right" })
+                    </td> 
+                    <td class="text-right">
+                        @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount1, new { @class = "form-control form-control input-sm text-right" })
+                    </td>
+                    <td class="text-right">
+                        @Html.TextBoxFor(a => a.PolicyVM.PolicyItems[i].Ammount2, new { @class = "form-control form-control input-sm text-right" })
+                    </td>
+                    <td class="text-center">
+                        <a class="btn btn-outline-warning btn-sm btn-delete" data-ref="@i"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                        }
+                        <tr class="@(@Model.PolicyVM.PolicyItems.Select(a => a.Ammount1).Sum() != Model.PolicyVM.PolicyItems.Select(a => a.Ammount2).Sum() ? "bg-warning text-dark" : "bg-success text-white")">
+                            <td colspan="3"></td>
+                            <td class="text-right">
+                                @Model.PolicyVM.PolicyItems.Select(a => a.Ammount1).Sum()
+                            </td>
+                            <td class="text-right">
+                                @Model.PolicyVM.PolicyItems.Select(a => a.Ammount2).Sum()
+                            </td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+}
+
+@section Scripts {
+    <script>
+     $(start)
+
+        var dataValues = {
+             Action: "@Action"
+        };
+
+        var urls = {
+                GetTC:"@Url.Action("GetTC")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+
+
+        function start() {
+            $("#PolicyVM_Concept2").val('');
+            $("#PolicyVM_Account").val('');
+            $("#PolicyVM_Ammount").val('0');
+            $("#PolicyVM_Ammount2").val('0');
+            $('#PolicyVM_Account').val('').trigger('change');
+            $('#btnAddItem').click(addItem);
+            $('.btn-delete').click(markItem);
+            $('#btnSave').click(save);
+
+        }
+
+        function addItem() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicyEdit"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+        function reloadAmount() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicyEdit"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+        function markItem() {
+            $("#deleteItem").val($(this).attr("data-ref"));
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("CreatePolicyEdit"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        function save() {
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("Edit"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+
+        $('#btnLoadItem').click(function () {
+            reloadAmount();
+        });
+
+    </script>
+}
+
+

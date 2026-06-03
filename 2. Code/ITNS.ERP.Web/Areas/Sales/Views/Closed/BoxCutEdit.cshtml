@@ -1,0 +1,257 @@
+﻿@model ITNS.ERP.Web.ViewModels.Sales.POS.BoxCutVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    ViewBag.BtnSave = true;
+    ViewBag.Title = Resource.DetailBoxCut; 
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("IndexBC", "Closed", new { Area = "Sales" });
+
+      
+
+
+    IEnumerable<SelectListItem> PayMethods = new List<SelectListItem>();
+    if (ViewBag.Paymethods != null)
+    {
+        PayMethods = ViewBag.Paymethods;
+    }
+    decimal Exchange = 0;
+ 
+}
+
+@using (Html.BeginForm("BoxCutEdit", "Closed", FormMethod.Post, new { id = "catalogForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.TabNumber)
+    @Html.HiddenFor(m => m.Folio)
+
+
+    if (ViewBag.Action != "BoxCut")
+    {
+        <h1 class="no-margin no-padding">
+            <span class="badge @Model.StatusColor">@Model.Status</span>
+        </h1>
+        <h6>@Model.Create_DDate.ToShortDateString()</h6>
+    }
+    <br />
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link show active " id="general-tab" data-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">
+                @Resource.General
+            </a>
+        </li> 
+    </ul>
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade  show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.WHS_WarehouseId_FK, Resource.BranchOffice, new { @class = " " })
+                                @Html.DropDownListFor(m => m.WHS_WarehouseId_FK, (IEnumerable<SelectListItem>)ViewBag.Warehouse, new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.WHS_WarehouseId_FK)
+                            </div>
+                        </div>
+                        <div class="col-md-2 ">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.FolioS, Resource.Folio, new { @class = " " })
+                                @Html.TextBoxFor(m => m.FolioS, new { @class = "form-control", @readonly = "readonly" })
+                                @Html.ValidationMessageFor(m => m.FolioS)
+                            </div>
+                        </div>
+                        @if (ViewBag.Action != "BoxCut")
+                        {
+                            <div class="col-md-2  ">
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.Difference, Resource.Difference, new { @class = " " })
+                                    <br />
+                                    @String.Format("{0:c}", Model.Difference)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table id="dtBC"
+                                       class="bootstrapTable">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                @Resource.PaymentMethod
+                                            </th>
+                                            <th>
+                                                @Resource.Total
+                                            </th>
+                                            <th>
+                                                @Resource.Total @Resource.System
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.BoxCutItemVM != null)
+                                        {
+                                            for (int i = 0; i < Model.BoxCutItemVM.Count(); i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].Id)
+                                                        @Html.DisplayFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethod)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].RetailPaymentMethodId)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].CurrencyId)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].TotalSystem)
+                                                        @Html.HiddenFor(a => a.BoxCutItemVM[i].ExchangeRate)
+                                                        @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                        {
+                                                            <label>TC: @String.Format("{0:c}", Model.BoxCutItemVM[i].ExchangeRate) </label>
+                                                        }
+                                                    </td>
+                                                     
+                                                        <td>
+                                                            @if (Model.BoxCutItemVM[i].CurrencyId != 1)
+                                                            {
+                                                                <div class="row">
+                                                                    <div class="col-6">@Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numeric", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = Model.BoxCutItemVM[i].ExchangeRate, @data_Id = Model.BoxCutItemVM[i].RetailPaymentMethodId })</div>
+
+                                                                    <div class="col-6 text-right"><label id="Total@(Model.BoxCutItemVM[i].RetailPaymentMethodId)">@String.Format("{0:c}", Model.BoxCutItemVM[i].Total * Model.BoxCutItemVM[i].ExchangeRate)</label></div>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.TextBoxFor(a => a.BoxCutItemVM[i].Total, new { @class = "form-control text-right numeric", @type = "number", @min = "0", @max = "1", @onChange = "updateValue(this)", @data_rate = "1" })
+
+                                                            }
+                                                        </td>
+                                                        <td class="text-right">
+                                                            @String.Format("{0:c}", Model.BoxCutItemVM[i].TotalSystem)
+                                                        </td> 
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="font-weight-bold text-right">TOTAL:</td> 
+                                            <td>
+                                                @Html.TextBoxFor(m => m.Total, new { @class = "form-control text-right", @readonly = "readonly" })
+                                            </td>
+                                            <td class="text-right">
+                                                @String.Format("{0:c}", Model.TotalSystem)
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                         
+                    </div>
+                </div>
+            </div>
+        </div>
+         
+    </div>
+
+    @Html.Partial("pvModalArqueo")
+}
+
+@using (Html.BeginForm("BoxCutLoad", "Closed", FormMethod.Post, new { id = "BoxCutLoadForm", Area = "Sales", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <input type="hidden" id="WarhouseId" name="WarhouseId" />
+}
+<div class="modal fade" id="deleteLog" style="z-index:10000">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input id="CanBankId" type="hidden" />
+                <h4 class="modal-title w3-text-black">@Resource.Delete</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    @Resource.CancelCXPMessage: <b id="Concept"></b> @Resource.CancelCXPMessage2 <b id="Amount"></b>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger btn-xs" data-dismiss="modal">@Resource.Close</button>
+                <button class="btn btn-outline-success btn-xs" id="btnOK" data-dismiss="modal">@Resource.Accept</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        'use strict';
+        $(start);
+
+        function start() {
+
+            $(".numeric").each(function () {
+                $(this).val(parseFloat($(this).val()).toFixed(2));
+            }); 
+            $("#Total").val(parseFloat($("#Total").val()).toFixed(2));
+            
+        }
+
+        var urls = {
+            SaveRetiro: "@Url.Action("SaveRetiro")",
+            TicketWithdrawalPDF: "@Url.Action("TicketWithdrawalPDF")",
+            SaveBoxCutTransaccion: "@Url.Action("SaveBoxCutTransaccion")",
+            DeleteDepositBC: "@Url.Action("DeleteDepositBC")",
+            ChangeStatusAuditPendingBC: "@Url.Action("ChangeStatusAuditPendingBC")",
+        };
+
+        $("#btnSave").click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $("#catalogForm").submit();
+        });
+
+        function updateValue(e) {
+
+                if (parseFloat($(e).data("rate")) != 1) {
+                    var resultItem = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+                    $("#Total" + $(e).data("id")).text("$"+resultItem.toFixed(2));
+                }
+
+            var result =0
+            $("input[type='number']").each(function () {
+                var add = parseFloat(this.value) * parseFloat($(this).data("rate"));
+                result = result+ add;
+            });
+            $("#Total").val(result.toFixed(2));
+        } 
+
+        function updateValueRetiro(e) {
+            var result = 0
+            var resulttotal = 0
+            $(e).val($(e).val().replace('-', ''));
+
+            var add = parseFloat($(e).val()) * parseFloat($(e).data("rate"));
+            result = result + add;
+            $("#Total" + $(e).attr('id')).val(result.toFixed(2));
+            $("#Total" + $(e).attr('id')).text(result.toFixed(2));
+
+            var divCash = $("#divCash");
+            var inputs = divCash.find("input");
+            inputs.each(function () {
+                if ($("#Total" + $(this).attr('id')).text() != "") {
+                    var add = parseFloat($("#Total" + $(this).attr('id')).text());
+                    resulttotal = resulttotal + add;
+                }
+            }); 
+        }
+          
+    </script>
+}

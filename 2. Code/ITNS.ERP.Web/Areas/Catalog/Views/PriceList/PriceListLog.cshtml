@@ -1,0 +1,178 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.PriceLists.PriceListLogVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Log + ": " + Resource.PriceList;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    
+    ViewBag.BtnSearch = true;
+
+    
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+
+}
+@using (Html.BeginForm("PriceListLog", "PriceList", FormMethod.Post, new { id = "PriceListForm", Area = "Catalog", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                            <div class="input-group date todayConfig">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label class="control-label">@Resource.PriceList </label>
+                            @Html.DropDownList("PriceListId", (IEnumerable<SelectListItem>)ViewBag.PricesList, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>@Resource.Article</label>
+                            @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+}
+<br />
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPriceListLog"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPriceListLog"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                               
+                                <th data-sortable="true">
+                                    @Resource.PriceList
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Article
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Price
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.New  @Resource.Price 
+                                </th>
+                                <th>
+                                    @Resource.User
+                                </th>
+                                <th data-sortable="true">@Resource.Date</th>
+                                
+
+                                
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+
+
+
+                            <tr>
+
+                                <td>
+                                    @item.PriceList
+                                </td>
+                                <td>
+                                    @item.Item
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:C2}", item.OldPrice)
+                                </td>
+                                <td class="text-right">
+                                    @string.Format("{0:C2}", item.NewPrice)
+                                </td>
+                                <td>
+                                    @item.UserName
+                                </td>
+                                <td>
+                                    @item.Date
+                                </td>
+                             
+
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+
+        'use strict';
+         $(start);
+
+            function start() {
+                $("#btnSearch").click(search);
+            }
+
+            function search() {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#PriceListForm').submit();
+             }
+    </script>
+}

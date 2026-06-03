@@ -1,0 +1,152 @@
+﻿
+@model ITNS.ERP.Web.ViewModels.Invoice.InvoiceFilters
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Invoices;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <input type="hidden" id="InvoiceId" />
+            <div class="col-md-1">
+                <div class="form-group">
+                    <label>
+                        @Resource.InvoiceFolio
+                    </label>
+                    <input type="number" placeholder="Folio de factura" class="form-control form-control input-sm  numeric" id="folio" />
+                </div>
+            </div>
+            <div class="col-md-1 text-left">
+                <br />
+                <button type="button" class="btn-outline-info btn-sm " id="btnSearch"> <i class="fas fa-search"></i></button>
+                <button type="button" class="btn-outline-danger btn-sm" id="Timbrar" >@Resource.Stamp</button>
+            </div>
+
+            <div class="col-md-5">
+                <div class="table-responsive-sm">
+                    <table class="table table-striped table-bordered table-hover" id="TdData">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Resource.Id
+                                </th>
+                                <th>
+                                    @Resource.Folio
+                                </th>
+                                <th>
+                                    UUID
+                                </th>
+                                <th>
+                                    @Resource.Customer
+                                </th>
+                                <th>
+                                    @Resource.Date
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    "use strict";
+    $(start);
+
+    function start() {
+        $('#btnSearch').click(search);
+        $('#Timbrar').click(refacturar);
+        $('#Timbrar').hide();
+    }
+
+    function search() {
+        showLoading("@Html.Raw(Resource.Processing) ");
+        $('#Timbrar').hide();
+        $('#TdData tbody').append("");
+
+        var request = $.ajax({
+            url: "@Url.Action("GetInvoice")"
+            , method: 'POST'
+            , data: { Folio: $('#folio').val() }
+            , cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                Alert("@Html.Raw(Resource.AnUnexpectedError)" , "error");
+                hideLoading();
+                return;
+            }
+            console.log(data);
+
+            $('#InvoiceId').val(data.Id);
+            var html = '<tr><td>' + data.Id + '</td>';
+            html += '<td>' + data.Folio + '</td>';
+            html += '<td>' + data.UUID + '</td>';
+            html += '<td>' + data.Name + '</td>';
+            html += '<td>' + data.date + '</td>';
+
+            $('#TdData tbody').append(html);
+            $('#Timbrar').show();
+            hideLoading();
+        });
+
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            Alert("@Resource.FailConnectServer", "error");
+        });
+    }
+
+    function refacturar() {
+          showLoading("@Html.Raw(Resource.Processing) ");
+        $('#Timbrar').hide();
+        var id = $('#InvoiceId').val()
+        if (id == null || id == undefined || id == 0)
+            return;
+        
+
+
+        var request = $.ajax({
+            url: "@Url.Action("ReFactura")"
+            , method: 'POST'
+            , data: { InvoiceId: id }
+            , cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                Alert("@Html.Raw(Resource.AnUnexpectedError)" , "error");
+                hideLoading();
+                return;
+            }
+            $('#folio').val('');
+            $('#InvoiceId').val('');
+            $('#TdData tbody').append("");
+            Alert("@Html.Raw(Resource.SuccessfullyProcessed)", "success")
+            alertModal("@Html.Raw(Resource.SuccessfullyProcessed)", "@Html.Raw(Resource.New) UUID " + data, 'fa fa-times-circle');
+            hideLoading();
+        });
+
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            Alert("@Resource.FailConnectServer", "error");
+        });
+    }
+</script>
+
+
+    }
+
+
+

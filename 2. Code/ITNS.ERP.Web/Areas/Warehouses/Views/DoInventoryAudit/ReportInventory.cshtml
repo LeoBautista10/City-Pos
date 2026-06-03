@@ -1,0 +1,309 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.Inventory.ReportInventoryVM>
+
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = "Reporte de Pre Inventarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime DateStart = DateTime.Now;
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("ReportInventory", "DoInventoryAudit", FormMethod.Post, new { id = "POSForm", Area = "Warehouses", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div>
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.Label(Resource.DateStart, new { @class = "" })
+                            <div class="input-group date week">
+                                @Html.TextBox("Week", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Division</label>
+                            @Html.DropDownList("Division", (IEnumerable<SelectListItem>)ViewBag.Division, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Zone</label>
+                            @Html.DropDownList("Zone", (IEnumerable<SelectListItem>)ViewBag.Zone, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.State</label>
+                            @Html.DropDownList("State", (IEnumerable<SelectListItem>)ViewBag.State, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.City</label>
+                            @Html.DropDownList("City", new SelectList(Enumerable.Empty<SelectListItem>()), Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Plaza</label>
+                            @Html.DropDownList("Plaza", (IEnumerable<SelectListItem>)ViewBag.Plaza, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtIncoterm"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtIncoterm"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Resource.Plaza
+                                </th>
+                                <th>
+                                    @Resource.BranchOffice
+                                </th>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <th>
+                                            @item.DayWeek.ToString("dddd dd/MM/yyyy")
+                                        </th>
+                                    }
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in ViewBag.Warehouse)
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.Plaza
+                                        </td>
+                                        <td>
+                                            @item.Code | @item.Name
+                                        </td>
+                                        @if (Model != null)
+                                        {
+                                            foreach (var Detail in Model)
+                                            {
+
+                                                if (Detail.Inventory.Any(a => a.WarehouseId == item.Id))
+                                                {
+                                                    //var dayOfWeekCode = ((int)Detail.DayWeek.DayOfWeek + 1) % 7; // Obtener el código del día de la semana
+
+                                                    var dayOfWeekCode = ((int)Detail.DayWeek.DayOfWeek + 6) % 7 + 1;
+
+
+                                                    var dayOfWeekName = Detail.DayWeek.ToString("dddd"); // Obtener el nombre del día de la semana
+
+                                                    string spanStatusColor = "";
+                                                    switch (dayOfWeekCode)
+                                                    {
+                                                        case 1:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertMonday;
+                                                            break;
+                                                        case 2:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertTuesday;
+                                                            break;
+                                                        case 3:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertWednesday;
+                                                            break;
+                                                        case 4:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertThursday;
+                                                            break;
+                                                        case 5:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertFriday;
+                                                            break;
+                                                        case 6:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertSaturday;
+                                                            break;
+                                                        case 7:
+                                                            spanStatusColor = Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).AlertSunday;
+                                                            break;
+                                                    };
+
+
+                                                    <td class="@spanStatusColor" title="@Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).Status">
+                                                        <a href="@Url.Action("ControlDesk", "DoInventoryAudit", new { Id = @Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).Id, Area = "Warehouses", DayCode = dayOfWeekCode, DayName = dayOfWeekName })" class="" title="@dayOfWeekName">
+                                                            @Detail.Inventory.FirstOrDefault(a => a.WarehouseId == item.Id).FolioS
+                                                        </a>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td>
+                                                    </td>
+                                                }
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+
+
+        'use strict';
+        $(start);
+
+                                            var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+        };
+        $("#btnSearch").click(function () {
+                                            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#POSForm').submit();
+                                        });
+
+                                        function start() {
+
+            $('#State').change();
+                                        }
+        $('#State').change(
+            function () {
+                $('#City').html('');
+
+                                            var model = {
+                    StateId: $('#State').val()
+                };
+
+                                        if (model.StateId !== null && model.StateId !== '') {
+                                            showLoading(labels.processing);
+
+                                            var request = $.ajax({
+                                            url: "@Url.Action("GetCityForState")"
+                                                , method: 'POST'
+                                                , data: model
+                                                , cache: false
+                                            });
+
+                                            request.done(function (data) {
+                                                if (data === 0) {
+                                                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                                                    hideLoading();
+                                                    return;
+                                                }
+
+                        $('#City').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#City').append($('<option>', {
+                                                    value: item.Value
+                                , text: item.Text
+                            }));
+                                                });
+                        $("#City").val('@ViewBag.CityId').change();
+
+                                                hideLoading();
+                                            });
+
+                                            request.fail(function (jqXHR, textStatus) {
+                                                hideLoading();
+                                                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                                            });
+                                        }
+            });
+
+
+        $('#City').change(
+            function () {
+                $('#Plaza').html('');
+
+                                            var model = {
+                    CityId: $('#City').val()
+                };
+
+                                        if (model.CityId !== null && model.CityId !== '') {
+                                            showLoading(labels.processing);
+
+                                            var request = $.ajax({
+                                            url: "@Url.Action("GetPlazaForCity")"
+                                                , method: 'POST'
+                                                , data: model
+                                                , cache: false
+                                            });
+
+                                            request.done(function (data) {
+                                                if (data === 0) {
+                                                    alertModal(labels.error, labels.anUnexpectedError, 'fa fa-times-circle');
+                                                    hideLoading();
+                                                    return;
+                                                }
+
+                        $('#Plaza').append($('<option>', { value: '', text: labels.select + '...' }));
+                        $.each(data, function (i, item) {
+                            $('#Plaza').append($('<option>', {
+                                                    value: item.Value
+                                , text: item.Text
+                            }));
+                                                });
+                        $("#Plaza").val('@ViewBag.PlazaId').change();
+
+                                                hideLoading();
+                                            });
+
+                                            request.fail(function (jqXHR, textStatus) {
+                                                hideLoading();
+                                                alertModal(labels.error, labels.failConnectServer, 'fa fa-times-circle');
+                                            });
+                                        }
+            });
+    </script>
+}
+

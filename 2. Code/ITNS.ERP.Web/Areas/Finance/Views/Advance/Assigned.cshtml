@@ -1,0 +1,388 @@
+﻿@model ITNS.ERP.Web.ViewModels.Invoice.InvoceAdvanceVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = "Assigned";
+
+    if (ViewBag.Confirmet)
+    {
+        Action = "SaveAssigned";
+        ViewBag.btnSave = true;
+        ViewBag.Title = Resource.Confirm_Complement;
+        ViewBag.btnExit = true;
+        ViewBag.btnExitUrl = Url.Action("Assigned", "Advance", new { Area = "Finance" });
+    }
+    else
+    {
+        ViewBag.Title = Resource.Advance;
+        ViewBag.btnNext = true;
+        ViewBag.btnSearch = true;
+    }
+
+    string PrefixReception = ViewBag.PrefixReception;
+    string PrefixPurchaseOrder = ViewBag.PrefixPurchaseOrder;
+    string Color = "";
+}
+ 
+@using (Html.BeginForm(Action, "Advance", FormMethod.Post, new { id = "ComInvoiceForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.AdvanceList)
+    @Html.HiddenFor(m => m.InvoiceList)
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row"> 
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Customer</label>
+                        @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Advance
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="dtAdvance"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header ="false"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="Id" data-visible="false"></th>
+                                @if (!ViewBag.Confirmet)
+                                {
+                                    <th data-checkbox="true" data-field="Select"></th>
+                                }
+                                <th></th>
+                                <th>@Resource.Status</th>
+                                <th> UUID</th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th> 
+                                <th data-sortable="true">
+                                    @Resource.Applicant
+                                </th>
+                                <th>
+                                    @Resource.Customer
+                                </th>
+                                <th>
+                                    @Resource.BillingDate
+                                </th>
+                                <th>
+                                    @Resource.Currency
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Amount USD
+                                </th>
+                                <th class="text-right">
+                                    @Resource.Amount MXN
+                                </th>
+
+                            </tr> 
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model.Advance)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        @if (!ViewBag.Confirmet)
+                                        {
+                                            <td></td>
+                                        }
+                                        <td>
+                                            <div class="btn-group" role="group">
+
+                                                <a href="@Url.Action("Detail", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                                <a href="@Url.Action("GetPdfInvoice", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.ToDownload PDF" target="_blank">
+                                                    <i class="fas fa-file-invoice"></i>
+                                                </a>
+                                                <a href="@Url.Action("DowloadXML", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML" target="_blank">
+                                                    <i class="fas fa-file-code"></i>
+                                                </a>
+
+
+                                            </div>
+                                        </td>
+                                        <td>
+
+                                            @switch (item.StatusID)
+                                            {
+                                                case 1:
+                                                    Color = "badge-warning";
+                                                    break;
+                                                case 2:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 3:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 4:
+                                                    Color = "badge-info";
+                                                    break;
+                                                case 5:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 6:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 7:
+                                                    Color = "badge-info";
+                                                    break;
+                                            }
+                                            <h6 class="no-margin no-padding">
+                                                <span class="badge @Color">@item.Status</span>
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            @item.UUID
+                                        </td>
+                                        <td>
+                                            @item.FolioNomenclature
+                                        </td> 
+                                        <td>
+                                            @item.User
+                                        </td>
+                                        <td>
+                                            @item.Customer
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                        </td>
+                                        <td>
+                                            @item.Currency
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.AmountUSD)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.AmounMNX)
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Invoice
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtInvoicce"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-checkbox-header ="false"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-field="Id" data-visible="false"></th>
+                                    @if (!ViewBag.Confirmet)
+                                    {
+                                        <th data-checkbox="true" data-field="Select"></th>
+                                    }
+                                    <th></th>
+                                    <th>@Resource.Status</th>
+                                    <th> UUID</th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @Resource.PickingList
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Applicant
+                                    </th>
+                                    <th>
+                                        @Resource.Customer
+                                    </th>
+                                    <th>
+                                        @Resource.BillingDate
+                                    </th>
+                                    <th>@Resource.Currency</th>
+                                    <th class="text-right">
+                                        @Resource.Amount USD
+                                    </th>
+                                    <th class="text-right">
+                                        @Resource.Amount MXN
+                                    </th>
+                                     
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model.Invoice)
+                                    {
+                                        <tr>
+                                            <td>@item.Id</td>
+                                            @if (!ViewBag.Confirmet)
+                                            {
+                                                <td></td>
+                                            } 
+                                            <td>
+                                                <div class="btn-group" role="group">
+
+                                                    <a href="@Url.Action("Detail", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-primary btn-xs" title="@Resource.Detail">
+                                                        <i class="fas fa-search-plus"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("GetPdfInvoice", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.ToDownload PDF" target="_blank">
+                                                        <i class="fas fa-file-invoice"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("DowloadXML", "Invoices", new { item.Id, Area = "Sales" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML" target="_blank">
+                                                        <i class="fas fa-file-code"></i>
+                                                    </a>  
+                                                </div>
+                                            </td>
+                                            <td>
+
+                                                @switch (item.StatusID)
+                                                {
+                                                    case 1:
+                                                        Color = "badge-warning";
+                                                        break;
+                                                    case 2:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 3:
+                                                        Color = "badge-danger";
+                                                        break;
+                                                    case 4:
+                                                        Color = "badge-info";
+                                                        break;
+                                                    case 5:
+                                                        Color = "badge-success";
+                                                        break;
+                                                    case 6:
+                                                        Color = "badge-primary";
+                                                        break;
+                                                    case 7:
+                                                        Color = "badge-info";
+                                                        break;
+                                                }
+                                                <h6 class="no-margin no-padding">
+                                                    <span class="badge @Color">@item.Status</span>
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @item.UUID
+                                            </td>
+                                            <td>
+                                                @item.FolioNomenclature
+                                            </td>
+                                            <td>
+                                                @if (item.Lst_items != null)
+                                                {
+
+                                                    foreach (var pick in item.Lst_items.GroupBy(a => new { a.FolioNomenclature }).Select(a => a.First()))
+                                                    {
+                                                        <span>
+                                                            @pick.FolioNomenclature ,
+                                                        </span>
+                                                    }
+                                                }
+                                            </td>
+                                            <td>
+                                                @item.User
+                                            </td>
+                                            <td>
+                                                @item.Customer
+                                            </td>
+                                            <td>
+                                                @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                            </td> 
+                                            <td>
+                                                @item.Currency
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.AmountUSD)
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c4}", item.AmounMNX)
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}  
+
+@section Scripts {
+    <script>
+        $('#btnNext').click(function () {
+            $('#ComInvoiceForm').attr('action', '@Url.Action("ConfirAssigned")');
+            var AdvanceList = [];
+            var InvoiceList = [];
+            $.each($('#dtAdvance').bootstrapTable('getSelections'), function (key, value) {
+                AdvanceList.push(parseInt(value.Id));
+            });
+            $.each($('#dtInvoicce').bootstrapTable('getSelections'), function (key, value) {
+                InvoiceList.push(parseInt(value.Id));
+            });
+            $('#AdvanceList').val(AdvanceList);
+            $('#InvoiceList').val(InvoiceList);
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnNext').hide();
+            $('#ComInvoiceForm').submit();
+        });
+
+        $('#btnSave').click(function () {
+            $('#ComInvoiceForm').attr('action', '@Url.Action("SaveAssigned")');
+            var Invoice = [];
+            var Reception = [];
+            $.each($('#dtPPInvoice').bootstrapTable('getData'), function (key, value) {
+                Invoice.push(parseInt(  value.InvoiceId));
+            });
+            $.each($('#dtReceipt').bootstrapTable('getData'), function (key, value) {
+                Reception.push(parseInt( value.ReceptionId));
+            });
+            $('#PPInvoce').val(Invoice);
+            $('#Reception').val(Reception);
+
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#ComInvoiceForm').submit();
+        });
+
+        $('#btnSearch').click(function () {
+            $('#ComInvoiceForm').submit();
+        });
+    </script>
+}

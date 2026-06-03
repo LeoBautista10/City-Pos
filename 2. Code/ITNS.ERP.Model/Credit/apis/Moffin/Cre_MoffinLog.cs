@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ITNS.ERP.Model
+{
+    public class Cre_MoffinLog : CommonTableTrackingWithId
+    {
+        public string Info { get; set; }
+        public DateTime Fecha { get; set; }
+
+        public Cre_MoffinLog() { }
+    }
+}

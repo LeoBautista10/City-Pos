@@ -1,0 +1,286 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Admin.RegisterViewModel>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Users;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Account", new { Area = "" });
+    ViewBag.btnSearch = true;
+
+    //int SystemFilterValue = 3;
+    //if (ViewBag.SystemFilterValue != null)
+    //{
+    //    SystemFilterValue = ViewBag.SystemFilterValue;
+    //}
+
+}
+
+@using (Html.BeginForm("Users", "Account", FormMethod.Post, new { id = "usersForm", Area = "" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Companies)
+                        @Html.DropDownList("CompanyId", (IEnumerable<SelectListItem>)ViewBag.Company, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.Label("TypeUser", Resource.Type + " " + Resource.User, new { @class = "requiredform" })
+                        @Html.DropDownList("TypeUser", (IEnumerable<SelectListItem>)ViewBag.TypeUser, Resource.Select + "...", new { @class = "form-control comboBox" })
+
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.Label(Resource.Locked)
+                        <div class="RadioCheckboxStyle">
+                            <div class="radio">
+                                @Html.RadioButton("Foreign", true, new { id = "Foreign_true" })
+                                <label for="Foreign_true">@Resource.Yes</label>
+                                @Html.RadioButton("Foreign", false, new { id = "Foreign_false" })
+                                <label for="Foreign_false">@Resource.No</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.Label("User", Resource.Users + " :") @Model.Count()
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtUsers"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtUsers"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.UserName
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Name
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Email
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Companies
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ThisUserIsSystem
+
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Locked
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Warehouse
+                                </th>
+                                <th>
+                                    @Resource.CreatedDate
+                                </th>
+                                <th>
+                                    @Resource.ModificationDate
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                            <tr>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="@Url.Action("Edit", "Account", new { item.Id })" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                            <i class="fa fa-edit"></i>
+                                        </a>
+                                        @if (!item.IsSystemUser)
+                                        {
+                                            <a href="@Url.Action("Clone", "Account", new { item.Id })" class="btn btn-outline-primary btn-xs" title="@Resource.Clone">
+                                                <i class="fa fa-copy"></i>
+                                            </a>
+                                        }
+
+                                        <button class="btn btn-outline-danger btn-xs" type="button" title="@Resource.ResetPass" onclick="resetPassword(@item.Id, '@item.FullName')">
+                                            <i class="fa fa-envelope"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td>
+                                    @item.UserName
+                                </td>
+                                <td>
+                                    @item.FullName
+                                </td>
+                                <td>
+                                    @item.Email
+                                </td>
+                                <td>
+                                    @item.Companies
+                                </td>
+                                <td class="text-center">
+
+                                    @if (item.IsSystemUser)
+                                    {
+
+                                        @Resource.Yes
+                                    }
+                                    else
+                                    {
+                                        @Resource.No}
+                                </td>
+                                <td class="text-center">
+
+                                    @if (item.Locked)
+                                    {
+
+                                        @Resource.Yes
+                                    }
+                                    else
+                                    {
+                                        @Resource.No}
+                                    @*@Html.DisplayFor(m => item.Locked)*@
+                                </td>
+                                <td>
+                                    @item.Warehouse
+                                </td>
+
+                                <td>
+                                    @string.Format("{0:yyyy-MM-dd h:mm tt}", item.Created_Date)
+                                </td>
+                                <td>
+                                    @if (item.Modified_Date.HasValue)
+                                    { 
+                                        @(string.Format("{0:yyyy-MM-dd h:mm tt}", item.Modified_Date.Value))
+                                    }
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="confirmResetPass" tabindex="-1" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark">
+                <h4 class="no-padding no-margin text-white">@Resource.ResetPass</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <input id="UserId" type="hidden" />
+            </div>
+            <div class="modal-body">
+                <label id="labelResetPassUser" class="text-center"></label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm left" data-dismiss="modal">@Resource.Cancel</button>
+                <button id="btnResetPass" type="button" class="btn btn-success btn-sm left">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+
+         @*switch ('@SystemFilterValue') {
+            case '1':
+                $('.r1').prop("checked", true);
+                break;
+            case '2':
+                $('.r2').prop("checked", true);
+                break;
+            case '3':
+                $('.r3').prop("checked", true);
+                break;
+        }*@
+
+        function resetPassword(id, name) {
+            var label = '@Html.Raw(Resource.ResetUserPassword)' + name;
+            $("#UserId").val(id);
+            $('#labelResetPassUser').text(label);
+            $("#confirmResetPass").appendTo("body").modal("show");
+        }
+
+        $("#btnResetPass").click(function () {
+            $("#confirmResetPass").modal("hide");
+            showLoading("@Resource.Processing");
+
+            var model = {
+                Id: $("#UserId").val()
+            };
+
+            var request = $.ajax({
+                url: '@Url.Action("ResetUserPassword", "Account", new { Area = "" })'
+                ,method: "POST"
+                ,data: model
+                ,cache: false
+            });
+
+            request.done(function (data) {
+                if (data) {
+                    alertModal('@Html.Raw(Resource.Information)', '@Html.Raw(Resource.SuccessfullyProcessed)', 'fa fa-check-circle');
+                }
+                else {
+                    alertModal('@Resource.Error', '@Html.Raw(Resource.AnUnexpectedError)', 'fa fa-times-circle');
+                }
+
+                hideLoading();
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                hideLoading();
+                alertModal('@Resource.Error', '@Html.Raw(Resource.FailConnectServer)', 'fa fa-times-circle');
+            });
+        });
+
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#usersForm').submit();
+        });
+
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelAccount")"
+        };
+    </script>
+}

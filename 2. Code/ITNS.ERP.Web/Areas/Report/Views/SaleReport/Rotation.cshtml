@@ -1,0 +1,140 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Sales.RotationVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.InventoryRotationReport;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+
+    DateTime StartDate = DateTime.Now.AddMonths(-3);
+    DateTime EndDate = DateTime.Now.AddMonths(1);
+}
+
+@using (Html.BeginForm("Rotation", "SaleReport", FormMethod.Post, new { id = "RotationForm", Area = "Report" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters_Rotation")
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtSaleDetail"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtSaleDetail"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       data-filter-control="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.Warehouse
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.Code
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.Name
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.Class
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.UnitOf
+                                <br />
+                                @Resource.Measure
+                            </th>
+                            <th data-sortable="true" data-halign="center" data-align="left">
+                                @Resource.Customers
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Inventory
+                                <br />
+                                @Resource.Initial
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Egresses
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.DeparturesPerPeriod
+                            </th>
+
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Inventory
+                                <br />
+                                @Resource.Final
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.AverageOf
+                                <br />
+                                @Resource.Inventory
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Rotation
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.DaysOf
+                                <br />
+                                @Resource.Inventory
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Cost
+                                <br />
+                                @Resource.Average
+                            </th>
+                            <th data-sortable="true" data-sorter="priceSorter" data-halign="center" data-align="right">
+                                @Resource.Total
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                        <tr>
+                            <td>@string.Format("{0} | {1}", item.WarehouseCode, item.WarehouseName)</td>
+                            <td>@item.ArticleCode</td>
+                            <td>@item.ArticleName</td>
+                            <td>@item.Class</td>
+                            <td>@item.UM</td>
+                            <td>@item.Customers</td>
+                            <td>@string.Format("{0:n6}", item.Start)</td>
+                            <td>@string.Format("{0:n6}", item.Quantity)</td>
+                            <td>@string.Format("{0:n6}", item.DeparturesPerPeriod)</td>
+                            <td>@string.Format("{0:n6}", item.End)</td>
+                            <td>@string.Format("{0:n6}", item.InvPromedio)</td>
+                            <td>@string.Format("{0:n6}", item.Rotation)</td>
+                            <td>@string.Format("{0:n2}", item.InvDays)</td>
+                            <td>@string.Format("{0:C6}", item.AverageCost)</td>
+                            <td>@string.Format("{0:C6}", item.Total)</td>
+                        </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+           showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#RotationForm').submit();
+        });
+    </script>
+}

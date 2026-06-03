@@ -1,0 +1,232 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.CreditNotes.FinancialCreditNoteVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.CreditNoteFinancial;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnNew = true;
+    ViewBag.btnNewUrl = Url.Action("CreditNote", "FinancialCreditNote", new { Area = "Finance" });
+    string Color = "";
+}
+
+@using (Html.BeginForm("Index", "FinancialCreditNote", FormMethod.Post, new { id = "CheckInForm", Area = "Finance", role = "form" }))
+{
+    @Html.Partial("pvFilterCN")
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtRemisions" data-pagination="true"
+                           data-page-list="[ 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPurchases"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-search="true"
+                           data-detail-view="false"
+                           data-detail-formatter="detailFormatter"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>@Resource.Status</th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    UUID
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.User
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.InvoiceOR
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.InvoiceAP
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Date
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Currency
+                                </th>
+                                <th data-align="left">
+                                    @Resource.Amount <br /> @Resource.Invoice USD
+                                </th>
+                                <th data-align="left">
+                                    @Resource.ExchangeRate
+                                </th>
+                                <th data-align="left">
+                                    @Resource.Amount<br /> @Resource.Invoice MNX
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="@Url.Action("Detail", "FinancialCreditNote", new { Id = item.Id, Area = "Finance" }) " class="btn btn-outline-primary btn-xs" title="@Resource.Detail">
+                                                    <i class="fa fa-search-plus"></i>
+                                                </a>
+                                                @if (item.CInitial == false)
+                                                {
+                                                    <a href="@Url.Action("PdfCreditNote", "FinancialCreditNote", new { item.Id, Area = "Finance" })" class="btn btn-outline-info btn-xs" title="@Resource.ToDownload PDF" target="_blank">
+                                                        <i class="fas fa-file-invoice"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("DowloadXML", "FinancialCreditNote", new { item.Id, Area = "Finance" })" class="btn btn-outline-success btn-xs" title="@Resource.ToDownload XML" target="_blank">
+                                                        <i class="fas fa-file-code"></i>
+                                                    </a>
+                                                    if (ViewBag.AdminOrCXC)
+                                                    {
+                                                        if (item.StatusID != 8 && item.StatusID != 9 && item.StatusID != 10)
+                                                        {
+                                                            if (ViewBag.Edit || ViewBag.Write)
+                                                            {
+                                                                <a href="#" class="btn btn-outline-danger btn-xs CancelInvoiceBtn" onclick="getDataInvoice(@item.Id);" title="@Resource.Cancel @Resource.Invoice">
+                                                                    <i class="fas fa-ban"></i>
+                                                                </a>
+                                                            }
+
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="@Url.Action("DowloadXMLCancellation", "FinancialCreditNote", new { item.Id, Area = "Finance" })" class="btn btn-outline-warning btn-xs" title="@Resource.ToDownload XML @Resource.Cancellation " target="_blank">
+                                                                <i class="fas fa-file-code"></i>
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @switch (item.StatusID)
+                                            {
+                                                case 1:
+                                                    Color = "badge-warning";
+                                                    break;
+                                                case 2:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 3:
+                                                    Color = "badge-danger";
+                                                    break;
+                                                case 4:
+                                                    Color = "badge-info";
+                                                    break;
+                                                case 5:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 6:
+                                                    Color = "badge-primary";
+                                                    break;
+                                                case 7:
+                                                    Color = "badge-success";
+                                                    break;
+                                                case 8:
+                                                case 9:
+                                                case 10:
+                                                    Color = "badge-danger";
+                                                    break;
+                                            }
+                                            <h6 class="no-margin no-padding">
+                                                <span class="badge @Color">@item.Status</span>
+                                            </h6>
+                                        </td>
+
+                                        <td>
+                                            @item.Folio
+                                        </td>
+                                        <td>
+                                            @item.UUID
+                                        </td>
+                                        <td>
+                                            @item.User
+                                        </td>
+                                        <td>
+                                            @foreach (var Invo in item.FolioInvoiceOrList)
+                                            {
+                                                <a href="@Url.Action("DetailEXT", "Invoices", new { Id=Invo.Value, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @Invo.Text
+                                                </a>
+                                                <br />
+                                            }
+                                        </td>
+                                        <td>
+                                            @foreach (var Invo in item.FolioInvoiceList)
+                                            {
+                                                <a href="@Url.Action("DetailEXT", "Invoices", new { Id=Invo.Value, Area = "Sales" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail" target="_blank">
+                                                    @Invo.Text
+                                                </a>
+                                                <br />
+                                            }
+                                        </td>
+                                        <td>
+                                            @item.Customer
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:yyyy-MM-dd}", item.Date)
+                                        </td>
+                                        <td>
+                                            @item.CurrencyCode
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.AmountMoneyUSD)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.ExchangeRate)
+                                        </td>
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.AmountMoneyMNX)
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Partial("pvModalCancelInvoice")
+
+@section Scripts {
+    <script src="~/js/Areas/Finance/CancelCreditNoteFinancial.js"></script>
+    <script>
+        var urls = {
+            CancelCFDI: "@Url.Action("CancelCFDI")"
+            , GetDataInvoice:"@Url.Action("GetDataInvoice")"
+        }
+        var labels = {
+             select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+            , cancel: "@Html.Raw(Resource.Cancel)"
+            , creditNote: "@Html.Raw(Resource.CreditNote)"
+            , issueCreditNote: "@Html.Raw(Resource.IssueCreditNote)"
+            , selectAnOption: "@Html.Raw(Resource.SelectAnOption)"
+            , Required: "@Html.Raw(Resource.Required)"
+            , Required2: "@Html.Raw(Resource.Required2)"
+            , Comments: "@Html.Raw(Resource.Comments)"
+            , SuccessfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+
+        }
+    </script>
+}

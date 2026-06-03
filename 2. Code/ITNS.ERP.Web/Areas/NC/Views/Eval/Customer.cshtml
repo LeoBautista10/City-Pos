@@ -1,0 +1,148 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+@{
+
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    string Title = "Compra a Crédito";
+
+    if (!string.IsNullOrEmpty(ViewBag.Ex))
+    {
+        Title += " * ";
+    }
+
+    ViewBag.Title = Title;
+
+    CreClienteVM Cliente = (CreClienteVM)ViewBag.Cliente;
+
+    string CardTitle = "Datos del cliente";
+
+    bool ClienteExiste = true;
+
+    if (Cliente == null || Cliente.Id == 0)
+    {
+        ClienteExiste = false;
+        CardTitle = "Registrar cliente";
+    }
+
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "Eval", new { Area = "Credit" });
+
+    var ExitUrl = "/NC/Eval";
+
+
+}
+
+@*@Html.Partial("pvCreditSteps")*@
+
+
+
+@{
+    if (!ClienteExiste)
+    {
+        @Html.Partial("ClienteNoExiste")
+    }
+    else
+    {
+        if (!Cliente.Activo)
+        {
+            @Html.Partial("ClienteInactivo")
+        }
+        else
+        {
+            @Html.Partial("ClienteDatosGenerales")
+        }
+    }
+}
+
+
+
+@*<div class="infoReadOnly">
+
+    <div class="card mt-3">
+        <div class="card-header bg-dark text-white">
+            @CardTitle
+        </div>
+        <div class="card-body">
+
+        </div>
+    </div>
+
+</div>*@
+
+
+
+
+@section Scripts {
+
+    <script>
+
+        var Resource = {
+            "Processing": "@Html.Raw(Resource.Processing)",
+            "Error": "@Html.Raw(Resource.Error)",
+            "ServerFailure": "@Html.Raw(Resource.FailConnectServer)",
+            "SelectAnOption": "@Html.Raw(Resource.SelectAnOption)",
+            "AnUnexpectedError" : "@Html.Raw(Resource.AnUnexpectedError)"
+        }
+
+        var url = {
+            "ProductosCredito" : "@Url.Action("ProductosCredito", "Eval", new { Area = "NC" })",
+            "CapacidadCrediticia" : "@Url.Action("CapacidadCrediticia", "Eval", new { Area = "NC" })",
+        }
+
+        $("#TipoCredito").on("change", function () {
+            $("#EvalForm").attr("action", url.ProductosCredito);
+            $("#btnGenericSearch").click();
+        });
+
+        $("#btnCancelar").on("click", function () {
+            document.location = "@ExitUrl";
+        });
+
+        $("#btnEvaluar").on("click", function () {
+
+            if ($("#TipoCredito").val() == '' || $("#TipoProducto").val() == '') {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Crédito Total",
+                    html: "Tipo de crédito y Opciones disponibles son necesarios.",
+                    allowOutsideClick: false,
+                });
+
+            } else {
+                $("#btnEvaluar").prop("disabled", true);
+                $("#EvalForm").attr("action", url.CapacidadCrediticia);
+                $("#btnGenericSearch").click();
+            }
+
+
+        });
+
+        $("#btnConfirmarAceptacion").on("click", function () {
+            $(this).prop("disabled", true);
+            Swal.fire({
+                title: "Confirmación",
+                html: "El cliente acepta el crédito preautorizado.",
+                showCancelButton: true,
+                showConfirmButton: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading("Procesando...");
+                    $("#ApprovalForm").submit();
+                } else if (result.isDismissed) {
+                    showLoading("Cancelando proceso...");
+                    document.location = "@ExitUrl";
+                }
+            });
+
+        });
+
+
+
+
+
+    </script>
+
+}
+

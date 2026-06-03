@@ -1,0 +1,407 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Warehouses.MassTransfers.MassTransferReportItemVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.MassTransfer;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnSearch = true;
+    DateTime DateStart = DateTime.Now.AddDays(-7);
+    DateTime DateEnd = DateTime.Now;
+    int? group2 = ViewBag.Group2 == null ? null : ViewBag.Group2;
+    int? group3 = ViewBag.Group3 == null ? null : ViewBag.Group3;
+}
+
+@using (Html.BeginForm("ReportMassTransfer", "MassTransfer", FormMethod.Post, new { id = "WarehousesForm", Area = "Warehouses" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+            @Resource.Filters
+        </div>
+        <div class="card-body collapse" id="CoollapseFilter">
+            <div class="row">
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date  @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Warehouse @Resource.Origin</label>
+                        @Html.DropDownList("Warehouse_Start", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Warehouse @Resource.Destiny</label>
+                        @Html.DropDownList("Warehouse_End", (IEnumerable<SelectListItem>)ViewBag.Warehouse, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Status</label>
+                        @Html.DropDownList("Status", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Type</label>
+                        @Html.DropDownList("Type", (IEnumerable<SelectListItem>)ViewBag.Type, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-1 col-sm-6 col-6">
+                    <div class="form-group">
+                        <label for="ID">@Resource.Folio</label>
+                        @Html.TextBox("Folio", "", new { @class = "form-control integer text-right", @type = "number" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Article</label>
+                        @Html.DropDownList("Article", (IEnumerable<SelectListItem>)ViewBag.Article, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="GroupId">@Resource.Group</label>
+                        @Html.DropDownList("GroupId", (IEnumerable<SelectListItem>)ViewBag.Group, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Group 2</label>
+                        @Html.DropDownList("SubgroupId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox filter-select" })
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Group 3</label>
+                        @Html.DropDownList("Group3Id", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control comboBox filter-select" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtReportMassTransfer"
+                           data-toggle="table"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-side-pagination="server"
+                           data-row-style="rowStyle" 
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="StatusName" data-formatter="StatusFormatt">
+                                    @Resource.Status
+                                </th>
+                                <th data-field="TypeMassTransferName">
+                                    @Resource.Type
+                                </th>
+                                <th data-field="Folio">
+                                    @Resource.Folio
+                                </th>
+                                <th data-field="Warehouse_Start">
+                                    @Resource.Warehouse @Resource.Origin
+                                </th>
+                                <th data-field="Warehouse_End">
+                                    @Resource.Warehouse @Resource.Destiny
+                                </th>
+                                <th data-field="ArticleFullName">
+                                    <div style="width:300px;">
+                                        @Resource.Article
+                                    </div>
+                                </th>
+                                <th data-field="Quantity" data-formatter="NumericFormatt">
+                                    @Resource.Quantity
+                                </th>
+                                <th data-field="ToReceive" data-formatter="NumericFormatt">
+                                    @Resource.ToReceive
+                                </th>
+                                <th data-field="Received" data-formatter="NumericFormatt">
+                                    @Resource.Received
+                                </th>
+                                <th data-field="Created_User">
+                                    @Resource.Created @Resource.User
+                                </th>
+                                <th data-field="Created_DateS">
+                                    @Resource.Created @Resource.Date
+                                </th>
+                                <th data-field="Send_User">
+                                    @Resource.Sending @Resource.User
+                                </th>
+                                <th data-field="Send_DateS">
+                                    @Resource.Sending @Resource.Date
+                                </th>
+                                <th data-field="Carrier">
+                                    @Resource.Carrier
+                                </th>
+                                <th data-field="TrackingNumber">
+                                    @Resource.TrackingNumber
+                                </th>
+                                <th data-field="Received_User">
+                                    @Resource.Received @Resource.User
+                                </th>
+                                <th data-field="Received_DateS">
+                                    @Resource.Received @Resource.Date
+                                </th>
+                                <th data-field="Adjust_User">
+                                    @Resource.Reconcile @Resource.User
+                                </th>
+                                <th data-field="Adjust_DateS">
+                                    @Resource.Reconcile @Resource.Date
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody> 
+                        </tbody>
+                        @*<tfoot>
+                            @if (Model != null)
+                            {
+                                <tr class=" ">
+                                    <td colspan="6" class="font-weight-bold text-right">
+                                        @Resource.Total
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:n2}", Model.Sum(s => s.Quantity))
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:n2}", Model.Sum(s => s.ToReceive))
+                                    </td>
+                                    <td>
+                                        @string.Format("{0:n2}", Model.Sum(s => s.Received))
+                                    </td>
+                                    <td colspan="10">
+                                    </td>
+                                </tr>
+                            }
+                        </tfoot>*@
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+@section Scripts {
+    <script src="~/js/Pagination.js"></script>
+    <script>
+        var dataValues = {
+            group2: "@Html.Raw(group2)",
+            group3: "@Html.Raw(group3)"
+
+        };
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelMassTransferItem")"
+            , GetSubgroupByGroup: "@Url.Action("GetSubgroupByGroup")"
+            , GetThirdGroupBySubGroup:"@Url.Action("GetThirdGroupBySubGroup")"
+            ,PaginationData : "@Url.Action("GetDataReportMassTransfer")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            ,WarehouseInventory: "@Html.Raw(Resource.WarehouseInventory)"
+        };
+
+        $(start);
+
+        function start() {
+            $('#GroupId').change(Group2);
+            $('#SubgroupId').change(Group3);
+            Group2();
+        }
+
+        $('#btnSearch').click(function () {
+            params.limit = 100;
+            params.offset = 0;
+            SearchPage(1, GetJsonModel(),'dtReportMassTransfer');
+        });
+
+        function Group2() {
+            let Group = $('#GroupId').val();
+            $('#SubgroupId').html('');
+
+            if (Group !== null && Group !== '' && Group != undefined) {
+                showLoading(labels.processing);
+
+                var request = $.ajax({
+                    url: urls.GetSubgroupByGroup,
+                    method: 'POST',
+                    data: { GroupId: Group },
+                    cache: false
+                });
+
+                request.done(function (data) {
+                    if (data === 0) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            html: labels.anUnexpectedError,
+                            timer: 2000,
+                        });
+                    }
+
+                    $('#SubgroupId').append($('<option>', { value: '', text: labels.select + '...' }));
+                    $.each(data, function (i, item) {
+                        $('#SubgroupId').append($('<option>', {
+                            value: item.Value,
+                            text: item.Text
+                        }));
+                    });
+
+                    let group2 = dataValues.group2;
+
+                    if (group2 != null && group2 != "" && group2 !== undefined)
+                        $('#SubgroupId').val(group2).change();
+
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.failConnectServer,
+                        timer: 2000,
+                    });
+                    hideLoading();
+                });
+            }
+        }
+        function Group3() {
+
+            let group = $('#SubgroupId').val();
+            $('#Group3Id').html('');
+
+
+            if (group === null || group === '' || group === undefined || group.length === 0)
+                return;
+
+            showLoading(labels.processing);
+
+            var request = $.ajax({
+                url: urls.GetThirdGroupBySubGroup,
+                method: 'POST',
+                cache: false,
+                data: { SubGroupId: group }
+            });
+
+            request.done(function (data) {
+                if (data === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        html: labels.anUnexpectedError,
+                        timer: 2000,
+                    });
+                }
+
+                $('#Group3Id').append($('<option>', { value: '', text: labels.select + '...' }));
+                $.each(data, function (i, item) {
+                    $('#Group3Id').append($('<option>', {
+                        value: item.Value,
+                        text: item.Text
+                    }));
+
+
+
+                });
+
+
+
+                let group3 = dataValues.group3
+
+                if (group3 != null && group3 != "" && group3 !== undefined)
+                    $('#Group3Id').val(group3).change();
+
+
+
+                hideLoading();
+
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    html: labels.failConnectServer,
+                    timer: 2000,
+                });
+                hideLoading();
+            });
+        }
+
+        function StatusFormatt(value, row) {
+
+            var html = '<h6 class="no-margin no-padding">';
+                                                switch (row.StatusId)
+                                                {
+                                                    case 1:
+                                                        html += '<span class="badge badge-info">@Resource.Created</span>';
+                                                        break;
+                                                    case 2:
+                                                        html += ' <span class="badge badge-success">@Resource.MassTransferStatus2</span>';
+                                                        break;
+                                                    case 3:
+                                                        html += '<span class="badge badge-danger">@Resource.MassTransferStatus3</span>';
+                                                        break;
+                                                    case 4:
+                                                        html += '<span class="badge badge-success">@Resource.MassTransferStatus4</span>';
+                                                        break;
+                                                    case 5:
+                                                        html += ' <span class="badge badge-primary">@Resource.Sending</span>';
+                                                        break;
+                                                    case 6:
+                                                        html += '<span class="badge badge-danger">'+row.StatusName+'</span>';
+                                                        break;
+                                                    case 7:
+                                                        html += '<span class="badge badge-info">' +row.StatusName+'</span>';
+                                                        break;
+                                                }
+                                           html += '</h6>';
+            return html; 
+        }
+    </script>
+}
+

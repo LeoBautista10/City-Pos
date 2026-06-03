@@ -1,0 +1,197 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.WorkFlow.CreWorkFlowVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.WorkFlow;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+@using (Html.BeginForm("Index", "WorkFlow", FormMethod.Post, new { id = "FormCreWorkFlowTestFunctions", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+
+                        <table id="dtBC"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtCreWorkFlow"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true" class="text-center">Funciones</th>
+                                    <th data-sortable="true" class="text-center">Parametros</th>
+                                    <th data-sortable="true" class="text-center">Ejecutar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center">WorkFlowMeasurementStart</td>
+                                    <td>
+                                        <div>
+                                            <label>WorkFlowTypeId:</label>
+                                            <input class="form-control workflow-type-id" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-operacion" data-funcion="WorkFlowMeasurementStart">
+                                            Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center">WorkFlowEventMeasurementStart</td>
+                                    <td>
+                                        <div>
+                                            <label>WorkFlowMeasurementId:</label>
+                                            <input class="form-control workflow-measurement-id" />
+                                            <label>WorkFlowTypeEventId:</label>
+                                            <input class="form-control workflow-type-event-id" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-operacion" data-funcion="WorkFlowEventMeasurementStart">
+                                            Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center">WorkFlowMeasurementFinish</td>
+                                    <td>
+                                        <div>
+                                            <label>WorkFlowMeasurementId:</label>
+                                            <input class="form-control workflow-measurement-id" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-operacion" data-funcion="WorkFlowMeasurementFinish">
+                                            Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center">WorkFlowEventMeasurementFinish</td>
+                                    <td>
+                                        <div>
+                                            <label>WorkFlowEventMeasurementId:</label>
+                                            <input class="form-control workflow-event-measurement-id" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-operacion" data-funcion="WorkFlowEventMeasurementFinish">
+                                            Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+
+
+@section Scripts {
+    <script>
+        $(function () {
+            const functionTypeMap = {
+                "WorkFlowMeasurementStart": 1,
+                "WorkFlowEventMeasurementStart": 2,
+                "WorkFlowMeasurementFinish": 3,
+                "WorkFlowEventMeasurementFinish": 4
+            };
+
+            $(".btn-operacion").on("click", function () {
+                const funcion = $(this).data("funcion");
+                const row = $(this).closest("tr");
+
+                let data = {
+                    functionType: functionTypeMap[funcion],
+                    WorkFlowTypeId: null,
+                    WorkFlowMeasurementId: null,
+                    WorkFlowTypeEventId: null,
+                    WorkFlowEventMeasurementId: null,
+                };
+
+                switch (funcion) {
+                    case "WorkFlowMeasurementStart":
+                        data.WorkFlowTypeId = row.find(".workflow-type-id").val() || null;
+                        break;
+                    case "WorkFlowEventMeasurementStart":
+                        data.WorkFlowMeasurementId = row.find(".workflow-measurement-id").val() || null;
+                        data.WorkFlowTypeEventId = row.find(".workflow-type-event-id").val() || null;
+                        break;
+                    case "WorkFlowMeasurementFinish":
+                        data.WorkFlowMeasurementId = row.find(".workflow-measurement-id").val() || null;
+                        break;
+                    case "WorkFlowEventMeasurementFinish":
+                        data.WorkFlowEventMeasurementId = row.find(".workflow-event-measurement-id").val() || null;
+                        break;
+                }
+
+                let request = $.ajax({
+                    url: '@Url.Action("WorkFlowTestFunctions", "WorkFlow", new { Area = "Credit" })',
+                    method: "POST",
+                    cache: false,
+                    data: data,
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus === false) {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "Test Funciones WorkFlow",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });
+                        return;
+                    } else {
+                        let Data = data.Data;
+                        Swal.fire({
+                            icon: 'success',
+                            title: "Test Funciones WorkFlow",
+                            html: JSON.stringify(Data, null, 4),
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });
+                        return;                    }
+                });
+
+                request.fail(function (error) {
+                    alert("Error: " + error.responseText);
+                });
+            });
+        });
+    </script>
+}
+
+
+
+

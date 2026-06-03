@@ -1,0 +1,115 @@
+﻿@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSave = true;
+    ViewBag.Title = Resource.ConfigurationPageLogin;
+}
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <div class="row">
+            <div class="col-md-8">
+                <h5 class="no-padding no-margin">
+                    <strong>
+                        @Resource.CustomImages
+                    </strong>
+                </h5>
+            </div>
+            <div class="col-md-4 text-right">
+                @using (Html.BeginForm("ResetImages", "LoginConfig", FormMethod.Post, new { id = "frmResetImages", autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <label>
+                        @Resource.BackToDefaultValues&nbsp;<input type="checkbox" value="reset" id="defaultValues" name="defaultValues" />
+                    </label>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm("UploadFile", "LoginConfig", FormMethod.Post, new { id = "frmImages", autocomplete = "off", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="row upload-container">
+                <div class="col-md-6 text-center">
+                    <div class="upload-btn-wrapper">
+                        <button class="btn" id="btn_logo">@Resource.LogoImage...</button>
+                        <input type="file" class="custom_image" name="Logo" id="Logo" accept=".jpg,.png" />
+                        <br /><br />
+                        <p class="small muted">(@Resource.LoginConfigLogoTip)</p>
+                        <hr />
+                        <p>@Resource.CurrentImage</p>
+                        <img src="@ViewBag.Logo" style="width:100%;height:auto;" />
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <div class="upload-btn-wrapper">
+                        <button class="btn" id="btn_back">@Resource.BackImage...</button>
+                        <input type="file" class="custom_image" name="Back" id="Back" accept=".jpg,.png" />
+                        <br /><br />
+                        <p class="small muted">(@Resource.LoginConfigBackTip)</p>
+                        <hr />
+                        <p>@Resource.CurrentImage</p>
+                        <img src="@ViewBag.Back" style="width:100%;height:auto;" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+
+@section Styles {
+    <style>
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .upload-container .btn {
+            border: 2px solid gray;
+            color: gray;
+            background-color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            var isChecked = $("#defaultValues").is(':checked') ? true : false;
+            if (isChecked) {
+                $("#frmResetImages").submit();
+            } else {
+                $("#frmImages").submit();
+            }
+        });
+
+        $('.custom_image').change(function (e) {
+            var file = $(this)[0].files[0];
+            if (file) {
+                $("#btn_" + $(this).attr("id")).html(file.name);
+            }
+        });
+    </script>
+}

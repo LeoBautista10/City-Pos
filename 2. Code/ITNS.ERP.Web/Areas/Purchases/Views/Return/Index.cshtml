@@ -1,0 +1,154 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Purchases.Return.ReturnVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = ViewBag.Title = Resource.Return + " " + Resource.Material + " " + Resource.CreditNote;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "Return", new { Area = "Purchases" });
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+    bool ToReturn = ViewBag.ToReturn;
+}
+
+@using (Html.BeginForm(Action, "Return", FormMethod.Post, new { id = "ReturnForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtReturn"
+                               data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtReturn"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th>
+                                        @Resource.Folio
+                                    </th>
+                                    <th>
+                                        @Resource.Date
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.CreditNote
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PurchaseOrder
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Warehouse
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @*@if (!ToReturn)
+                                                    {*@
+                                                        <a href="@Url.Action("Detail", "Return", new { item.Id, Area = "Purchases" })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                            <i class="fas fa-search-plus"></i>
+                                                        </a>
+                                                    @*}
+                                                    else
+                                                    {*@
+                                                    @if (item.Status == null)
+                                                    {
+                                                        <a href="@Url.Action("ToReturn", "Return", new { item.Id, Area = "Purchases" })" class="btn btn-outline-primary btn-xs" title="@Resource.ToReturn">
+                                                            <i class="fas fa-undo"></i>
+                                                        </a>
+                                                    }
+                                                    @*}*@
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <h6 class="no-margin no-padding">
+                                                    @switch (item.Status)
+                                                    {
+                                                        case null:
+                                                            <span class="badge badge-info">@Resource.Created</span>
+                                                            break;
+                                                        case true:
+                                                            <span class="badge badge-success">@Resource.Applied</span>
+                                                            break;
+                                                        case false:
+                                                            <span class="badge badge-danger">@Resource.Rejected</span>
+                                                            break;
+                                                    }
+                                                </h6>
+                                            </td>
+                                            <td>
+                                                @item.ReturnFolio
+                                            </td>
+                                            <td>
+                                                @string.Format("{0: yyyy-MM-dd}", item.ReturnDate)
+                                            </td>
+                                            <td>
+                                                @item.Provider
+                                            </td>
+                                            <td>
+                                                @item.InvoiceFolio
+                                            </td>
+                                            <td class="text-right">
+                                                @string.Format("{0:c6}", item.CreditNoteTotal)
+                                            </td>
+                                            <td>
+                                                @item.PurchaseOrder
+                                            </td>
+                                            <td>
+                                                @item.Warehouse
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#btnSearch').click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSearch').hide();
+            $('#ReturnForm').submit();
+
+        });
+    </script>
+}

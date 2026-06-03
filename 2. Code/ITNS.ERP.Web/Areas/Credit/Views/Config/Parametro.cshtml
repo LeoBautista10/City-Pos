@@ -1,0 +1,184 @@
+﻿@model ITNS.ERP.Web.ViewModels.Credit.CreParametrosVM
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Parameter;
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Parametros", "Config", new { Area = "Credit" });
+
+    string Action = ViewBag.Action;
+
+    string ModelTipo = Model == null ? null : Model.Tipo;
+
+    List<SelectListItem> TipoParametro = new List<SelectListItem>();
+
+    string[] tipos =
+    {
+        "String", "Numeric", "Html", "Encrypted", "Select", "Otro"
+    };
+
+    foreach (var item in tipos)
+    {
+        TipoParametro.Add(new SelectListItem { Text = item, Value = item.ToLower(), Selected = ModelTipo == item });
+    }
+
+    ViewBag.TipoParametro = TipoParametro;
+}
+
+
+
+@using (Html.BeginForm("Parametro", "Config", FormMethod.Post, new { id = "frmParameter", Area = "Credit", @class = "form-horizontal", role = "form", @autocomplete = "off" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    if (Action == "Editar")
+    {
+        @Html.HiddenFor(a => a.Id)
+        @Html.HiddenFor(a => a.Created_User)
+        @Html.HiddenFor(a => a.Created_Date)
+    }
+
+    <div class="card mt-3">
+        <div class="card-header text-white bg-dark">
+            @Resource.Parameter
+        </div>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Categoria, Resource.Category, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Categoria, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Categoria)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Nombre, Resource.Name, new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Nombre)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Descripcion, Resource.Description, new { @class = "requiredform" })
+                        @Html.TextAreaFor(m => m.Descripcion, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Descripcion)
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Tipo != "html")
+            {
+                <div class="row">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                        @if (Model.Tipo != "html")
+                        {
+                            <div class="form-group">
+                                @Html.TextBoxFor(m => m.Valor, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Valor)
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ValorMinimo, Resource.MinimumRange, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.ValorMinimo, new { @class = "form-control", @min = "" })
+                            @Html.ValidationMessageFor(m => m.ValorMinimo)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ValorMaximo, Resource.MaximumRange, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.ValorMaximo, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ValorMaximo)
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Tipo, Resource.Type, new { @class = "requiredform" })
+                        @*@Html.TextBoxFor(m => m.Tipo, new { @class = "form-control" })*@
+                        @Html.DropDownListFor(m=>m.Tipo, (IEnumerable<SelectListItem>)ViewBag.TipoParametro, new { @class = "form-control comboBox", @required="required" })
+                        @Html.ValidationMessageFor(m => m.Tipo)
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CantidadDecimales, "Cantidad de decimales", new { @class = "requiredform" })
+                        @Html.TextBoxFor(m => m.CantidadDecimales, new { @class = "form-control integer text-right", @type = "number" })
+                        @Html.ValidationMessageFor(m => m.CantidadDecimales)
+                    </div>
+                </div>
+                <div class="col-md-2 text-center">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Activo, Resource.Active, new { @class = "requiredform" })
+                        @{ string IsChecked = Model.Activo ? "checked" : string.Empty; }
+                        <br />
+                        @Html.CheckBoxFor(m => m.Activo)
+                        @Html.ValidationMessageFor(m => m.Activo)
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Tipo == "html")
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        @Html.LabelFor(m => m.Valor, Resource.Value, new { @class = "requiredform" })
+                        @Html.TextAreaFor(m => m.Valor, new { @class = "form-control" })
+                    </div>
+                </div>
+            }
+
+        </div>
+
+    </div>
+    
+}
+
+@section Scripts {
+    <script>
+        $("#btnSave").click(function () {
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#btnSave").hide();
+            $('.infoReadOnly').prop('disabled', false);
+            $("#frmParameter").submit();
+        });
+
+        if ('@Action' === 'Edit')
+            $('.infoReadOnly').prop('disabled', true);
+    </script>
+
+    @if (Model.Tipo == "html")
+    {
+        <script src="~/Content/Plugins/tinymce/tinymce.min.js"></script>
+        <script>
+            var readOnly = false;
+            if ("@ViewBag.Action" == "Detail")
+                readOnly = true;
+
+            tinymce.init({
+                selector: "#Valor"
+                ,plugins: [
+                    "lists link  preview searchreplace fullscreen table paste textcolor autoresize",
+                    "pagebreak searchreplace visualblocks code fullscreen"
+                ]
+                , toolbar: "undo redo | styleselect | bold italic | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | pagebreak link  preview"
+                ,autoresize_max_height: 450
+                ,autoresize_min_height: 260
+                ,readonly: readOnly
+            });
+        </script>
+    }
+}

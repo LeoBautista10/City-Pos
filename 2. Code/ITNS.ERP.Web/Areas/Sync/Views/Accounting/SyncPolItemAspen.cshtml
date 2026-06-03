@@ -1,0 +1,136 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.SyncPOL_ASPEL_VM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ERPSyncPOLItems+" (ASPEL)";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    ViewBag.btnGeneric = true;
+
+
+}
+
+@using (Html.BeginForm("SyncPolItemAspen", "Accounting", FormMethod.Post, new { id = "SyncPOLItemForm", Area = "Sync" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvFilters")
+
+    <br />
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtSyncPOLAP" 
+                               data-cookie="true"
+                               data-cookie-id-table="dtSyncPOLAP"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-show-export="true"  
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.Tipo_Poliza</td>
+                                            <td>@item.Folio</td>
+                                            <td>@item.Concepto</td>
+                                            <td>@item.Record_Original_Date.ToShortDateString()</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        foreach (var Ditem in item.Detalle)
+                                        {
+                                            <tr>
+                                                <td></td>
+                                                <td>@Ditem.Cuenta</td>
+                                                <td>@Ditem.Departamento</td>
+                                                <td>@Ditem.Concepto</td>
+                                                <td>@Ditem.Tipo_Cambio</td>
+                                                <td>@Ditem.Cargo</td>
+                                                <td>@Ditem.Abono</td>
+                                                <td>@Ditem.Centro_costos</td>
+                                                <td>@Ditem.Proyecto</td>
+                                                <td></td>
+                                            </tr>
+
+                                        }
+                                            <tr>
+                                                <td></td>
+                                                <td></td>
+                                                <td>FIN_PARTIDAS</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                    }
+                                }
+                            </tbody> 
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        function start() {
+            $("#btnSearch").click(search);
+            $("#btnGeneric").html("<i class='fa fa-redo'></i> @Resource.Update").attr("title", "@Html.Raw(Resource.Update)").click(function () { showLoading("@Html.Raw(Resource.ReadingData)"); document.location = '/Sync/Accounting/SyncPOL'; });
+        }
+        function search() {
+            showLoading("@Resource.Processing");
+            $('#btnSearch').hide();
+            $("#SyncPOLItemForm").submit();
+        }
+        var urls = {
+            DownLoadReportIndex: "@Url.Action("GetExcelSyncPolItem")"
+        };
+    </script>
+}

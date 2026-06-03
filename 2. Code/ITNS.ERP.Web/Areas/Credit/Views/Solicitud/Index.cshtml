@@ -1,0 +1,158 @@
+﻿@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.ViewModels.Credit
+@model List<CreSolicitudVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Folios / Solicitud de crédito manual";
+    //ViewBag.btnSearch = true;
+    ViewBag.btnNew = true;
+    ViewBag.btnNewUrl = "/Credit/Eval/Manual";
+
+    bool Evaluar = false;
+
+    if (User.IsInRole("CRE_Admin") || User.IsInRole("CRE_MesaCreditos"))
+    {
+        Evaluar = true;
+    }
+
+}
+
+
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtSolicitudCredito"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtSolicitudCredito"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th>&nbsp;</th>
+                                <th data-sortable="true">
+                                    @Resource.Folio
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Customer
+                                </th>
+                                <th data-sortable="true">
+                                    Sucursal
+                                </th>
+                                <th data-sortable="true">
+                                    Creado por
+                                </th>
+                                <th data-sortable="true">
+                                    Fecha de solicitud
+                                </th>
+                                <th data-sortable="true">
+                                    Resultado
+                                </th>
+                                <th data-sortable="true">
+                                    # Crédito
+                                </th>
+                                <th data-sortable="true">
+                                    Monto PreAutorizado
+                                </th>
+                                <th data-sortable="true">
+                                    Fecha autorización crédito
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+
+                                    var bgColor = item.Credito == null ? "" : "alert-success";
+
+                            <tr class="@bgColor">
+
+                                <td>
+                                    @if (item.Estatus == ITNS.ERP.Model.EstatusSolicitudCredito.Pendiente && Evaluar)
+                                    {
+                                        <div class="btn-group" role="group">
+                                            <a target="_blank" href="@Url.Action("Detalle", "Solicitud", new { ID = item.sqid, Area = "Credit" }) " class="btn btn-outline-primary btn-xs" role="button" title="@Resource.Detail">
+                                                <i class="fa fa-search"></i>
+                                            </a>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @item.Id
+                                </td>
+                                <td>
+                                    @item.Cliente.NombreCompleto
+                                </td>
+                                <td>
+                                    @item.Sucursal.Name
+                                </td>
+                                <td>
+                                    @item.UserName
+                                </td>
+                                <td class="text-center">
+                                    @item.Created_Date
+                                </td>
+                                <td class="text-center">
+                                    @if (string.IsNullOrEmpty(item.Resultado))
+                                    {
+                                        <span>-</span>
+                                    }
+                                    else
+                                    {
+                                        @item.Resultado
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.CreditoId_FK == null)
+                                    {
+                                        <span>-</span>
+                                    }
+                                    else
+                                    {
+                                        @Convert.ToInt32(item.CreditoId_FK).ToString("D8")
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    @if (item.CreditoId_FK == null)
+                                    {
+                                        <span>-</span>
+                                    }
+                                    else
+                                    {
+                                        @item.Credito.MontoPreAutorizado.ToString("C")
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    @if (item.Credito == null)
+                                    {
+                                        <span>-</span>
+                                    }
+                                    else
+                                    {
+                                        @item.Credito.Created_Date
+                                    }
+                                </td>
+                            </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

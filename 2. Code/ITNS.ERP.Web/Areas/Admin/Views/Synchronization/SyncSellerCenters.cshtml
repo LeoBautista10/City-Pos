@@ -1,0 +1,191 @@
+﻿
+@model  List<ITNS.ERP.Web.ViewModels.Sync.SyncSellerCenterVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ManualSynchronization + " Seller Center";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool FinishSync = ViewBag.FinishSync;
+
+    //if (!FinishSync)
+    //{
+    ViewBag.BtnSave = true;
+    //}
+
+    ViewBag.BtnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "LogSyncSellerCenter", new { Area = "Admin" });
+
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+    bool LoginOk = false;
+
+    LoginOk = ViewBag.LoginOk;
+}
+
+@using (Html.BeginForm("SyncSellerCenters", "Synchronization", FormMethod.Post, new { id = "SyncSellerCentersForm", Area = "Admin" }))
+{
+    <br />
+    <div class="row justify-content-md-center">
+        <div class="col-md-9 col-12 col-lg-9">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+
+                </div>
+                <div class="card-body">
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("Password","")
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group ">
+                                @Html.Label(Resource.DateStart, new { @class = "" })
+                                <div class="input-group date todayConfig">
+                                    @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group ">
+                                @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                                <div class="input-group date todayConfig">
+                                    @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                    <div class="input-group-append add-on">
+                                        <span class="input-group-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @Html.ValidationSummary(true)
+                    <div class="row">
+                        <div class="col-md-12 col-12 col-lg-12">
+                            <div class="table-responsive-sm">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col"> Seller Center</th>
+                                            <th scope="col">@Resource.Synchronize</th>
+                                            @if (FinishSync)
+                                            {
+                                                <th scope="col">@Resource.NewOrders</th>
+                                                <th scope="col">@Resource.Error</th>
+                                            }
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @if (Model != null)
+                                        {
+                                            for (int i = 0; i < Model.Count(); i++)
+                                            {
+
+                                                string RadioId_true = "sellerToSync[" + i + "]true";
+                                                string RadioId_false = "sellerToSync[" + i + "]false";
+                                                <tr>
+                                                    <td>
+                                                        @Html.DisplayTextFor(m => Model[i].Name)
+                                                        @Html.HiddenFor(m => Model[i].LastSync)
+                                                        @Html.HiddenFor(m => Model[i].APICode)
+                                                        @Html.HiddenFor(m => Model[i].Code)
+                                                        @Html.HiddenFor(m => Model[i].Name, new { @class = "form-control", @readonly = "readonly" })
+                                                        <small>
+                                                            (@Resource.LastSync: @String.Format("{0:yyyy-MM-dd hh:mm tt}", Model[i].LastSync))
+                                                        </small>
+
+                                                        @Html.ValidationMessageFor(m => Model[i].Name)
+
+                                                    </td>
+                                                    <td class="text-center col-3">
+                                                        <div class="RadioCheckboxStyle">
+                                                            <div class="radio">
+                                                                @Html.RadioButtonFor(m => Model[i].ToSync, true, new { id = RadioId_true })
+                                                                <label for="@RadioId_true">@Resource.Yes</label>
+                                                                @Html.RadioButtonFor(m => Model[i].ToSync, false, new { id = RadioId_false })
+                                                                <label for="@RadioId_false">@Resource.No</label>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    @if (FinishSync)
+                                                    {
+                                                        <td>
+                                                            @Html.DisplayFor(m => Model[i].NewOrders)
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(m => Model[i].Errors)
+                                                        </td>
+                                                    }
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+}
+
+@Html.Partial("pvGetPasswordModal")
+@section Scripts {
+    <script>
+        var LoginOk = "@Html.Raw(LoginOk)"
+        if (LoginOk === "False" || LoginOk === "false" || LoginOk === false)
+            $('#Password').val("");
+
+        $('#btnSave').click(function () {
+
+            validatePassword();
+
+        });
+
+        function validatePassword() {
+            let password = $('#Password').val();
+            if (password === "" || password === null) {
+                $('#ModalGetPassword').modal({ backdrop: 'static', keyboard: false })
+                $('#ModalGetPassword').appendTo('body').modal('show');
+            } else {
+                save();
+            }
+        }
+
+        function savePassword() {
+            let PasswordModal = $('#PasswordModal').val();
+            if (PasswordModal === "" || PasswordModal === null) {
+
+                $('#PasswordModal').addClass('input-validation-error');
+                $('#PasswordValidation').removeClass('field-validation-valid');
+                $('#PasswordValidation').addClass('field-validation-error');
+            } else {
+                $('#PasswordModal').removeClass('input-validation-error');
+                $('#PasswordValidation').removeClass('field-validation-error');
+                $('#PasswordValidation').addClass('field-validation-valid');
+                $('#Password').val(PasswordModal);
+                validatePassword();
+            }
+
+        }
+        function save() {
+             showLoading("@Html.Raw(Resource.Processing)");
+            $('#btnSave').hide();
+            $('#SyncSellerCentersForm').submit();
+        }
+    </script>
+}

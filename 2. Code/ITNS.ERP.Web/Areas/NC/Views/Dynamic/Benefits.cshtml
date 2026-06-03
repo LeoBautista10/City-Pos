@@ -1,0 +1,206 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.NC.Dynamic.DynamicBenefitsVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Title = Resource.Parameterization + " " + Resource.Of2 + " " + Resource.Benefits + " " + Resource.Dynamics;
+    ViewBag.btnSave = true;
+
+}
+@using (Html.BeginForm("Benefits", "Dynamic", FormMethod.Post, new { id = "FormDynamicBenefits", Area = "NC", role = "form" }))
+{
+    <style>
+
+        .bg-dark {
+            background-color: #0AAD0A !important;
+        }
+
+        .border-bottom {
+            border: 0 !important;
+        }
+    </style>
+
+    <div class="card">
+        <div class="card-header text-white bg-dark"
+             data-bs-toggle="collapse"
+             data-bs-target="#CollapseFilters"
+             role="button"
+             aria-expanded="false"
+             aria-controls="CollapseFilters">
+            @Resource.Filters
+        </div>
+
+        <div class="collapse show" id="CollapseFilters">
+            <div class="card-body d-flex flex-column">
+
+                <p class="small text-muted">@Resource.SelectAgreementPartner</p>
+
+                <div class="row g-3">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Agreement</label>
+                            @Html.DropDownList("ConvenioId", (IEnumerable<SelectListItem>)ViewBag.Convenio, Resource.Select + "...", new { @class = "form-control" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Partner</label>
+                            @Html.DropDownList("SocioId", new SelectList(Enumerable.Empty<SelectListItem>()), new { @class = "form-control" })
+
+                        </div>
+                    </div>
+
+
+                </div>
+
+                @if (ViewBag.Disabled != true)
+                {
+                    <div class="col-12 col-md-2 d-flex mt-3 ms-auto">
+                        <button type="button" class="btn btn-primary w-100" id="btnSearch">
+                            <i class="fa fa-search"></i> @Resource.Search
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-12 col-md-2 d-flex mt-3 ms-auto">
+                        <button type="button" class="btn btn-secondary btnExit w-100" id="btnBackSpace">
+                            <i class="fa fa-backspace"></i>
+                        </button>
+                        <input type="hidden" name="Redirect" value="true" />
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+    if (Model != null)
+    {
+        <div class="card">
+            <div class="card-header bg-dark text-white fw-semibold d-flex align-items-center justify-content-between"
+                 data-bs-toggle="collapse"
+                 data-bs-target="#CollapseWeight"
+                 role="button"
+                 aria-expanded="false"
+                 aria-controls="CollapseWeight">
+                <span><i class="fa fa-sync-alt me-2"></i> @Resource.Configuration @Resource.Benefits @Resource.Dynamics</span>
+                <i class="fa fa-chevron-down small opacity-75"></i>
+            </div>
+            <div class="modal-body pt-5">
+                <div class="container">
+                    <div style="display: grid; grid-template-columns: 80px auto; gap: 5px;">
+                        <div><strong>@Resource.Agreement</strong></div>
+                        <div>:<label>@Model.FirstOrDefault().NomConvenio</label></div>
+
+                        <div><strong>@Resource.Partner</strong></div>
+                        <div>:<label>@Model.FirstOrDefault().NomSocio</label></div>
+                    </div>
+                    <br />
+                    <div class="row mb-2 border-bottom pb-2 fw-bold text-center ">
+                        <div class="col-md-2 col-2 pe-1 text-end mt-3">#</div>
+                        <div class="col-3">@Resource.PointsEarned <br />@Resource.From0To:</div>
+                        <div class="col-3">@Resource.DownPayment3</div>
+                        <div class="col-3">@Resource.Interests</div>
+                    </div>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <div class="row mb-1 border-bottom pb-1">
+                            @Html.HiddenFor(m => m[i].Id)
+                            @Html.HiddenFor(m => m[i].SocioId)
+                            @Html.HiddenFor(m => m[i].ConvenioId)
+                            @Html.HiddenFor(m => m[i].DinamicoId)
+                            @Html.HiddenFor(m => m[i].NomConvenio)
+                            @Html.HiddenFor(m => m[i].NomSocio)
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                            <div class="col-md-2 col-2 pe-1 text-end mt-3">
+                                @(i + 1).
+                            </div>
+
+                            <div class="col-3 d-flex flex-column">
+                                @Html.TextBoxFor(m => m[i].Valor, new { @class = "form-control text-end positive-integer", placeholder = Resource.PointsEarned })
+                                <div class="text-danger text-center mt-1" style="min-height:1.25rem;">
+                                    @Html.ValidationMessageFor(m => m[i].Valor)
+                                </div>
+
+                            </div>
+
+                            <div class="col-3 d-flex flex-column">
+                                @Html.TextBoxFor(m => m[i].Enganche, new { @class = "form-control text-end integer-signed", placeholder = Resource.DownPayment3 })
+                                <div class="text-danger text-center mt-1" style="min-height:1.25rem;">
+                                    @Html.ValidationMessageFor(m => m[i].Enganche)
+                                </div>
+
+                            </div>
+
+                            <div class="col-3 d-flex flex-column">
+                                @Html.TextBoxFor(m => m[i].Intereses, new { @class = "form-control text-end integer-signed", placeholder = Resource.Interests })
+                                <div class="text-danger text-center mt-1" style="min-height:1.25rem;">
+                                    @Html.ValidationMessageFor(m => m[i].Intereses)
+                                </div>
+
+                            </div>
+                        </div>
+                        if (i < Model.Count - 1)
+                        {
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-2 text-end"></div>
+
+                                <div class="col-3 text-center my-2">
+                                    <div class="d-inline-flex align-items-center gap-2 py-1 px-3"
+                                         style="background-color: rgba(10, 173, 10, 0.8); border-radius: 8px;">
+                                        <i class="fa fa-long-arrow-alt-down fa-sm text-white fw-bold"></i>
+                                        <span class="fw-bold text-white">@Resource.A:</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    <hr />
+                </div>
+            </div>
+        </div>
+    }
+
+    @section Scripts {
+        <script src="~/js/Areas/NC/Dynamic/DynamicBenefits.js?v=1"></script>
+        <script src="~/js/Areas/NC/Utilities/IntegerSigned.js"></script>
+        <script src="~/js/Areas/NC/Utilities/PositiveInteger.js"></script>
+
+
+        <script>
+            Breadcrumb("@ViewBag.Title");
+            var datavalues = {
+                ViewBagSocioId: @Html.Raw(Json.Encode(ViewBag.SocioId)),
+                SelectAnOption: "@Html.Raw(Resource.SelectAnOption)",
+                Processing: "@Html.Raw(Resource.Processing)"+"...",
+
+            };
+            var urls = {
+                GetSociosForConvenio: "@Url.Action("GetSociosForConvenio", "Dynamic", new { Area = "NC" })",
+                btnSave: "@Url.Action("SaveBenefits", "Dynamic", new { Area = "NC" })",
+
+            };
+
+            function SwalError() {
+                @Html.SwalError(Resource.AnUnexpectedError);
+            }
+
+        @if (TempData["Error"] != null)
+        {
+             @Html.SwalError(@TempData["Error"] as string)
+        }
+
+       @if (TempData["Exitoso"] != null)
+        {
+             @Html.SwalSuccess(@TempData["Exitoso"] as string)
+        }
+
+        </script>
+    }
+}
+

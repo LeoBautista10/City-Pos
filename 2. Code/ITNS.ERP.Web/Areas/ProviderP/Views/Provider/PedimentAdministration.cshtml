@@ -1,0 +1,380 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.ProviderP.PedimentAdministrationVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.PedimentAdmin;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSearch = true;
+
+    DateTime DateStart = DateTime.Now.AddMonths(-2);
+    DateTime DateEnd = DateTime.Now;
+    bool Used = ViewBag.Used;
+}
+@using (Html.BeginForm("PedimentAdministration", "Provider", FormMethod.Post, new { id = "FormPediment", Area = "ProviderP" }))
+{
+
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header no-padding padding-left-lg">
+            <div class="card-header  bg-dark text-white" data-toggle="collapse" data-target="#CoollapseFilter" aria-expanded="true" aria-controls="CoollapseFilter">
+                @Resource.Filters
+
+            </div>
+
+        </div>
+        <div class="card-body collapse show multi-collapse" id="CoollapseFilter">
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group ">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date todayConfig">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.CustomAgent, new { @class = "control-label" })
+                        @Html.DropDownList("CmbProvider", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="Used"> @Resource.Used</label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Used", true, new { id = "Yes" })
+                            <label for="Yes">@Resource.Yes</label>
+                            @Html.RadioButton("Used", false, new { id = "No" })
+                            <label for="No">@Resource.No</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-11"></div>
+            <div class="col-md-1 ">
+                <button id="btndowload" class="btn btn-outline-danger btn-xs " type="button" style="margin-top:25px;"><i class="fa fa-file-pdf"></i> @Resource.Download PDF</button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtPediment"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtPediment"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-field="Id" data-visible="false"></th>
+                                <th></th>
+                                <th data-sortable="true">
+                                    @Resource.File
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Pediment
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Quantity
+                                </th>
+                                <th data-sortable="true">
+
+                                    @Resource.CustomAgent
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Used
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.CreatedDate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.ModifiedDate
+                                </th>
+                                <th data-sortable="true">
+                                    @Resource.Folio <br />
+                                    @Resource.Reception
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td>
+                                            <div class="btn-group" data-align="center" role="group">
+                                                <button type="button" class="btn btn-outline-warning btn-xs finish" onclick="showModal('@item.Id')" value="@item.Id" title="@Resource.Update">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                @foreach (var file in item.InvoiceFileName)
+                                                {
+                                                    if (item.FromPortalP)
+                                                    {
+                                                        if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                        {
+                                                            <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-danger btn-xs dowloadfilePDF " title="PDF">
+                                                                <i class="fa fa-file-pdf"></i>
+                                                            </a>
+                                                        }
+                                                        else if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                        {
+                                                            <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" title="XML">
+                                                                <i class="fa fa-file-code"></i>
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="@item.FromPortalP_URL@file.Text" target="_blank" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" title="@Resource.Other">
+                                                                <i class="fa fa-file"></i>
+                                                            </a>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        if (file.Text.Contains(".pdf") || file.Text.Contains(".PDF"))
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-danger btn-xs dowloadfilePDF " onclick="DowloadFileId(@file.Value)" title="PDF">
+                                                                <i class="fa fa-file-pdf"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                            if (file.Text.Contains(".xml") || file.Text.Contains(".XML"))
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-info btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="XML">
+                                                                <i class="fa fa-file-code"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="button" class=" btn btn-outline-success btn-xs dowloadfileXML margin-left" onclick="DowloadFileId(@file.Value)" title="@Resource.Other">
+                                                                <i class="fa fa-file"></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @item.Pedimento
+                                        </td>
+                                        <td>
+                                            @string.Format("{0:c2}", item.Quantity)
+                                        </td>
+                                        <td>
+                                            @item.Provider
+                                        </td>
+                                        <td class="text-center">
+                                            @Html.DisplayFor(m => item.Used)
+                                        </td>
+                                        <td>
+                                            @item.CreateDate
+                                        </td>
+
+                                        <td class="text-center">
+                                            @item.DateFinish
+                                        </td>
+                                        <td>
+                                            @foreach (var bt in item.ReceptionDate)
+                                            {
+                                                <a href="~/Purchases/Receptions/Detail/@bt.Value" class="btn btn-outline-info btn-xs">@bt.Text</a>
+                                                <br />
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalUpdate" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                @Html.Hidden("Id_modal")
+                <h4 class="modal-title" id="title"></h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+
+            </div>
+            <div class="modal-body">
+                <h2 id="txt_msj">@Resource.FinishPedimento</h2>
+            </div>
+            <div class="modal-footer text-center">
+                <button type="button" class="btn btn-outline-success btn-sm center" id="aceptar" data-dismiss="modal">@Resource.ToAccept</button>
+                <button type="button" class="btn btn-outline-danger btn-sm center" data-dismiss="modal">@Resource.Reject</button>
+            </div>
+        </div>
+    </div>
+</div>
+@using (Html.BeginForm("DowLoadPDF", "CXP", FormMethod.Post, new { id = "PDFForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.Hidden("InvoicesAut")
+}
+@section Scripts {
+    <script>
+        'use stric';
+        $(start);
+        var urls = {
+                DowLoadPDF: "@Url.Action("DowLoadPDF", "CXP",new { Area= "Finance" })",
+            DownloadFile: "@Url.Action("DownloadFile",new { ID="ID"})"
+        };
+
+        function start() {
+            $('#btnSearch').click(search);
+            $('#aceptar').click(changeStatus);
+
+        }
+
+        function search() {
+            showLoading("@Resource.Processing");
+            $('#btnSearch').hide();
+            $('#FormPediment').submit();
+        }
+
+        function showModal(Id)
+        {
+
+           // var id = this.value;// e.currentTarget.value;
+            $('#Id_modal').val(Id);
+
+
+            showLoading("@Resource.Processing");
+
+             var request = $.ajax({
+            url: "@Url.Action("GetstatusPediment")"
+            , method: 'POST'
+            , data: {
+                     Id: Id
+            }
+            , cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                Alert(labels.anUnexpectedError, "error");
+                hideLoading();
+                return;
+            }
+
+            if (data.status == true)
+                $('#txt_msj').text("@Html.Raw(Resource.AdminPedimentMSG1)");
+            else
+                $('#txt_msj').text("@Html.Raw(Resource.FinishPedimento)");
+
+            $('#title').text("@Html.Raw(Resource.Pediment)" + ": " + data.pedimento);
+            hideLoading();
+            $("#modalUpdate").appendTo("body").modal("show");
+        });
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            Alert(labels.failConnectServer, "error");
+        });
+        }
+
+        function changeStatus()
+        {
+            var id = $('#Id_modal').val();
+            if (id == null || id == undefined || id == "")
+                return;
+
+            showLoading("@Resource.Processing");
+            $("#modalUpdate").appendTo("body").modal("hide");
+
+        var request = $.ajax({
+            url: "@Url.Action("ChangeStatus")"
+            , method: 'POST'
+            , data: {
+                     Id: id
+            }
+            , cache: false
+        });
+
+        request.done(function (data) {
+            if (data === 0) {
+                Alert(labels.anUnexpectedError, "error");
+                hideLoading();
+                return;
+            }
+
+            search();
+        });
+
+        request.fail(function (jqXHR, textStatus) {
+            hideLoading();
+            Alert(labels.failConnectServer, "error");
+        });
+        }
+
+        function DowloadFileId(Id) {
+            var url = urls.DownloadFile;
+            url = url.replace("ID", String(Id));
+            window.open(url, '_blank');
+        }
+
+        $("#btndowload").click(function () {
+            var listRe = [];
+            $.each($("#dtPediment").bootstrapTable('getData'), function (i, item) {
+                listRe.push(item.Id);
+            });
+            $("#InvoicesAut").val(listRe);
+            $("#PDFForm").attr('action', urls.DowLoadPDF);
+            $("#PDFForm").attr('target', "_blank");
+            $("#PDFForm").submit();
+        });
+    </script>
+
+
+}
+

@@ -1,0 +1,148 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Credit.AppMovil.CreAppMsgToSendVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+@{
+    ViewBag.Title = Resource.Status + " " + Resource.Shipping;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnGeneric = true;
+    ViewBag.btnSearch = true;
+
+    DateTime DateStart = ViewBag.DateStart;
+    DateTime DateEnd = ViewBag.DateEnd;
+}
+
+@using (Html.BeginForm("ShippingStatus", "AppMovil", FormMethod.Post, new { id = "FormAppMovilShippingStatus", Area = "Credit", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <div class="card-header text-white bg-dark" data-toggle="collapse" data-target="#CollapseFilters">
+            @Resource.Filters
+        </div>
+        <div class="collapse" id="CollapseFilters">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateStart</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.DateEnd</label>
+                            <div class="input-group date">
+                                @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append">
+                                    <div class="input-group-text btn btn-primary btn-file">
+                                        <span class="fa fa-calendar"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group form-group-sm">
+                            <label>@Resource.Status @Resource.Shipping</label>
+                            @Html.DropDownList("SendStatusId", (IEnumerable<SelectListItem>)ViewBag.ShippingStatus, Resource.Select + "...", new { @class = "form-control comboBox" })
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtAppMovil"
+                       data-id-field="Id"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtAppMovilShippingStatus"
+                       data-click-to-select="true"
+                       data-search="true"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr >
+                            <th data-checkbox="true" class="text-center">
+                                <input type="checkbox" id="selectAll" />
+                            </th>
+                            <th data-sortable="true" class="text-center">@Resource.Id</th>
+                            <th data-sortable="true">@Resource.Message</th>
+                            <th data-sortable="true" class="text-center">#@Resource.Credit</th>
+                            <th data-sortable="true" class="text-center">@Resource.Client</th>
+                            <th data-sortable="true" class="text-center">@Resource.Phone</th>
+                            <th data-sortable="true" class="text-center">@Resource.Status</th>
+                            <th data-sortable="true" class="text-center">@Resource.Date @Resource.Shipping</th>
+                            <th data-sortable="true" class="text-center">@Resource.DateOfDelivery</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr data-id="@item.Id">
+                                <td itemid="@item.Id"></td> 
+                                <td class="text-center">@item.Id</td>
+                                <td>@item.MensajeHeader</td>
+                                <td class="text-center">@item.CreditoId_FK</td>
+                                <td class="text-center">@item.NombreCliente</td>
+                                <td class="text-center">@item.Telefono</td>
+                                <td class="text-center">@item.Estatus</td>
+                                <td class="text-center">@item.FechaCreacion</td>
+                                <td class="text-center">@item.FechaEntrega</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script src="~/js/Areas/Credit/AppMovil/ShippingStatus.js?v=1"></script>
+
+    <script>
+
+        var labels = {
+            delete: "@Html.Raw(Resource.Delete)",
+            urlDelete: '@Url.Action("ShippingStatusDelete", "AppMovil", new { Area = "Credit" })',
+            urlIni: '@Url.Action("ShippingStatus", "AppMovil", new { Area = "Credit" })',
+            anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)",
+            yes : "@Html.Raw(Resource.Yes)",
+            no : "@Html.Raw(Resource.No)",
+        };
+
+
+
+        @if (ViewBag.Error != null)
+        {
+            <text>
+                @Html.SwalSuccess(ViewBag.Error as string, Resource.Error)
+            </text>
+        }
+
+    </script>
+}
+
+

@@ -1,0 +1,239 @@
+﻿@model ITNS.ERP.Web.ViewModels.PickingList.PickingListVM
+@using ITNS.ERP.Localization
+
+@{
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.btnExit = true;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "PickingListV2", new { Area = "PickingList" });
+    ViewBag.btnSaveSend = true;
+
+    string Action = ViewBag.Action;
+
+}
+
+@section Styles {
+    <style>
+        .boxScan {
+            height: 50px !important;
+            font-size: 18px !important;
+            text-align: center !important;
+        }
+
+        /*.widthNumber {
+            width: 125px;
+            min-width: 100px !important;
+            max-width: 150px !important;
+        }*/
+
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0px;
+            background-color: #e9ecef;
+        }
+    </style>
+}
+
+
+@using (Html.BeginForm(Action, "PickingListV2", FormMethod.Post, new { id = "FormPickingList", Area = "PickingList" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="infoReadOnly">
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 col-5">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.SA_SaleId, Resource.Sales, new { @class = "control-label requiredform" })
+                            @Html.DropDownListFor(m => m.SA_SaleId, (IEnumerable<SelectListItem>)ViewBag.SalesReadyForPicking, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.SA_SaleId)
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 col-7">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.CommitmentDate, Resource.RequiredDate, new { @class = "requiredform " })
+                            <div class="input-group date today">
+                                @Html.TextBoxFor(m => m.CommitmentDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.CommitmentDate)
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group ">
+                            @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "control-label requiredform" })
+                            @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CustomerId)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 col-lg-3  col-sm-12 col-12 offset-lg-3 text-center">
+                        <div class="form-group">
+
+                            <label for="LotItemFolio">
+                                ID
+                            </label>
+                            <div class="input-group boxScan">
+                                <input id="LotItemFolio" type="number" class="form-control integer boxScan" />
+
+                                <div class="input-group-append ">
+                                    <button id="btnLotItemFolio" class="btn btn-outline-info boxScan" type="button" tabindex="-1">
+                                        <i class="far fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @Html.ValidationMessage("LotItemFolio")
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+        <br />
+        @*<div class="card">
+            <div class="card-header bg-dark text-white" data-toggle="collapse" data-target="#CollapseAdd" aria-expanded="true" aria-controls="CollapseAdd">
+                @Resource.ScanIds
+            </div>
+            <div class="card-body collapse show multi-collapse" id="CollapseAdd">
+                <div class="row">
+                    <div class="col-md-4 col-lg-3  col-sm-12 col-12 offset-lg-3 text-center">
+                        <div class="form-group">
+
+                            <label for="LotItemFolio">
+                                ID
+                            </label>
+                            <div class="input-group boxScan">
+                                <input id="LotItemFolio" type="number" class="form-control integer boxScan" />
+
+                                <div class="input-group-append ">
+                                    <button id="btnLotItemFolio" class="btn btn-outline-info boxScan" type="button" tabindex="-1">
+                                        <i class="far fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @Html.ValidationMessage("LotItemFolio")
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>*@
+
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Articles
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem)
+                        <div class="table-responsive">
+                            <table id="dtItemsPickingList" class="table table-striped table-bordered table-sm">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>@Resource.Article</th>
+                                        <th>
+                                            @Resource.ForOrdering
+                                        </th>
+                                        <th>@Resource.Request</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.Lst_PickingListItem != null)
+                                        {
+                                            for (int i = 0; i < Model.Lst_PickingListItem.Count; i++)
+                                            {
+                                                <tr>
+
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].Id)
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].Article)
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].SA_SaleItemId)
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].ArticleId, new { data_ArticleId = "" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].Article)
+                                                    </td>
+
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].Amount, new { data_amount = "" })
+                                                        @Html.DisplayFor(a => a.Lst_PickingListItem[i].Amount)
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(a => a.Lst_PickingListItem[i].JsonLots, new { data_jsonlots="" })
+                                                        <div class="input-group">
+                                                            @Html.TextBoxFor(a => a.Lst_PickingListItem[i].QuantityPickingList, new { @class = "form-control input-sm text-right numeric QuantityPinkingListTbl", data_QuantityPinkingList = "", @type = "number", @readonly = "readonly" })
+                                                        </div>
+                                                        @Html.ValidationMessageFor(a => a.Lst_PickingListItem[i].QuantityPickingList)
+                                                    </td>
+
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+
+@section Scripts {
+    <script src="~/js/Areas/PickingList/NewPickingListWithScanner.js?v=105"></script>
+    <script>
+
+    var labels = {
+    select: "@Html.Raw(Resource.Select)"
+    , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+    , warning: "@Html.Raw(Resource.Warning)"
+    , error: "@Html.Raw(Resource.Error)"
+    , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+    , processing: "@Html.Raw(Resource.Processing)"
+    , ErrorCancel: "@Html.Raw(Resource.ErrorCancel)"
+    , ErrorValidation: "@Html.Raw(Resource.ErrorRequeridoMarcado)"
+    , ErrorAmount:"@Html.Raw(Resource.GreaterThan + " 0, " + Resource.Amount + " || " + Resource.Cost)"
+    , SelectaCompany:"@Html.Raw(Resource.SelectCompany)"
+    , Required: "@Html.Raw(Resource.Required)"
+    , GreaterThan: "@Html.Raw(Resource.GreaterThan)"
+    , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+    , ErrorCommitmentDate: "@Html.Raw(Resource.DateOfDelivery + " " + Resource.Required2)"
+    , ErrorWarehouse: "@Html.Raw(Resource.Warehouse + " " + Resource.Required2)"
+    , YouMustAddAtLeastOneBatch: "@Html.Raw(Resource.YouMustAddAtLeastOneBatch)"
+    , ExceedsTheAmountRequested: "@Html.Raw(Resource.ExceedsTheAmountRequested)"
+    , ExceedTheExistenceInTheLot: "@Html.Raw(Resource.ExceedTheExistenceInTheLot)"
+    , TheAmountMustBeGreaterThan: "@Html.Raw(Resource.TheAmountMustBeGreaterThan)"
+    , ExceedTheAmountToBeDelivered: "@Html.Raw(Resource.ExceedTheAmountToBeDelivered)"
+    , AmountRequested: "@Html.Raw(Resource.AmountRequested)"
+    , WarehouseInventory:"@Html.Raw(Resource.WarehouseInventory)"
+
+    };
+
+    var urls = {
+        getDatasale: "@Url.Action("GetDataSale")"
+        , getLotDataByLotItemFolio: "@Url.Action("GetLotDataByLotItemFolio")"
+    };
+    </script>
+
+
+}
+

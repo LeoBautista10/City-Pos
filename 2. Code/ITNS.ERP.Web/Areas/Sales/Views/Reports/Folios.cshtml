@@ -1,0 +1,248 @@
+﻿
+@model IEnumerable<ITNS.ERP.Web.ViewModels.Invoice.Reports.InvoiceReportVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Report + " " + Resource.Folio;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    DateTime Star = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime End = Star.AddMonths(1).AddDays(-1);
+    string Color = "", Status_text = "";
+    ViewBag.btnSearch = true;
+}
+
+@using (Html.BeginForm("Folios", "Reports", FormMethod.Post, new { id = "InvoiceRForm", Area = "Sales" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card ">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.DateStart, new { @class = "control-label" })
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", Star, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.DateEnd, new { @class = "control-label" })
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", End, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.Customer</label>
+                        @Html.DropDownList("Custumer", (IEnumerable<SelectListItem>)ViewBag.Customers, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div> 
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.TypeInvoice</label>
+                        @Html.DropDownList("TypeInvoice", (IEnumerable<SelectListItem>)ViewBag.TypeInvoice, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div> 
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="Status">@Resource.User</label>
+                        @Html.DropDownList("UserCreate", (IEnumerable<SelectListItem>)ViewBag.User, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtSeller"
+                       data-show-export="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtSeller"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th data-sortable="true">
+                                @Resource.Folio
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.TypeInvoice
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Status
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Customer
+                            </th>
+                            <th data-sortable="true">
+                                UUID
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.User @Resource.Create
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.CreatedDate
+                            </th>
+                            <th data-sortable="true">
+                                @Resource.Currency
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.ExchangeRate
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Subtotal USD
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Tax USD
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Retention USD
+                            </th>
+
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Total USD
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Subtotal MXN
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Tax MXN
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Retention MXN
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Total MXN
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                        <tr>
+                            <td>@item.Invoice</td>
+                            <td>@item.TypeInvoice</td>
+                            <td>
+                                @switch (item.StatusID)
+                                {
+                                    case 1:
+                                        Status_text = Resource.Pending2;
+                                        Color = "badge-warning";
+                                        break;
+                                    case 2:
+                                        Status_text = Resource.Received;
+                                        Color = "badge-primary";
+                                        break;
+                                    case 3:
+                                        Status_text = Resource.InvoiceWithCN;
+                                        Color = "badge-danger";
+                                        break;
+                                    case 4:
+                                        Status_text = Resource.Programmed;
+                                        Color = "badge-info";
+                                        break;
+                                    case 5:
+                                        Status_text = Resource.Paidout;
+                                        Color = "badge-success";
+                                        break;
+                                    case 6:
+                                        Status_text = Resource.Partial;
+                                        Color = "badge-primary";
+                                        break;
+                                    case 7:
+                                        Status_text = Resource.Applied;
+                                        Color = "badge-info";
+                                        break;
+                                    case 8:
+                                        Status_text = Resource.PreCancel;
+                                        Color = "badge-warning";
+                                        break;
+                                    case 9:
+                                        Status_text = Resource.Cancelled;
+                                        Color = "badge-danger";
+                                        break;
+                                    case 10:
+                                        Status_text = Resource.CanceledWithErrors;
+                                        Color = "badge-danger";
+                                        break;
+                                    case 15:
+                                        Status_text = Resource.UnauthorizedCancellation;
+                                        Color = "badge-danger";
+                                        break;
+
+                                }
+                                <h6 class="no-margin no-padding">
+                                    <span class="badge @Color">@Status_text</span>
+
+                                </h6>
+                            </td>
+                            <td>@item.Customer</td>
+                            <td>@item.UUID</td>
+                            <td>@item.UserCreate</td>
+                            <td>@item.DateInvoice.ToShortDateString()</td>
+                            <td>@item.Currency</td>
+                            <td>@string.Format("{0:c4}", item.ExchangeRate)</td>
+                            <td>@string.Format("{0:c2}", item.Subtotal_USD)</td>
+                            <td>@string.Format("{0:c2}", item.IVA)</td>
+                            <td>@string.Format("{0:c2}", item.Retention_USD)</td>
+                            <td>@string.Format("{0:c2}", item.Total_USD)</td>
+                            <td>@string.Format("{0:c2}", item.Subtotal_MX)</td>
+                            <td>@string.Format("{0:c2}", item.IVA_MX)</td>
+                            <td>@string.Format("{0:c2}", item.Retention_MX)</td>
+                            <td>@string.Format("{0:c2}", item.Total_MX)</td>
+                        </tr>
+                            }
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section Scripts {
+    <script>
+        var labels = {
+              select: "@Html.Raw(Resource.Select)"
+            , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            , warning: "@Html.Raw(Resource.Warning)"
+            , error: "@Html.Raw(Resource.Error)"
+            , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            , processing: "@Html.Raw(Resource.Processing)"
+        };
+
+
+            var urls = {
+             DownLoadReportIndex: "@Url.Action("GetExcelFolio")"
+        };
+
+        $("#btnSearch").click(function () {
+            showLoading(labels.processing);
+            $('#btnSearch').hide();
+            $('#InvoiceRForm').submit();
+        });
+    </script>
+}

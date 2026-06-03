@@ -1,0 +1,336 @@
+﻿@model ITNS.ERP.Web.ViewModels.Finance.CreditNotes.CreditNoteReturnVM
+@using ITNS.ERP.Localization
+@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string Action = ViewBag.Action;
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("Index", "CreditNoteReturn", new { Area = "Finance" });
+    string IVA = ViewBag.IVA + "";
+    bool Error = ViewBag.Error;
+}
+@using (Html.BeginForm(Action, "CreditNoteReturn", FormMethod.Post, new { id = "CreditNoteForm", Area = "Finance", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(a => a.CreditNoteReturnItemsJson)
+    @Html.HiddenFor(a => a.InEnglish)
+    <div class="infoReadOnly">
+
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Information
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.FolioCreditNotereturn, Resource.Folio, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.FolioCreditNotereturn, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.User, Resource.Applicant, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.User, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.Date, Resource.DateOrder, new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd hh:mm tt}", new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Data @Resource.CreditNoteReturn
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.CustomerId, Resource.Customer, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.CustomerId, (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CustomerId)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.CurrencyId, Resource.Currency, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.CurrencyId, (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.CurrencyId)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.WayToPayId, Resource.WayToPay, new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.WayToPayId, (IEnumerable<SelectListItem>)ViewBag.WayToPay, Resource.Select + "...", new { @class = "form-control comboBox" })
+                            @Html.ValidationMessageFor(m => m.WayToPayId)
+                        </div>
+                    </div>
+                    @if (!ViewBag.InEnglish)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.PaymentMethodId, Resource.PaymentMethod, new { @class = "control-label" })
+                                @Html.DropDownListFor(m => m.PaymentMethodId, (IEnumerable<SelectListItem>)ViewBag.PaymentMethod, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.PaymentMethodId)
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="row">
+
+                    @if (!ViewBag.InEnglish)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group form-group-sm">
+                                @Html.LabelFor(m => m.CreditNoteConceptId, Resource.Concept, new { @class = "control-label" })
+                                @Html.DropDownListFor(m => m.CreditNoteConceptId, (IEnumerable<SelectListItem>)ViewBag.Concept, Resource.Select + "...", new { @class = "form-control comboBox" })
+                                @Html.ValidationMessageFor(m => m.CreditNoteConceptId)
+                            </div>
+                        </div>
+                    }
+
+
+                    <div class="col-md-3">
+                        <div class="form-group form-group-sm">
+                            @Html.LabelFor(m => m.Observations, Resource.Observations, new { @class = "control-label" })
+                            @Html.TextAreaFor(m => m.Observations, 2, 3, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Observations)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                @Resource.Invoice
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if (Action == "CreditNoteReturn")
+                        {
+                            <button id="btnSearch" class="btn btn-success btn-sm" type="button">
+                                <i class="fa fa-search-plus fa-lg"></i>
+                            </button>
+                        }
+                        <div class="table-responsive">
+                            <table id="dtCreditNoteReturn"
+                                   data-id-field="id"
+                                   name="dtCreditNoteReturn"
+                                   data-pagination="true"
+                                   data-page-list="[5, 10, 25,50]"
+                                   data-row-style="rowStyle">
+                                <thead>
+                                    <tr>
+                                        <th data-field="Id" data-visible="false"> Id</th>
+                                        <th data-field="InvoiceId" data-visible="false">InvoiceId </th>
+                                        <th data-field="InvoiceItemId" data-visible="false">InvoiceItemId </th>
+                                        <th data-field="ArticleId" data-visible="false">ArticleId</th>
+                                        @*@if (Action != "Detail")
+                                            {*@
+                                        <th data-field="Folio">
+                                            @Resource.Folio @Resource.Invoice
+                                        </th>
+
+                                        <th data-field="Article">
+                                            @Resource.Description
+                                        </th>
+                                        <th data-field="UM">
+                                            UM
+                                        </th>
+                                        <th data-field="Series">
+                                            @Resource.NoSerie
+                                        </th>
+                                        <th data-field="Currency">
+                                            @Resource.Currency
+                                        </th>
+                                        <th data-field="UnitPrice" data-align="right">
+                                            @Resource.UnitPrice
+                                        </th>
+                                        @if (Action == "CreditNoteReturn")
+                                        {
+                                            <th data-field="AmountInvoice" data-align="right">
+                                                @Resource.Invoiced2
+                                            </th>
+                                            <th data-field="AmountReturn" data-align="right">
+                                                @Resource.Returned2
+                                            </th>
+                                            <th data-field="PossibleToReturn" data-align="right">
+                                                @Resource.PossibleToReturn
+                                            </th>
+                                            <th data-field="Amount" data-editable="true" data-align="right" data-editable-emptytext="--">
+                                                @Resource.Amount
+                                            </th>
+                                          
+                                            @*if (ViewBag.EnableManifiesto == true)
+                                                {
+                                                    <th data-field="AverageKgPerBox" data-editable="true" data-align="right">
+                                                        Kg @Resource.Average
+                                                    </th>
+                                                }*@
+                                            <th data-field="Comments" data-editable="true" data-editable-emptytext="--">
+                                                @Resource.Comments
+                                            </th>
+                                        }
+                                        else
+                                        {
+                                            <th data-field="Amount" data-align="right">
+                                                @Resource.Amount
+                                            </th>
+                                            if (ViewBag.InEnglish)
+                                            {
+                                                  <th data-field="Cases" data-align="right">
+                                                @Resource.Cases
+                                            </th>
+                                            }
+                                          
+
+                                            @*if (ViewBag.EnableManifiesto == true)
+                                                {
+                                                    <th data-field="AverageKgPerBox" data-align="right">
+                                                        Kg @Resource.Average
+                                                    </th>
+                                                }*@
+
+                                            <th data-field="Comments">
+                                                @Resource.Comments
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr>
+
+                                        @*@if (ViewBag.EnableManifiesto == true)
+                                            {
+                                            <th>
+
+                                            </th>
+                                            }*@
+
+                                        <th colspan="2">
+                                            <small>
+                                                @Resource.TheColoredCells <i class="fa fa-circle" aria-hidden="true" style="color:#e7ff00;"></i> @Resource.AreEditable
+                                            </small>
+                                        </th>
+                                        <th id="tfootSubTotalText" colspan="6" class="text-right articleTotal">
+                                            @Resource.Subtotal
+                                        </th>
+                                        <th id="tfootSubTotal" class="text-right">
+                                            @string.Format("{0:n2}", Model.SubTotal)
+                                        </th>
+                                        <th></th>
+                                    </tr>
+                                    <tr class="nacional">
+                                        @*@if (ViewBag.EnableManifiesto == true)
+                                            {
+                                                <th>
+
+                                                </th>
+                                            }*@
+                                        <th id="tfootIva1" Colspan="8" class="text-right">
+                                            IVA
+                                            @if (Action == "Detail")
+                                            {
+                                                <span>
+                                                    @string.Format("({0:N0}%)", Model.IVA)
+                                                </span>
+
+                                            }
+                                        </th>
+                                        @if (Action != "Detail")
+                                        {
+                                            <th id="tfootIva" class="text-left">
+
+                                            </th>
+                                        }
+
+                                        <th class="iva text-right">
+                                            @string.Format("{0:n2}", Model.TotalTaxes)
+                                        </th>
+                                    </tr>
+                                    <tr class="nacional">
+                                        @*@if (ViewBag.EnableManifiesto == true)
+                                            {
+                                                <th>
+
+                                                </th>
+                                            }*@
+                                        <th id="tfootTotalText" Colspan="8" class="text-right articleTotaliva">
+                                            @Resource.Total
+                                        </th>
+                                        @if (Action != "Detail")
+                                        {
+                                            <th id="tfootTotalIVA" class="text-left">
+
+                                            </th>
+                                        }
+                                        <th class="articleTotaliva text-right">
+                                            @string.Format("{0:n2}", Model.Total)
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("pvModalInvoices")
+}
+@section Scripts {
+    <script src="~/js/Areas/Finance/CreditNoteReturn.js?v=102"></script>
+    <script>
+        var labels = {
+            Error: "@Html.Raw(Resource.Error)",
+            AnUnexpectedError:"@Html.Raw(Resource.AnUnexpectedError)",
+            Processing: "@Html.Raw(Resource.Processing)",
+            FailConnectServer: "@Html.Raw(Resource.FailConnectServer)",
+            FieldsMarkedWithAnAsteriskAreRequired: "@Html.Raw(Resource.FieldsMarkedWithAnAsteriskAreRequired)",
+            select: "@Html.Raw(Resource.Select)",
+            AmountInvalid: "@Html.Raw(Resource.ErrorCurrentAmount)",
+            AmountInvalid2: "@Html.Raw(Resource.Invalid)",
+            CustomerId:"@Html.Raw(Model.CustomerId)",
+            Action: "@Html.Raw(Action)",
+            IVA: "@Html.Raw(IVA)",
+            ErrorOperation: "@Html.Raw(Error)",
+            NewId:"@Html.Raw(ViewBag.NewId)",
+             WayToPayId:"@Html.Raw(Model.WayToPayId)",
+            PaymentMethodId: "@Html.Raw(Model.PaymentMethodId)",
+            CompayId: "@Html.Raw(Resource.Company)",
+            Customer: "@Html.Raw(Resource.Customer)",
+            Currency: "@Html.Raw(Resource.Currency)",
+            Required:"@Html.Raw(Resource.Required)",
+        }
+        var Urls = {
+            GetCustomers: "@Url.Action("GetCustomerForCompany")",
+            GetInvoices: "@Url.Action("GetInvoices")",
+            GetInvoiceItem: "@Url.Action("GetInvoiceItem")",
+            GetCustomerForeing:"@Url.Action("GetCustomerForeing")",
+            Index: "@Url.Action("Index")",
+            GetWayTopay: "@Url.Action("GetWayTopay")",
+            GetCustomerCurrency: "@Url.Action("GetCustomerCurrency")"
+        }
+    </script>
+
+
+}
+
+

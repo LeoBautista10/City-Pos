@@ -1,0 +1,385 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.ReportInvRec>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Provider + "(" + Resource.Expenses + ")";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime Start = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime End = Start.AddMonths(1).AddDays(-1);
+}
+
+@using (Html.BeginForm("ReportProviderExpense", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("Start", Start, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.Date @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("End", End, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbProviderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("cmbProviderId", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbProviderIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownList("cmbCurrencyId", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                @*<div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("PurchaseOrder", 0, new { id = "PurchaseOrder_0", @checked = "checked" })
+                            <label for="PurchaseOrder_0">@Resource.Full</label>
+                            @Html.RadioButton("PurchaseOrder", 1, new { id = "PurchaseOrder_1" })
+                            <label for="PurchaseOrder_1">Sin @Resource.PurchaseOrder</label>
+                            @Html.RadioButton("PurchaseOrder", 2, new { id = "PurchaseOrder_2" })
+                            <label for="PurchaseOrder_2">Con @Resource.PurchaseOrder</label>
+                            @Html.RadioButton("PurchaseOrder", 3, new { id = "PurchaseOrder_3" })
+                            <label for="PurchaseOrder_3">@Resource.Only @Resource.PurchaseOrder</label>
+                        </div>
+                    </div>
+                </div>*@
+
+                  <div class="col-md-2">
+                    <div class="form-group form-group-sm">
+                        @Html.Label(Resource.Operation)
+                        @Html.DropDownList("cmbPurchaseOrder", (IEnumerable<SelectListItem>)ViewBag.cmbPurchaseOrder, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+                  <div class="col-md-3" id="purchaseOrderContainer" style="display: none;">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCustomerId", Resource.Customer, new { @class = "control-label" })
+                        @Html.DropDownList("cmbCustomerId", (IEnumerable<SelectListItem>)ViewBag.Customer, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbProviderIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle" id="ProductContainer" style="display: none;">
+                        <div class="radio">
+                            @Html.RadioButton("Product", 0, new { id = "Product_0", @checked = "checked" })
+                            <label for="Product_0">@Resource.Full</label>
+                            @Html.RadioButton("Product", 1, new { id = "Product_1" })
+                            <label for="Product_1">@Resource.Product</label>
+                            @Html.RadioButton("Product", 2, new { id = "Product_2" })
+                            <label for="Product_2">@Resource.Service</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPivot"
+                             data-pagination="true"
+                               data-page-size="100"
+                               data-page-list="[5, 10, 25, 50, 100, 200]"
+                               data-show-export="true"
+                               data-show-columns="true"
+                               data-cookie="true"
+                               data-cookie-id-table="dtPivot"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-click-to-select="true"
+                               data-select-item-name="state"
+                               data-search="true"
+                               data-checkbox-header="true"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Date <br /> @Resource.Operation
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Purchase
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date <br /> @Resource.Purchase
+                                    </th>
+                                    @*<th data-sortable="true">
+                                        @Resource.Total <br /> @Resource.Purchase
+                                    </th>*@
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio<br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Status<br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date<br /> @Resource.Invoice
+                                    </th>
+                                    @*<th data-sortable="true">
+                                        @Resource.Policy<br /> @Resource.Invoice
+                                    </th>*@
+
+                                    <th data-sortable="true">
+                                        @Resource.Folio<br /> @Resource.Reception
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date<br /> @Resource.Reception
+                                    </th>
+                                    @*<th data-sortable="true">
+                                        @Resource.Policy<br /> @Resource.Reception
+                                    </th>*@
+                                    <th data-sortable="true">
+                                        @Resource.Total<br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Total<br /> @Resource.Reception
+                                    </th>
+                                    @*<th data-sortable="true">
+                                        @Resource.Difference
+                                    </th>*@
+                                      <th data-sortable="true">
+                                        @Resource.Observations
+                                    </th>
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+
+                                    foreach (var item in Model.OrderByDescending(x => x.OperationDate))
+                                    {
+                                            <tr>
+                                                <td>
+                                                    
+                                                        @item.OperationDate.Value.ToShortDateString() 
+                                                    
+                                                </td>
+                                                <td>
+
+                                                    @if (item.PO_Folios != null)
+                                                    {
+                                                        foreach (var items in item.PO_Folios)
+                                                        {
+                                                            @items<br />
+                                                        }
+
+                                                    }
+                                                    else
+                                                    { @item.PO_FolioS}
+
+
+
+                                                </td>
+                                                <td>
+                                                    @if (@item.PO_Date != null)
+                                                    {
+
+                                                        @:@item.PO_Date.Value.ToShortDateString()
+                                                    }
+
+                                                </td>
+                                                @*<td class="text-right">
+                                                    @if (@item.PO_Totals != null)
+                                                    {
+
+                                                        foreach (var items in item.PO_Totals)
+                                                        {
+                                                            @: @string.Format("{0:c4}", items)<br />
+                                                        }
+
+                                                    }
+                                                    else
+                                                    {
+                                                        string.Format("{0:c4}", item.PO_Total);
+                                                    }
+
+                                                </td>*@
+                                                <td>
+                                                    @item.Prov_Name
+                                                </td>
+                                                <td>
+                                                    @item.Inv_Folio
+                                                </td>
+                                                <td>
+                                                    @item.Inv_Status
+                                                </td>
+                                                <td>
+                                                    @if (@item.Inv_Folio != null)
+                                                    {
+                                                        @item.Inv_Date.ToShortDateString()
+                                                    }
+
+                                                </td>
+                                                @*<td>
+                                                    @item.Inv_Pol_Folio
+                                                </td>*@
+                                                <td>
+                                                    @item.Rec_Folio
+                                                </td>
+                                                <td>
+                                                    @if (item.Rec_Date != null)
+                                                    {
+                                                        @:@item.Rec_Date.Value.ToShortDateString()
+                                                    }
+                                                </td>
+                                                @*<td>
+                                                    @item.Rec_Pol_Folio
+                                                </td>*@
+                                                <td class="text-right">
+                                                    @string.Format("{0:c4}", item.Inv_Total)
+                                                </td>
+
+                                                <td class="text-right">
+                                                    @if (item.Rec_Total != 0)
+                                                    {
+                                                        @: @string.Format("{0:c4}", item.Rec_Total)
+                                                    }
+
+                                                </td>
+                                                @*<td class="text-right">
+                                                    @if (item.Rec_Total != 0)
+                                                    {
+                                                        @:  @string.Format("{0:c4}", item.Inv_Total - item.Rec_Total)
+                                                    }
+
+                                                </td>*@
+
+                                                   <td>
+                                                    @item.Observations
+                                                </td>
+
+                                            </tr>
+
+                                    }
+
+
+                                }
+                            <tfoot>
+                                <tr>
+                                    <td colspan="8"></td>
+                                    <td class="text-right"> <b>TOTAL</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_Total))</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Rec_Total))</b></td>
+                                    @*<td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Inv_Total - s.Rec_Total))</b></td>*@
+
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+
+        'use stric';
+        $(start);
+
+
+        function start() {
+          
+
+
+            
+            $("#cmbPurchaseOrder").change(VerCUSTOMER);
+            initializeContainers()
+            
+        }
+
+        
+        
+
+        $('#btnSearch').click(function () {
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#CXPForm').submit();
+        });
+
+        function VerCUSTOMER() {
+            const selectedValue = $(this).val(); 
+            console.log("Valor seleccionado:", selectedValue);
+
+            if (selectedValue === "4") {
+                $("#purchaseOrderContainer").show();
+                $("#ProductContainer").hide();
+                
+            }
+
+            else if (selectedValue === "") {
+                $("#purchaseOrderContainer").hide();
+                $("#ProductContainer").hide();
+            }
+            else {
+                $("#purchaseOrderContainer").hide();
+                $("#ProductContainer").show();
+            }
+        }
+
+        function initializeContainers() {
+            const selectedValue = $("#cmbPurchaseOrder").val(); // Obtén el valor actual del dropdown
+            console.log("Inicializando con valor:", selectedValue);
+
+            if (selectedValue === "4") {
+                $("#purchaseOrderContainer").show();
+                $("#ProductContainer").hide();
+            }
+            else if (selectedValue === ""){
+                $("#purchaseOrderContainer").hide();
+                $("#ProductContainer").hide();
+            }
+            else {
+                $("#purchaseOrderContainer").hide();
+                $("#ProductContainer").show();
+            }
+        }
+
+
+    </script>
+}
+

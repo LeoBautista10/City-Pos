@@ -1,0 +1,185 @@
+﻿@model IEnumerable<ITNS.ERP.Web.Areas.Credit.Controllers.ComisionesController.TestFunctionsComisionesVM>
+@using ITNS.ERP.Localization
+@using ITNS.ERP.Web.Helpers
+
+
+@{
+    ViewBag.Title = "Test Funciones Comisiones";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtBC"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100, 200]"
+                           data-show-export="true"
+                           data-show-columns="true"
+                           data-cookie="true"
+                           data-cookie-id-table="dtCreTestFunctionsComisiones"
+                           data-row-style="rowStyle"
+                           data-toggle="table"
+                           data-click-to-select="true"
+                           data-select-item-name="state"
+                           data-search="true"
+                           class="bootstrapTable">
+                        <thead>
+                            <tr>
+                                <th data-sortable="true" class="text-center">Función</th>
+                                <th data-sortable="true" class="text-center">Capital</th>
+                                <th data-sortable="true" class="text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@System.Text.RegularExpressions.Regex.Replace(item.TipoTestFunctionsComisiones.ToString(), "(?<!^)([A-Z])", " $1")</td>
+                                    <td>
+                                        <label>Monto:</label>
+                                        <input class="form-control capital-input" data-id="@((int)item.TipoTestFunctionsComisiones)">
+                                        <label>CreditoId:</label>
+                                        <input class="form-control credito-input" data-id="@((int)item.TipoTestFunctionsComisiones)">
+                                        <label>Convenio:</label>
+                                        @Html.DropDownList("ConvenioId_" + item.TipoTestFunctionsComisiones,
+                                            (IEnumerable<SelectListItem>)ViewBag.Convenio,
+                                            Resource.Select + "...",
+                                            new { @class = "form-control comboBox" })
+                                        <label>Socio:</label>
+
+                                        @Html.DropDownList("SocioId_" + item.TipoTestFunctionsComisiones,
+                                            (IEnumerable<SelectListItem>)ViewBag.Socio,
+                                            Resource.Select + "...",
+                                            new { @class = "form-control comboBox" })
+                                        <label>Sucursal:</label>
+
+                                        @Html.DropDownList("SucursalId_" + item.TipoTestFunctionsComisiones,
+                                            (IEnumerable<SelectListItem>)ViewBag.Sucursal,
+                                            Resource.Select + "...",
+                                            new { @class = "form-control comboBox" })
+
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-success btn-operacion"
+                                                data-id="@((int)item.TipoTestFunctionsComisiones)">
+                                            <i></i> Ejecutar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $(".btn-operacion").click(function () {
+                var tipoId = $(this).data("id");
+                var capital = $(this).closest("tr").find(".capital-input").data("raw-value");
+                var credito = $(this).closest("tr").find(".credito-input").data("raw-value");
+
+                var convenioId = $(this).closest("tr").find("select[name^='ConvenioId_']").val();
+                var socioId = $(this).closest("tr").find("select[name^='SocioId_']").val();
+                var sucursalId = $(this).closest("tr").find("select[name^='SucursalId_']").val();
+
+
+                if (!capital || capital <= 0) {
+                    @Html.SwalError("Ingrese un monto válido.", "Test Funciones Convenios");
+                    return;
+                }
+                if (!credito) {
+                    @Html.SwalError("Ingrese un credito válido.", "Test Funciones Convenios");
+                    return;
+                }
+                if (!convenioId) {
+                    @Html.SwalError("Por favor, selecciona un convenio.", "Test Funciones Convenios");
+                    return;
+                }
+                if (!socioId) {
+                    @Html.SwalError("Por favor, selecciona un socio.", "Test Funciones Convenios");
+                    return;
+                }
+                if (!sucursalId) {
+                    @Html.SwalError("Por favor, selecciona una sucursal.", "Test Funciones Convenios");
+                    return;
+                }
+
+                let request = $.ajax({
+                    url: "/Credit/Comisiones/TestFunctionsCommissions",
+                    method: 'POST',
+                    cache: false,
+                    data: {
+                        Id: tipoId,
+                        Capital: capital,
+                        CreditoId: credito,
+                        ConvenioId: convenioId,
+                        SocioId: socioId,
+                        SucursalId: sucursalId
+                    }
+                });
+
+                request.done(function (data) {
+                    if (data.Estatus === false) {
+                        let errorMessage = data.Error;
+                        Swal.fire({
+                            icon: 'error',
+                            title: "Test Funciones Convenios",
+                            html: errorMessage,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            reverseButtons: true,
+                            animation: false,
+                        });
+                        return;
+                    } else {
+                        document.location = '/Credit/Comisiones/TestFunctionsCommissions';
+                    }
+                });
+
+                request.fail(function (error) {
+                    alert("Error: " + error.responseText);
+                });
+            });
+
+            $(".capital-input").on("input", function (event) {
+                let input = event.target;
+                let numericValue = input.value.replace(/\D/g, '');
+                if (numericValue === '') {
+                    input.value = '';
+                    input.dataset.rawValue = '';
+                    return;
+                }
+                let rawValue = parseInt(numericValue) / 100;
+                input.dataset.rawValue = rawValue;
+
+                input.value = rawValue.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+            });
+            $(".credito-input").on("input", function (event) {
+                let input = event.target;
+                let numericValue = input.value.replace(/\D/g, '');
+
+                if (numericValue === '') {
+                    input.value = '';
+                    input.dataset.rawValue = '';
+                    return;
+                }
+
+                input.dataset.rawValue = parseInt(numericValue, 10);
+                input.value = input.dataset.rawValue;
+            });
+
+        });
+    </script>
+}

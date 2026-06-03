@@ -1,0 +1,63 @@
+﻿@model List<ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM>
+@using ITNS.ERP.Localization
+
+<h2>Facturas Soriana</h2>
+
+@{ if (Model == null)
+    {
+<div class="alert alert-info">Sin datos para mostrar.</div> return;
+} }
+<table class="table table-condensed table-striped">
+    <thead>
+        <tr>
+            <th></th>
+            <th class="text-left">Folio</th>
+            <th class="text-left">UUID</th>
+            <th class="text-right">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{ foreach (ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM invoice in Model)
+            {
+<tr>
+    <td><button class="btn" onclick="showModal('modal-@invoice.UUID')"><i class="fas fa-archive"></i></button></td>
+    <td>@invoice.FolioNomenclature</td>
+    <td>@invoice.UUID</td>
+    <td class="text-right">@invoice.Total.ToString()</td>
+</tr>
+ } }
+    </tbody>
+</table>
+
+
+
+@{ foreach (ITNS.ERP.Web.ViewModels.Invoice.InvoiceVM invoice in Model)
+    {
+
+        using (Html.BeginForm("GenerarAddendaSoriana", "Invoices", FormMethod.Post, new { id = "as" + invoice.UUID, Area = "Sales" }))
+        {
+            var frm = "as" + invoice.UUID;
+<div class="modal fade" id="modal-@invoice.UUID" tabindex="100000" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Factura @invoice.FolioNomenclature</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                @Html.Partial("_pvCapturaAddendaSoriana", invoice)
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cerrar</button>
+                <input type="button" class="btn btn-sm btn-primary" value="Crear Addenda" onclick="SubmitForm('@frm')" />
+            </div>
+        </div>
+    </div>
+</div>
+
+}
+} }
+
+

@@ -1,0 +1,128 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Catalog.AccountTypeVM>
+@using ITNS.ERP.Localization
+@{
+    /**/
+
+    ViewBag.Title = Resource.Catalog + " " + Resource.AccountType;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnNew = true;
+    ViewBag.btnNewUrl = Url.Action("Create", "AccountType", new { Area = "Catalog" });
+
+    ViewBag.btnSearch = true;
+
+    string Action = ViewBag.Action;
+}
+
+@using (Html.BeginForm("Index", "AccountType", FormMethod.Post, new { id = "AccountTypeForm", Area = "Catalog" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">@Resource.Filters </div>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-lg-6">
+                    @Html.Label("AccountItemTypeId", Resource.AccountItemType, new { @class = "control-label" })
+                    @Html.DropDownList("AccountItemTypeId", (IEnumerable<SelectListItem>)ViewBag.AccountItemType, "Todos los tipos de cuenta", new { @class = "form-control comboBox" })
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+}
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="dtAccountType"
+                   data-pagination="true"
+                   data-page-size="100"
+                   data-page-list="[5, 10, 25, 50, 100, 200]"
+                   data-show-export="true"
+                   data-show-columns="true"
+                   data-cookie="true"
+                   data-cookie-id-table="dtAccountType"
+                   data-row-style="rowStyle"
+                   data-toggle="table"
+                   data-click-to-select="true"
+                   data-select-item-name="state"
+                   data-search="true"
+                   class="bootstrapTable">
+                <thead>
+                    <tr>
+                        <th data-field="Code">
+                            @Resource.Code
+                        </th>
+                        <th data-field="Name">
+                            @Resource.Name
+                        </th>
+                        <th data-field="Head">
+                            @Resource.Description
+                        </th>
+                        <th data-field="State">
+                            @Resource.AccountItemType
+                        </th>
+                        <th data-field="Active">
+                            @Resource.Active
+                        </th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="widget-toolbar" role="menu">
+                                        <a href="@Url.Action("Edit", "AccountType", new { ID = item.Id, Area = "Catalog" }) " class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                            <i class="fa fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    @item.Code
+                                </td>
+                                <td>
+                                    @item.Name
+                                </td>
+                                <td>
+                                    @item.AccountItemTypeDescription
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Active)
+                                    {
+                                        @Resource.Yes
+                                    }
+                                    else
+                                    {
+                                        @Resource.No}
+                                    @*@Html.DisplayFor(m => item.Active)*@
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+@section Scripts {
+    <script>
+    $('#btnSearch').click(function () {
+        showLoading("@Html.Raw(Resource.Processing)");
+        $('#btnSave').hide();
+        $('#btnSearch').hide();
+        $('#AccountTypeForm').submit();
+    });
+    </script>
+}

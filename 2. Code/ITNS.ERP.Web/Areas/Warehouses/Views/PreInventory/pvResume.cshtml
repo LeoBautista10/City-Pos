@@ -1,0 +1,181 @@
+﻿
+
+@model ITNS.ERP.Web.ViewModels.Warehouses.Inventory.InventoryVM
+
+@using ITNS.ERP.Localization
+@{
+  
+    int Colspan = 1;
+}
+
+
+
+<table id="dtControlDesk"
+       data-pagination="true"
+       data-page-size="100"
+       data-page-list="[5, 10, 25, 50, 100, 200]"
+       data-show-export="true"
+       data-show-columns="true"
+       data-cookie="true"
+       data-cookie-id-table="dtControlDesk"
+       data-row-style="rowStyle"
+       data-toggle="table"
+       data-click-to-select="true"
+       data-select-item-name="state"
+       data-search="true"
+       class="bootstrapTable">
+    <thead>
+        <tr>
+            <th data-sortable="true">
+                LINEA
+            </th>
+            @if (Model.TypeInventoryId != 5)
+            {
+
+
+                <th data-sortable="true">
+                    FALTANTE
+                </th>
+
+
+                <th data-sortable="true" data-sorter="priceSorter">
+
+                    SOBRANTE
+                </th>
+
+
+                <th data-sortable="true" data-sorter="priceSorter">
+                    DIFERENCIA
+                </th>
+            }
+            else
+            {
+                <th data-sortable="true" data-sorter="priceSorter">
+                    Conteo por Grupo
+                </th>
+            }
+
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+            decimal? totalMissing = 0;
+            decimal? totalInventario = 0;
+            foreach (var item in Model.LstInventoryDifferenceVM)
+            {
+
+
+                if (item.GroupId != null || item.SubgroupId != null)
+                {
+                    totalInventario += item.ToPay;
+                }
+
+                <tr>
+
+
+                    @if (item.GroupId != null || item.SubgroupId != null)
+                    {
+                        if (item.SubgroupId == null)
+                        {
+                            <td class="text-left">
+                                @item.Group
+                            </td>
+                        }
+
+                        else
+                        {
+                            <td class="text-left">
+                                @item.Subgroup
+                            </td>
+                        }
+                        if (Model.TypeInventoryId != 5)
+                        {
+                            <td class="text-right">
+                                @String.Format("${0:N2}", item.MissingMoney)
+                            </td>
+                            <td class="text-right">
+                                @String.Format("${0:N2}", item.SpareMoney)
+                            </td>
+                            <td class="text-right">
+                                @String.Format("${0:N2}", item.Missing)
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="text-right">
+                                @String.Format("{0:N0}", item.CountByGroup)
+                            </td>
+                        }
+
+                    }
+
+
+                </tr>
+            }
+            if (Model.TypeInventoryId != 5)
+            {
+                <tr>
+                    <td colspan="3" class="text-right"><strong>FALTANTE DE INVENTARIO :</strong></td>
+                    <td class="text-right"><strong>@String.Format("${0:N2}", totalInventario)</strong></td>
+
+                </tr>
+            }
+
+
+            foreach (var item in Model.LstInventoryDifferenceVM)
+            {
+
+                if (item.GroupId == null && item.SubgroupId == null)
+                {
+                    totalMissing += item.ToPay;
+                }
+
+
+
+
+                <tr>
+                    @if (item.GroupId == null && item.SubgroupId == null)
+                    {
+                        <td class="text-left" colspan="3">
+                            @item.missingLabel
+                        </td>
+                        <td class="text-right">
+                            @String.Format("${0:N2}", @item.ToPay)
+                        </td>
+                    }
+                </tr>
+            }
+
+
+            if (Model.TypeInventoryId != 5)
+            {
+                <tr>
+                    <td colspan="3" class="text-right"><strong>TOTAL DIFERENCIA ULTIMO ARQUEO :</strong></td>
+                    <td class="text-right"><strong>@String.Format("${0:N2}", Model.DifferenceArqueoFin)</strong></td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="text-right"><strong>TOTAL MULTAS, FALTANTES Y SOBRANTES DEPOSITADOS :</strong></td>
+                    <td class="text-right"><strong>@String.Format("${0:N2}", totalMissing)</strong></td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="text-right"><strong>DIRERENCIA A PAGAR :</strong></td>
+                    <td class="text-right"><strong>@String.Format("${0:N2}", totalInventario + totalMissing + Model.DifferenceArqueoFin)</strong></td>
+                </tr>
+            }
+
+
+
+
+
+
+        }
+
+
+    </tbody>
+</table>
+
+
+

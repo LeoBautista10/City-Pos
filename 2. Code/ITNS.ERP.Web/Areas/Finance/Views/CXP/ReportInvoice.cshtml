@@ -1,0 +1,417 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.Finance.Cost.RepCXCInvVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.Invoice;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    DateTime Start = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    DateTime End = Start.AddMonths(1).AddDays(-1);
+    string Color = "";
+}
+
+@using (Html.BeginForm("ReportInvoice", "CXP", FormMethod.Post, new { id = "CXPForm", Area = "Finance" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header text-white bg-dark">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.Date @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("Start", Start, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.Date @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("End", End, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbProviderId", Resource.Provider, new { @class = "control-label" })
+                        @Html.DropDownList("cmbProviderId", (IEnumerable<SelectListItem>)ViewBag.Provider, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbProviderIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbCurrencyId", Resource.Currency, new { @class = "control-label" })
+                        @Html.DropDownList("cmbCurrencyId", (IEnumerable<SelectListItem>)ViewBag.Currency, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbInvoiceId", Resource.Type, new { @class = "control-label" })
+                        @Html.DropDownList("cmbInvoiceId", (IEnumerable<SelectListItem>)ViewBag.Invoice, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbCurrencyIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group form-group-sm">
+                        @Html.Label("cmbStatusId", Resource.Status, new { @class = "control-label" })
+                        @Html.DropDownList("cmbStatusId", (IEnumerable<SelectListItem>)ViewBag.Status, Resource.Select + "...", new { @class = "form-control comboBox", })
+                        <span id="cmbStatusIdVal" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("PurchaseOrder", 0, new { id = "PurchaseOrder_0", @checked = "checked" })
+                            <label for="PurchaseOrder_0">@Resource.Full</label>
+                            @Html.RadioButton("PurchaseOrder", 1, new { id = "PurchaseOrder_1" })
+                            <label for="PurchaseOrder_1">Sin @Resource.PurchaseOrder</label>
+                            @Html.RadioButton("PurchaseOrder", 2, new { id = "PurchaseOrder_2" })
+                            <label for="PurchaseOrder_2">Con @Resource.PurchaseOrder</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label> </label>
+                    <div class="RadioCheckboxStyle">
+                        <div class="radio">
+                            @Html.RadioButton("Product", 0, new { id = "Product_0", @checked = "checked" })
+                            <label for="Product_0">@Resource.Full</label>
+                            @Html.RadioButton("Product", 1, new { id = "Product_1" })
+                            <label for="Product_1">@Resource.Product</label>
+                            @Html.RadioButton("Product", 2, new { id = "Product_2" })
+                            <label for="Product_2">@Resource.Service</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="dtPivot"
+                               data-show-export="true"
+                               data-row-style="rowStyle"
+                               data-toggle="table"
+                               data-search="true"
+                               data-show-footer="true"
+                               data-pagination="true"
+                               data-page-list="[10, 25, 50, 100, 200]"
+                               class="bootstrapTable">
+                            <thead>
+                                <tr>
+                                    <th data-sortable="true">
+                                        @Resource.Status
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Type <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Type <br /> @Resource.Expenses
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.PO
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Folio <br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Date<br /> @Resource.Invoice
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Provider
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.RFC
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Currency
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Subtotal
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Subtotal MXN
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        IVA 16
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        IVA 8
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        IVA 4
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Retention <br /> IVA 4
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Retention <br /> IVA 10.6666
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Retention  <br />ISR 10
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Retention <br /> Resico 1.25
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Bank
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.Reference
+                                    </th>
+                                    <th data-sortable="true">
+                                        @Resource.DatetoPay
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.Total
+                                    </th>
+                                    <th data-sortable="true" class="text-right">
+                                        @Resource.ExchangeRate
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                <tr>
+                                    <td>
+                                        @switch (item.StatusID)
+                                        {
+                                            case 1:
+                                                Color = "badge-warning";
+                                                break;
+                                            case 2:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 3:
+                                                Color = "badge-danger";
+                                                break;
+                                            case 4:
+                                                Color = "badge-info";
+                                                break;
+                                            case 5:
+                                                Color = "badge-success";
+                                                break;
+                                            case 6:
+                                                Color = "badge-primary";
+                                                break;
+                                            case 7:
+                                                Color = "badge-info";
+                                                break;
+                                            case 11:
+                                                Color = "badge-dark";
+                                                break;
+                                            case 12:
+                                                Color = "badge-danger";
+                                                break;
+                                        }
+                                        <h6 class="no-margin no-padding">
+                                            <span class="badge @Color">@item.StatusName</span>
+                                        </h6>
+                                    </td>
+                                    <td>
+                                        @if (item.ComplementF && !item.CreditNote && !item.Advance)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="Complementaria">
+                                                @Resource.Complementary
+                                            </h1>
+                                        }
+                                        else if (!item.ComplementF && item.CreditNote)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="Nota Credito">
+                                                @Resource.CreditNote
+                                            </h1>
+                                        }
+                                        @if (item.Tax)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                @Resource.Tax
+                                            </h1>
+                                        }
+                                        @if (item.Advance)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                @Resource.Advance
+                                            </h1>
+                                        }
+                                        @if (!item.ComplementF && !item.CreditNote && !item.Advance && !item.Tax)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="@item.TypeInvoice">
+                                                @item.TypeInvoice
+                                            </h1>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @if (item.Third_Parties)
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="Impuesto">
+                                                @Resource.Third_Parties
+                                            </h1>
+                                        }
+                                        @if (item.TypeInvoice != "")
+                                        {
+                                            <h1 class="btn btn-dark btn-xs" title="@item.TypeInvoice">
+                                                @item.TypeInvoice
+                                            </h1>
+                                        }
+                                    </td>
+                                    <td>
+                                        @foreach (var po in item.PO)
+                                        {
+                                            @po <br />
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.Folio
+                                    </td>
+                                    <td>
+                                        @item.InvoceDate.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @item.ProviderName
+                                    </td>
+                                    <td>
+                                        @item.RFC
+                                    </td>
+                                    <td>
+                                        @item.Currency
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.ExchangeRate)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Subtotal)
+                                    </td>
+                                    @if (item.Subtotal < 0)
+                                    {
+                                        <td class="text-right text-danger">
+                                            @string.Format("{0:c4}", item.Subtotal * item.ExchangeRate)
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-right">
+                                            @string.Format("{0:c4}", item.Subtotal * item.ExchangeRate)
+                                        </td>
+                                    }
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Iva16)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Iva8)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Iva4)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Ret4)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.RetIVA10)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Ret10)
+                                    </td>
+
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.Ret125)
+                                    </td>
+                                    <td class="text-right">
+                                        @string.Format("{0:c4}", item.TOTAL)
+                                    </td>
+                                    <td>
+                                        @item.BKName
+                                    </td>
+                                    <td>
+                                        @item.BKRef
+                                    </td>
+                                    <td>
+                                        @if (item.PaidDate != null)
+                                        {
+                                            @item.PaidDate.Value.ToShortDateString()
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.PaidTotal != 0)
+                                        {
+                                            @:@string.Format("{0:c4}", item.PaidTotal)
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        @if (item.ExchamgeRatePaid != 0)
+                                        {
+                                            @:@string.Format("{0:c4}", item.ExchamgeRatePaid)
+                                        }
+                                    </td>
+                                </tr>
+
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="9"></td>
+                                    <td class="text-right"> <b>TOTAL</b></td>
+                                    <td class="text-right"><b> @string.Format("{0:c2}", Model.Sum(s => s.Subtotal * s.ExchangeRate))</b></td>
+                                    <td colspan="12"></td>
+
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+
+ 
+        $('#btnSearch').click(function () { 
+                showLoading("@Html.Raw(Resource.Processing)");
+                $('#btnSearch').hide();
+                $('#CXPForm').submit(); 
+        });
+         
+    </script>
+}

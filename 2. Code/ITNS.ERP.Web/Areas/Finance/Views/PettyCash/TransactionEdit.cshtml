@@ -1,0 +1,969 @@
+﻿@model ITNS.ERP.Web.ViewModels.Bank.BankTransactionVM
+@using ITNS.ERP.Localization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BtnSave = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = Url.Action("TransactionHistory", "PettyCash", new { PettyCashId = Model.BankId, Area = "Finance" });
+
+    string Action = ViewBag.Action;
+    string totalInv = string.Format("{0:n2}", ViewBag.totalInv==null?0: ViewBag.totalInv);
+    string totalExp = string.Format("{0:n2}", ViewBag.totalExp == null ? 0 : ViewBag.totalExp);
+
+    if (Model.DateBank.Year == 1)
+    {
+        Model.DateBank = DateTime.Now;
+    }
+    DateTime Start = ViewBag.DateStart;
+    ViewBag.btnBasic = true;
+    ViewBag.btnBasicName = Resource.SaveAndSend;
+}
+
+@using (Html.BeginForm("TransactionEdit", "Bank", FormMethod.Post, new { id = "bankTransactionForm", Area = "Bank", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.BankId)
+    @Html.HiddenFor(m => m.TypePolyce)
+    @Html.HiddenFor(m => m.TypeTransactionId)
+    @Html.HiddenFor(m => m.SaveAndSend)
+
+    @Html.Hidden("deleteItem")
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Name, Resource.PettyCash, new { @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.Name)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.PettyCashManager, Resource.ResponsibleUser, new { @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.PettyCashManager, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.PettyCashManager)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CurrencyName, Resource.Currency, new { @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.CurrencyName, new { @class = "form-control", @readonly = true })
+                        @Html.ValidationMessageFor(m => m.CurrencyName)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BalanceBank, Resource.Balance2, new { @readonly = "readonly" })
+                        @Html.TextBoxFor(m => m.BalanceBank, new { @class = "form-control", @readonly = true, @type = "number", @step = "0.01" })
+                        @Html.ValidationMessageFor(m => m.BalanceBank)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Add @Resource.ExpenseVerification
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Concept, Resource.Concept, new { @class = "requiredform" })
+                            @Html.TextBoxFor(m => m.Concept, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Concept)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.BankReferent, Resource.Reference, new { @class = "" })
+                            @Html.TextBoxFor(m => m.BankReferent, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.BankReferent)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DateStart">@Resource.Date </label>
+                            <div class="input-group date">
+                                @Html.TextBoxFor(m => m.DateBank, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = true })
+                                <div class="input-group-append add-on">
+                                    <span class="input-group-text">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.DateBank)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Add @Resource.Expenses
+            <button class="btn btn-primary btn-xs float-right" type="button" onclick="OpenModalAddExpenses()">@Resource.Add</button>
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-9"></div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="">@Resource.Total @Resource.Expenses</label>
+                            @Html.TextBox("P_TotalExpense", "", new { @class = "form-control  text-right", @readonly = true })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dtExpense" class="table table-striped table-bordered table-sm ">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th data-sortable="true" data-field="File">
+                                            @Resource.File
+                                        </th>
+                                        <th data-sortable="true" data-field="TypeInvoice">
+                                            @Resource.TypeInvoice
+                                        </th>
+                                        <th data-sortable="true" data-field="Amount">
+                                            @Resource.Amount
+                                        </th>
+                                        <th data-sortable="true" data-field="Comments">
+                                            @Resource.Comments
+                                        </th>
+                                        <th data-sortable="true" data-field="BranchOffice">
+                                            @Resource.BranchOffice
+                                        </th>
+                                        <th data-formatter="ButtonSelectBranchOffice"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        if (Model.ItemsEx != null)
+                                        {
+                                            for (int i = 0; i < Model.ItemsEx.Count(); i++)
+                                            {
+                                                <tr data-amount="@Model.ItemsEx[i].ExpenseAmount">
+                                                    <td>
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].Id)
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].FileName)
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].TypeInvoiceId)
+                                                        @Model.ItemsEx[i].FileName
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].TypeInvoice)
+                                                        @Model.ItemsEx[i].TypeInvoice
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].ExpenseAmount)
+                                                        @Model.ItemsEx[i].ExpenseAmount
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].ExpenseComment)
+                                                        @Model.ItemsEx[i].ExpenseComment
+                                                    </td>
+                                                    <td>
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].BranchJson)
+                                                        @Html.HiddenFor(o => o.ItemsEx[i].Branch)
+                                                        @if (Model.ItemsEx[i].BranchList != null)
+                                                        {
+                                                            foreach (var b in Model.ItemsEx[i].BranchList)
+                                                            {
+                                                                @b <br />
+                                                            }
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <a class="btn btn-outline-warning btn-sm btn-delete ExItemDeleteRow" data-ref="@i"><i class="fas fa-trash"></i></a>
+                                                    </td>
+                                                </tr>
+
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Add @Resource.Invoice
+            <button class="btn btn-primary btn-xs float-right" type="button" onclick="OpenModalAddInvoice()">@Resource.Add</button>
+        </div>
+        <div class="collapse multi-collapse show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-9"></div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="">@Resource.Total @Resource.Invoice</label>
+                            @Html.TextBox("P_TotalInvoice", "", new { @class = "form-control  text-right", @readonly = true })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="dtInvoiceExpense" class="table table-striped table-bordered table-sm ">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th data-sortable="true" data-field="Provider">
+                                            @Resource.Provider
+                                        </th>
+                                        <th data-sortable="true" data-field="TypeInvoice">
+                                            @Resource.TypeInvoice
+                                        </th>
+                                        <th data-sortable="true" data-field="InvoiceAmount">
+                                            @Resource.Total
+                                        </th>
+                                        <th data-sortable="true" data-field="ExpenseAccount">
+                                            @Resource.ExpenseAccount
+                                        </th>
+                                        <th data-sortable="true" data-field="XML">
+                                            XML
+                                        </th>
+                                        <th data-sortable="true" data-field="PDF">
+                                            PDF
+                                        </th>
+                                        <th data-sortable="true" data-field="Other">
+                                            @Resource.Other
+                                        </th>
+                                        <th data-sortable="true" data-field="BranchOffice">
+                                            @Resource.BranchOffice
+                                        </th>
+                                        <th data-formatter="ButtonSelectBranchOffice"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    @if (Model != null)
+                                    {
+                                        if (Model.Items != null)
+                                        {
+                                            for (int i = 0; i < Model.Items.Count(); i++)
+                                            {
+                                    <tr data-amount="@Model.Items[i].InvoiceAmount">
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].Id)
+                                            @Html.HiddenFor(o => o.Items[i].ProviderId)
+                                            @Html.HiddenFor(o => o.Items[i].TypeInvoiceId)
+                                            @Html.HiddenFor(o => o.Items[i].ExpenseAccountId)
+                                            @Html.HiddenFor(o => o.Items[i].Provider)
+                                            @Model.Items[i].Provider
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].TypeInvoice)
+                                            @Model.Items[i].TypeInvoice
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].InvoiceAmount)
+                                            @string.Format("{0:n2}", Model.Items[i].InvoiceAmount)
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].ExpenseAccount)
+                                            @Model.Items[i].ExpenseAccount
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].S_Xml)
+                                            @Model.Items[i].S_Xml
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].S_PDF)
+                                            @Model.Items[i].S_PDF
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].S_Other)
+                                            @Model.Items[i].S_Other
+                                        </td>
+                                        <td>
+                                            @Html.HiddenFor(o => o.Items[i].BranchJson)
+                                            @Html.HiddenFor(o => o.Items[i].Branch)
+                                            @if (Model.Items[i].BranchList != null)
+                                            {
+                                                foreach (var b in Model.Items[i].BranchList)
+                                                {
+                                                    @b <br />
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+
+                                            <a class="btn btn-outline-warning btn-sm btn-delete InvItemDeleteRow" data-ref="@i"><i class="fas fa-trash"></i></a>
+                                        </td>
+                                    </tr>
+
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<input hidden id="JsonBranchExpense" />
+<input hidden id="JsonBranchExpenseEx" />
+
+@Html.Partial("_pvModalAddInvoice")
+
+
+@section Scripts {
+    <script>
+     $(start)
+
+        var Files = [];
+        var dataValues = {
+             Action: "@Action"
+        };
+
+        var urls = {
+            GetTC:"@Url.Action("GetTC")",
+            ValidCFDI:"@Url.Action("ValidCFDI", "Provider", new { Area = "ProviderP" })",
+            GetDataExpenseAccount:"@Url.Action("GetDataExpenseAccount", "Provider", new { Area = "ProviderP" })",
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            ,information: "@Html.Raw(Resource.Information)"
+            , InvoiceValid: "@Html.Raw(Resource.InvoiceValid)"
+        };
+
+        function start() {
+
+            $('#P_TotalInvoice').val("@totalInv");
+            $('#P_TotalExpense').val("@totalExp");
+            $('.ExItemDeleteRow').click(removeRowTbExItems);
+            $('.InvItemDeleteRow').click(removeRowTbInvItems);
+        }
+
+        $('#btnSave').click(save);
+        $('#btnBasic').click(SaveandSend);
+
+        $("#DateBank").datepicker({
+                autoclose: true
+            , language: Language
+                , format: 'yyyy-mm-dd'
+            }).datepicker('setStartDate', new Date(@Start.Year,@(Start.Month-1), 1))
+
+        function SaveandSend() {
+            var totalInv = parseFloat($('#P_TotalInvoice').val().replace(/,/g, "") == "" ? 0 : $('#P_TotalInvoice').val().replace(/,/g, ""));
+            var totalExp = parseFloat($('#P_TotalExpense').val().replace(/,/g, "") == "" ? 0 : $('#P_TotalExpense').val().replace(/,/g, ""));
+
+            if (totalInv >= totalExp) {
+                $("#SaveAndSend").val(1);
+                $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("TransactionEdit"))");
+                showLoading("@Html.Raw(Resource.Processing)");
+                $("#bankTransactionForm").submit();
+            }
+            else {
+                alertModal(labels.information, 'El total facturas debe ser mayor o igual al total gastos', 'fa fa-times-circle')
+            }
+        }
+
+        function save() {
+            $("#SaveAndSend").val(0);
+            $("#bankTransactionForm").attr("action", "@Html.Raw(Url.Action("TransactionEdit"))");
+            showLoading("@Html.Raw(Resource.Processing)");
+            $("#bankTransactionForm").submit();
+        }
+
+        $('#FilePDFs').change(function () {
+            $("#FileNamePDF").val('');
+            $.each($('#FilePDFs')[0].files, function (index, item ) {
+                $("#FileNamePDF").val($("#FileNamePDF").val() + item.name + "\r\n");
+            });
+        });
+
+        //-------------Archivo
+        $('#xml').change(function () {
+            var fileExtension = ['xml'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+
+                return false;
+            } else {
+                var file = $('#xml')[0].files[0]
+                if (file) {
+                    ValidMAddFile();
+                    $("#FileNameXML").val(file.name);
+                }
+            }
+        });
+
+        $('#pdf').change(function () {
+            var fileExtension = ['pdf'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+
+                return false;
+            } else {
+                var file = $('#pdf')[0].files[0]
+                if (file) {
+                    $("#FileNamePDFFac").val(file.name);
+                }
+            }
+        });
+
+        $('#Other').change(function () {
+            var file = $('#Other')[0].files[0]
+            if (file) {
+                $("#FileNameOTHER").val(file.name);
+            }
+        });
+
+        $('#Modelpdf').change(function () {
+
+                var file = $('#Modelpdf')[0].files[0]
+                if (file) {
+                    $("#ModelFileNamePDF").val(file.name);
+                }
+        });
+
+        function ValidMAddFile() {
+            var file = $('#xml')[0].files[0];
+
+            if (file) {
+                showLoading(labels.processing);
+                var formdata = new FormData();
+                formdata.append(file.name, file);
+                formdata.append("Provider", $('#ProviderId').val());
+                formdata.append("Third_Parties", false);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', urls.ValidCFDI);
+                xhr.send(formdata);
+                xhr.responseType = "json";
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState == 4 && xhr.status == 200) {
+                        var error = "";
+                        if (xhr.response) {
+                            $("#TotalInvoice").val(xhr.response.total);
+                            $.each(xhr.response.Error, function (index, value) {
+                                error = error + "<li>" + value + "</li>";
+                            });
+                            if (error != "") {
+                                $("#FileNameXML").val('');
+                                $("#xml").val('');
+                                alertModalMD(labels.error, error, "fa fa-check-circle");
+                            }
+                            else {
+                                $("#PanelFiles").show();
+                                $("#btnBranchAdd").show();
+                                alertModal(labels.information, labels.InvoiceValid, "fa fa-check-circle");
+
+                            }
+                            hideLoading();
+                        }
+                        else {
+                            $("#PanelFiles").hide();
+                            alertModal(labels.information, labels.InvoiceValid, "fa fa-check-circle");
+                            hideLoading();
+                        }
+
+                    }
+                }
+            }
+        }
+
+        function alertModalMD(title, message, titleIcon) {
+            $("#alertSpanMD").remove();
+
+            if (title != null && title != "")
+                $("#AlertTitleMD").text(title);
+
+            if (message != null && message != "") {
+                $("#alertMessageMD li").remove();
+                $("#alertMessageMD").append(message);
+            }
+
+            if (titleIcon != null && titleIcon != "")
+                $("#AlertTitleMD").before("<span id='alertSpanMD' style='width: 35px; height: 30px; float: left;'><i style='margin-top: 4px;' class='" + titleIcon + " fa-2x'></i></span>")
+
+            $("#alertModalMD").appendTo("body").modal("show");
+        }
+
+        //Facturas
+        function OpenModalAddInvoice() {
+
+            $("#ProviderId").val('').trigger('change');
+            $("#TypeInvoiceId").val('').trigger('change');
+            $("#BranchOffice").val('').trigger('change');
+            $('#ExpenseAccountId').html('');
+
+            $("#ExpenseAmount").val('');
+            $("#dtBranchExpense").val('');
+
+            $("#TotalInvoice").val('');
+
+            $("#FileNameXML").val('');
+            $("#FileNamePDFFac").val('');
+            $("#FileNameOTHER").val('');
+
+            $("#dtBranchExpense").bootstrapTable('removeAll');
+
+            $("#btnBranchAdd").hide();
+            $("#PanelFiles").hide();
+            $("#modalAddInvoice").appendTo("body").modal("show");
+        }
+        $('#btnBranchAdd').click(function (e) {
+            var length = $("#dtBranchExpense").bootstrapTable('getData').length;
+            var index = length + 1;
+            var row = []
+
+            var CapExpense = 0;
+
+            var data = $('#dtBranchExpense').bootstrapTable('getData');
+            $.each(data, function (i, item) {
+                CapExpense += item.Expenses;
+            });
+            $.each($("#BranchOffice option:selected"), function (i, item) {
+
+                CapExpense += parseFloat($('#ExpenseAmount').val());
+
+                row.push({
+                    BranchOffice: item.text,
+                    BranchOfficeId: parseInt(item.value),
+                    Expenses: parseFloat($('#ExpenseAmount').val())
+                });
+            });
+
+
+            if (CapExpense > parseFloat($('#TotalInvoice').val())) {
+                alertModal(labels.information, 'El gasto prorrateado es mayor al total de la factura', 'fa fa-times-circle');
+            }
+            else {
+                if ($('#BranchOfficeId').val() != '') {
+                    $.each(row, function (i, item) {
+                        if (!exitsJSON(data, 'BranchOfficeId', item.BranchOfficeId)) {
+                            $("#dtBranchExpense").bootstrapTable('insertRow', {
+                                index: index,
+                                row: item
+                            });
+                        }
+                        else {
+                            alertModal(labels.information, 'Ya existe en la lista', 'fa fa-times-circle')
+                        }
+                        index = index + 1;
+                    });
+                    SetJson();
+                }
+            }
+        });
+        function ButtonSelectBranchOffice(value, row) {
+            return '<button type="button" onclick="DeleteBranchOffice(' + row.BranchOfficeId + ')" class="btn btn-outline-danger btn-xs" >  Eliminar  </button >';
+        }
+        function DeleteBranchOffice(Id) {
+            $("#dtBranchExpense").bootstrapTable('removeByUniqueId', Id);
+            SetJson();
+        }
+        function SetJson() {
+            var data = $('#dtBranchExpense').bootstrapTable('getData');
+            $('#JsonBranchExpense').val("");
+            if (data != null && data != "") {
+                $('#JsonBranchExpense').val(JSON.stringify(data));
+            }
+        }
+        function exitsJSON(obj, key, value) {
+            for (var i = 0; i < obj.length; i++) {
+                var row = obj[i];
+                if (row[key] === value)
+                    return true;
+            }
+            return false;
+        }
+        $('#btnAddInvoiceInTable').click(function (e) {
+            var length = $("#dtBranchExpense").bootstrapTable('getData').length;
+            if ($('#ProviderId').val() == ""
+                || $('#TypeInvoiceId').val() == ""
+                || $('#ExpenseAccountId').val() == ""
+                || $('#FileNameXML').val() == ""
+                || $('#FileNamePDFFac').val() == ""
+            ) {
+
+                alertModal(labels.information, 'Los campos con [*] son obligatorios', 'fa fa-times-circle')
+            } else if ( length == 0 ) {
+                    alertModal(labels.information, 'Las sucursales son obligatoria', 'fa fa-times-circle')
+                }
+            else {
+
+                var total = parseFloat($('#P_TotalInvoice').val() == "" ? 0 : $('#P_TotalInvoice').val());
+                var totalInv = parseFloat($('#TotalInvoice').val());
+
+                $('#P_TotalInvoice').val((total + totalInv).toFixed(2));
+
+                var tbody = $('#dtInvoiceExpense tbody');
+                var index = tbody.children().length;
+
+                var html = htmlToAdd(
+                    index,
+                    $('#ProviderId').val(),
+                    $('#ProviderId  option:selected').text(),
+                    $('#TypeInvoiceId').val(),
+                    $('#TypeInvoiceId  option:selected').text(),
+                    $('#FileNameXML').val(),
+                    $('#FileNamePDFFac').val(),
+                    $('#FileNameOTHER').val(),
+                    $('#dtBranchExpense').bootstrapTable('getData'),
+                    $('#ExpenseAccountId').val(),
+                    $('#ExpenseAccountId  option:selected').text(),
+                    $('#TotalInvoice').val()
+                );
+
+                $(html).appendTo(tbody)
+
+                var file = $("#xml")[0].files;
+                $("input[name='Items[" + index + "].Xml']")[0].files = file;
+
+                var fileP = $("#pdf")[0].files;
+                $("input[name='Items[" + index + "].PDF']")[0].files = fileP;
+
+                var fileO = $("#Other")[0].files;
+                $("input[name='Items[" + index + "].Other']")[0].files = fileO;
+                $("input[name='Items[" + index + "].BranchJson']").val($('#JsonBranchExpense').val());
+                 
+                $('.InvItemDeleteRow').click(removeRowTbInvItems);
+                $("#modalAddInvoice").appendTo("body").modal("hide");
+            }
+        });
+        function htmlToAdd(index, ProviderId, Provider, TypeInvoiceId, TypeInvoice, XmlName, PDFName, OtherName, Branch, ExpenseAccountId, ExpenseAccount, TotalInvoice) {
+            var html = '';
+
+            html += '<tr   data-amount="' + TotalInvoice + '">' +
+                '<input type = "hidden" name = "Items[' + index + '].ProviderId" value = "' + ProviderId + '" /> ' +
+                '<input type = "hidden" name = "Items[' + index + '].TypeInvoiceId" value = "' + TypeInvoiceId + '" />'+
+            '<input type = "hidden" name = "Items[' + index + '].ExpenseAccountId" value = "' + ExpenseAccountId + '" />';
+            html += '<td><input type="hidden" name="Items[' + index + '].Provider" value="' + Provider + '" />';
+            html += Provider + '</td>';
+            html += '<td><input type="hidden"  id="Items[' + index + '].TypeInvoice" name="Items[' + index + '].TypeInvoice" value="' + TypeInvoice + '" />';
+            html += TypeInvoice + '</td>';
+            html += '<td><input type="hidden"  id="Items[' + index + '].InvoiceAmount" name="Items[' + index + '].InvoiceAmount" value="' + TotalInvoice + '" />';
+            html += TotalInvoice + '</td>';
+            html += '<td><input type="hidden"  id="Items[' + index + '].ExpenseAccount" name="Items[' + index + '].ExpenseAccount" value="' + ExpenseAccount + '" />';
+            html += ExpenseAccount + '</td>';
+
+            html += '<td><input type="file" name="Items[' + index + '].Xml" style="display: none;"  id="Items[' + index + '].Xml"/>';
+            html += XmlName + '</td>';
+
+            html += '<td><input type="file" name="Items[' + index + '].PDF" style="display: none;"  id="Items[' + index + '].PDF" />';
+            html += PDFName + '</td>';
+
+            html += '<td><input type="file" name="Items[' + index + '].Other" style="display: none;"  id="Items[' + index + '].Other" />';
+            html += OtherName + '</td>';
+
+            html += '<td><input type="hidden" name="Items[' + index + '].BranchJson" value="" />';
+
+            $.each(Branch, function (i, item) {
+                html += item.BranchOffice + '  $' +  item.Expenses  + '</br>';
+            });
+
+            html += '</td><td>';
+            html += ' <a class="btn btn-outline-warning btn-sm btn-delete InvItemDeleteRow" data-ref="' + index + '"><i class="fas fa-trash"></i></a>';
+            html += ' </td > ';
+
+            html += '</tr>';
+
+            return html;
+        }
+        $('#ProviderId').change(function () {
+            getExpenseAccount();
+        });
+
+        function removeRowTbInvItems(e) {
+
+            showLoading(labels.processing);
+            e.preventDefault();
+
+            var total = 0;
+            var parent = $(this).parent().parent();
+            parent.remove();
+
+            var index = 0;
+            var tbody = $("#dtInvoiceExpense tbody tr");
+
+
+            $.each(tbody, function (a, b) {
+                var tr = $(b);
+                tr.attr('data-index', index);
+
+                total += parseFloat(tr.attr("data-amount"));
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+                    var name = input.attr('name');
+
+                    if (id !== undefined) {
+                        id = id.replace(/\d+/, index);
+                    }
+
+                    if (name !== undefined) {
+                        name = name.replace(/\d+/, index);
+                    }
+
+                    input.attr('id', id).attr('name', name);
+                });
+                index++;
+
+            });
+            $('#P_TotalInvoice').val((total).toFixed(2));
+            hideLoading();
+        }
+
+        ///Gastos
+        function OpenModalAddExpenses() {
+
+            $("#ModelExpenseComment").val('');
+            $("#ModelExpenseAmount").val('');
+            //$("#Modelpdf").val('');
+            $("#ModelFileNamePDF").val('');
+
+            $("#ModelExpenseTypeInvoiceId").val('').trigger('change');
+            $("#ModelExpenseBranchOffice").val('').trigger('change');
+            $("#ModelExExpenseAmount").val('');
+            $("#dtBranchExpenseEx").bootstrapTable('removeAll');
+
+            $("#modalAddExpenses").appendTo("body").modal("show");
+        }
+        $('#btnAddExpense').click(function (e) {
+
+            var index = $('#dtExpense >tbody >tr').length;
+            var length = $("#dtBranchExpenseEx").bootstrapTable('getData').length;
+
+            if ($('#ModelExpenseComment').val() == ""
+                || $('#ModelExpenseAmount').val() == ""
+                || $('#ModelExpenseTypeInvoiceId').val() == ""
+                || $('#ModelFileNamePDF').val() == ""
+            ) {
+
+                alertModal(labels.information, 'Los campos con [*] son obligatorios', 'fa fa-times-circle')
+            } else if (length == 0) {
+                alertModal(labels.information, 'Las sucursales son obligatoria', 'fa fa-times-circle')
+            }
+            else { 
+                var total = parseFloat($('#P_TotalExpense').val() == "" ? 0 : $('#P_TotalExpense').val());
+                var totalExp = parseFloat($('#ModelExpenseAmount').val());
+
+                $('#P_TotalExpense').val((total + totalExp).toFixed(2));
+
+                var html = htmlToAddExpense(
+                    index,
+                    $('#ModelExpenseComment').val(),
+                    $('#ModelExpenseAmount').val(),
+                    $('#ModelFileNamePDF').val(),
+                    $('#ModelExpenseTypeInvoiceId').val(),
+                    $('#ModelExpenseTypeInvoiceId  option:selected').text(),
+                    $('#dtBranchExpenseEx').bootstrapTable('getData')
+                );
+
+                $(html).appendTo($('#dtExpense tbody'))
+                Files.push($("#Modelpdf")[0].files);
+                $("input[name='ItemsEx[" + index + "].File']")[0].files = $("#Modelpdf")[0].files;
+                $("input[name='ItemsEx[" + index + "].BranchJson']").val($('#JsonBranchExpenseEx').val());
+
+                $('.ExItemDeleteRow').click(removeRowTbExItems);
+                $("#modalAddExpenses").appendTo("body").modal("hide");
+            }
+
+            for (var i = 0; i < index; i++) {
+                $("input[name='ItemsEx[" + i + "].File']")[0].files = Files[i];
+            }
+
+        });
+        function htmlToAddExpense(index, ModelExpenseComment, ModelExpenseAmount, ModelFileNamePDF, TypeInvoiceId, TypeInvoice, Branch) {
+            var html = '';
+
+            html += '<tr  data-amount="' + ModelExpenseAmount + '">' +
+                '<input type = "hidden" name = "ItemsEx[' + index + '].TypeInvoiceId" value = "' + TypeInvoiceId + '"  id="ItemsEx[' + index + '].TypeInvoiceId" />';
+
+            html += '<td><input type="file" name="ItemsEx[' + index + '].File" style="display: none;"  id="ItemsEx[' + index + '].File"/>';
+            html += ModelFileNamePDF + '</td>';
+
+            html += '<td><input type="hidden"  id="ItemsEx[' + index + '].TypeInvoice" name="ItemsEx[' + index + '].TypeInvoice" value="' + TypeInvoice + '" />';
+            html += TypeInvoice + '</td>';
+            html += '<td><input type="hidden"  id="ItemsEx[' + index + '].ExpenseAmount" name="ItemsEx[' + index + '].ExpenseAmount" value="' + ModelExpenseAmount + '" />';
+            html += ModelExpenseAmount + '</td>';
+            html += '<td><input type="hidden"  id="ItemsEx[' + index + '].ExpenseComment" name="ItemsEx[' + index + '].ExpenseComment" value="' + ModelExpenseComment + '" />';
+            html += ModelExpenseComment + '</td>';
+
+            html += '<td><input type="hidden" name="ItemsEx[' + index + '].BranchJson" value="" />';
+
+            $.each(Branch, function (i, item) {
+                html += item.BranchOffice + '  $' + item.Expenses + '</br>';
+            });
+
+            html += '</td><td>';
+            html += ' <a class="btn btn-outline-warning btn-sm btn-delete ExItemDeleteRow" data-ref="' + index + '"><i class="fas fa-trash"></i></a>';
+            html += ' </td > ';
+            html += '</tr>';
+
+
+            return html;
+        }
+        function SetJsonEx() {
+            var data = $('#dtBranchExpenseEx').bootstrapTable('getData');
+            $('#JsonBranchExpenseEx').val("");
+            if (data != null && data != "") {
+                $('#JsonBranchExpenseEx').val(JSON.stringify(data));
+            }
+        }
+        $('#btnBranchAddBranch').click(function (e) {
+            if ($("#ModelExpenseBranchOffice").val() != '' && $("#ModelExExpenseAmount").val()!= '') {
+                var length = $("#dtBranchExpenseEx").bootstrapTable('getData').length;
+                var index = length + 1;
+                var row = []
+
+                var CapExpense = 0;
+
+                var data = $('#dtBranchExpenseEx').bootstrapTable('getData');
+                $.each(data, function (i, item) {
+                    CapExpense += item.Expenses;
+                });
+                $.each($("#ModelExpenseBranchOffice option:selected"), function (i, item) {
+
+                    CapExpense += parseFloat($('#ModelExExpenseAmount').val());
+
+                    row.push({
+                        BranchOffice: item.text,
+                        BranchOfficeId: parseInt(item.value),
+                        Expenses: parseFloat($('#ModelExExpenseAmount').val())
+                    });
+                });
+
+
+                if (CapExpense > parseFloat($('#ModelExpenseAmount').val())) {
+                    alertModal(labels.information, 'El gasto prorrateado es mayor al total del gasto', 'fa fa-times-circle');
+                }
+                else {
+                    if ($('#BranchOfficeId').val() != '') {
+                        $.each(row, function (i, item) {
+                            if (!exitsJSON(data, 'BranchOfficeId', item.BranchOfficeId)) {
+                                $("#dtBranchExpenseEx").bootstrapTable('insertRow', {
+                                    index: index,
+                                    row: item
+                                });
+                            }
+                            else {
+                                alertModal(labels.information, 'Ya existe en la lista', 'fa fa-times-circle')
+                            }
+                            index = index + 1;
+                        });
+                        SetJsonEx();
+                        $("#ModelExpenseBranchOffice").val('').trigger('change');
+                        $("#ModelExExpenseAmount").val('');
+                    }
+                }
+            }
+        });
+        function ButtonSelectBranchOfficeEx(value, row) {
+            return '<button type="button" onclick="DeleteBranchOfficeEx(' + row.BranchOfficeId + ')" class="btn btn-outline-danger btn-xs" >  Eliminar  </button >';
+        }
+        function DeleteBranchOfficeEx(Id) {
+            $("#dtBranchExpenseEx").bootstrapTable('removeByUniqueId', Id);
+            SetJsonEx();
+        } 
+        function getExpenseAccount() {
+            if ($("#ProviderId").val() != "") {
+
+                showLoading(labels.processing);
+                var request = $.ajax({
+                    url: urls.GetDataExpenseAccount
+                    , method: 'POST'
+                    , data: { Id: $("#ProviderId").val() }
+                    , cache: false
+                });
+
+                request.done(function (data) {
+                    $('#ExpenseAccountId').html('');
+
+                    $('#ExpenseAccountId').append($('<option>', {
+                        value: ""
+                        , text: labels.select
+                    }));
+
+                    $.each(data, function (i, item) {
+                        $('#ExpenseAccountId').append($('<option>', {
+                            value: item.Cat_AccountId_FK
+                            , text: item.Account
+                        }));
+                    });
+                    hideLoading();
+                });
+
+                request.fail(function (jqXHR, textStatus) {
+                    hideLoading();
+                    Alert(labels.failConnectServer, "error");
+                });
+            }
+        }
+
+
+        function removeRowTbExItems(e) {
+
+            showLoading(labels.processing);
+            e.preventDefault();
+
+            var parent = $(this).parent().parent();
+
+            var total = 0;
+
+            parent.remove();
+
+            var index = 0;
+            var tbody = $("#dtExpense tbody tr");
+
+
+            $.each(tbody, function (a, b) {
+                var tr = $(b);
+                tr.attr('data-index', index);
+
+                total += parseFloat(tr.attr("data-amount"));
+
+                tr.find('input').each(function (i, element) {
+                    var input = $(element);
+
+                    var id = input.attr('id');
+                    var name = input.attr('name');
+
+                    if (id !== undefined) {
+                        id = id.replace(/\d+/, index);
+                    }
+
+                    if (name !== undefined) {
+                        name = name.replace(/\d+/, index);
+                    }
+
+                    input.attr('id', id).attr('name', name);
+                });
+                index++;
+
+            });
+
+            $('#P_TotalExpense').val((total).toFixed(2));
+
+            hideLoading();
+        }
+    </script>
+}

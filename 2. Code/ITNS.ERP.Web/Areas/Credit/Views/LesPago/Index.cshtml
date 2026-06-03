@@ -1,0 +1,325 @@
+﻿@using ITNS.ERP.Web.ViewModels.Credit
+@using ITNS.ERP.Model
+@model List<CreLesPagoCargaVM>
+@{
+    ViewBag.Title = "Carga y solicitud de facturación Les Pago";
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+
+    ViewBag.btnGeneric = true;
+    ViewBag.btnExit = true;
+    ViewBag.btnExitUrl = "/Credit/Invoice";
+
+    ViewBag.btnSearch = true;
+
+}
+
+<style>
+    a svg {
+        color: red;
+    }
+</style>
+
+
+<div class="card mt-3 mt-3">
+    <div class="card-header text-white bg-dark">
+        Filtros
+    </div>
+    <div class="card-body">
+        <form method="get" action="/Credit/LesPago" id="frmSearch">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>
+                        Fecha Registro Inicial
+                    </label>
+                    <input type="date" id="fi" name="fi" class="form-control" value="@ViewBag.FechaInicial"/>
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Fecha Registro Final
+                    </label>
+                    <input type="date" id="ff" name="ff" class="form-control" value="@ViewBag.FechaFinal"/>
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Estatus
+                    </label>
+                    @Html.DropDownList(
+                        "Estatus",
+                        EnumHelper.GetSelectList(typeof(LesPagoEstatus)),
+                        "Todos",
+                        new { @class = "form-control", @value = @ViewBag.Estatus,}
+                       )
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table id="dtCargas"
+           data-pagination="true"
+           data-page-size="100"
+           data-page-list="[5, 10, 25, 50, 100, 200]"
+           data-show-export="true"
+           data-show-columns="true"
+           data-cookie="true"
+           data-cookie-id-table="dtCargas"
+           data-row-style="rowStyle"
+           data-toggle="table"
+           data-click-to-select="true"
+           data-select-item-name="state"
+           data-search="true"
+           class="bootstrapTable small">
+        <thead>
+            <tr>
+                <th class="text-center">Solicitar factura</th>
+                <th class="text-center">Id Carga</th>
+                <th class="text-center">Tipo Carga</th>
+                <th class="text-center">Fecha Registro Inicial</th>
+                <th class="text-center">Fecha Registro Final</th>
+                <th class="text-center">Estatus Carga</th>
+                <th class="text-center">Total Registros</th>
+                <th class="text-center">% Avance</th>
+                <th class="text-center">Detalle</th>
+                <th class="text-center">Cancelar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                foreach (var carga in Model)
+                {
+                    if (carga.Procesada)
+                    {
+                        carga.Avance = "100 %";
+                    }
+                    bool SolicitarFactura = carga.Activo;
+                    if (carga.Estatus == ITNS.ERP.Model.LesPagoEstatus.SolicitudEnviada || carga.Procesada)
+                    {
+                        SolicitarFactura = false;
+                    }
+                    if (carga.Estatus == ITNS.ERP.Model.LesPagoEstatus.EnProceso || carga.Procesada)
+                    {
+                        SolicitarFactura = false;
+                    }
+                    if (carga.Estatus == ITNS.ERP.Model.LesPagoEstatus.SolicitudEnviada || carga.Procesada)
+                    {
+                        SolicitarFactura = false;
+                    }
+                    bool CancelarCarga = carga.Activo;
+                    if (carga.Estatus != ITNS.ERP.Model.LesPagoEstatus.Pendiente)
+                    {
+                        CancelarCarga = false;
+                    }
+
+            <tr>
+                <td class="text-center">
+                    @if (SolicitarFactura)
+                    {
+                        <a href="javascript:void(0);" onclick="Facturar(@carga.Id)">
+                            <i class="fa fa-2x fa-file-invoice-dollar"></i>
+                        </a>
+                    }
+                </td>
+                <td class="text-center">@carga.Id</td>
+                <td class="text-center">@carga.TipoOperacion</td>
+
+                <td class="text-center">@carga.FechaInicial.Value.ToString("dd/MM/yyyy")</td>
+                <td class="text-center">@carga.FechaFinal.Value.ToString("dd/MM/yyyy")</td>
+
+                <td class="text-center" id="estatus-carga-@carga.Id" data-ref-id="@carga.Id" data-ref-estatus="@carga.Estatus">
+                    @{
+                        switch (carga.Estatus)
+                        {
+                            case LesPagoEstatus.SolicitudEnviada:
+                                <i class="fa fa-border-none"></i>
+                                break;
+                            case LesPagoEstatus.Procesado:
+                                <i class="fa fa-check"></i>
+                                break;
+                            case LesPagoEstatus.EnProceso:
+                                <i class="fa fa-cog fa-spin"></i>
+                                break;
+                            case LesPagoEstatus.ProcesadoConErrores:
+                            case LesPagoEstatus.EnProcesoConErrores:
+                                <i class="fa fa-warning"></i>
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                    <br />
+                    @carga.Estatus.ToString()
+                </td>
+
+                <td class="text-center">@carga.RegistrosTotales.ToString("N0")</td>
+                <td class="text-center" id="avance-carga-@carga.Id">@Html.Raw(carga.Avance)</td>
+                <td class="text-center"><a href="/Credit/LesPago/Detalle/@carga.Id"><i class="fa fa-search"></i></a></td>
+                <td class="text-center">
+                    @if (CancelarCarga)
+                    {
+                        <a href="javascript:void(0);" onclick="Cancel(@carga.Id)">
+                            <svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' class='feather feather-x-circle'><circle cx='12' cy='12' r='10'></circle><line x1='15' y1='9' x2='9' y2='15'></line><line x1='9' y1='9' x2='15' y2='15'></line></svg>
+                        </a>
+                    }
+                </td>
+            </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+
+@using (Html.BeginForm("Cancelar", "LesPago", FormMethod.Post, new { Area = "Credit", id = "frmCancelar", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" id="inputCancelId" value="0" />
+}
+
+@using (Html.BeginForm("Facturar", "LesPago", FormMethod.Post, new { Area = "Credit", id = "frmFacturar", role = "form", @autocomplete = "off", @enctype = "multipart/form-data", @onsubmit = "showLoading('Procesando...')" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" id="inputCargaId" value="0" />
+}
+
+
+@section Scripts {
+    <script>
+
+        function formSubmited() {
+            $("#btnGeneric").prop("disabled", true);
+            showLoading('Procesando...');
+        }
+
+        function resetExcelFile() {
+            $("#ArchivoExcel").val('');
+        }
+
+        function loadFile() {
+            document.location = "/Credit/LesPago/Upload";
+        }
+
+        const getFileName = (event) => {
+            const files = event.target.files;
+            const fileName = files[0].name;
+            $("#NombrearchivoExcel").text(fileName);
+        }
+
+        const compareDates = (d1, d2) => {
+            let arr1 = d1.split('/');
+            let date1 = new Date(arr1[2] + "-" + arr1[1] + "-" + arr1[0]);
+            let arr2 = d2.split('/');
+            let date2 = new Date(arr2[2] + "-" + arr2[1] + "-" + arr2[0]);
+            return date1.getTime() <= date2.getTime();
+        };
+
+
+        $(function () {
+            $(".form-check-input").click(resetExcelFile);
+            $("#btnGeneric").removeClass("btn-outline-info").addClass("btn-outline-primary").html("Carga de archivos...").click(loadFile);
+
+            $("#btnSearch").on("click", function () {
+                let fi = document.getElementById("fi").value;
+                let ff = document.getElementById("ff").value;
+
+                if (!compareDates(fi, ff)) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        html: "La fecha final es menor que la fecha inicial.",
+                        allowOutsideClick: false,
+                        animation: false,
+                    }).then((result) => {
+                    });
+                    return;
+                }
+
+                $("#frmSearch").submit();
+            })
+        });
+
+        function Cancel(id) {
+            Swal.fire({
+                title: "Confirmar cancelación",
+                icon: "warning",
+                message: "¿Cancelar esta carga? #" + id,
+                confirmButtonColor: "green",
+                showCancelButton: true,
+                cancelButtonText: "Cerrar",
+                confirmButtonText: "Cancelar la carga",
+                animation: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#inputCancelId").val(id);
+                    $("#frmCancelar").submit();
+                }
+            });
+        }
+
+        function Facturar(id) {
+            Swal.fire({
+                title: "Confirmar envío a facturar",
+                icon: "warning",
+                message: "¿Facturar esta carga? #" + id,
+                confirmButtonColor: "green",
+                showCancelButton: true,
+                cancelButtonText: "Cerrar",
+                confirmButtonText: "Enviar a facturación",
+                animation: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#inputCargaId").val(id);
+                    $("#frmFacturar").submit();
+                }
+            });
+        }
+
+    </script>
+
+    <script>
+
+        let intervalo_consulta = 10000;
+
+        function consultar_avance(Id) {
+            var request = $.ajax({
+                url: "/Credit/LesPago/AvanceCarga"
+                , method: 'POST'
+                , cache: false
+                , data: { Id: Id }
+            });
+            request.done(function (result) {
+                if (result == null) {
+                    return;
+                }
+                let id = result.id;
+                let avance = result.avance;
+                let estatus = result.estatus;
+                let icon = estatus == 'EnProceso' ? `<i class="fa fa-cog fa-spin"></i>` : '<i class="fa fa-border-none"></i>';
+                if (estatus == 'Procesado')
+                    icon = `<i class="fa fa-check"></i>`;
+
+                document.getElementById("estatus-carga-" + id).innerHTML = icon + '<br/>' + estatus;
+                document.getElementById("avance-carga-" + id).textContent = avance;
+                document.getElementById("estatus-carga-" + id).setAttribute('data-ref-estatus', estatus);
+            });
+            request.fail(function (jqXHR, textStatus) {
+            });
+
+        }
+
+        function mostrar_avance() {
+            let pendientes = document.querySelectorAll(`td[data-ref-estatus]:not([data-ref-estatus="Procesado"])`);
+            pendientes.forEach(element => {
+                consultar_avance(element.getAttribute('data-ref-id'))
+            })
+            setTimeout(mostrar_avance, intervalo_consulta);
+        }
+
+        mostrar_avance();
+
+    </script>
+
+}
+
+

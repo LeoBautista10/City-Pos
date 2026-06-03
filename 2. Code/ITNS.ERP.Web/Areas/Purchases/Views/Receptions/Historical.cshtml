@@ -1,0 +1,142 @@
+﻿@model ITNS.ERP.Web.ViewModels.PaginateVM<ITNS.ERP.Web.ViewModels.Purchases.Receptions.ReceptionVM>
+
+
+
+
+@using ITNS.ERP.Localization
+
+@{ ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    string Action = ViewBag.Action;
+}
+
+@using (Html.BeginForm(Action, "Receptions", FormMethod.Post, new { id = "ReceptionForm", Area = "Purchases" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    @Html.Partial("pvHistoricalFilters")
+
+    <br />
+}
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-responsive">
+                    <table id="dtReceipt"
+                           data-toggle="table"
+                           data-pagination="true"
+                           data-page-size="100"
+                           data-page-list="[5, 10, 25, 50, 100]"
+                           data-show-export="true"
+                           data-side-pagination="server"
+                           data-row-style="rowStyle"
+                           class="bootstrapTable">
+
+                        <thead>
+                            <tr>
+
+                                <th data-formatter="actionFormatter"></th>
+                                <th data-sortable="true" data-field="Cancelled" data-formatter="statusFormatter">
+                                    @Resource.Status
+                                </th>
+                                <th data-sortable="true" data-field="Efficiency" data-formatter="efficiencyFormatter">
+                                    @Resource.Efficiency
+                                </th>
+                                <th data-sortable="true" data-field="ReceptionFolio">
+                                    @Resource.Reception
+                                </th>
+                                <th data-sortable="true" data-field="Comments">
+                                    @Resource.Comments
+                                </th>
+                                <th data-sortable="true" data-field="PurchaseOrderFolio" data-formatter="OCFormatter">
+                                    @Resource.PurchaseOrder
+                                </th>
+                                <th data-sortable="true" data-field="RequitionsFolio" data-formatter="requisitionFormatter">
+                                    @Resource.Requisitions
+                                </th>
+                                <th data-sortable="true" data-field="GroupPurchaseOrder">
+                                    @Resource.Group
+                                </th>
+                                <th data-sortable="true" data-field="userRequisitionCreated">
+                                    @Resource.User @Resource.Requisition
+                                </th>
+                                <th data-sortable="true" data-field="DatePurchaseOrder" data-formatter="dateNoHoursFormatter">
+                                    @Resource.PurchaseOrder @Resource.Date
+                                </th>
+                                <th data-sortable="true" data-field="PurchaseOrderRequiredDate" data-formatter="dateNoHoursFormatter">
+                                    @Resource.RequiredDate
+                                </th>
+                                <th data-sortable="true" data-field="ReceptionDate" data-formatter="dateNoHoursFormatter">
+                                    @Resource.Reception @Resource.Date
+                                </th>
+                                <th data-sortable="true" data-field="Provider">
+                                    @Resource.Provider
+                                </th>
+                                <th data-sortable="true" data-field="Warehouse">
+                                    @Resource.Warehouse
+                                </th>
+                                <th data-sortable="true" data-field="Pedimento">
+                                    @Resource.Pediment
+                                </th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("pvCancelReception");
+
+@section Scripts {
+    <script src="~/js/Areas/Purchases/ReceptionHistory_Index.js?v=118"></script>
+    <script src="~/js/PaginationData.js?v=6"></script>
+    <script>
+        var dataValues = {
+        IsAdmin: @User.IsInRole("Admin").ToString().ToLower(),
+        IsPOSAlmacen: @User.IsInRole("POS_Almacen").ToString().ToLower(),
+        CanEdit: "@Html.Raw(ViewBag.Edit)",
+        CanWrite: "@Html.Raw(ViewBag.Write)",
+        InEnglish:"@Html.Raw(ViewBag.InEnglish)"
+    };
+        var urls = {
+            GetPossibleToCancel_Reception: "@Url.Action("GetPossibleToCancel_Reception")",
+            SaveCancelReception: "@Url.Action("SaveCancelReception")",
+            ReturnReception: "@Url.Action("ReturnReception", "ReceptionByManifiesto", new { area = "Purchases" })",
+            GetPossibleToReturn_Reception: "@Url.Action("GetPossibleToReturn_Reception", "ReceptionByManifiesto", new { area = "Purchases" })",
+
+            PaginationData: "@Url.Action(ViewBag.Action == "Historical" ? "HistoricalData" : "HistoricalServiceData")"
+        };
+
+        var labels = {
+            select: "@Html.Raw(Resource.Select)"
+            ,anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+            ,warning: "@Html.Raw(Resource.Warning)"
+            ,error: "@Html.Raw(Resource.Error)"
+            ,failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+            ,processing: "@Html.Raw(Resource.Processing)"
+            ,successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+            , information: "@Html.Raw(Resource.Information)"
+            , TransaccionFailed: "@Html.Raw(Resource.FailedTransaction)"
+            , ErrorReceptionCancel: "@Html.Raw(Resource.ErrorReceptionCancel)"
+            , Cancelled: "@Html.Raw(Resource.Cancelled)"
+            , WithoutReception: "@Html.Raw(Resource.WithoutReception)"
+            , PartialReception: "@Html.Raw(Resource.PartialReception)"
+            , Received: "@Html.Raw(Resource.Received)"
+            , Return1: "@Html.Raw(Resource.Return1)"
+            , Partial: "@Html.Raw(Resource.Partial)"
+            , Total: "@Html.Raw(Resource.Total)"
+            , Detail: "@Html.Raw(Resource.Detail)"
+            , Descargar: "@Html.Raw(Resource.ToDownload)"
+            , Draft:"@Html.Raw(Resource.Draft)"
+        };
+    </script>
+}

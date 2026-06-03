@@ -1,0 +1,162 @@
+﻿@using ITNS.ERP.Web.Helpers
+@using ITNS.ERP.Web.ViewModels.Credit
+@model  CreSolicitudReestructuraVM
+@{
+    Layout = "~/Views/Shared/_Citycell.cshtml";
+    ViewBag.Breadcrumbs = "Crédito|Solicitud de reestructura de crédito";
+
+    ViewBag.Title = "Solicitud de reestructura de crédito";
+
+    var Focus = "#Id";
+
+
+}
+
+
+
+
+
+<div class="row g-2">
+    <div class="col-12">
+        <div class="mb-3">
+            <label for="CreditoId" class="form-label">Número de crédito  *</label>
+            <p class="small text-muted">(ActivoEnTiempo, ActivoRetraso)</p>
+            <div class="input-group mb-3">
+                <input type="number" class="form-control w-250" name="Id" id="Id" required autocomplete="off" onfocus="this.select()" />
+                <button class="btn btn-primary" type="button" id="btnFrmSolicitud" onclick="DatosCredito();"><i class="fa fa-search"></i></button>
+                <button class="btn btn-secondary btnExit" type="button"><i class="fa fa-backspace"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="datos-credito" style="display:none;">
+
+    @Html.Partial("pvSolicitudReestructura")
+
+    @Html.Partial("pvPlanPagos")
+
+    @Html.Partial("pvImagen")
+
+
+</div>
+
+
+
+
+
+
+@section Scripts {
+
+    <script src="~/js/Areas/Credit/CreValidacion.js"></script>
+
+
+    <script>
+
+        let CreditoId_FK = 0;
+
+        let MontoPagoActual = 0;
+        let MontoMinimoIncremento = 0;
+        let MontoMaximoIncremento = 0;
+
+        let MontoMinimoDecremento = 0;
+        let MontoMaximoDecremento = 0;
+
+        let Plazos = 0;
+        let SemanasPagadas = 0;
+        let SemanasPendientes = 0;
+        let MinimoIncrementoSemanas = 1;
+        let PlazoMaximoIncremento = 0;
+        let PlazoMaximoDecremento = 0;
+
+    </script>
+
+    <script>
+        $(start);
+
+        function start() {
+
+            $("@Focus").focus();
+
+
+            $(".btnExit").on("click", function () {
+                @Html.SwalConfirm("¿Iniciar una nueva solicitud?", "document.location='/NC/Restructure/'")
+            });
+
+            $(".btn-reestructura").on("click", function () {
+                $('.btn-reestructura').removeClass('btn-primary').removeClass('text-white').addClass('btn-outline-primary');
+                $(this).addClass('btn-primary').addClass('text-white');
+            });
+
+        }
+
+        async function DatosCredito() {
+
+            $("#datos-credito").slideUp('fast');
+            $("#btnReducirMonto").prop("disabled", true).addClass("disabled");
+            $("#btnAumentarMonto").prop("disabled", true).addClass("disabled");
+            $("#btnAumentarPlazo").prop("disabled", true).addClass("disabled");
+            $("#btnReducirPlazo").prop("disabled", true).addClass("disabled");
+
+            let formData = new FormData();
+            formData.append("Id", $("#Id").val());
+
+            var response = await CRE_Request_Data_POS(formData, "/NC/Restructure/DatosCredito");
+
+            if (response.Error != "") {
+                $("#datos-credito").hide();
+                Swal.fire({
+                title: "Crédito Total",
+                    text: response.Error,
+                    icon: "error",
+                    animation: false,
+                });
+                return;
+            }
+
+            CreditoId_FK = response.CreditoId_FK;
+
+            MontoPagoActual = response.PagoSemanal;
+            MontoMinimoIncremento = response.MontoMinimoIncremento;
+            MontoMaximoIncremento = response.MontoMaximoIncremento;
+
+            MontoMinimoDecremento = response.MontoMinimoDecremento;
+            MontoMaximoDecremento = response.MontoMaximoDecremento;
+
+            SemanasPagadas = response.SemanasPagadas;
+            SemanasPendientes = response.SemanasPendientes;
+
+            PlazoMaximoIncremento = response.PlazoMaximoIncremento;
+            PlazoMaximoDecremento = response.PlazoMaximoDecremento;
+
+            Plazos = response.Plazos;
+
+
+            display(response);
+
+            $("#datos-credito").slideDown('slow');
+
+            if (response.PuedeReducirMonto) {
+                $("#btnReducirMonto").prop("disabled", false).removeClass("disabled");
+            }
+
+            if (response.PuedeAumentarMonto) {
+                $("#btnAumentarMonto").prop("disabled", false).removeClass("disabled");
+            }
+
+            if (response.PuedeReducirPlazo) {
+                $("#btnReducirPlazo").prop("disabled", false).removeClass("disabled");
+            }
+
+            if (response.PuedeAumentarPlazo) {
+                $("#btnAumentarPlazo").prop("disabled", false).removeClass("disabled");
+            }
+
+
+        }
+
+    </script>
+
+
+}

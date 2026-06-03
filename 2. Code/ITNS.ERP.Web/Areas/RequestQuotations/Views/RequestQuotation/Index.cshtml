@@ -1,0 +1,583 @@
+﻿@model IEnumerable<ITNS.ERP.Web.ViewModels.RequestQuotations.OpeningQuoteRequestVM>
+@using ITNS.ERP.Localization
+
+@{
+    ViewBag.Title = Resource.ControlRequestsQuote;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.btnSearch = true;
+    bool UserSales = ViewBag.UserSales;
+    if (UserSales)
+    {
+        ViewBag.BtnNew = true;
+        ViewBag.btnNewUrl = Url.Action("Create", "RequestQuotation", new { Area = "RequestQuotations" });
+    }
+    DateTime DateStart = DateTime.Now.AddMonths(-6);
+    DateTime DateEnd = DateTime.Now;
+}
+
+@using (Html.BeginForm("Index", "RequestQuotation", FormMethod.Post, new { id = "frmIndex", Area = "RequestQuotations" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            @Resource.Filters
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateStart">@Resource.RequiredDate  @Resource.Start</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateStart", DateStart, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="DateEnd">@Resource.RequiredDate @Resource.End</label>
+                        <div class="input-group date">
+                            @Html.TextBox("DateEnd", DateEnd, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                            <div class="input-group-append add-on">
+                                <span class="input-group-text">
+                                    <i class="far fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>@Resource.Department</label>
+                        @Html.DropDownList("Department", (IEnumerable<SelectListItem>)ViewBag.FiltersDepartments, Resource.Select + "...", new { @class = "form-control comboBox" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="dtRequest"
+                       data-pagination="true"
+                       data-page-size="100"
+                       data-page-list="[5, 10, 25, 50, 100, 200]"
+                       data-show-export="true"
+                       data-show-columns="true"
+                       data-cookie="true"
+                       data-cookie-id-table="dtRequest"
+                       data-row-style="rowStyle"
+                       data-toggle="table"
+                       data-click-to-select="true"
+                       data-select-item-name="state"
+                       data-search="true"
+                       class="bootstrapTable">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.Folio
+                            </th>
+                            <th data-sortable="true" class="text-right">
+                                @Resource.version
+                            </th>
+                            <th>
+                                @Resource.Product
+                            </th>
+                            @*<th></th>*@
+                            <th>
+                                @Resource.PartCustomer
+                            </th>
+                            <th>
+                                @Resource.Customer
+                            </th>
+                            <th>
+                                @Resource.Seller
+                            </th>
+                            <th>
+                                @Resource.DateApplication
+                            </th>
+                            <th class="text-center">
+                                @Resource.Status
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model.Where(a => a.Folio > 0 && a.Version == 1))
+                            {
+                                <tr class="@(item.ProccesType == true ? "alert-warning" : (item.ProccesType == false ? "alert-danger" : ""))">
+                                    <td>
+                                        @{
+                                            string UrlAction = "#";
+
+                                            switch (item.StatusId)
+                                            {
+                                                case 1:
+                                                    UrlAction = Url.Action("MaterialData", new { item.Id });
+                                                    break;
+                                                case 2:
+                                                case 3:
+                                                    UrlAction = Url.Action("Purchases", new { item.Id });
+                                                    break;
+                                                case 4:
+                                                case 5:
+                                                    UrlAction = Url.Action("Engineer", new { item.Id });
+                                                    break;
+                                                case 6:
+                                                case 7:
+                                                    UrlAction = Url.Action("Process", new { item.Id });
+                                                    break;
+                                                case 8:
+                                                case 9:
+                                                    UrlAction = Url.Action("Production", new { item.Id });
+                                                    break;
+                                                case 10:
+                                                case 11:
+                                                    UrlAction = Url.Action("Planning", new { item.Id });
+                                                    break;
+                                                case 12:
+                                                case 13:
+                                                    UrlAction = Url.Action("Quoter", new { item.Id });  //provisional Quoter
+
+                                                    break;
+
+                                            }
+                                        }
+
+                                        <div class="btn-group" role="group">
+                                            @if (item.StatusId == 14 && !item.Old)
+                                            {
+                                                if (ViewBag.Ventas != null && ViewBag.Ventas)
+                                                {
+                                                    <button type="button" class="btn btn-outline-success btn-xs btnAutorizar" role="button" onclick="clickbtnAutorizar(@item.Id)" title="@Resource.Authorize">
+                                                        <i class="fas fa-lock-open"></i>
+                                                    </button>
+                                                }
+
+                                                if (ViewBag.CancelRequestQuote)
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger btn-xs" onclick="cancelFolio(@item.Id)" title="@Resource.Cancel">
+                                                        <i class="fas fa-ban"></i>
+                                                    </button>
+                                                }
+                                            }
+                                            else if (item.StatusId < 14)
+                                            {
+                                                if (!item.Old)
+                                                {
+                                                    <a href="@UrlAction" class="btn btn-outline-warning btn-xs" title="@Resource.Edit">
+                                                        <i class="fa fa-edit"></i>
+                                                    </a>
+
+                                                    if (ViewBag.CancelRequestQuote)
+                                                    {
+                                                        <button type="button" class="btn btn-outline-danger btn-xs" onclick="cancelFolio(@item.Id)" title="@Resource.Cancel">
+                                                            <i class="fas fa-ban"></i>
+                                                        </button>
+                                                    }
+                                                }
+                                            }
+
+                                            @if (item.StatusId > 1)
+                                            {
+                                                <a href="@Url.Action("Detail", new { Id = item.Id })" class="btn btn-outline-info btn-xs" title="@Resource.Detail">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </a>
+                                            }
+
+                                            @if (!item.Old)
+                                            {
+                                                <a href="@Url.Action("RQ_PDF", "RequestQuotation", new { Id = item.Id, Area = "RequestQuotations" })" class="btn btn-outline-primary btn-xs" target="_blank" title="PDF_SC">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                </a>
+                                            }
+
+                                            @if (item.StatusIdLog >= 12 && !item.Old)
+                                            {
+                                                if (ViewBag.Quoter)
+                                                {
+                                                    <a href="@Url.Action("QuoterPDF", "RequestQuotation", new { Id = item.Id, Area = "RequestQuotations" })" class="btn btn-outline-secondary btn-xs" target="_blank" title="@Resource.Quoter">
+                                                        <i class="fas fa-file-invoice-dollar"></i>
+                                                    </a>
+                                                }
+                                            }
+                                            @if (item.StatusId == 15 && item.ParentId_Fk == null)
+                                            {
+                                                <a href="@Url.Action("Create", "RequestQuotation", new { Id = item.Id,newVersion=true, Area = "RequestQuotations"}) " class="btn btn-sm btn-outline-primary btn-xs" role="button" title="@Resource.New @Resource.version">
+                                                    <i class="fas fa-code-branch"></i>
+                                                </a>
+                                            }
+                                            @if (item.StatusId == 15 && item.IsGeneric && ViewBag.EditCustomer)
+                                            {
+                                                <a href="@Url.Action("EditCustomer", "RequestQuotation", new { Id = item.Id, Area = "RequestQuotations"}) " class="btn btn-outline-warning btn-xs" role="button" title="@Resource.Edit @Resource.Customer">
+                                                    <i class="fas fa-user"></i>
+                                                </a>
+                                            }
+
+
+
+
+                                        </div>
+                                    </td>
+                                    <td>@item.Folio</td>
+                                    <td>
+
+                                        @item.Version
+                                        @if (item.VersionCount>=1)
+                                        {
+                                            <button type="button" class="btn btn-outline-success btn-xs" onclick="openModalVersion(@item.Id)" title="@Resource.Reserved">
+                                                <i class="fas fa-archive"></i>
+
+                                            </button>
+                                        }
+
+
+
+                                    </td>
+                                    <td>@item.Product</td>
+
+                                    <td>@item.PartCustomer</td>
+                                    <td>@item.Customer</td>
+                                    <td>@item.Seller</td>
+                                    <td>@string.Format("{0:yyyy-MM-dd}", item.DateApplication)</td>
+                                    <td>
+                                        <h6 class="no-margin no-padding">
+                                            @if (item.Old)
+                                            {
+                                                <span class="badge label-danger">@Resource.Old</span>
+                                            }
+                                            else
+                                            {
+                                                switch (item.StatusId)
+                                                {
+                                                    case 15:
+                                                        <span class="badge badge-success">@Resource.Authorized</span>
+                                                        break;
+                                                    case 16:
+                                                    case 17:
+                                                        <span class="badge badge-danger">@Resource.Cancelled</span>
+                                                        break;
+                                                    case 18:
+                                                        <span class="badge badge-warning">@Resource.NA</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge badge-info">@item.Status</span>
+                                                        break;
+
+                                                }
+                                            }
+                                        </h6>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("pvAuthorizationModal")
+@Html.Partial("pvCancelModal")
+@Html.Partial("pvDetailVersion")
+@section scripts {
+
+    @*<script>
+        var labels = {
+        select: "@Html.Raw(Resource.Select)"
+        , anUnexpectedError: "@Html.Raw(Resource.AnUnexpectedError)"
+        , warning: "@Html.Raw(Resource.Warning)"
+        , error: "@Html.Raw(Resource.Error)"
+        , failConnectServer: "@Html.Raw(Resource.FailConnectServer)"
+        , processing: "@Html.Raw(Resource.Processing)"
+        , successfullyProcessed: "@Html.Raw(Resource.SuccessfullyProcessed)"
+        , information: "@Html.Raw(Resource.Information)"
+        , OnlyFile: "@Html.Raw(Resource.OnlyFile)"
+        , CurrencyRequired: "@Html.Raw(Resource.Currency + " " + Resource.Required2)"
+        , EstimatedProfit: "@Html.Raw(Resource.EstimatedProfit)"
+        , notfound: "@Html.Raw(Resource.NotFound)"
+        , TheSeriesAlreadyExists: "@Html.Raw(Resource.TheSeriesAlreadyExists)"
+        , DateNow: "@Html.Raw(DateTime.Now.ToString("yyyy-MM-dd"))"
+        , AuthorizationStatus: "@Html.Raw(Resource.AuthorizationStatus)"
+        , RequestCancelMessageError: "@Html.Raw(Resource.RequestCancelMessageError)"
+
+        }
+
+        var urls =
+        {
+        AuthorizeRequest: "@Url.Action("AuthorizeRequest")"
+        , CancelRequest: "@Url.Action("CancelRequest")"
+        };
+        </script>
+        <script src="~/js/Areas/RequestQuotation/RequestQuotation.js"></script>*@
+
+
+<script>
+        $(start);
+
+        function start() {
+            $("#modalFolio").change(changeModalFolio);
+            $("#cancelModalFolio").change(changeCancelModalFolio);
+            $("#btnSaveModal").click(authorizeRequestQuotation);
+            $("#btnCancelModalSave").click(cancelRequestQuotation);
+            $("#btnSearch").click(search);
+    if ("@ViewBag.Start" == "True")
+        configDatepickers();
+    }
+    function configDatepickers() {
+            var d = new Date();
+
+            var dateSend = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+
+            $("#DateStart").val('@ViewBag.DateStart');
+            $("#DateEnd").val(dateSend);
+        }
+
+    function search() {
+            showLoading("@Resource.Processing");
+            $("#btnSearch").hide();
+            $("#frmIndex").submit();
+        }
+
+        function clickbtnAutorizar(value) {
+            clearModal();
+
+            $("#modalFolio").val(value);
+
+            $("#myModal").appendTo("body").modal("show");
+        }
+
+        function clearModal() {
+            $("#modalFolio").val(null);
+            $("#modalObservation").val(null);
+            $("#modalSalePrice").val(null);
+
+            $("#cmbAuthorizationStatus").val(null);
+            $("#cmbAuthorizationStatus").select2().val(null).trigger("change");
+
+            $("#modalFolio").prop("readonly", true);
+            $("#divSalePrice").hide();
+        }
+
+        function changeModalFolio() {
+            $("#myModal").modal("toggle");
+        }
+
+        function authorizeRequestQuotation() {
+            showLoading("@Resource.Processing");
+            $("#btnSaveModal").hide();
+
+            var authorizationStatus = $("#cmbAuthorizationStatus").val();
+            if (authorizationStatus == null || authorizationStatus == "") {
+                alertModal("@Html.Raw(Resource.Information)", "@Resource.Select" + " " + "@Html.Raw(Resource.AuthorizationStatus)", "fa fa-info-circle")
+                hideLoading();
+                $("#btnSaveModal").show();
+                return;
+            }
+
+            var observation = $("#modalObservation").val();
+            if (authorizationStatus != 15) {
+                if (observation == null || observation == "") {
+                    alertModal("@Html.Raw(Resource.Information)", "@Html.Raw(Resource.RequestAuthorizationMessage)", "fa fa-info-circle")
+                    hideLoading();
+                    $("#btnSaveModal").show();
+                    return;
+                }
+            }
+
+            var model = {
+                RQ_Id: parseInt($("#modalFolio").val())
+                ,Status: authorizationStatus
+                ,Observation: observation
+            };
+
+            var request = $.ajax({
+                url: '@Url.Action("AuthorizeRequest")'
+                ,method: "POST"
+                ,data: model
+                ,cache: false
+            });
+
+            request.done(function () {
+                if (1)
+                    alertModal("@Html.Raw(Resource.Information)", "@Html.Raw(Resource.SuccessfullyProcessed)", "fa fa-check-circle")
+                else
+                    alertModal("@Resource.Error", "@Html.Raw(Resource.AnUnexpectedError)", "fa fa-times-circle")
+
+                hideLoading();
+
+                setTimeout(function () {
+                    location.reload();
+                }, 3000);
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                alertModal("@Resource.Error", "@Html.Raw(Resource.FailConnectServer)", "fa fa-times-circle")
+                hideLoading();
+                $("#btnSaveModal").show();
+            });
+        }
+
+        //Cancel
+        function cancelFolio(value) {
+            $("#cancelModalFolio").val(value);
+
+            $("#cancelModal").appendTo("body").modal("show");
+        }
+
+        function changeCancelModalFolio() {
+            $("#cancelModal").modal("toggle");
+        }
+
+        function cancelRequestQuotation() {
+            showLoading("@Resource.Processing");
+            $("#btnCancelModalSave").hide();
+
+            var observation = $("#cancelModalObservation").val();
+            if (observation == null || observation == "") {
+                alertModal("@Html.Raw(Resource.Information)", "@Html.Raw(Resource.RequestCancelMessageError)", "fa fa-info-circle")
+                hideLoading();
+                $("#btnCancelModalSave").show();
+                return;
+            }
+
+            var model = {
+                RQ_Id: parseInt($("#cancelModalFolio").val())
+                ,Observation: observation
+            };
+
+            var request = $.ajax({
+                url: '@Url.Action("CancelRequest")'
+                ,method: "POST"
+                ,data: model
+                ,cache: false
+            });
+
+            request.done(function () {
+                if (1)
+                    alertModal("@Html.Raw(Resource.Information)", "@Html.Raw(Resource.SuccessfullyProcessed)", "fa fa-check-circle")
+                else
+                    alertModal("@Resource.Error", "@Html.Raw(Resource.AnUnexpectedError)", "fa fa-times-circle")
+
+                hideLoading();
+
+                setTimeout(function () {
+                    location.reload();
+                }, 3000);
+            });
+
+            request.fail(function (jqXHR, textStatus) {
+                alertModal("@Resource.Error", "@Html.Raw(Resource.FailConnectServer)", "fa fa-times-circle")
+                hideLoading();
+                $("#btnCancelModalSave").show();
+            });
+        }
+
+
+function openModalVersion(Id) {
+    if (Id === '' || Id === null) return;
+
+    $('#TableDetail').empty();
+    $('#DetailModal').appendTo("body").modal("show");
+
+    showLoading("@Resource.Processing");
+
+    $.ajax({
+        url: '@Url.Action("GetVersion")',
+        method: 'POST',
+        cache: false,
+        data: { Id: Id },
+        success: function(data) {
+            $('#TableDetail').empty();
+
+            if (data && data.length > 0) {
+                var tableHtml = `
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Versión</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                data.forEach(item => {
+                    // Determine the URL based on StatusId
+                    let urlAction = "#";
+                    switch (item.Sys_RequestQuotationStatusId_FK) {
+                        case 1:
+                            urlAction = '@Url.Action("MaterialData")' + '?Id=' + item.Id;
+                            break;
+                        case 2:
+                        case 3:
+                            urlAction = '@Url.Action("Purchases")' + '?Id=' + item.Id;
+                            break;
+                        case 4:
+                        case 5:
+                            urlAction = '@Url.Action("Engineer")' + '?Id=' + item.Id;
+                            break;
+                        case 6:
+                        case 7:
+                            urlAction = '@Url.Action("Process")' + '?Id=' + item.Id;
+                            break;
+                        case 8:
+                        case 9:
+                            urlAction = '@Url.Action("Production")' + '?Id=' + item.Id;
+                            break;
+                        case 10:
+                        case 11:
+                            urlAction = '@Url.Action("Planning")' + '?Id=' + item.Id;
+                            break;
+                        case 12:
+                        case 13:
+                            urlAction = '@Url.Action("Quoter")' + '?Id=' + item.Id;
+                            break;
+                        default:
+                            urlAction =  '@Url.Action("Detail")' + '?Id=' + item.Id;
+                    }
+
+                    tableHtml += `
+                        <tr>
+                            <td>${item.Folio}</td>
+                            <td>${item.Version}</td>
+                            <td>
+                                <a href="${urlAction}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-file-alt"></i> @Resource.Detail
+                                </a>
+                            </td>
+                        </tr>`;
+                });
+
+                tableHtml += `</tbody></table>`;
+                $('#TableDetail').append(tableHtml);
+            } else {
+                $('#TableDetail').append("<p>No data found.</p>");
+            }
+
+            hideLoading();
+        },
+        error: function() {
+            $('#TableDetail').append("<p>Error loading data.</p>");
+            hideLoading();
+        }
+    });
+}
+
+
+
+
+
+</script>
+}
